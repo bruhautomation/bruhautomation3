@@ -8,6 +8,77 @@ import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 Each printer becomes a Home Assistant device with a camera and sensors, 23 `bruh_bambu.*`
 services, an alert event, and a dashboard card.
 
+## Automation examples
+
+### Flash a light when a print has a problem
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.workshop_x1c_print_problem
+    to: "on"
+actions:
+  - action: light.turn_on
+    target: { entity_id: light.office }
+    data: { flash: long }
+```
+
+### Tell me when the print is done
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.workshop_x1c_status
+    to: finish
+actions:
+  - action: notify.mobile_app_alex_phone
+    data:
+      title: Print finished
+      message: "{{ state_attr('sensor.workshop_x1c_status', 'printer_name') }} is done."
+```
+
+### Print a file at a set time
+
+```yaml
+triggers:
+  - trigger: time
+    at: "06:00:00"
+conditions:
+  - condition: state
+    entity_id: sensor.workshop_x1c_status
+    state: idle
+actions:
+  - action: bruh_bambu.print_file
+    data:
+      file: imports/rotor.stl
+      printer: Workshop X1C
+      plate_type: textured_pei
+      copies: 4
+      settings:
+        layer_height: 0.16
+        walls: 4
+        print_sequence: by object
+```
+
+### Designing from an automation
+
+```yaml
+actions:
+  - action: bruh_bambu.design_part
+    data:
+      description: >-
+        A wall hook 4 cm long for a coat, two screw holes,
+        and print it on the Workshop X1C
+      name: Coat hook
+    response_variable: started
+```
+
+Designing takes minutes, so `design_part` answers as soon as brAIn has started, with the part's
+id and name. To print the part, either:
+
+- put the print in the description, as above, and the conversation prints it once it has built, or
+- poll `bruh_bambu.design_status` until the version has built, then call `bruh_bambu.print_part`.
+
 ## Set it up
 
 ![Settings › Home Assistant before the restart: the integration notice with Restart Home Assistant, and the dashboard card and Morph card, each marked installed with the line to paste](./images/settings-home-assistant.webp)
@@ -30,7 +101,7 @@ Each printer is a device named after the printer. With a printer called *Worksho
 | Entity | What it is |
 |---|---|
 | `camera.workshop_x1c_camera` | The printer's own camera, live over your network |
-| `sensor.workshop_x1c_status` | The printer's own word — `idle`, `prepare`, `running`, `pause`, `finish`, `failed` — or `offline` when it is not reporting. Everything else is in its attributes: the stage, the AMS units, the tray in use, the spool holder, the fans and the HMS codes |
+| `sensor.workshop_x1c_status` | The printer's own word (`idle`, `prepare`, `running`, `pause`, `finish` or `failed`), or `offline` when it is not reporting. Everything else is in its attributes: the stage, the AMS units, the tray in use, the spool holder, the fans and the HMS codes |
 | `sensor.workshop_x1c_stage` | What it is doing inside that state: levelling, heating, changing filament… |
 | `sensor.workshop_x1c_progress` | Progress, % |
 | `sensor.workshop_x1c_time_left` | Time left |
@@ -160,74 +231,3 @@ show_detection: false
 | Always | The printer's name and state, the camera, the progress with the time left and the finish time, the temperatures, and **Pause** / **Resume** |
 | Failure detection | One line with its state. During an alert, what brAIn saw with **Ignore** and **Pause print**, or **Resume** and **Stop** |
 | Behind **⋯** | **Stop** (press twice), the speed, the chamber light, **Refresh**, **Reconnect** and the AMS trays |
-
-## Automation examples
-
-### Flash a light when a print has a problem
-
-```yaml
-triggers:
-  - trigger: state
-    entity_id: binary_sensor.workshop_x1c_print_problem
-    to: "on"
-actions:
-  - action: light.turn_on
-    target: { entity_id: light.office }
-    data: { flash: long }
-```
-
-### Tell me when the print is done
-
-```yaml
-triggers:
-  - trigger: state
-    entity_id: sensor.workshop_x1c_status
-    to: finish
-actions:
-  - action: notify.mobile_app_alex_phone
-    data:
-      title: Print finished
-      message: "{{ state_attr('sensor.workshop_x1c_status', 'printer_name') }} is done."
-```
-
-### Print a file at a set time
-
-```yaml
-triggers:
-  - trigger: time
-    at: "06:00:00"
-conditions:
-  - condition: state
-    entity_id: sensor.workshop_x1c_status
-    state: idle
-actions:
-  - action: bruh_bambu.print_file
-    data:
-      file: imports/rotor.stl
-      printer: Workshop X1C
-      plate_type: textured_pei
-      copies: 4
-      settings:
-        layer_height: 0.16
-        walls: 4
-        print_sequence: by object
-```
-
-### Designing from an automation
-
-```yaml
-actions:
-  - action: bruh_bambu.design_part
-    data:
-      description: >-
-        A wall hook 4 cm long for a coat, two screw holes,
-        and print it on the Workshop X1C
-      name: Coat hook
-    response_variable: started
-```
-
-Designing takes minutes, so `design_part` answers as soon as brAIn has started, with the part's
-id and name. To print the part, either:
-
-- put the print in the description, as above, and the conversation prints it once it has built, or
-- poll `bruh_bambu.design_status` until the version has built, then call `bruh_bambu.print_part`.
