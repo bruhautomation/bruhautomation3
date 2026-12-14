@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import vercel from '@astrojs/vercel';
-import { APPS, OTHER_PROJECTS, groupByCategory, iconMaskUrl, readProjects } from './site/catalog.mjs';
+import { APPS, DESKTOP_APPS, OTHER_PROJECTS, groupByCategory, iconMaskUrl, readProjects } from './site/catalog.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -69,6 +69,7 @@ const sidebarIcons = [
 	null,
 	...publishedGroups.map((g) => g.icon),
 	APPS.icon,
+	DESKTOP_APPS.icon,
 	OTHER_PROJECTS.icon,
 ];
 const sidebarIconCss = sidebarIcons
@@ -586,6 +587,22 @@ export default defineConfig({
 								{ label: 'Changelog', slug: 'bruh-browser/changelog' },
 							],
 						},
+					],
+				},
+				// Desktop software, not a Home Assistant app — so not in the Apps
+				// group, whose hub and counts are about the add-ons. See
+				// DESKTOP_APPS in site/catalog.mjs.
+				{
+					label: DESKTOP_APPS.label,
+					collapsed: true,
+					items: [
+						{ label: 'Overview', slug: 'acapella-studio' },
+						{ label: 'Quick Start', slug: 'acapella-studio/quickstart' },
+						{ label: 'User Guide', slug: 'acapella-studio/guide' },
+						{ label: 'Writing & AI Tools', slug: 'acapella-studio/ai-tools' },
+						{ label: 'Shortcuts & Troubleshooting', slug: 'acapella-studio/reference' },
+						{ label: 'Changelog', slug: 'acapella-studio/changelog' },
+						{ label: 'Download', link: 'https://github.com/bruhautomation/acapella-studio/releases/latest' },
 					],
 				},
 				// Not a BRUH project and not in this repo — just a link out, so

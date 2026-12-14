@@ -167,6 +167,20 @@ export const APPS = {
 };
 
 /**
+ * Desktop software: apps that run on a computer rather than inside Home
+ * Assistant. Not part of APP_LIST, which feeds the "Home Assistant apps"
+ * counts and hub, so it gets a sidebar group of its own beside the Apps.
+ * Its docs live under `apps/` like the add-ons' (published at `/<slug>/`).
+ */
+export const DESKTOP_APPS = {
+	id: 'desktop-apps',
+	label: 'Acapella Studio',
+	blurb: 'A free, open-source recording app for a cappella singers.',
+	// A microphone.
+	icon: `<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8 22h8"/>`,
+};
+
+/**
  * Work that isn't a BRUH project, and isn't in this repo — it just gets a link.
  *
  * Everything else in the nav is something this repo holds: a project folder, or
