@@ -1,0 +1,65 @@
+---
+title: Updating and removing
+description: How brAIn updates, when Home Assistant needs a restart afterwards, and how to remove it completely, including every file it leaves in your configuration folder.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+## Updating
+
+brAIn updates like any other app: **Settings → Add-ons → brAIn → Update**, or turn on
+**Auto update** on the same page. Read what changed first in the
+[changelog](/brain/changelog/).
+
+The app carries its own Home Assistant integration and copies it into place when it starts.
+When the new version's integration is newer than the one Home Assistant has loaded, a banner
+asks you to **restart Home Assistant**. Until you do, the panel works but the integration's
+newest actions, triggers and sensors are not there yet.
+
+<Aside type="tip">
+Your memory, findings, settings and dashboard live in your configuration folder, not in the
+app, so an update never loses them. Your Claude sign-in lives in the app's own storage and is
+kept out of Home Assistant backups on purpose.
+</Aside>
+
+## Removing
+
+<Steps>
+
+1. **Uninstall the app first.** **Settings → Add-ons → brAIn → Uninstall**. The app's own storage
+   goes with it: the Claude sign-in, the terminal's home folder and its credentials.
+
+2. **Remove the integration.** **Settings → Devices & services → brAIn → ⋮ → Delete**.
+   This removes brAIn's entities, its conversation agent and its actions. Do it after
+   the app is gone, or the running app offers it again.
+
+3. **Delete what it left in your configuration folder**, if you do not want to keep it. These
+   are plain files, so you can also keep them and install brAIn again later to pick up where
+   it left off:
+
+   | Path | What it is |
+   | --- | --- |
+   | `/config/custom_components/brain/` | The integration's code. |
+   | `/config/.brain/` | Memory, facts, findings, settings, sessions and logs. |
+   | `/config/morph/` | The Morph dashboard, its card types and its history (a git repository). |
+   | `/config/.mcp.json` and `/config/.claude/` | The settings that let Claude Code reach your house. |
+   | `/config/.storage/brain.holds` | Things a **for a while** action is still holding. |
+   | `/share/brain/` | Problem reports, and the houses you contributed if you turned that on. |
+
+4. **Restart Home Assistant.**
+
+</Steps>
+
+<Aside type="caution">
+Anything brAIn wrote **for** you stays, because it is yours now: automations, scripts,
+scenes, helpers, dashboards, names and rooms. They are ordinary Home Assistant and keep
+working with brAIn gone. The exceptions are automations that call a `brain.*` action or use
+one of brAIn's triggers or conditions. Those stop working, so find them before you remove
+brAIn: search your automations for `brain.`.
+</Aside>
+
+## Moving from the older BRUH apps
+
+brAIn replaced BRUH Terminal, BRUH Insights and the Morph app. On its first start it stops the
+Morph app and sets it not to start at boot; it never uninstalls anything. Once you are happy,
+uninstall the old apps yourself from **Settings → Add-ons**. [Features →](/brain/features/)

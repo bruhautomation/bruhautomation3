@@ -1,0 +1,251 @@
+---
+title: Actions, triggers and conditions
+description: Every brain.* action, trigger and condition you can use in your own automations and scripts, which are plain code and which ask Claude, with examples.
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+
+brAIn adds to the automation and script editors you already use. Select **Add action**,
+**Add trigger** or **Add condition**, search for what you want, and brAIn's are the ones from
+the **brAIn** integration.
+
+<Aside type="tip" title="In short">
+Almost everything here is a <Badge text="Reflex" variant="success" />: plain code that runs
+inside Home Assistant with no Claude run, no allowance and no sign-in. The handful under
+**Ask Claude** are <Badge text="Thought" variant="tip" />: they start a Claude run and use your
+allowance. Every action that changes Home Assistant itself needs an administrator, or an
+automation an administrator wrote. [Reflexes and thoughts →](/brain/reflexes-and-thoughts/)
+</Aside>
+
+## Actions
+
+### Pause, nudge and cycle
+
+<Badge text="Reflex" variant="success" />
+
+| Action | In the editor | What it does |
+| --- | --- | --- |
+| `brain.turn_on_for` | Turn on for a while | Turn something on, and turn it back off when the time is up. |
+| `brain.turn_off_for` | Turn off for a while | Turn something off, and turn it back on when the time is up. |
+| `brain.list_holds` | List holds | Everything brAIn is holding on or off for a while, and when each one ends. |
+| `brain.cancel_hold` | Cancel a hold | End a hold now. |
+| `brain.step` | Step up or down | Move a number up or down by an amount, or by the entity's own step, and never past what it can do. |
+| `brain.cycle` | Next or previous mode | Move to the next or previous mode, preset, fan speed, effect, source or option, and round to the start again at the end. |
+
+### Repairs, updates and upkeep
+
+<Badge text="Reflex" variant="success" />
+
+| Action | In the editor | What it does |
+| --- | --- | --- |
+| `brain.list_repairs` | List repairs | Every issue on Settings › System › Repairs, as response data. |
+| `brain.ignore_repairs` | Ignore repairs | Ignore issues on Settings › System › Repairs in bulk, or un-ignore them. |
+| `brain.create_repair_issue` | Create repair issue | Create a custom issue in Settings > System > Repairs — a persistent, dismissible way to surface something that needs the user's attention. |
+| `brain.remove_repair_issue` | Remove repair issue | Remove a previously created repair issue by its issue ID. |
+| `brain.install_updates` | Install waiting updates | Install every waiting update, one after another. |
+| `brain.set_polling` | Turn polling on or off | Turn an integration's polling for updates off or on, the switch under System options on its entry. |
+| `brain.find_orphaned_references` | Find orphaned references | Scan every automation, script, and scene for references to entities Home Assistant doesn't know (renamed, deleted, or typo'd). |
+| `brain.list_backups` | List backups | Every backup Home Assistant knows about, newest first, with its name, date, size, where it is kept, and whether it was automatic, partial or password-protected. |
+| `brain.create_backup` | Create backup | Make a backup now — full, or partial on Home Assistant OS and Supervised — through the Supervisor where there is one, otherwise the backup integration. |
+| `brain.delete_backups` | Delete backups | Delete the backups a filter picks — by id, age, name or kind — keeping the newest of them if asked. |
+
+### Talk to brAIn's own lists
+
+<Badge text="Reflex" variant="success" />
+
+| Action | In the editor | What it does |
+| --- | --- | --- |
+| `brain.check` | Run house checks | Ask brAIn to run its house checks now rather than waiting for the next scheduled pass. |
+| `brain.add_todo` | Add to the to-do list | Put something on brAIn's to-do list. |
+| `brain.answer_question` | Answer one of brAIn's guesses | Answer one of the guesses brAIn is waiting on, yes or no — the same as pressing Yes or No on the Findings tab. |
+| `brain.add_memory` | Add memory fact | Queue a durable fact about your home for Claude's long-term memory (merged into /config/.brain/memory/memory.md by the consolidator). |
+
+### Ask Claude
+
+<Badge text="Thought" variant="tip" />
+
+| Action | In the editor | What it does |
+| --- | --- | --- |
+| `brain.ask` | Ask a question | Ask brAIn something about the house and get the answer back as service response data — as text, and as a JSON object when you hand it the shape you want. |
+| `brain.run_task` | Run task | Run a Claude task with optional completion notification. |
+| `brain.send_prompt` | Send prompt | Send a one-shot prompt to Claude and get a response. |
+| `brain.run_insight` | Run insight job | Run a configured insight job now (refreshes its sensor and markdown). |
+| `brain.study` | Study the home | Send brAIn off to investigate one topic and write down what it finds. |
+| `brain.intent` | Do this once | Say one thing you want to happen next time, in a sentence. |
+| `brain.clear_conversation` | Clear conversation | Clear a persistent Claude conversation session. |
+`brain.add_memory` files the fact at once, and Claude folds it into the memory document a
+few times a day. The **Ask Claude** actions are described in full on
+[Automations & insight jobs](/brain/automations/).
+
+### Change Home Assistant itself
+
+<Badge text="Reflex" variant="success" />
+
+Over eighty more actions reach the parts of Home Assistant that normally only exist behind the
+Settings screens: areas, floors, labels, categories, entities, devices, integrations, helpers,
+zones, people, users, dashboards, blueprints, statistics, the energy dashboard, Z-Wave and
+Thread. Every one that deletes something has a preview, and every one validates what you name
+before changing anything. [Power Tools →](/brain/power-tools/)
+
+## Snooze an automation
+
+`brain.turn_off_for` turns an automation off and back on when the time is up. That's a snooze.
+
+1. Open the automation or script that should do the snoozing, and select **Add action**.
+2. Search for **turn off for**, and select **brAIn: Turn off for a while**.
+3. Choose the automation, and set **Duration**, like `01:00:00` for an hour.
+4. Select **Save**.
+
+```yaml title="Quiet the doorbell announcement for an hour"
+action: brain.turn_off_for
+data:
+  entity_id: automation.doorbell_announce
+  duration: "01:00:00"
+```
+
+```yaml title="Tell me the pool is warm, then leave it alone for twelve hours"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "The pool is {{ states('sensor.pool_temperature') }} degrees"
+  - action: brain.turn_off_for
+    data:
+      entity_id: automation.pool_is_warm
+      duration: "12:00:00"
+```
+
+How a hold behaves:
+
+- **It survives a restart.** brAIn keeps the time it is due back in Home Assistant's storage.
+- **A person wins.** Turn the automation back on yourself and the hold ends. brAIn won't
+  switch it off again when the time is up.
+- **Something already off is left alone.** "Putting it back on" afterwards would turn on
+  something you had turned off, so brAIn skips it and says why in the response.
+- **Asking again moves the end time.** It doesn't start a second hold.
+- **An automation can snooze itself.** The run that asked carries on to its end.
+- **Locks, covers, valves and alarm panels are refused.** "Unlock the door for an hour" is a
+  decision for a person, not a timer.
+
+`brain.turn_on_for` is the same the other way round: the porch light on for ten minutes, then
+off. `brain.list_holds` lists every running hold, and `brain.cancel_hold` ends one now and,
+unless you say otherwise, puts it back.
+
+## Step and cycle
+
+```yaml title="Half a degree warmer, never past the thermostat's maximum"
+action: brain.step
+data:
+  entity_id: climate.lounge
+  direction: up
+```
+
+With no `amount`, brAIn uses the entity's own step: the thermostat's `target_temp_step`, a
+number helper's `step`, 10% brightness. A light or fan that is off is left off, because
+stepping it would turn it on. The response says what each entity went from and to, or that
+it was already at its limit.
+
+| Domain | What steps (first is the default) |
+| --- | --- |
+| `light` | `brightness` (%), `color_temp_kelvin` |
+| `climate` | `temperature`, `humidity` |
+| `water_heater` | `temperature` |
+| `humidifier` | `humidity` |
+| `cover` | `position`, `tilt_position` |
+| `valve` | `position` |
+| `fan` | `percentage` |
+| `media_player` | `volume` (%) |
+| `number`, `input_number` | `value` |
+
+```yaml title="One button press: the next preset, round to the first after the last"
+action: brain.cycle
+data:
+  entity_id: climate.lounge
+  attribute: preset_mode
+  options: [comfort, eco, away]
+```
+
+| Domain | What cycles (first is the default) |
+| --- | --- |
+| `climate` | `hvac_mode`, `preset_mode`, `fan_mode`, `swing_mode`, `swing_horizontal_mode` |
+| `fan` | `preset_mode` |
+| `humidifier` | `mode` |
+| `water_heater` | `operation_mode` |
+| `vacuum` | `fan_speed` |
+| `light` | `effect` |
+| `media_player` | `source`, `sound_mode` |
+| `remote` | `activity` |
+| `select`, `input_select` | `option` |
+
+## Install every waiting update
+
+```yaml title="See what would be installed"
+action: brain.install_updates
+response_variable: plan
+```
+
+It previews by default. Turn **Preview** (`dry_run`) off to install, one after another, each
+with a backup first if you switch **Back up first** on and the update offers one. Home
+Assistant, the Supervisor and the operating system restart the system, so they are left out
+unless you name them or switch **Include system** on, and then they go last.
+
+## Triggers
+
+<Badge text="Reflex" variant="success" />
+
+| Trigger | In the editor | Fires when |
+| --- | --- | --- |
+| `brain.stale` | Gone quiet | An entity has not reported for a while, even if its value never changed. |
+| `brain.recovered` | Came back | An entity returns from unavailable or unknown, optionally only after being gone a while. |
+
+```yaml title="Tell me when the freezer probe goes quiet"
+triggers:
+  - trigger: brain.stale
+    target:
+      entity_id: sensor.freezer_temperature
+    options:
+      for: "01:00:00"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "The freezer probe hasn't reported for an hour."
+```
+
+A sensor whose battery died keeps showing its last reading forever, and Home Assistant's own
+state trigger never fires, because nothing changed. **Gone quiet** listens to every report,
+so a sensor that sends the same 21.4 °C every minute is alive, and one that sends nothing is
+not. It fires once per silence, then waits for the entity to report again. Entities that are
+unavailable are left out unless you switch **Include unavailable** on: brAIn's
+[house checks](/brain/checks/) already cover a device that dropped off.
+
+## Conditions
+
+<Badge text="Reflex" variant="success" />
+
+| Condition | In the editor | Passes when |
+| --- | --- | --- |
+| `brain.cooldown` | Cooldown | It has not passed within the period. |
+| `brain.chance` | Chance | A random draw comes in under the percentage. |
+| `brain.is_available` | Is available | The entities are reporting: all of them, or any one. |
+
+```yaml title="Garage door left open: tell me, but not more than every ten minutes"
+conditions:
+  - condition: brain.cooldown
+    options:
+      period: "00:10:00"
+```
+
+The cooldown's clock starts when the condition passes, so a run that stopped at an earlier
+condition doesn't use it up. Restarting Home Assistant or reloading the automation starts it
+afresh.
+
+## What you need
+
+These actions work on Home Assistant 2023.6 and later. The triggers and conditions need a Home
+Assistant that lists integration triggers and conditions in the editor; brAIn's were tested on
+2026.2. On an older one, the automations that use them don't load, and nothing else is
+affected.
+
+<Aside type="note" title="Calling them from Claude">
+When you ask brAIn in the chat to "snooze the doorbell for an hour", Claude calls the same
+`brain.turn_off_for`. The action itself is still plain code: Claude only decided to use it.
+</Aside>

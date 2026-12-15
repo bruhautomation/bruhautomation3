@@ -381,12 +381,89 @@ export default defineConfig({
 						{
 							label: 'brAIn',
 							items: [
-								{ label: 'Overview', slug: 'brain' },
-								{ label: 'Quick Start', slug: 'brain/quickstart' },
-								{ label: 'The Four Switches', slug: 'brain/features' },
-								{ label: 'Permissions & Safety', slug: 'brain/safety' },
 								{
-									label: 'Morph Dashboard',
+									label: 'Start Here',
+									items: [
+										{ label: 'Overview', slug: 'brain' },
+										{ label: 'Quick Start', slug: 'brain/quickstart' },
+										{ label: 'Your First Ten Minutes', slug: 'brain/first-ten-minutes' },
+										{ label: 'Everything brAIn Adds', slug: 'brain/everything' },
+										{ label: 'Reflexes and Thoughts', slug: 'brain/reflexes-and-thoughts' },
+										{ label: 'The Four Switches', slug: 'brain/features' },
+										{ label: 'Permissions & Safety', slug: 'brain/safety' },
+									],
+								},
+								{
+									label: 'It Notices',
+									items: [
+										{ label: 'House Checks', slug: 'brain/checks' },
+										{ label: 'What brAIn Measures', slug: 'brain/measurements' },
+										{ label: 'Heating & Climate', slug: 'brain/climate' },
+										{ label: 'Timeline', slug: 'brain/activity' },
+										{ label: 'Notifications & Repairs', slug: 'brain/notifications' },
+									],
+								},
+								{
+									label: 'It Thinks',
+									items: [
+										{ label: 'The Resident', slug: 'brain/resident' },
+										{ label: 'Needs You & To Do', slug: 'brain/needs-you' },
+										{ label: 'Insights', slug: 'brain/insights' },
+										{ label: 'Ask (Chat & Terminal)', slug: 'brain/terminal' },
+										{ label: 'Learning', slug: 'brain/learning' },
+									],
+								},
+								{
+									label: 'It Remembers',
+									items: [
+										{ label: 'Memory & Knowledge', slug: 'brain/memory' },
+										{ label: 'Upkeep & the House Book', slug: 'brain/upkeep' },
+									],
+								},
+								{
+									label: 'It Changes the House',
+									items: [
+										{ label: 'Suggestions', slug: 'brain/proposals' },
+										{ label: 'Rules & One-Offs', slug: 'brain/intents' },
+										{ label: 'Scene Designer', slug: 'brain/scenes' },
+										{ label: 'Emergency Playbooks', slug: 'brain/playbooks' },
+										{ label: 'Overnight Self-Healing', slug: 'brain/self-healing' },
+										{ label: 'Shadow Runner & Replay', slug: 'brain/replay' },
+									],
+								},
+								{
+									label: 'In Your Automations',
+									items: [
+										{ label: 'Actions, Triggers & Conditions', slug: 'brain/actions' },
+										{ label: 'Automations & Insight Jobs', slug: 'brain/automations' },
+										{
+											label: 'Power Tools',
+											collapsed: true,
+											items: [
+												{ label: 'Overview', slug: 'brain/power-tools' },
+												{ label: 'Areas & Floors', slug: 'brain/power-tools/areas-and-floors' },
+												{ label: 'Labels', slug: 'brain/power-tools/labels' },
+												{ label: 'Entities', slug: 'brain/power-tools/entities' },
+												{ label: 'Devices & Integrations', slug: 'brain/power-tools/devices-and-integrations' },
+												{ label: 'Helpers', slug: 'brain/power-tools/helpers' },
+												{ label: 'Zones & Persons', slug: 'brain/power-tools/zones-and-persons' },
+												{ label: 'Blueprints & Statistics', slug: 'brain/power-tools/blueprints-and-statistics' },
+												{ label: 'Dashboards', slug: 'brain/power-tools/dashboards' },
+												{ label: 'Users', slug: 'brain/power-tools/users' },
+												{ label: 'Diagnostics & Repairs', slug: 'brain/power-tools/diagnostics-and-repairs' },
+												{ label: 'Backups, Energy, Networks & More', slug: 'brain/power-tools/system' },
+											],
+										},
+									],
+								},
+								{
+									label: 'It Talks',
+									items: [
+										{ label: 'Voice Assistant', slug: 'brain/voice' },
+									],
+								},
+								{
+									label: 'Its Face: Morph',
 									items: [
 										{ label: 'Overview', slug: 'brain/morph' },
 										{ label: 'Quick Start', slug: 'brain/morph/quickstart' },
@@ -398,64 +475,20 @@ export default defineConfig({
 									],
 								},
 								{
-									label: 'Using brAIn',
+									label: 'Its Hands',
 									items: [
-										{ label: 'Needs You & To Do', slug: 'brain/needs-you' },
-										{ label: 'Insights', slug: 'brain/insights' },
-										{ label: 'Ask (Chat & Terminal)', slug: 'brain/terminal' },
-										{ label: 'Memory & Knowledge', slug: 'brain/memory' },
-										{ label: 'Timeline', slug: 'brain/activity' },
-										{ label: 'Upkeep & the House Book', slug: 'brain/upkeep' },
-										{ label: 'Notifications & Repairs', slug: 'brain/notifications' },
-									],
-								},
-								{
-									label: 'How It Thinks',
-									items: [
-										{ label: 'The Resident', slug: 'brain/resident' },
-										{ label: 'What brAIn Measures', slug: 'brain/measurements' },
-										{ label: 'House Checks', slug: 'brain/checks' },
-										{ label: 'Heating & Climate', slug: 'brain/climate' },
-										{ label: 'Learning', slug: 'brain/learning' },
-										{ label: 'Shadow Runner & Replay', slug: 'brain/replay' },
-									],
-								},
-								{
-									label: 'Changing the House',
-									items: [
-										{ label: 'Suggestions', slug: 'brain/proposals' },
-										{ label: 'Rules & One-Offs', slug: 'brain/intents' },
-										{ label: 'Scene Designer', slug: 'brain/scenes' },
-										{ label: 'Emergency Playbooks', slug: 'brain/playbooks' },
-										{ label: 'Overnight Self-Healing', slug: 'brain/self-healing' },
-									],
-								},
-								{
-									label: 'Beyond the Panel',
-									items: [
-										{ label: 'Voice Assistant', slug: 'brain/voice' },
-										{ label: 'Automations & Insight Jobs', slug: 'brain/automations' },
 										{ label: 'brAIn and the BRUH Apps', slug: 'brain/apps' },
 										{ label: 'ESPHome', slug: 'brain/esphome' },
 										{ label: 'Music Assistant', slug: 'brain/music-assistant' },
 									],
 								},
 								{
-									label: 'Power Tools',
-									collapsed: true,
+									label: 'Help',
 									items: [
-										{ label: 'Overview', slug: 'brain/power-tools' },
-										{ label: 'Areas & Floors', slug: 'brain/power-tools/areas-and-floors' },
-										{ label: 'Labels', slug: 'brain/power-tools/labels' },
-										{ label: 'Entities', slug: 'brain/power-tools/entities' },
-										{ label: 'Devices & Integrations', slug: 'brain/power-tools/devices-and-integrations' },
-										{ label: 'Helpers', slug: 'brain/power-tools/helpers' },
-										{ label: 'Zones & Persons', slug: 'brain/power-tools/zones-and-persons' },
-										{ label: 'Blueprints & Statistics', slug: 'brain/power-tools/blueprints-and-statistics' },
-										{ label: 'Dashboards', slug: 'brain/power-tools/dashboards' },
-										{ label: 'Users', slug: 'brain/power-tools/users' },
-										{ label: 'Diagnostics & Repairs', slug: 'brain/power-tools/diagnostics-and-repairs' },
-										{ label: 'Backups, Energy, Networks & More', slug: 'brain/power-tools/system' },
+										{ label: 'Troubleshooting', slug: 'brain/troubleshooting' },
+										{ label: 'Updating & Removing', slug: 'brain/updating-and-removing' },
+										{ label: 'brAIn and Other Tools', slug: 'brain/compare' },
+										{ label: 'Glossary', slug: 'brain/glossary' },
 									],
 								},
 								{
