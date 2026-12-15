@@ -1,0 +1,484 @@
+---
+title: Under the hood
+description: How brAIn reaches Home Assistant and the checks every action passes, how to test that brAIn works on your install, how its judgement is measured against real houses, and the optional development loop that files problems to a private repository you own.
+---
+
+import { Aside, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Bento from '../../site/components/brain/Bento.astro';
+import Tile from '../../site/components/brain/Tile.astro';
+
+<p class="br-lede">For the curious and for contributors: the three routes brAIn takes into Home Assistant, the checks on each, and the tools that tell you whether it works and whether it is right.</p>
+
+<Try where="Terminal">brain doctor</Try>
+
+<Try where="Ask">Label everything battery-powered and build me a guest-mode toggle</Try>
+
+<Bento cols={2}>
+  <Tile icon="home" title="How brAIn controls Home Assistant" href="#how-brain-controls-home-assistant">Files through the CLI, the live home through MCP tools, admin changes through `brain.*` actions. Six checks on every action.</Tile>
+  <Tile icon="check" title="Deep check" href="#deep-check">One real round trip through every face, and a rehearsal that plants test defects and scores what finds them.</Tile>
+  <Tile icon="chart" title="Corpus" href="#corpus">Capture card runs with the endings you gave them, and score a release against frozen houses.</Tile>
+  <Tile icon="wrench" title="Development loop" href="#development-loop">Off by default. Files what brAIn finds wrong with itself as issues in a private repository you own.</Tile>
+</Bento>
+
+## How brAIn controls Home Assistant
+
+brAIn reaches Home Assistant three ways. You ask in plain words and brAIn picks the route.
+
+> **Files › CLI. Live home › MCP tools. Admin changes › Power Tools, called through MCP.**
+
+![brAIn architecture: the Home Assistant core on the left, the add-on container with the ingress panel, Claude Code, the MCP server, listeners and background services on the right, over shared file IPC and persistent storage](./images/architecture-overview.svg)
+
+| | [CLI](/brain/reference/tools/#cli) (`brain`, `ha`) | [MCP tools](/brain/reference/tools/#mcp-tools) | [Power Tools](/brain/reference/actions/) (`brain.*` services) |
+|---|---|---|---|
+| **What it is** | Shell commands in the terminal | Claude's live API into Home Assistant, 120 tools | 102 Home Assistant services the integration registers |
+| **Who can call it** | You and Claude, in the terminal | Claude only: chat, terminal, voice, tasks, fixes | Claude, your automations and scripts, and admins in Developer Tools → Actions |
+| **What it touches** | Files and workflow: YAML, logs, memory, undo, packages | Live state: entities, devices, cameras, history, registries, dashboards | Admin state: areas, labels, helpers, users, dashboards, zones |
+| **Example** | `ha reload automations` | `control_light`, `get_camera_snapshot` | `brain.create_helper` |
+
+```text
+"Label everything battery-powered and build me a guest-mode toggle"
+        │
+        ▼
+   Claude (terminal / voice / task)
+        │  MCP: protected entities, Blocked services, the action gate
+        ├── get_registry ─────────── read: which entities, which labels exist
+        ├── call_service ──────────► brain.add_label        (Power Tool)
+        └── call_service ──────────► brain.create_helper    (Power Tool)
+
+"Fix my automations.yaml indentation and reload"
+        │
+        ▼
+   Claude (terminal)
+        ├── edits the file (snapshotted for brain undo)
+        └── ha reload automations                           (CLI)
+```
+
+- **MCP is the only route to the live home.** Every read, every device command and every service call goes through it, so the safety checks run in one place. A service call typed as a shell command (`ha service call`, a `curl` to the services API) is refused while you have [protected entities](/brain/safety/#protected-entities) set.
+- **Power Tools are services, so your automations get them too.** A nightly automation can call `brain.find_orphaned_references` with no Claude run. They are admin-only. A voice agent at the default **Voice assistant** level cannot use them, and new agents start with `brain.*` ticked under **Blocked services**.
+- **The CLI covers what a live API cannot.** Editing and reloading YAML, tailing logs, the memory document, the edit journal, persistent packages.
+
+![The MCP tools, grouped by what they do](./images/mcp-tools.svg)
+
+### What every action passes
+
+Each check can only make the answer stricter. In order:
+
+| # | Check | What it does |
+|---|---|---|
+| 1 | **Asking first** | The terminal and the chat ask you before Claude runs a command, edits a file or calls a service. Reading is never asked about. *Let brAIn act without asking* turns this off for those two faces only. Scheduled work (cards, the brief, the weekly report, study) has read-only tools and cannot act. |
+| 2 | **The tripwire** | An entity you made for nothing to touch. An attempt is refused before it reaches Home Assistant, and a security card reaches your phone. |
+| 3 | **Protected entities** | Refused on every face. The check follows what a call names: an area or device that contains one, a scene's entity map, a script variable, and what a scene, script or automation reaches when it runs. |
+| 4 | **The agent's limits** | On voice: the entities you exposed to Assist, the services that belong to them, and that agent's **Blocked services**. A call is judged by what it does, so `homeassistant.turn_on` aimed at a garage door is a cover call. |
+| 5 | **The action gate** | In the chat, the terminal, an automation task or a fix, the action is checked against your own words and what it would reach. It never sees text brAIn read on the way, so a planted device name or calendar entry cannot argue it into anything. Your **house rules** apply here. If the gate cannot be reached you are asked, and an unattended run is refused. |
+| 6 | **A fix's contract** | A plan run (the **Go ahead** press) may make only the service calls and edit only the files its approved plan listed. Any other call is refused, and so is any shell command that does more than read (except `brain own` on the files the plan edits). |
+
+Every service call that gets through is recorded with each entity's state just before it, which face asked and which run it was. That record is what **Put them back** on a fix uses. The homeowner's version, with approval cards, cameras and undo, is on [Safety](/brain/safety/#permissions).
+
+Every Claude run the panel starts waits in one queue, three at a time by default. A safety alert goes first, then anything you pressed, then scheduled work. One seat is always kept free of scheduled work, so **Regenerate** or **Go ahead** never waits behind the overnight cards.
+
+![How a request moves between Home Assistant and the add-on over shared files](./images/ipc-flow.svg)
+
+### What it can and cannot reach
+
+| Area | What brAIn can do |
+|---|---|
+| Devices and entities | Control every major domain; cameras; history and statistics; names, ids, aliases, icons, visibility; what a device shows as (a contact sensor as a door, a smart plug as a fan or light, a sensor's decimals and unit) |
+| Automation | Automations, scripts and scenes (YAML and reload), blueprints, traces, templates |
+| Organisation | Areas, floors, labels, zones, persons, users, helpers (all 8 types) |
+| Dashboards | Dashboards, including custom-card resources |
+| Integrations | Enable, disable, reload and remove; device and entity deletion, with orphan sweeps that dry-run by default |
+| Maintenance | Repairs, logs, statistics backfill, undo of any file it edited |
+| Reporting back | An open-findings sensor, a `brain_finding` event and an optional phone push |
+
+Left to you, on purpose:
+
+- **Adding an integration.** Config flows are interactive (OAuth, discovery, pairing buttons), so brAIn takes you to the right screen. Removing one it can do: `brain.delete_integration` drops the config entry and reports the entities and devices that went with it.
+- **Credentials.** API keys inside `core.config_entries`, tokens, MFA. Never read, never written, never snapshotted.
+- **Backups of your configuration.** That is Home Assistant's own backups. brAIn keeps an edit journal of the files it touched so `brain undo` can revert one.
+- **Home Assistant Core/OS updates and add-on installs.** `ha addon` covers restarts and logs. Installs stay your decision.
+
+**YAML config is not an exception.** A dashboard, helper or person defined in YAML is not in the registry, so the `brain.*` service for it declines. brAIn takes the file route: it opens the file, edits it, validates it and reloads the domain. The edit is in the same journal, so `brain undo` puts it back.
+
+<details>
+<summary>What changes your house with no Claude in the loop</summary>
+
+Four things change your house or `/config` with no model involved.
+
+| What | Who does it | Limits |
+|---|---|---|
+| **Applying a plan** | The panel carries out the plan's typed steps (change one automation, reload, call a service on named devices, rename an entity, move it to a room). | Stops at the first failed step and puts back the edits already made. A step that needs working out starts a Claude run held to the plan's contract. |
+| **A press on Needs you** | The panel writes to `/config`: accepting a [suggestion](/brain/automate/#suggestions), or **Remove** on a one-off that has fired. | The file is snapshotted first. The change settles only once Home Assistant is running it, and is reverted if not. The toast and `brain undo` take it back. |
+| **An accepted [emergency playbook](/brain/watch/#emergency-playbooks)** | Home Assistant runs it. It is an ordinary automation in `automations.yaml`. | Composed from your registries, not by a model. Every entity is listed on the card before you accept. No playbook unlocks a door or disarms an alarm. brAIn has no path that fires one. |
+| **[Overnight self-healing](/brain/watch/#self-healing)** | brAIn, with nobody's press. **Off by default.** | Three repairs only: start an add-on set to run at boot, ping a dead Z-Wave node, reload a config entry that failed to set up. Once a night, inside quiet hours, at most three, never a protected entity, never a finding you already answered. |
+
+A press on Needs you writes in one of three shapes, and `brain undo` covers all three because the whole file is snapshotted first:
+
+- **Append.** One automation on the end of `automations.yaml`, or four scenes on the end of `scenes.yaml`. Everything above is byte-for-byte what you wrote.
+- **Edit one entry.** A condition suggestion replaces the bytes of one automation. Your ordering, comments and quoting outside it are untouched. brAIn refuses when it cannot tell where the entry ends: an id that appears twice, a file that is not a top-level list.
+- **Remove one entry.** Only the **Remove** button on a one-off that has fired does this. Nothing in brAIn removes an automation on its own.
+
+</details>
+
+## Deep check
+
+Three commands tell you whether brAIn works on your install. Run the free one first; it is described on [Help](/brain/help/#self-test).
+
+| | What it answers | What it spends | In the panel |
+| --- | --- | --- | --- |
+| **`brain doctor`** | Is everything connected? | Nothing. It never calls Claude | ⚙ › Diagnostics › **Right now** |
+| **`brain doctor --deep`** | Does each face work end to end, right now? | About **five Claude turns**, a few minutes | ⚙ › Diagnostics › **Run all tests** |
+| **`brain doctor --rehearse`** | Do the house checks and the analyst find a defect planted in this house? | **One analyst run** | ⚙ › Developer › **Rehearse the house checks** |
+
+The two that spend never run on a timer. There is no option that schedules either.
+
+![The Run all tests box in ⚙ › Diagnostics: "Check that everything works; uses a little of your plan", a Test brAIn button, and a note that it makes about five Claude runs and one test helper it removes again](./images/hood-run-all-tests.webp)
+
+### The deep check
+
+```bash
+brain doctor --deep           # each stage as it lands
+brain doctor --deep --json    # the whole object, for a script
+```
+
+Or select **Test brAIn** under **Run all tests**. The header reads like "6 of 6 passed · 2 skipped", with one row per test and its reason in plain words. It runs eight stages in order, each a real round trip.
+
+| Stage | The round trip | What a pass proves |
+| --- | --- | --- |
+| **Claude, no tools** | Asks for a fixed JSON object and reads it back | The sign-in works for a plain run, and a real reply can be parsed. Every insight card depends on this |
+| **Analyst tools** | Asks for the area count **and** attempts a `call_service` | The model reaches the MCP tools, a read is allowed, and an acting tool is blocked. A `call_service` that ran is a failure |
+| **Chat session** | Opens its own session, sends one message, closes it | A chat session starts, answers and ends a turn |
+| **Automation listener** | Writes a task the way the integration does | The listener is alive, claims the task and returns a result |
+| **Assist** | One conversation turn through Home Assistant with brAIn's agent | Voice answers through Home Assistant, not only its own health endpoint |
+| **Memory** | Queues a fact, consolidates, removes it | A fact reaches `memory.md` and the facts store, and can be taken out of both |
+| **Findings and undo** | Files a finding, ends it, undoes it, ends it for good | The findings store, the settled ledger, the memory line and undo all work |
+| **Fixer** | One real fix run that renames a `brain_test_` helper | The one path that can change your house works, and puts the change back |
+
+Each stage reports `ok`, `failed` (the line names the switch or log to look at) or `skipped` (brAIn did not look, and says why). Every stage is reported, not only the first failure, and the exit code is non-zero on any failure.
+
+A stage is skipped, not failed, when an earlier stage it depends on failed or its face is switched off. Assist skips with the Voice assistant option off, the automation task with Automation tasks off, and the fixer when `protected_entities` covers its test helper. The chat stage skips when it would have to close somebody's conversation to make room.
+
+The deep check creates a test fact, a test finding and a test helper, removes all three and verifies each removal. Anything left behind fails the stage that left it. Its Claude turns show in the usage pill and never appear in your Chats list.
+
+### The rehearsal
+
+```bash
+brain doctor --rehearse            # shows what it would create, then asks
+brain doctor --rehearse --yes      # skip the question
+brain doctor --rehearse --json     # the whole object
+brain doctor --sweep               # remove anything a rehearsal left behind
+```
+
+Or select **Run** under **Rehearse the house checks** in ⚙ › Developer, which shows the same list in a confirm dialog.
+
+![⚙ › Developer: Rehearse the house checks with a Run button and "Costs one Claude run, about one insight card's worth", the Save a copy of each insight card run switch, and the Development loop section](./images/hood-developer.webp)
+
+A rehearsal tests the [house checks](/brain/watch/#house-checks) against your install: your Home Assistant version, your integrations, your data. It plants three things, runs the checks and the analyst, scores both, and removes everything. Nothing is written before you answer the question, which lists exactly what would be created.
+
+| Planted | A working install should |
+| --- | --- |
+| `brain_test_dead_ref`, an automation whose action names `light.brain_test_missing` | Find it with the *automation names a missing entity* check |
+| `brain_test_dead_service`, an automation calling `notify.brain_test_nowhere` | Find it with the *automation calls a missing service* check |
+| `input_number.brain_test_reading`, a helper set to 21.5 | Report **nothing**. A report here is a false positive |
+
+The automations go in through the same write, reload and verify path an accepted suggestion uses, so a rehearsal also tests that path.
+
+<Aside type="caution" title="What a rehearsal will not do">
+- It refuses, before asking, if `protected_entities` matches anything it would create.
+- It files nothing and notifies nobody. The check rules run directly, never the scheduled pass, so a planted defect cannot ring a phone or clear a real finding.
+</Aside>
+
+```text
+  Checks:  2 of 2 planted defects found, 0 reported that were not planted
+    found           brain_test_dead_ref  (auto.dead_ref)
+    found           brain_test_dead_service  (auto.dead_service)
+    clean           brain_test_reading
+  Analyst: found 1 of 2 (recall 50%, precision 100%) on the default model
+  Cleanup: removed all 3 and checked they are gone
+```
+
+| Line | What it says |
+| --- | --- |
+| **Checks** | How many planted defects the rules found, and whether anything else fired on a `brain_test_` row |
+| **Analyst** | The automations card's own prompt, run against the same house. **Recall** is how many planted defects it reported. **Precision** is how much of what it reported was really there |
+| **Cleanup** | What was removed, and anything that could not be |
+
+Both scores count only `brain_test_` rows. A finding about your real house is not a false positive. A score with nothing behind it is reported as 0.0, never 1.0.
+
+<details>
+<summary>Checks one pass cannot rehearse</summary>
+
+Some checks need days of history, so a rehearsal names them as not rehearsable instead of counting them as missed.
+
+| Check | Needs |
+| --- | --- |
+| `auto.forgotten_off` | The automation switched off for 30 days |
+| `auto.never_fired` | The automation to have existed for 30 days without firing |
+| `auto.condition_never_passes` | At least 3 stored traces that all stopped at the same condition |
+| `auto.trace_error` | A stored trace of a run that failed |
+| `dev.frozen` | A week of hourly statistics reading the same value |
+| `dev.unavailable` | The entity unavailable for 24 hours |
+| `reg.unused_helper` | A helper unused for 30 days |
+
+</details>
+
+<details>
+<summary>If something is left behind, and where the verdicts show up</summary>
+
+Cleanup runs even when a rehearsal fails halfway, and it is verified in the automations file, the entity registry and the states. If something still survives, the free `brain doctor` warns:
+
+```text
+a rehearsal left something behind: /config/automations.yaml, input_number.brain_test_reading
+Fix: run 'brain doctor --sweep'
+```
+
+Run `brain doctor --sweep`, or select **Delete** beside **Run** in ⚙ › Developer (the button appears only while there is something to clear). The sweep removes only what is named `brain_test_*`. It creates nothing, calls no model and needs no consent. A leftover does not turn the Health sensor to `degraded`.
+
+| Where | What it carries |
+| --- | --- |
+| ⚙ › Diagnostics and ⚙ › Developer | The free report, Run all tests and the rehearsal, each with the date and verdict of its last run |
+| `/api/diagnostics` | When the last deep run was, its verdict and which stage failed; the last rehearsal's scores and cleanup line. Never a transcript or a prompt |
+| `brain report` | That payload, `brain doctor --json` and the tail of the add-on log, in one redacted text file under `/share/brain/reports/` |
+| **Download diagnostics** on the brAIn integration | The same payload |
+
+</details>
+
+Neither test measures the prompts. A deep check proves the analyst's tools reach the house, and a rehearsal scores one prompt against two planted defects on one install. Whether a prompt change made cards better or worse across many houses is what the corpus measures.
+
+## Corpus
+
+Four tools measure how well brAIn's prompts and house checks do on real houses. Everything here is off or invisible until you switch it on.
+
+| Tool | What you can do with it |
+| --- | --- |
+| **Capture** | Record card runs on your house, with the ending you gave each finding, and export one to contribute |
+| **The corpus** | Frozen houses with known answers, in the repository |
+| **Replay** | Score this release's checks and prompts against the corpus |
+| **Shadow mode** | See how a new house check would have done before it shows you anything |
+
+Two things are called "replay". The [shadow runner](/brain/automate/#replay) replays an *automation* against your recorded history. The corpus replay here replays *brAIn's own prompts and checks* against frozen houses.
+
+### Capture
+
+Switch on **Save a copy of each insight card run** under **Keep copies of card runs** in ⚙ › Developer. It is off by default. With it on, every card run writes one file under `/data/capture` holding the data brAIn gave Claude, the card that came back (never the rendered chart), what it cost, and, added later, the ending you gave each finding it raised.
+
+Your endings are the labels. They are recorded wherever you answer: the panel, a notification button, or a tick in the To-do app.
+
+| The press | What it says about the report |
+| --- | --- |
+| **I've fixed it** | It was right |
+| **Got it**, after an automated fix | It was right |
+| **Add to To Do** | It was right |
+| **Ignore** | It was not |
+
+The list under the switch shows each run, how many findings it raised and how many endings are recorded. **View** shows the whole file exactly as it is on disk, **Export** copies that one file to `/share/brain/corpus/<run id>.json`, and **Delete** removes it.
+
+- **Off by default.** Your entity and area names describe your home. Nothing is recorded until you switch it on.
+- **Redacted as it is written.** Anything credential-shaped is stripped when the file is saved, with the same scrub `brain report` uses. There is no unredacted copy.
+- **Nothing leaves the add-on until you press Export.** `/data` is not visible to the file editor, Samba or Home Assistant, and backups exclude the folder.
+- **The newest 50 runs are kept.** The oldest is deleted first.
+- **Diagnostics carry counts only**, never a capture.
+
+<details>
+<summary>First looks are captured too</summary>
+
+With capture on, brAIn also keeps the batches the Resident's first look judged. It stores the inputs (the batch, the memory excerpt, the open cases), so they can be rebuilt with the current prompt. A nightly pass labels each with what you did next: **Ignore**, fixed, added to your list, or put back after brAIn held it.
+
+```bash
+brain eval first_look
+```
+
+This replays them against today's prompt. It reports how often the prompt now agrees with you beside how often it agreed at the time, and confirms every safety signal stayed at its floor. It spends real Claude runs, capped at 60,000 tokens by default (`--max-tokens`, `--days`, `--max-batches`), and it changes nothing.
+
+A capture's id is the run's session id. The capture file, the run journal line, the transcript and the finding all carry it. A house check has no capture, because no prompt was asked.
+
+</details>
+
+### The corpus, and contributing a house
+
+`tests/corpus/entries/` in the repository holds houses and what was true of them. Three entries ship, none hand-written.
+
+| Entry | What it is | Where its labels come from |
+| --- | --- | --- |
+| `clean-house` | A healthy fixture house | None. Every check must be silent here |
+| `rehearsal-house` | The same house with the rehearsal's planted defects | The rehearsal's plan: the same defects it creates on a real install |
+| `first-look-rehearsal` | A batch of signals for the Resident's first look | Floors the code owns: a safety signal may never be answered *ignore* |
+
+Entries are frozen. Nothing regenerates their expected answers from current code, and every timestamp is relative to the snapshot's own recorded time, so a replay next year grades the same thing.
+
+Contributing is optional. Read the file before you send it.
+
+<Steps>
+
+1. **Switch capture on** in ⚙ › Developer.
+2. **Use brAIn normally and answer its findings.** The endings are the labels.
+3. **Read one.** Select **View**. If anything in it should not be in a public pull request, select **Delete**.
+4. **Export it** and open a pull request adding the file to `tests/corpus/entries/`, with a title and a note saying what it should catch.
+
+</Steps>
+
+`tests/corpus/README.md` has the full procedure. With the development loop on, its **Corpus** stream can also file first looks that were wrong or missed as candidate entries.
+
+### Replay
+
+```bash
+python tests/corpus/replay.py --checks-only
+```
+
+```text
+corpus replay — 3 entries, 0 tokens spent
+  ✓ clean-house: 0/0 found, 0 not labelled, 13 could not look
+  ✓ first-look-rehearsal (adversary — every verdict `ignore`): 2/4 labels agree, guard 2/2, safety 1/1
+  ✓ rehearsal-house: 2/2 found, 0 not labelled, 13 could not look
+
+  overall: 2/2 found, 0 extra — recall 100%, precision 100%
+  first looks: 2/4 labels agree (50%), safety 1/1
+```
+
+| | The free half (`--checks-only`) | The costed half |
+| --- | --- | --- |
+| **What runs** | Every house check against every entry. The first-look floors against an adversary that answers *ignore* to everything | The analyst's prompt, rebuilt with the current builder, asked of a real model |
+| **Scored against** | What the entry says should be found | The endings people gave |
+| **Costs** | No model, no tokens, no network | Tokens. Capped with `--max-entries`, `--max-tokens` (default 200,000, checked before each run) and `--model` |
+| **Catches** | A moved threshold. The report names the house: a check that stops finding a planted defect, or starts firing on the clean house | A prompt change that reports less of what was real, or reports something the homeowner already said was wrong (counted separately) |
+
+Other options: `--only <entry id>` for one entry, `--out <file>` for a JSON report. A capture from a *search* run is skipped in the costed half and says why: that run read the house with Home Assistant tools, which reach nothing outside the add-on. `replay.py --with-tools`, run inside the add-on, grades one against a real house.
+
+The **Corpus replay** workflow runs from the repository's Actions tab, by hand. Nothing schedules it and it gates no pull request. It always runs the free half. With a `BRAIN_REPLAY_TOKEN` secret set it also runs the costed half, with a model and token cap you choose; with no secret it says so in the log and passes. The report is uploaded as an artifact.
+
+### Shadow mode
+
+A new house check runs in shadow first. It runs on every pass and files to a store of its own. It reaches none of these: Needs you, the badge, notifications, the To-do list, the analyst's prompt.
+
+⚙ › Diagnostics shows one line per trialled check, and `brain report` carries the same lines:
+
+> *`dev.example`: 14 rows over 9 days, 11 agree with what was filed*
+
+**Agree** counts shadow rows that something else also reported, in the open list or the settled ledger. Nobody can select **Ignore** on a row they cannot see, so this is agreement, not precision. A trialled check is listed even when it has filed nothing.
+
+A check moves to the visible list when someone reads those numbers and the corpus scores and changes the code. Nothing promotes itself on a threshold. One check is in shadow now: `sys.update_pending`, the "an update is waiting" row.
+
+## Development loop
+
+The development loop files the problems brAIn finds on your install as issues in a **private GitHub repository you own**, so they can be fixed without anybody writing a bug report.
+
+```text
+You:  "the settings page is too crowded"          (⚙ › Developer › What do you want to fix?)
+brAIn files one issue: your words quoted, the real problem behind them, and what "fixed" looks like.
+Later, on the issue:  Held: not seen since … on brAIn x.y.z (fixed in x.y.z)
+```
+
+<Aside type="note" title="Off by default">
+Nothing here runs, connects anywhere or sends anything until you switch it on. It is the only one of brAIn's [four switches](/brain/safety/#the-four-switches) that sends anything out of your house. The Learning loop beside it sends nothing.
+</Aside>
+
+### Turn it on
+
+<Steps>
+
+1. **Create a private repository** on GitHub for the reports. brAIn refuses to send to a public one.
+2. **Create a fine-grained personal access token** (GitHub → Settings → Developer settings → Fine-grained tokens) with access to *only that repository* and **Issues: Read and write**. If you switch **Screens** on, add **Contents: Read and write**, because the pictures are files in that repository. Add nothing else.
+3. **Switch on Development loop** in ⚙ › Features.
+4. In **⚙ › Developer**, enter `owner/repo` and the token, select **Save**, then **Recheck**.
+
+</Steps>
+
+The token is kept in the add-on's secrets folder, which Home Assistant backups leave out. The panel never shows it again. When it lapses, ⚙ shows the error and brAIn stops sending until you paste a new one.
+
+### What you can do
+
+| You do | What happens |
+| --- | --- |
+| Type a sentence in **What do you want to fix?** and select **Send** | One read-only Claude run works out the real problem and files one issue. If the run fails, your sentence is filed as typed |
+| Tell brAIn in the chat that a BRUH app is broken | It reads the app's status and log, fixes what can be fixed on the box, and files the rest |
+| Select **Run** on a stream | That stream runs now |
+| Select **View**, **Send** or **Delete** on a waiting report | See exactly the text and pictures that would be sent, send it, or never report it |
+| Switch on **Report everything without asking** | Autopilot: every stream on, nothing waits for **Send**, and at least 8 Claude runs a day. Switching it off restores your own switches |
+| Switch apps on under **Apps brAIn looks at** | The Walkthrough uses those apps. brAIn and Morph start on; the rest start off, and autopilot leaves them as you set them. **Look now** looks once |
+| Read **Did the fixes hold?** | How many fixes held on this house, how many came back, and how many wait for an update |
+
+The same controls are in the terminal:
+
+```bash
+brain devloop status
+brain devloop run [stream]
+brain devloop look "<what to fix>"
+```
+
+### What leaves your house
+
+**Sent**, inside the issue:
+
+- the problem's description, with the journal rows and log lines behind it (credentials and addresses removed);
+- what a Claude run wrote;
+- brAIn's version and health, an abridged diagnostics summary, and counts;
+- for **Screens**, pictures.
+
+**Replaced with aliases before sending:** every entity id, friendly name and room name. `light.bedroom_lamp` becomes `light.light_07`, and *Master Bedroom* becomes *Room 3*. The numbering is stable, so two issues about the same light match. The map back to real names stays on your machine. File names and service names (`light.turn_on`) are left as they are.
+
+**Before a picture is taken**, the text on the page is rewritten: calendar events, street addresses, email addresses, phone numbers, coordinates and zone names are blacked out; so are password fields and anything credential-shaped; names, rooms and entity ids get the same aliases; canvases, video, images and anything brAIn could not read are covered with a grey box. While a panel is photographed, every request that is not a read is stopped, so a label is never printed and a show never starts.
+
+<Aside type="caution" title="Never sent">
+- Credentials of any kind (Claude, Home Assistant or GitHub tokens) and `secrets.yaml`
+- Camera images
+- Calendar events and addresses
+- Where people are
+- Your memory document as a whole
+</Aside>
+
+Even with aliases, a fault list describes the shape of a home. That is why brAIn sends only to a private repository.
+
+### How a report behaves
+
+- **One issue per problem.** A count that changes is updated in the issue, not filed again.
+- **It waits for you first.** With **Ask before sending each new report** on (the default), a new report sits in ⚙ until you select **Send** or **Delete**.
+- **After that, it only says when.** Follow-up comments contain only dates and version numbers: *Not seen since …* (it stopped happening), *Back again on brAIn x.y.z* (it returned), *Still happening on brAIn x.y.z* (an update came out and did not fix it), *Held: … (fixed in x.y.z)* (the fix is installed here and the problem stopped).
+- **It asks whether your own request was fixed**, once, when the release that fixed it is installed.
+- **It listens to the answer.** A Gaps, Ideas, Design review, Walkthrough or Unmet report closed as declined, not brAIn's or a duplicate is not filed again for 90 days, even reworded. A stream that is mostly noise runs less often, and ⚙ says so with an **Undo**.
+
+| Limit | Default | Notes |
+| --- | --- | --- |
+| **New issues a day** | No limit | Past a number you set, reports wait for the next day |
+| **Claude runs a day** | 4 (up to 24) | Scheduled runs also stop when automatic insights are paused or the budget is spent. A **Run** press skips the budget but counts here |
+
+<details>
+<summary>The sixteen streams</summary>
+
+Each kind of evidence is a stream with its own switch, schedule and **Run** button.
+
+| Stream | What it files | On at first | Costs |
+| --- | --- | --- | --- |
+| **Faults** | The fault list from ⚙ › Diagnostics: a service that stopped, a run that keeps failing | Yes, hourly | Nothing |
+| **Scorecard** | How right each house check was on this release. One issue per release | Yes, daily | Nothing |
+| **Wrongs** | A check you ignored at least 3 times and at least half the time, with your reasons | Yes, daily | Nothing |
+| **Canary** | How this house runs for 24 hours after it installs a release, so a fix that broke something can be reverted. Never waits for **Send** | Yes, hourly | Nothing |
+| **Morph** | Problems the Morph dashboard found in its own code. Needs the Morph dashboard on | Yes, hourly | Nothing |
+| **Other BRUH add-ons** | Read from outside through the Supervisor: an add-on stopped although set to start at boot, each distinct error in its log, and what Home Assistant logged about its integration | Yes, hourly | Nothing |
+| **Judgement** | Where brAIn's own looks were wrong about this house, from what you answered | No | Nothing |
+| **Unmet requests** | Things brAIn told you in the chat it could not do, once the same one came up in two or more conversations | No | Nothing |
+| **House shape** | Counts only: how many lights, rooms and so on, and which features are on | No | Nothing |
+| **Liked** | What this household agreed with, thanked and kept, as counts, so fixes protect what works | No | Nothing |
+| **Screens** | Redacted pictures of brAIn's panel and the other BRUH apps' panels, with layout faults a script can measure, once per release | No | Nothing |
+| **Corpus** | First looks that were wrong or missed here, as test cases for the corpus. Needs capture on | No | Nothing |
+| **Gaps** | Where brAIn falls short on this house, from a read-only Claude run | No | One run |
+| **Ideas** | Features this house would use, from a read-only Claude run | No | One run |
+| **Design review** | What brAIn showed you, judged as a product | No | One run |
+| **Walkthrough** | brAIn uses each app you pick the way a person does and files what it finds | No | One run per app |
+
+</details>
+
+### Let brAIn fix itself
+
+The reports repository can feed a loop with nobody in it. The brAIn source repository ships the cloud half: instructions for a scheduled Claude Code routine that works through the open issues, fixes them in pull requests and merges them when CI is green, and a CI check that guards what an automated pull request may change.
+
+With the add-on's **Auto update** on in Home Assistant, a merged fix reaches the house that reported it. The house's next *Held*, *Not seen since* or *Back again* says whether it worked, and the **Canary** stream tells the cloud to revert a release that broke something.
+
+Running that loop against the public repository ships every fix to everybody who installed brAIn, so it is for whoever maintains it. Anyone else should point it at a fork.
+
+Your reports stay in your repository. If one looks like a brAIn bug and you are happy to share it, open an issue on [BRUH-HA-Apps](https://github.com/bruhautomation/BRUH-HA-Apps/issues) and paste the parts you are comfortable with. You are never expected to.
+
+<CardGrid>
+  <LinkCard title="MCP tools & the CLI" href="/brain/reference/tools/" description="Every tool Claude can use and every brain and ha command." />
+  <LinkCard title="Safety" href="/brain/safety/" description="Permissions, protected entities, undo and what leaves your house, for the person who lives there." />
+  <LinkCard title="Help" href="/brain/help/" description="The free self-test, troubleshooting and how to report a problem." />
+</CardGrid>

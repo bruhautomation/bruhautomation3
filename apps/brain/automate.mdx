@@ -1,0 +1,965 @@
+---
+title: Automate
+description: Say a rule in a sentence and brAIn writes the automation, replays it over your last 30 days and waits for your Apply. It also suggests the automations you are missing, designs scenes for a room, and adds new actions, triggers and conditions to the automation editor.
+---
+
+import { Aside, Badge, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Demo from '../../site/components/brain/Demo.astro';
+import Bento from '../../site/components/brain/Bento.astro';
+import Tile from '../../site/components/brain/Tile.astro';
+
+<p class="br-lede">Say what you want your house to do, in a sentence. brAIn writes the automation, checks it against your own history, and waits for you to select <strong>Apply</strong>. Every Apply can be undone.</p>
+
+<Demo id="automate" />
+
+<Try where="Morph">Whenever the front door opens after dark, turn the hall light on.</Try>
+<Try where="Voice">Tell me when the tumble dryer finishes.</Try>
+<Try where="Ask">Design my evening for the living room</Try>
+
+<Bento cols={3}>
+  <Tile icon="chat" title="Rules and one-offs" href="#rules-and-one-offs" kind="thought">A sentence becomes an automation, replayed before you accept it.</Tile>
+  <Tile icon="spark" title="Suggestions" href="#suggestions" kind="both">The automation for what you keep doing by hand, tried for a week first.</Tile>
+  <Tile icon="home" title="Scenes" href="#scenes" kind="both">Morning, day, evening and night for a room, shown as swatches.</Tile>
+  <Tile icon="clock" title="Replay" href="#replay" kind="reflex">What an automation would have done over your last 30 days.</Tile>
+  <Tile icon="puzzle" title="New actions" href="#new-actions" kind="reflex">Snooze, step, cycle, two triggers and three conditions for the editor.</Tile>
+  <Tile icon="bolt" title="Ask Claude from an automation" href="#ask-claude-from-an-automation" kind="thought">An answer your automation can branch on, and scheduled reports.</Tile>
+</Bento>
+
+## Rules and one-offs
+
+<Badge text="Thought" variant="tip" />
+
+![A Suggestion card titled "Whenever the front door opens after dark, turn the hall light on". It reads "You asked for this: … brAIn read that as: When the front door opens between sunset and sunrise, turn on the Hall light." Under Details, Replay: "Over the last 30 days it would have fired 9 times: 5 in the last 14 days, you had already done the same on 4, you did the opposite on 1." Presses: Apply, Snooze, Ignore](./images/act-rule.webp)
+
+| You say | brAIn makes | It runs |
+| --- | --- | --- |
+| *"Whenever the front door opens after dark, turn the hall light on."* | A **rule** | Every time |
+| *"Always turn the heating down when nobody is home."* | A **rule** | Every time |
+| *"Turn the porch light off when the guests leave."* | A **one-off** | Once, then switches itself off |
+| *"Tell me when the tumble dryer finishes."* | A **one-off** | Once, then switches itself off |
+
+A sentence about now and later, such as *"water the garden for 90 minutes"*, is neither.
+brAIn runs it itself as a timed action and writes no automation.
+
+### Where to say it
+
+| Where | How |
+| --- | --- |
+| **Morph** | The *Ask or tell the house* line on the [Morph dashboard](/brain/morph/). |
+| **Your phone** | **Reply** on a brAIn notification. |
+| **Voice** | Say it to a [voice assistant](/brain/voice/). |
+| **An automation or script** | The `brain.intent` service. |
+
+```yaml
+action: brain.intent
+data:
+  sentence: Turn the porch light off when the front door has been shut for ten minutes
+```
+
+None of these waits for the answer. brAIn has to search your house first, so the card
+appears on **Insights › Needs you** shortly after. A sentence is cut at 300 characters.
+
+In the [Ask](/brain/ask/) chat, brAIn edits automations directly and says what changed. For
+a new standing rule it can replay it over your history first, the same way.
+
+### Ask for a rule
+
+<Steps>
+
+1. Say the rule: *"Whenever the front door opens after dark, turn the hall light on."*
+2. brAIn drafts the automation. It can search your house to find what you named. It cannot
+   change anything.
+3. Before you see it, brAIn simulates it twice. A [replay](#replay) of the last 30 days
+   counts how often it would have fired. The last 14 days of those firings are graded
+   against what you did by hand.
+4. The card arrives with your sentence, what brAIn understood, and the result in one line:
+   *Over the last 30 days it would have fired 9 times: 5 in the last 14 days, you had
+   already done the same on 4, you did the opposite on 1.*
+5. Select **Apply**, or **⋯ › Run** to [try it for a week](#try-it-for-a-week-first) first.
+
+</Steps>
+
+Your sentence and brAIn's reading sit side by side, so when a rule is wrong you can see
+which half was misread. **Ignore** it and ask again in different words.
+
+**Apply** writes the rule to `automations.yaml`, reloads, and checks Home Assistant created
+it. The automation's description quotes your sentence (*Asked for in brAIn: "…" — accepted
+on …*), so the file still says why it is there.
+
+<Aside type="caution" title="When a rule is applied without a card">
+With *Act* or *No limits* set in **⚙ › Permissions**, a rule or scenes you asked for are
+applied at once. They go through the same checks and get the same Undo. If a rule cannot be
+applied, it stays a card with the reason on it. See [Permissions](/brain/safety/#permissions).
+</Aside>
+
+### Ask for a one-off
+
+<Steps>
+
+1. Say it: *"Turn the porch light off when the guests leave."*
+2. A card arrives with your sentence, what brAIn understood, and a replay of how often that
+   trigger would have fired over the last 30 days. Here the replay is a check that brAIn
+   read the right trigger. It is not evidence that you want it.
+3. Select **Apply**. Nothing runs before that.
+4. The card moves to **Set to run once** at the bottom of Needs you, marked **Armed**.
+
+</Steps>
+
+![The Set to run once group on Needs you with three cards: "Turn the porch light off when the guests leave" marked Armed, with You asked and brAIn understood under Details and a Delete button; "Tell me when the tumble dryer finishes" marked It fired, reading "It fired at 9:02 PM and switched itself off. It is still in your automations until you remove it."; and a card marked Not armed with the reason and a Done button](./images/act-oneoffs.webp)
+
+What gets written is an ordinary automation in your `automations.yaml`, named with your
+sentence. Its last action switches the automation itself off, so Home Assistant does the
+running and nothing in brAIn has to stay alive for it.
+
+Nothing removes a one-off for you, not when it fires and not after a fortnight. Select
+**Delete** on the card and confirm. brAIn cuts that one entry out of `automations.yaml`,
+reloads, and checks it is gone. The toast offers **Undo**, which puts the automation and
+the card back.
+
+<details>
+<summary>What the pill on a one-off means</summary>
+
+Cards under **Set to run once** are waiting on the house, not on you, so the badge never
+counts them.
+
+| Pill | What the card says | Press |
+| --- | --- | --- |
+| **Armed** | *Armed and waiting. It runs once, then switches itself off.* | **Delete** |
+| **Armed**, **Waiting a fortnight** | *It has been waiting a fortnight and has never fired. Remove it if what you were waiting for already happened.* | **Delete** |
+| **It fired** | When it fired, and that it is still in your automations until you remove it. | **Delete** |
+| **Not armed** | A sentence brAIn will not arm, and why. | **Done** |
+
+brAIn learns that a one-off fired from the automation's own `last_triggered`, on the next
+[house-checks](/brain/watch/#house-checks) pass. Switching it off by hand does not count as
+firing. If a step of a Delete fails, the file is put back and the card says which step. The
+rest of your file is not reformatted.
+
+</details>
+
+<details>
+<summary>What brAIn will not write, and how it tells a rule from a question</summary>
+
+A refusal is a card, never a silent drop. For a one-off it sits under **Set to run once**
+marked **Not armed**, and **Done** clears it. Only the five most recent refusals are kept.
+
+| Refusal | Why |
+| --- | --- |
+| **A one-off that sounds like a standing rule**, or the reverse | The card shows what brAIn understood, so you can ask again the right way round. |
+| **A trigger that cannot be replayed** | A webhook, a device trigger, or one aimed at a whole area. Without a replay there is nothing to check a new trigger against. |
+| **The sentence named nothing brAIn could act on** | The automation would do nothing. |
+| **It touches a protected entity** | Anything in `protected_entities`. See [Protected entities](/brain/safety/#protected-entities). |
+| **Six one-offs are already armed** | Delete one and ask again. |
+| **No automation could be worked out**, or what you named was not found | The card says what brAIn looked for. |
+
+When brAIn cannot read the sentence itself, the opening words decide. *When…*, *whenever…*,
+*once…*, *as soon as…*, *the next time…*, *tell me when…*, *let me know when…*, *remind me
+when…*, *every time…*, *always…* and *from now on…* mark an instruction. *"When did the
+boiler last run?"* is still a question.
+
+Two details of how rules are written:
+
+- A rule like *"turn the light off ten minutes after the last motion"* restarts its ten
+  minutes on a second motion. A rule that would run several copies of itself at once is
+  refused.
+- Rules that use Home Assistant's newer editor triggers, such as *When a door opens*,
+  replay like any other.
+
+</details>
+
+## Suggestions
+
+<Badge text="Reflex + thought" variant="note" />
+
+A suggestion is brAIn offering to change something: an automation for a habit, a fix for a
+rule you keep overriding, scenes for a room, an emergency playbook. Nothing is written until
+you select **Apply**.
+
+![Insights → Needs you with three Suggestion cards under Chores and suggestions: "Turn the porch light off at 23:10 on weekdays" with the evidence "You have turned the porch light off yourself on 9 of the last 12 weekdays", a card marked Edits your rule, and a card marked On trial reading "Day 3 of 7 · would have fired 6 times · you did the same on 5". Each has Apply, Snooze and Ignore](./images/act-suggestions.webp)
+
+Suggestions are cards on **Insights › Needs you**, under **Chores and suggestions**. Turning
+off Insights does not hide them, because the free house checks file them too. At most 12 are
+open at once. A new one waits until you answer some.
+
+| Suggestion | Example | Where it comes from |
+| --- | --- | --- |
+| **A routine you already have** | *Turn the porch light off at 23:10 on weekdays* | Things you do by hand at the same time of day |
+| **The condition a rule is missing** | *Stand Evening lights down between 21:00 and 23:00 on weekdays* | An automation you keep undoing at the same hours |
+| **A rule or one-off you asked for** | *"Tell me when the tumble dryer finishes"* | [A sentence you typed or said](#rules-and-one-offs) |
+| **Scenes for a room** | *Four scenes for the Living room* | [You ask for a room by name](#scenes) |
+| **An emergency playbook** | *Emergency playbook: water leak* | Your house has the detector for it. [Playbooks](/brain/watch/#emergency-playbooks) |
+
+An [insight card](/brain/ask/#insight-cards) can also point at an automation your house is
+missing. And the one automation brAIn may suggest at the end of its first study of your home
+starts here already on a week-long trial, if you tick it.
+
+### Answer a suggestion
+
+| Press | What happens |
+| --- | --- |
+| **Apply** | brAIn writes the change, reloads Home Assistant and checks it took. The toast offers **Undo**. |
+| **Snooze** | The card goes away for now and comes back later. Nothing is recorded. The toast says when. |
+| **Ignore** | *Not for this house.* A box asks *Why? (helps brAIn learn)*. The reason is optional, and it reaches every future suggestion. |
+| **⋯ › Run** | Starts a week-long trial. Nothing is switched on. |
+
+**Details** on the card holds the [replay](#replay): how often the automation would have
+run over your last 30 days. An ignored suggestion is remembered by the change it described,
+not by its wording, so the same automation reworded does not come back. What you answered
+is in **Insights › History**.
+
+### Try it for a week first
+
+![The ⋯ menu on a suggestion open, showing Run: "Try it for a week first: replay it over the days since and grade each firing against what you did. Nothing is switched on." Below it a card On trial reads "Day 3 of 7 · would have fired 6 times · you did the same on 5 · nothing happened on 1."](./images/act-trial-menu.webp)
+
+<Steps>
+
+1. Select **⋯ › Run** on a suggestion. The card is marked **On trial**.
+2. Live your week. On every checks pass, brAIn replays the automation over the days since
+   and grades each firing against what you did by hand.
+3. Read the line on the card as it fills in: *Day 3 of 7 · would have fired 6 times · you did
+   the same on 5 · nothing happened on 1.*
+4. Select **Apply** to keep it, or **Ignore** to decline it. After seven days the card says
+   **Trial over** and stays, with its report, until you answer.
+
+</Steps>
+
+A trial creates nothing, calls nothing and subscribes to nothing. Each firing lands in one
+of three buckets, decided by your nearest press:
+
+| On the card | Meaning |
+| --- | --- |
+| **you did the same** | You put the same thing in the same state within 15 minutes of when it would have fired. |
+| **nothing happened** | No press either way. Weak evidence, and not counted against the change. |
+| **you did the opposite** | You put it in the opposite state inside that window. You would have undone it. |
+
+<details>
+<summary>What a trial cannot grade</summary>
+
+- **A trigger brAIn cannot replay.** The card says *brAIn could not grade this trial* and
+  why. That is different from *it would not have fired*, which is about the automation. A
+  trigger aimed at a whole area, floor or label is one of these.
+- **An action that is not one entity going to one state.** A scene, a script or several
+  service calls have nothing single to compare your press with, so the trial reports that
+  instead of a score.
+- **Scenes and playbooks.** They have no trial at all.
+- A press that puts the entity in some third state leaves that firing unanswered.
+
+</details>
+
+### Apply, and undo
+
+![Needs you after pressing Apply: the applied card has left the list and a toast at the bottom reads "Added 'Turn the porch light off at 23:10 on weekdays' to your automations" with an Undo button](./images/act-apply-undo.webp)
+
+**Apply** writes a real automation, and it is yours to edit, disable or delete like any
+other.
+
+| Suggestion | What Apply writes |
+| --- | --- |
+| A routine, a rule, a one-off, a playbook, a scene schedule | A new automation appended to `automations.yaml`, with the card's title as its name and a description saying where it came from. |
+| A missing condition (**Edits your rule**) | One condition added to the automation you already have. The toast says *Changed*, not *Added*. |
+| Scenes | The scenes, appended to `scenes.yaml`. |
+
+Your file is not reformatted. Everything already in it stays byte for byte as you wrote it,
+comments and ordering included. Before the card leaves the list, brAIn checks that the file
+was written, that Home Assistant reloaded it, and that the automation (or every scene) now
+exists. If any of them fails, brAIn puts the file back, reloads again, and leaves the card
+where it was with the reason on it. When it works you also get a notification that the
+change was made, sent straight away even in quiet hours.
+
+- **The toast carries Undo for five minutes.** It removes the automation and its registry
+  entry, reloads Home Assistant, and puts the suggestion back on the list.
+- **`brain undo` in the terminal works later.** The file is snapshotted before it is
+  touched. See [the CLI](/brain/reference/tools/#cli).
+- If the file cannot be put back, Undo says so. It never reports a success it did not have.
+
+<details>
+<summary>What stops an Apply</summary>
+
+Each refusal is a sentence on the card, and the card stays so you can press again once the
+cause is fixed.
+
+| Refusal | Why |
+| --- | --- |
+| **It touches a protected entity** | Anything in `protected_entities`. An action that targets an area or a device instead of named entities is also refused while that list is not empty. |
+| **No `automation: !include automations.yaml`** | With packages or a split config, brAIn cannot tell which file Home Assistant reads. The refusal names the line it looked for. Scenes need `scene: !include scenes.yaml` the same way. |
+| **The file is not a list** | `automations.yaml` is in a shape brAIn does not understand. An empty or missing file is created. |
+| **A duplicate `id` or name** | Home Assistant refuses two automations with one id, and nobody can tell two with one name apart. |
+
+</details>
+
+### Routines you already have
+
+> *You have turned the hall lamp on yourself on 10 of the last 10 weekday evenings, at 18:40
+> give or take 4 minutes. Nothing in Home Assistant does it for you.*
+
+brAIn keeps two months of the changes a person made, in the kinds of device a timer can
+sensibly act on. Changes made by automations are left out. The automation it offers is a
+plain time trigger, with a weekday or weekend condition when the habit has one. It never
+adds a condition it did not measure.
+
+<details>
+<summary>When a habit is strong enough to suggest</summary>
+
+| Rule | Detail |
+| --- | --- |
+| **Six separate days** | Twelve presses on one Monday count as one day. |
+| **Most of the days it could have happened** | At least 60% of them. Weekdays and weekends are counted apart. |
+| **A time of day** | The presses fall within about 45 minutes of each other. |
+| **Still happening** | Seen within the last 10 days. |
+| **Nothing already does it** | No automation moves the same thing to the same state. |
+| **Not protected** | Anything in `protected_entities` is left out before a card is made. |
+
+A wall switch that reaches Home Assistant with no record of who pressed it is counted as
+unattributed, not guessed at. A daily habit is offered as *weekdays* until it has six
+weekend days behind it too, which takes about three weeks. Each pass offers at most three,
+strongest first.
+
+</details>
+
+### The condition a rule is missing
+
+When you keep putting one automation back at about the same hours, a finding reports the
+fight. This suggestion is the change that ends it.
+
+> *Stand Evening lights down between 21:00 and 23:00 on weekdays*
+>
+> *Over the last 30 days it ran 30 times. With this condition it would have run 22 — 8 fewer,
+> in the hours you keep putting it back.*
+
+The card carries an **Edits your rule** pill. Apply adds one time condition to that
+automation, so it stands down only in those hours on those days. The rest of the automation
+and the rest of the file are untouched.
+
+<details>
+<summary>When it is offered, and when it cannot be</summary>
+
+brAIn offers this only for a firm pattern: at least four overrides, on at least three
+separate days, the latest within the last week, at least three quarters of them inside the
+band, and a clear weekday or weekend shape. Each pass offers at most three. If the two
+numbers come out the same, the card says the change would have made no difference over that
+window.
+
+Four cases are never offered as a card. They are listed in **⚙ › Diagnostics** with the
+automation each is about:
+
+- **The automation has no `id`.** Open it in Home Assistant's automation editor and save it
+  once.
+- **It already stands down over those hours.**
+- **Its existing time condition reads an entity**, such as an `input_datetime`. brAIn cannot
+  tell what that already forbids.
+- **It acts on a protected entity.**
+
+</details>
+
+## Scenes
+
+<Badge text="Reflex + thought" variant="note" />
+
+Ask for scenes for a room and brAIn composes four moods for it: morning, day, evening and
+night. You see every light in every mood before anything is written.
+
+![A Suggestion card marked Scenes, "Four scenes for the Living room". Under Details, four rows named Bright start, Daylight, Wind down and Night path, each with one colour swatch per light: pale cool swatches for morning, warm orange for evening, and at night a single dim swatch with the rest as empty outlines. The lights are named underneath, and a line reads "Skipped: protected — Bookshelf plug". Presses: Apply, Snooze, Ignore](./images/act-scenes.webp)
+
+<Steps>
+
+1. Ask, naming the room: *"Design my evening for the living room"* or *"Set up scenes for
+   the kitchen"*. Type it in the *Ask or tell the house* line on Morph, or in Ask, where the
+   **Design lighting scenes for a room** starter fills the box for you to finish with the
+   room.
+2. brAIn answers straight away. Either it is designing them, or it tells you why it cannot
+   for that room.
+3. A card marked **Scenes** lands on **Insights › Needs you** a moment later.
+4. Open **Details** to see the swatches, then select **Apply**.
+
+</Steps>
+
+Apply writes all the scenes at once to `scenes.yaml`, reloads, and waits for every scene to
+appear in Home Assistant, with the same [Undo](#apply-and-undo) as any suggestion. There is
+no replay and no trial week for scenes. Nothing in your history set them, so the swatches
+are the evidence: one per light per mood, an empty outline where the light is off, and
+**Skipped: protected** for a light on your `protected_entities` list.
+
+| Mood | Colour temperature | Brightness | Lights on |
+| --- | --- | --- | --- |
+| **Morning** | 5000 K, cool | 80% | All |
+| **Day** | 4000 K, neutral | 100% | All |
+| **Evening** | 2400 K, warm | 45% | All |
+| **Night** | 2000 K | 10% | Only the night lights |
+
+The numbers are fixed, so the same room gets the same scenes every time you ask. The only
+thing a model decides is the four names, each under 24 characters, following the pattern
+your existing scenes use. If the room already has a scene for a mood, brAIn offers only the
+missing ones.
+
+<details>
+<summary>Night lights, what each bulb is told, and rooms brAIn will not design for</summary>
+
+**Night lights.** brAIn uses what it has read about each device, in any language. Where it
+is not sure, it goes by the name: *night*, *bedside*, *hall* or *landing* as whole words. A
+room with no such light goes fully dark at night. If the naming run fails, the scenes are
+called Morning, Day, Evening and Night.
+
+brAIn reads each light's `supported_color_modes` and sets the most it can take. The card's
+first lines say how many of the room's lights fall into each row.
+
+| The bulb takes | The scene sets |
+| --- | --- |
+| A colour temperature | The mood's kelvin and a brightness |
+| Colour but no temperature | The nearest colour to that kelvin, and a brightness |
+| Brightness only | The brightness |
+| On and off only, or modes brAIn could not read | On or off |
+
+The card speaks in percent. `scenes.yaml` stores `brightness` from 0 to 255, with
+`color_temp_kelvin` or `rgb_color`, because those are the values Home Assistant restores
+from a scene.
+
+The refusal comes back as soon as you ask:
+
+| Refusal | Why |
+| --- | --- |
+| **Fewer than two lights brAIn can set** | Four scenes over one bulb are the same scene. If the rest are protected, the refusal says so. |
+| **More than 40 lights** | That is a floor, not a room. Split it into areas and ask again. |
+| **Every mood already has a scene** | There is nothing to add. |
+| **These scenes were already offered** | The card is waiting on Needs you. |
+
+Apply is refused, with the reason on the card, when `configuration.yaml` has no
+`scene: !include scenes.yaml` line, when `scenes.yaml` is not a list of scenes (an empty or
+missing file is fine), when a scene with the same id or name is already in the file, or
+when a scene would set a protected light.
+
+</details>
+
+### Add the schedule
+
+Once all four scenes exist, brAIn offers a second suggestion: one automation that moves the
+room through them.
+
+![A Suggestion card "Move the Living room through its four scenes": "Morning at 06:50 and night at 23:10 are measured — that is when this house actually gets up and settles; 11:00 and 18:30 are fixed guesses you can change." Presses: Apply, Snooze, Ignore and a ⋯ menu](./images/act-scene-schedule.webp)
+
+| Mood | When | If brAIn has not measured enough days |
+| --- | --- | --- |
+| **Morning** | Your house's [measured](/brain/memory/#measurements) wake time | 07:00 |
+| **Day** | 11:00, a fixed guess | 11:00 |
+| **Evening** | 18:30, a fixed guess | 18:30 |
+| **Night** | Your house's measured settle time | 22:30 |
+
+The card says which times are measured and which are defaults. All four are yours to change
+once the automation is in your file. The schedule is an ordinary automation, so you can
+[try it for a week](#try-it-for-a-week-first) first. It is offered whenever the four scenes
+are in `scenes.yaml`, including when you pasted them in yourself.
+
+## Replay
+
+<Badge text="Reflex" variant="success" />
+
+Before you enable an automation, brAIn replays it against your recorded history and tells
+you when it would have fired and what it would have done. It calls no service and changes
+nothing. The answer takes seconds.
+
+> *Over the last 30 days this would have fired **26 times**. On 4 of those a condition
+> would have blocked it, so it would have run **22 times**. It would have called
+> `light.turn_off` on `light.kitchen`.*
+
+You meet it on every suggestion (under **Details**), on a rule you asked for, as the
+evidence for a missing condition, and in a week-long trial, where the same replay runs over
+the week you are living through and is graded against the presses you made. It also answers
+for an automation you already have, including ones you did not write.
+
+A replay is not a simulation of your house. It reports when the triggers and conditions
+would have matched what was recorded. If a suggestion would have turned a light off at
+23:05, the replay says so. It does not replay the rest of the evening with that light off.
+A trial adds the evidence a replay cannot: what you did by hand.
+
+| Trigger | Replayed | Notes |
+| --- | --- | --- |
+| `time` | Yes | Arithmetic |
+| `state` | Yes | `for:` is honoured: the entity has to have stayed that way for the whole stretch |
+| `numeric_state` | Yes | Counted as a crossing into the range, not every sample inside it |
+| `template` | Yes | With limits, below |
+| The new editor's triggers, such as "When a light turns on" | Yes, the common ones | Listed below |
+| `webhook`, `mqtt`, `event` | No | The recorder does not keep what they fire on |
+| `sun`, a brightness threshold | No | In the recorder, but brAIn cannot replay them yet |
+
+<Aside type="caution" title="One unsupported trigger refuses the whole replay">
+brAIn never trims an automation to the triggers it can replay. A count that leaves out a
+webhook firing forty times a day would read like a right number. The refusal names the
+trigger and says why.
+</Aside>
+
+<details>
+<summary>Limits, the new editor's triggers and template triggers</summary>
+
+| Limit | What happens |
+| --- | --- |
+| **30 days** of history at most | The recorder keeps 10 days by default. A replay cannot reach past what your recorder kept. |
+| **500 firings** at most | brAIn says the trigger watches something that changes constantly, and suggests a `to:` or a `for:`. |
+| **25 entities** per replay | History is fetched for at most 25 entities. |
+| A condition it cannot evaluate | The replay is refused. brAIn does not assume the condition passed. |
+
+Since Home Assistant 2026.7 the automation editor writes purpose-specific triggers with the
+device under `target:`. brAIn replays these, along with the matching conditions:
+
+| Domain | Triggers |
+| --- | --- |
+| Lights, switches, fans | Turned on, turned off |
+| Motion and occupancy | `motion.detected`, `motion.cleared`, `occupancy.detected`, `occupancy.cleared` |
+| Locks | `lock.locked`, `lock.unlocked`, `lock.jammed`, `lock.opened` |
+| Doors and windows | `door.opened`, `door.closed`, `window.opened`, `window.closed` |
+| Covers | Opened and closed, for awnings, blinds, curtains, shades and shutters |
+| Climate | `climate.turned_on`, `climate.turned_off`, `climate.started_heating`, `climate.started_cooling`, `climate.started_drying` |
+| Media players | `media_player.turned_on`, `media_player.turned_off`, `media_player.started_playing`, `media_player.stopped_playing`, `media_player.paused_playing` |
+| Alarm panels | Armed (any mode, away, home, night, vacation), disarmed, triggered |
+
+A target that is a **whole area, floor, label or device** is refused. Which entities those
+held at the time is something brAIn would have to guess. Area and device targets in
+*actions* are reported as written, not expanded into entities.
+
+A template trigger is replayed only when brAIn can rebuild everything it reads:
+
+- **Every entity it names needs recorded history.** A template that reads a sensor with no
+  history is refused.
+- **Only these helpers are allowed:** `states`, `is_state`, `state_attr`, `is_state_attr`,
+  `has_value`, `now`, `utcnow`, `as_timestamp`, `float`, `int`, `round`, `abs`, `min` and
+  `max`. Anything else, such as a custom filter, `expand` or a loop over all `states`, is
+  refused by name.
+
+A light dimmed during a `for:` hold still counts, because only an attribute changed.
+`POST /api/replay` gives the same answer for an automation config you send.
+
+</details>
+
+## New actions
+
+<Badge text="Reflex" variant="success" />
+
+brAIn adds to the automation and script editors you already use. Select **Add action**,
+**Add trigger** or **Add condition**, search for what you want, and brAIn's are the ones
+from the **brAIn** integration. Almost all of them are plain code: no Claude run, no
+allowance and no sign-in. Every action that changes Home Assistant itself needs an
+administrator, or an automation an administrator wrote.
+
+This section is the best few. [Every action, trigger and condition, with its fields →](/brain/reference/actions/)
+
+### Snooze an automation
+
+`brain.turn_off_for` turns something off and back on when the time is up. For an automation,
+that is a snooze. In the editor, search for **turn off for** and select **brAIn: Turn off
+for a while**.
+
+```yaml title="Quiet the doorbell announcement for an hour"
+action: brain.turn_off_for
+data:
+  entity_id: automation.doorbell_announce
+  duration: "01:00:00"
+```
+
+```yaml title="Tell me the pool is warm, then leave it alone for twelve hours"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "The pool is {{ states('sensor.pool_temperature') }} degrees"
+  - action: brain.turn_off_for
+    data:
+      entity_id: automation.pool_is_warm
+      duration: "12:00:00"
+```
+
+`brain.turn_on_for` is the same the other way round: the porch light on for ten minutes,
+then off. Both work on automations, lights, switches, fans, input booleans, sirens,
+humidifiers, remotes, media players and thermostats, for up to 31 days.
+
+- **It survives a restart.** brAIn keeps the time it is due back in Home Assistant's storage.
+- **A person wins.** Turn the automation back on yourself and the hold ends.
+- **Something already off is left alone.** brAIn skips it and says why in the response.
+- **Asking again moves the end time.** It does not start a second hold.
+- **An automation can snooze itself.** The run that asked carries on to its end.
+- **Locks, covers, valves and alarm panels are refused.** "Unlock the door for an hour" is a
+  decision for a person, not a timer.
+
+`brain.list_holds` lists every running hold, and `brain.cancel_hold` ends one now and, unless
+you say otherwise, puts it back.
+
+### Step and cycle
+
+```yaml title="Half a degree warmer, never past the thermostat's maximum"
+action: brain.step
+data:
+  entity_id: climate.lounge
+  direction: up
+```
+
+With no `amount`, brAIn uses the entity's own step: the thermostat's `target_temp_step`, a
+number helper's `step`, 10% brightness. A light or fan that is off is left off, because
+stepping it would turn it on. The response says what each entity went from and to, or that
+it was already at its limit.
+
+```yaml title="One button press: the next preset, round to the first after the last"
+action: brain.cycle
+data:
+  entity_id: climate.lounge
+  attribute: preset_mode
+  options: [comfort, eco, away]
+```
+
+<details>
+<summary>What steps and what cycles, by domain</summary>
+
+| Domain | What steps (first is the default) |
+| --- | --- |
+| `light` | `brightness` (%), `color_temp_kelvin` |
+| `climate` | `temperature`, `humidity` |
+| `water_heater` | `temperature` |
+| `humidifier` | `humidity` |
+| `cover` | `position`, `tilt_position` |
+| `valve` | `position` |
+| `fan` | `percentage` |
+| `media_player` | `volume` (%) |
+| `number`, `input_number` | `value` |
+
+| Domain | What cycles (first is the default) |
+| --- | --- |
+| `climate` | `hvac_mode`, `preset_mode`, `fan_mode`, `swing_mode`, `swing_horizontal_mode` |
+| `fan` | `preset_mode` |
+| `humidifier` | `mode` |
+| `water_heater` | `operation_mode` |
+| `vacuum` | `fan_speed` |
+| `light` | `effect` |
+| `media_player` | `source`, `sound_mode` |
+| `remote` | `activity` |
+| `select`, `input_select` | `option` |
+
+</details>
+
+### Two triggers
+
+| Trigger | In the editor | Fires when |
+| --- | --- | --- |
+| `brain.stale` | Gone quiet | An entity has not reported for a while, even if its value never changed. |
+| `brain.recovered` | Came back | An entity returns from unavailable or unknown, optionally only after being gone a while. |
+
+```yaml title="Tell me when the freezer probe goes quiet"
+triggers:
+  - trigger: brain.stale
+    target:
+      entity_id: sensor.freezer_temperature
+    options:
+      for: "01:00:00"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "The freezer probe hasn't reported for an hour."
+```
+
+A sensor whose battery died keeps showing its last reading forever, and Home Assistant's own
+state trigger never fires, because nothing changed. **Gone quiet** listens to every report,
+so a sensor that sends the same 21.4 °C every minute is alive, and one that sends nothing is
+not. It fires once per silence, then waits for the entity to report again. Entities that are
+unavailable are left out unless you switch **Include unavailable** on: the house checks
+already cover a device that dropped off.
+
+### Three conditions
+
+| Condition | In the editor | Passes when |
+| --- | --- | --- |
+| `brain.cooldown` | Cooldown | It has not passed within the period. |
+| `brain.chance` | Chance | A random draw comes in under the percentage. |
+| `brain.is_available` | Is available | The entities are reporting: all of them, or any one. |
+
+```yaml title="Garage door left open: tell me, but not more than every ten minutes"
+conditions:
+  - condition: brain.cooldown
+    options:
+      period: "00:10:00"
+```
+
+The cooldown's clock starts when the condition passes, so a run that stopped at an earlier
+condition does not use it up. Restarting Home Assistant or reloading the automation starts
+it afresh.
+
+### And the rest
+
+| Group | What is in it |
+| --- | --- |
+| **Repairs, updates and upkeep** | List, ignore, create and remove Repairs issues; install every waiting update; turn an integration's polling on or off; find references to entities Home Assistant does not know; list, create and delete backups. |
+| **brAIn's own lists** | Run the house checks now (`brain.check`), add to To Do (`brain.add_todo`), answer one of brAIn's guesses (`brain.answer_question`), queue a fact for memory (`brain.add_memory`). |
+| **Change Home Assistant itself** | 102 more actions for what normally sits behind the Settings screens: areas, floors, labels, entities, devices, integrations, helpers, zones, people, users, dashboards, blueprints, statistics and more. Every one that deletes something has a preview. |
+
+```yaml title="See which updates would be installed"
+action: brain.install_updates
+response_variable: plan
+```
+
+`brain.install_updates` previews by default. Turn **Preview** (`dry_run`) off to install,
+one after another. Home Assistant, the Supervisor and the operating system restart the
+system, so they are left out unless you name them or switch **Include system** on, and then
+they go last.
+
+The actions work on Home Assistant 2023.6 and later. The triggers and conditions need a
+Home Assistant that lists integration triggers and conditions in the editor; brAIn's were
+tested on 2026.2. On an older one, the automations that use them do not load, and nothing
+else is affected.
+
+## Ask Claude from an automation
+
+<Badge text="Thought" variant="tip" />
+
+Call brAIn from any automation or script: ask it a question, hand it a job, or react when
+it finds or fixes something. These start a Claude run and use your allowance.
+
+| You want | Use |
+| --- | --- |
+| An answer your automation can branch on | `brain.ask` |
+| A job done in the background, with a notification | `brain.run_task` |
+| One line of text, right now | `brain.send_prompt` |
+| A report on a dashboard every morning | [Insight jobs](#insight-jobs) |
+| brAIn behind Home Assistant's **Suggest with AI** | AI Task |
+| To react when brAIn finds or fixes something | [Events](#react-to-what-brain-does) |
+
+### Ask a question and branch on the answer
+
+`brain.ask` takes a question and returns the answer as data. Give it the shape you want as
+a JSON schema, and the object that comes back has already been checked against it.
+
+```yaml
+automation:
+  - alias: "Warn when any room is cold at bedtime"
+    trigger:
+      - platform: time
+        at: "22:00:00"
+    action:
+      - action: brain.ask
+        data:
+          question: Which rooms are below 18 °C right now, and how far below?
+          schema:
+            type: object
+            properties:
+              rooms:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    degrees_below: { type: number }
+                  required: [name, degrees_below]
+            required: [rooms]
+        response_variable: cold
+      - if: "{{ cold.data.rooms | length > 0 }}"
+        then:
+          - action: notify.mobile_app_phone
+            data:
+              message: >-
+                Cold tonight: {{ cold.data.rooms | map(attribute='name') | join(', ') }}
+```
+
+- `response` always holds the answer as text. `data` holds the object when you gave a `schema`.
+- It looks things up and changes nothing, unless you widen `tools`.
+- If the run fails, the action raises an error. An empty `data` is never a "no" in disguise.
+
+### Run a background job
+
+`brain.run_task` runs a job in the background: an error-log digest, a config audit, a
+morning summary. It can notify you when it is done.
+
+```yaml
+automation:
+  - alias: "Nightly error digest"
+    trigger:
+      - platform: time
+        at: "23:30:00"
+    action:
+      - action: brain.run_task
+        data:
+          prompt: >-
+            Check the Home Assistant error log for today. Summarize real
+            problems (ignore benign warnings) and suggest fixes.
+          tools: read_only
+          notify: true
+          notify_entity: notify.mobile_app_phone
+          timeout: 300
+```
+
+A task takes as many steps as it needs, within `timeout`. `notify: true` with no
+`notify_entity` leaves a persistent notification in Home Assistant. `model` lets a nightly
+digest run on `haiku` while everything else follows the app's setting.
+
+For one line of text inside a script, `brain.send_prompt` waits for the answer and returns
+it:
+
+```yaml
+- action: brain.send_prompt
+  data:
+    prompt: "In one sentence: is anything in the house open or unlocked right now?"
+  response_variable: claude
+- action: notify.mobile_app_phone
+  data:
+    message: "{{ claude.response }}"
+```
+
+### How much a task may touch
+
+Set `tools` on `brain.run_task` and `brain.ask`.
+
+| `tools` | What the task can reach | Default for |
+| --- | --- | --- |
+| `read_only` | It can look at anything in Home Assistant and change nothing. It cannot read files. | `brain.ask` |
+| `house` | Every Home Assistant tool, so it can read your house and act on it. No shell, no file reads or edits, no web. | |
+| `full` | The shell, file edits, web access and every Home Assistant tool, so a task can fix what it finds. | `brain.run_task` |
+
+`read_only` and `house` cannot open files in `/config`, `secrets.yaml` included. If brAIn
+cannot load those two narrower tool lists when the task starts, the task is refused. It
+never falls back to `full`. `brain.send_prompt` runs at the
+[Voice assistant level](/brain/voice/).
+
+<details>
+<summary>Who may call them, and what happens when a task fails</summary>
+
+| Caller | What is allowed |
+| --- | --- |
+| Automations and scripts | Everything. They run as the system. |
+| A Home Assistant administrator | Everything. |
+| A signed-in user who is not an administrator | `brain.ask` at `read_only` and `brain.send_prompt` only. |
+
+A non-administrator is refused on `brain.run_task` at `house` or `full` (and with no
+`tools`, which is `full`), on `brain.ask` wider than `read_only`, and on `brain.add_memory`,
+`brain.study`, `brain.intent` and `brain.answer_question`.
+
+A failure raises an error that carries the reason, so it shows in the automation's trace
+and never arrives as if it were the answer.
+
+- `brain.run_task`, `brain.ask` and `brain.send_prompt` raise a `HomeAssistantError` with a
+  sentence a person can read. When the reason is a sign-in, it names the fix:
+  **⚙ › Account › Sign in again**.
+- `brain_task_complete` carries `status: failed` and an `error` code from a fixed list, such
+  as `auth`, `timeout`, `empty`, `refused`, `permission`, `paused`, `budget`, `partial` and
+  `error`.
+- To keep an automation going past a failure, add `continue_on_error: true` to the action.
+
+</details>
+
+### Insight jobs
+
+An insight job is a scheduled report that lands on a **sensor**, ready for a dashboard tile
+or a spoken briefing.
+
+<Steps>
+
+1. Open **Settings › Devices & Services › brAIn › Add service › Insight job**.
+2. Pick a template (daily briefing, anomaly watch, battery & maintenance, camera check) or
+   write your own prompt. A custom prompt can use templates such as
+   `{{ states('sensor.outdoor_temp') }}`, rendered before each run.
+3. Set a schedule: an interval, a daily time (HH:MM), both, or manual only.
+4. After the first successful run, a notification gives you the dashboard card to paste.
+
+</Steps>
+
+```yaml title="Show the report on a dashboard"
+type: markdown
+title: Morning Briefing
+content: >-
+  {{ state_attr('sensor.morning_briefing_insight', 'markdown')
+     or 'No insight yet — run brain.run_insight.' }}
+```
+
+| | |
+| --- | --- |
+| **Run it now** | Every job has a **Run now** button. `brain.run_insight` runs one by name, or all of them with no name. |
+| **Read it** | The sensor's attributes hold `preview`, the full `markdown`, and a ready-to-paste `card_yaml`. |
+| **React to it** | `brain_insight_complete` fires after every run with `name`, `entity_id`, `success` and `preview`. |
+| **It knows the house** | Each run gets what brAIn knows from [memory](/brain/memory/), plus the previous report, so it notes what changed. |
+| **It changes nothing** | A job has no shell and no file edits. Only the camera check template may look at a camera, and only at cameras you ticked under **⚙ › Cameras & calendars**. |
+| **It pauses with brAIn** | On its schedule, a job waits while **Automatic insights** is off or the usage budget is spent. **Run now** and `brain.run_insight` always run. |
+| **A failure stays a failure** | A failed run shows as an `error` on the sensor beside the last good report. |
+
+### React to what brAIn does
+
+```yaml title="Tell the kitchen speaker when brAIn fixes something"
+automation:
+  - alias: "Announce brAIn fixes"
+    trigger:
+      - platform: event
+        event_type: brain_change
+    action:
+      - action: tts.speak
+        target: { entity_id: tts.home_assistant_cloud }
+        data:
+          media_player_entity_id: media_player.kitchen
+          message: "brAIn fixed something: {{ trigger.event.data.claim }}"
+```
+
+| Event | Fires when |
+| --- | --- |
+| `brain_case` | A finding opens on Needs you. Suggestions and guesses do not fire it. |
+| `brain_case_ended` | That finding leaves the feed, whichever ending it got. A snooze fires nothing. |
+| `brain_change` | brAIn changed something in the house. |
+| `brain_learned` | A fact was filed into memory. |
+| `brain_task_complete` | A `brain.run_task` or `brain.ask` task finished. |
+| `brain_insight_complete` | An insight job ran. |
+
+What each event carries, and brAIn's sensors, To-do list and buttons, are on
+[Reference](/brain/reference/#events). To get findings on your phone with no YAML at all,
+set the `findings_notify_service` option to any `notify.*` service: see
+[Notifications](/brain/watch/#notifications).
+
+<details>
+<summary>AI Task, and brAIn's measurements for another assistant</summary>
+
+On Home Assistant 2025.7 and later, brAIn is an **AI Task** entity
+(`ai_task.brain_system_ai_task` on a fresh install). The **Suggest with AI** buttons and
+`ai_task.generate_data` can then be answered by an assistant that knows your house.
+
+```yaml
+- action: ai_task.generate_data
+  data:
+    entity_id: ai_task.brain_system_ai_task
+    task_name: freezer check
+    instructions: Has the garage freezer been warmer than usual today?
+    structure:
+      warmer:
+        selector: { boolean: }
+      why:
+        selector: { text: }
+  response_variable: result
+```
+
+It runs like `brain.ask`: reading tools only, with what brAIn knows about the house. A
+requested `structure` is checked before it is returned. It needs the
+`enable_automation_integration` option on. Attachments are not read.
+
+Any other conversation agent (OpenAI's, Google's, a local model, or the Model Context
+Protocol server integration) can use **brAIn measurements**. Tick it under that agent's
+**Control Home Assistant** setting (Home Assistant 2024.6 and later).
+
+| Tool | Answers |
+| --- | --- |
+| `brain_what_is_normal` | What an entity normally reads at this hour of the week, and how far it is from that now. |
+| `brain_recall` | What brAIn remembers about something, with who taught it and when. |
+| `brain_explain_change` | What changed an entity recently: an automation, a person, a voice command or brAIn. |
+
+All three are read-only. The entity asked about has to be exposed to that assistant under
+**Settings › Voice assistants › Expose**. Leave `assist_fast_mode` on, because the voice
+workers serve these.
+
+</details>
+
+<details>
+<summary>The services, with their fields</summary>
+
+| Service | What it does | Fields |
+| --- | --- | --- |
+| `brain.ask` | A question in, the answer back as text and, with a `schema`, as a checked object. | `question`\*, `schema`, `tools` (default `read_only`), `timeout` (10 to 600 seconds) |
+| `brain.run_task` | A background job, with an optional notification. | `prompt`\*, `tools` (default `full`), `model`, `notify`, `notify_entity`, `timeout` (default 300, 10 to 600 seconds) |
+| `brain.send_prompt` | One prompt, one answer. | `prompt`\*, `model`, `timeout` (default 120) |
+| `brain.run_insight` | Run an insight job now. | `name` (empty runs every job) |
+| `brain.intent` | Turn one sentence into an automation, offered as a suggestion on Needs you. | `sentence`\* |
+| `brain.study` | Send brAIn to research a topic and file what it finds in memory. Built-in topics: naming, presence, energy, climate, devices, automations, lighting. | `topic` (empty studies whatever is stalest) |
+| `brain.clear_conversation` | Reset a voice conversation. | `conversation_id` (empty clears all) |
+
+\* required. `model` is `default`, `sonnet`, `opus` or `haiku`.
+
+</details>
+
+<CardGrid>
+  <LinkCard title="Every action, trigger and condition" href="/brain/reference/actions/" description="All of them, with fields, defaults and what each returns." />
+  <LinkCard title="It watches the house" href="/brain/watch/" description="Needs you, where every suggestion and one-off lands, and the checks that file them." />
+  <LinkCard title="Safety" href="/brain/safety/" description="Permissions, protected entities and undo." />
+</CardGrid>

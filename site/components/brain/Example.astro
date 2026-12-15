@@ -1,0 +1,25 @@
+---
+// One thing to try, on the examples page: what you say, where you say it, and
+// what happens. `kind` is reflex, thought or both; `needs` names another app
+// or setting it depends on; `href` leads to the page with the detail.
+import Icon from './Icon.astro';
+const { say, where = 'Ask', kind = 'thought', needs, href, title } = Astro.props;
+const ICON = { Voice: 'mic', Morph: 'grid', Ask: 'chat', Terminal: 'terminal', 'Automation editor': 'bolt', Phone: 'phone', Memory: 'memory' };
+const KIND = { reflex: 'Reflex · free', thought: 'Thought', both: 'Reflex + thought' };
+---
+
+<article class="br-ex not-content" data-br-try data-br-glow>
+	<header>
+		<span class="br-try__where"><Icon name={ICON[where] ?? 'chat'} size={15} />{where}</span>
+		<span class={`br-kind br-kind--${kind}`}>{KIND[kind]}</span>
+	</header>
+	{title && <h3>{title}</h3>}
+	{say && <p class="br-ex__say"><span data-br-copy>{say}</span><button class="br-try__copy" type="button" aria-label="Copy">Copy</button></p>}
+	<div class="br-ex__then"><slot /></div>
+	{(needs || href) && (
+		<footer>
+			{needs && <span class="br-ex__needs">Needs {needs}</span>}
+			{href && <a href={href}>How it works →</a>}
+		</footer>
+	)}
+</article>

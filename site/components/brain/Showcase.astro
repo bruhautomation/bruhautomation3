@@ -1,0 +1,23 @@
+---
+// The demos behind tabs. It plays the first when it scrolls into view and
+// moves to the next when one finishes, until someone picks a tab themselves.
+import { DEMOS } from './demos.mjs';
+import Demo from './Demo.astro';
+import Icon from './Icon.astro';
+const { ids = Object.keys(DEMOS) } = Astro.props;
+---
+
+<div class="br-show not-content" data-br-show>
+	<div class="br-show__tabs" role="tablist" aria-label="Examples">
+		{ids.map((id, i) => (
+			<button class="br-tab" type="button" role="tab" id={`br-tab-${id}`} aria-controls={`br-panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+				<Icon name={DEMOS[id].icon} size={18} /><span>{DEMOS[id].tab}</span>
+			</button>
+		))}
+	</div>
+	{ids.map((id, i) => (
+		<div class="br-show__panel" role="tabpanel" id={`br-panel-${id}`} aria-labelledby={`br-tab-${id}`} hidden={i !== 0}>
+			<Demo id={id} auto={false} replay={false} />
+		</div>
+	))}
+</div>

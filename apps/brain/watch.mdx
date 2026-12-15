@@ -1,0 +1,560 @@
+---
+title: It watches the house
+description: brAIn checks your whole house on a schedule, looks into each problem before it bothers you, puts what is left on one list with one press each, reaches your phone when it matters, and can make three small repairs overnight.
+---
+
+import { Aside, Badge, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Bento from '../../site/components/brain/Bento.astro';
+import Tile from '../../site/components/brain/Tile.astro';
+
+<p class="br-lede">Seventy checks read your house every six hours. Claude looks into what they find before you see it. What is left lands on <strong>Needs you</strong> as a card you answer with one press, in the panel, on your phone or in Repairs.</p>
+
+<Bento cols={3}>
+  <Tile icon="eye" title="House checks" href="#house-checks" kind="reflex">70 checks, every six hours, with no Claude run.</Tile>
+  <Tile icon="spark" title="A look before you see it" href="#a-look-before-you-see-it" kind="thought">Explained properly, or set aside with a reason.</Tile>
+  <Tile icon="check" title="Needs you" href="#needs-you" kind="both">One list of decisions. One press each. Undo on every one.</Tile>
+  <Tile icon="phone" title="Notifications" href="#notifications" kind="reflex">Alarms that never wait, quiet hours, answers from the lock screen.</Tile>
+  <Tile icon="wrench" title="Self-healing" href="#self-healing" kind="reflex">Three safe repairs a night, off by default.</Tile>
+  <Tile icon="shield" title="Emergency playbooks" href="#emergency-playbooks" kind="both">What the house does on smoke, a leak or a freeze.</Tile>
+</Bento>
+
+Things to try once it has run for a few minutes:
+
+<Try where="Ask">Why didn't you tell me the garage was open?</Try>
+<Try where="Terminal">brain check</Try>
+
+![Needs you: three cards that checks filed. "Bedroom is losing heat faster than it can" from a climate check, "Garage freezer temperature has been drifting up for weeks" from a forecast, and "Nursery is still warming up when this house gets up", each with its readings and a Fix line](./images/think-needs-you.webp)
+
+## House checks
+
+<Badge text="Reflex" variant="success" />
+
+brAIn runs 70 checks over your house every six hours, plus one pass around your measured bedtime. A pass takes seconds, uses no Claude run, and clears each row by itself when its problem goes away.
+
+| How | What it does |
+| --- | --- |
+| Automatically | Every 6 hours (`checks_interval_hours`, 0 to 168), plus one pass around bedtime |
+| `brain check` | Runs every check now and prints what changed |
+| `brain check list` | Lists every check and when it last ran |
+| **Needs you › ⋯ › Recheck** | Runs the checks from the panel |
+
+What they look at, by area. Open one for every check in it, what it finds and how to fix it. The id is what `brain check list` prints.
+
+<details>
+<summary>Safety (1)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `safety.tripped` | A leak, smoke, CO or gas detector reading tripped right now. The card is critical and nothing delays it. | Go and look. brAIn does not act on smoke, water or gas on its own. If the sensor is wrong (wet from cleaning, or faulty), dry or replace it. |
+
+</details>
+
+<details>
+<summary>Automations (16)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `auto.flicker` | An automation answering a motion sensor that flickers, so a light goes on and off with nobody there | The card offers one edit, **Wait N seconds**: the trigger waits until the sensor has stayed in that state a little longer than the longest flicker. |
+| `auto.wrong_integration` | An automation sending one integration's action to another integration's device | The card offers the closest action of the target's own integration, or says there is none. |
+| `auto.dead_ref` | An automation that names an entity that no longer exists | The card names the entity that replaced it, with the evidence. Use that, or take the reference out. |
+| `auto.trigger_unavailable` | A trigger watching an entity that has stopped reporting for two days, so the automation never fires | Fix or replace the device, or point the trigger at one that works. After 30 days offline the card offers to remove that trigger. |
+| `auto.dead_target` | An automation or script that targets a device, area, floor or label that no longer exists | Pick the one it should use now, or take those steps out. |
+| `auto.dead_service` | An automation or script that calls a service that does not exist | The card offers one replacement from the actions Home Assistant has now. If nothing is close, remove the step or ask brAIn in the chat. |
+| `auto.trace_error` | An automation or script whose last finished run failed | The card says which step failed and which target stopped it. One failure among clean runs needs nothing yet. A device that was not answering: bring it back. |
+| `auto.condition_never_passes` | An automation that triggers and never gets past its conditions, with no actions run for two weeks | Change the condition to a state those entities reach, or remove it. |
+| `auto.already_running` | An automation in `mode: single` that dropped three or more triggers in a day because it was still running | Set `mode: queued` if every trigger matters, `mode: restart` if only the latest does. |
+| `auto.never_fired` | An automation at least 30 days old that has never fired | Point the trigger at something that happens in this house, or delete it. Safety automations and rules that wait on something rare are left alone. |
+| `auto.forgotten_off` | An automation left switched off for 30 days | Turn it back on, or delete it. |
+| `auto.duplicate` | Two automations with the same triggers, conditions and actions | Delete one, or change what makes them different. |
+| `auto.blueprint_missing` | An automation built on a blueprint that is gone | Re-import the blueprint, or rebuild the automation without it. |
+| `auto.conflict` | Two automations that keep undoing each other | Decide which one owns the entity and give the other a condition that stands down, or merge them. |
+| `auto.overridden` | An automation whose work a person keeps undoing (three overrides in a day, or the same thing put back day after day) | The card names what fires it and what it did. Change what it does in its editor. |
+| `auto.second_responder` | An automation or script answering as brAIn's companion in Minecraft | Turn it off or delete it. brAIn already answers the game's chat. |
+
+</details>
+
+<details>
+<summary>Devices (6)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `dev.unavailable` | A device unavailable for a day | Check its power and connection, then reload what it reports through in **Settings › Devices & services**. For a group, check its members. |
+| `dev.battery_low` | A battery at 15 % or below, or a battery device silent for a week | Replace the battery, or wake the device with its button. If it runs off mains, disable its battery entity. |
+| `dev.implausible` | A reading that is physically impossible for what the sensor measures | Check its wiring or pairing, and keep it out of automations until it reads sanely. |
+| `dev.frozen` | A sensor stuck on one value for a week | Power-cycle it. If its own battery reads low, the card names the battery first. |
+| `dev.restored` | An entity whose integration is gone | Set the integration up again, or remove the entities under **Settings › Devices & services › Entities**. |
+| `dev.door_disagree` | A lock's door sensor that contradicts the door's contact sensor | Calibrate the lock's door sensor again in the lock's own app. |
+
+</details>
+
+<details>
+<summary>Networks (6)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `net.connectivity` | Devices dropping off Wi-Fi, Z-Wave or Zigbee, grouped into one card | The card gives one step per kind of device: power-cycle or move a Wi-Fi client, wake a Z-Wave node and check its battery, check a Zigbee device still has power or press its button. |
+| `dev.zwave_dead` | A Z-Wave node the controller marks dead | Wake a battery node with its button. For a plugged-in node, check power and range, then re-interview it. Use **Remove failed node** for one that is really gone. |
+| `dev.zha_unseen` | A Zigbee device silent for a week | Plugged in: check its socket or wall switch. On a battery: press its button, or re-pair it near the coordinator. |
+| `net.zwave_link` | A Z-Wave node with a weak or slow link | Move it closer or add a plugged-in Z-Wave device between, then rebuild its routes. |
+| `net.zigbee_weak` | A Zigbee router with a weak link | Move it closer, put the coordinator on a USB extension cable away from USB 3 ports and the router, or add a plugged-in Zigbee device between. |
+| `net.bluetooth_faint` | A Bluetooth device heard only faintly | Bring an offline Bluetooth proxy in that room back first. Otherwise move the adapter or a proxy closer, or add one. |
+
+</details>
+
+<details>
+<summary>Dashboards and the registry (5)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `org.dashboard_dead_ref` | A dashboard card showing an entity that no longer exists | The card names the dashboard, tab and card. Point it at the replacement, or remove it. |
+| `reg.hardware_name` | An entity still named after its hardware, such as a hex string | Select **Fix it**. brAIn suggests a name for each, to tick through under **House › Upkeep**. |
+| `reg.no_area` | A device in no area | Select **Fix it**. brAIn suggests a room for each and says which automations a move changes. |
+| `reg.unused_helper` | A helper nothing uses | Delete the ones you have finished with. If one is used somewhere brAIn cannot read, say so and it stops asking. |
+| `reg.orphan_device` | A device with no entities | Open it under **Settings › Devices & services › Devices** and choose **Delete**, or remove it from the hub that added it. |
+
+</details>
+
+<details>
+<summary>System and integrations (12)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `sys.backup_stale` | No backup, or none in the last week | Take one under **Settings › System › Backups**, then set an automatic backup. |
+| `sys.addon_down` | An app that should be running and is stopped or erroring | The card has **Start now** and **Leave stopped**. If it keeps crashing, its log says why. |
+| `addon.needed_stopped` | A stopped app that an integration needs | Start the app, or leave it stopped if you no longer use that integration. |
+| `sys.disk_space` | A disk that is nearly full | Delete old backups first. Then keep fewer days of recorder history. |
+| `sys.recorder_size` | A recorder database that has grown large | Keep fewer days of history or exclude the busiest entities, then run **Recorder: Purge** with repack on. |
+| `sys.history_incomplete` | Recorder history that stops before what the live states show | Filter **Settings › System › Logs** to recorder. A database error, a full disk or an interrupted write is the usual cause. |
+| `sys.entry_failed` | An integration that has failed to load for a day | The card gives the reason. |
+| `integ.log_flood` | An integration repeating the same error in the log | Ask brAIn in the chat to reload the integration. |
+| `integ.custom_unused` | A custom integration installed and never set up | Add it under **Settings › Devices & services**, or remove it and restart Home Assistant. |
+| `repairs.stale` | A Home Assistant repair left open for a week | Work through **Settings › System › Repairs**. Most need one press. |
+| `hacs.update_pending` | HACS updates that have waited two weeks | Read the release notes in HACS, update there and restart. |
+| `sys.update_pending` | Updates waiting to be installed. On trial, so not shown yet | Open **Settings › System › Updates** and take the backup it offers. |
+
+</details>
+
+<details>
+<summary>Energy and people (4)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `energy.missing_stat` | An Energy dashboard sensor that is gone | In **Settings › Dashboards › Energy**, pick the sensor that replaced it or remove the source. |
+| `energy.rate_sensor` | An Energy dashboard reading a rate where it needs a total | Use the sensor that counts the total (kWh, m³), or make one with an Integral helper. |
+| `people.phone_silent` | A phone that stopped reporting for a week | Open the Home Assistant app on it. If the phone is no longer used, delete it under **Mobile App**. |
+| `people.tracker_stale` | A tracker that stopped placing a person for a week | Check the device still shares its location, or take it off that person under **Settings › People**. |
+
+</details>
+
+<details>
+<summary>Access (4)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `sec.lock_cloud_voice` | A lock or alarm that a cloud voice assistant can control | In **Settings › Voice assistants › Expose**, take it off that assistant or make sure it asks for a PIN. |
+| `sec.addon_unprotected` | An app running with its protection mode off | Turn **Protection mode** back on, unless you know this app needs it off. |
+| `sec.login_bans` | An address banned after failed logins in the last two weeks | Check **Settings › People** for accounts you do not expect, and turn on multi-factor login. |
+| `sec.brain_posture` | A terminal session still acting without asking after you turned that off | End the session with `/exit` in the **Terminal** tab. The next session asks. |
+
+</details>
+
+<details>
+<summary>Forecasts and baselines (5)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `forecast.battery` | A battery that will be flat within three weeks at its current rate | Have a replacement ready. |
+| `forecast.decline` | A reading that has drifted one way for weeks | Look at what it measures before it reaches a number that matters. |
+| `base.unusual` | A reading far outside its usual range for this hour of the week | Look for a change brAIn cannot see: something added, moved or used differently near it. |
+| `base.stale` | The measurements themselves have stopped being taken | Restart the app. |
+| `base.heater_idle` | A 3D printer's heater still hot well after the printer went idle | Turn the heater off from the printer or its app. |
+
+</details>
+
+<details>
+<summary>Bedtime and chores (5)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `evening.left_open` | A door, window, lock or cover open at bedtime that is usually shut then | Close or lock each one if it should be. |
+| `chore.waiting` | A washing machine, dryer or dishwasher that finished and has not run since | Empty it, then tick it off. brAIn cannot see that you have. |
+| `chore.job_done` | A machine whose status says its job finished a while ago | Take the print off or empty the machine, then mark it done. |
+| `chore.print_stopped` | A print the printer paused or failed on its own failure detection | Look at the print, then resume or cancel it. A paused print may keep the bed hot. |
+| `chore.dehumidifier` | A dehumidifier stopped or left off while the room is still damp | Switch its plug on, or check what is meant to switch it on. |
+
+</details>
+
+<details>
+<summary>Climate (6)</summary>
+
+| Check | What it finds | How to fix it |
+| --- | --- | --- |
+| `climate.underheated` | A room that never reaches the temperature it is set to | Something limits the heat reaching the room. Check the valve or vent first. |
+| `climate.heat_loss` | A room that loses heat much faster than the rest of the house | Look at the gaps around its doors and windows, and for an opening left open. |
+| `climate.preheat` | A room still warming up when the house gets up | Move the room's heating schedule earlier by the time the card names. |
+| `climate.window` | A room losing heat faster than its insulation allows | Shut whatever is open: a window, an outside door, a roof light or a vent. |
+| `climate.freeze` | A room on course for the temperature pipes are at risk at | Check the heating is reaching the room and that nothing is open. |
+| `climate.frost_ahead` | A near-freezing night in the forecast, and what holds water outside | Shut off and drain outdoor taps and irrigation, and keep unheated spaces above freezing. The card lists only the steps that apply to your house. |
+
+</details>
+
+A few rules hold across all of them:
+
+- **One device, one card.** Checks that would name the same thing stand down for each other, and network drops are grouped.
+- **A safety automation is never offered for deletion.** Neither is anything that watches a smoke, gas, moisture or CO sensor, an alarm panel, or a playbook brAIn wrote.
+- **"I could not look" is not "it went away".** A check that could not read its data reports nothing and clears nothing. **⚙ › Diagnostics** names the checks that could not run and why.
+- **A check about something you do not have** (no HACS, no Bluetooth, no Energy configuration) is listed as *not set up here*.
+- **New checks run out of sight first.** A check in shadow files to a store of its own, shown only under **⚙ › Diagnostics**. `sys.update_pending` is in shadow now.
+
+<details>
+<summary>How brAIn knows what a device is, in any language</summary>
+
+Several checks need to know what a device is: a washer, a shutoff valve, an outdoor thermometer, a battery you charge. Once a night brAIn reads the names, makes, models and rooms of those devices and records what each one measures and controls. It works for names in any language, so a `hoofdkraan` is recognised as a main water valve.
+
+- A device is read again only when it changes, is renamed or moves.
+- Anything brAIn is unsure about falls back to a built-in list of English words.
+- A reading can make an unclassified binary sensor a safety sensor, only when brAIn is very sure. It can never stop a leak, smoke, gas or CO sensor being one.
+- It never changes your protected list.
+
+</details>
+
+## A look before you see it
+
+<Badge text="Thought" variant="tip" />
+
+Before a card reaches you, brAIn checks it against your house's own history. The loop that does this is called the **Resident**. It either rewrites the card with what it found or sets it aside with a reason.
+
+| What happened in the house | What brAIn did | What you saw |
+| --- | --- | --- |
+| A window was left open on a cold evening | Compared the room's fall with how fast that room normally loses heat | A card naming the room, with the readings and *"Shut whatever is open"* |
+| The freezer warmed for 25 minutes after its door was opened, then recovered | Read the history and saw it was back to normal | Nothing. The row is in **History › Set aside by brAIn** with the reason |
+| A plug went offline for four minutes while the router restarted | Read the logbook and saw it had reported normally since | Nothing, and the same History row |
+| A freezer warmed 6 °C over a month, never outside its usual range | Fitted a trend to a month of readings | A card: *"…has been drifting up for weeks"* |
+| A leak sensor tripped at 3 am | Filed and sent it straight away, with no model run first | A phone alert through quiet hours |
+
+brAIn sets a card aside only when the problem has already cleared, was a moment that passed, is normal for that device, or is something it already knows. Every one is listed with its reason, and **Restore** puts it back.
+
+![Insights → History with Set aside by brAIn selected: "Garage freezer is reading outside its usual range", set aside because it rose to −12 °C for 25 minutes after the door opened and is back at −19 °C, and two more rows, each with Restore and a bin](./images/think-set-aside.webp)
+
+What is always shown:
+
+- **Water, smoke, gas, a freeze and anything on your protected list**, and anything the house itself flagged as urgent.
+- **A tripped safety detector never waits for a look.** Code files it and sends it the moment it trips.
+- **A card nobody looked at.** If brAIn cannot look (signed out, automatic runs paused, the budget spent), a card that has waited 15 minutes appears as it was filed and says it is waiting.
+
+brAIn never changes your house from here. Its strongest verdict files a case and alerts your phone. A change still needs a plan you read and a press you make.
+
+Looks are cheap and frequent. Investigations are rationed per day under **⚙ › Model & usage › How hard brAIn thinks**:
+
+| Setting | Investigations a day | Second looks by a stronger model |
+| --- | --- | --- |
+| **Light** | 6 | 0 |
+| **Normal** | 16 | 2 |
+| **Generous** | 32 | 4 |
+
+<details>
+<summary>How a card is decided, step by step</summary>
+
+**1. Signals arrive.** A row a house check filed, a protected entity changing, somebody arriving or leaving, a safety sensor tripping, a reading well outside its measured normal, a person putting back what an automation just did, an answer you gave on your phone, and your measured bedtime and morning.
+
+**2. The first look.** Every ten minutes, or straight away for something urgent, one low-cost run reads the waiting signals and gives each a verdict in one sentence: **ignore**, **watch**, **investigate** or **act**. It has no tools. Most signals are *ignore*.
+
+**3. The investigation.** *Investigate* starts a stronger run with read-only tools: history, statistics, the logbook, traces, the measurements and what you have told brAIn. It rewrites the card, sets it aside with its reason, or shows it as filed when the investigation could not run or the day's allowance is spent.
+
+One look starts at most three investigations. The rest wait for the next look and are never dropped. A card already on Needs you is rewritten in place and never duplicated. A claim that cites something the run never read is refused whole. The investigation asks you only about what no sensor records: what you meant, what you prefer, something physical in the house.
+
+**Cameras, only to confirm.** When a leak, smoke, CO or gas sensor trips, or a door, window or lock is involved, the investigation may look through the cameras you ticked in **⚙ › Cameras & calendars**. The first look never sees a camera, the whole house gets at most 12 camera looks a day, and every prompt that may see a frame is told to describe the house and never a person.
+
+**It learns from your answers.** Once a day brAIn compares each verdict with what you did next. Where the record is lopsided, it writes a short judgement into its facts, shown under **Memory › Knowledge**, where you can delete it. Judgements never make brAIn quieter about leaks, smoke, gas, freezing or your protected list, and never mention people. This stops when you switch the Learning loop off.
+
+</details>
+
+<Aside type="tip" title="Check that the loop is running">
+**⚙ › Diagnostics** shows how many signals are waiting, when brAIn last looked, what the day has cost, and whether the event subscription is connected. A quiet house and a stopped loop look the same without those numbers.
+</Aside>
+
+## Needs you
+
+<Badge text="Reflex + thought" variant="note" />
+
+**Insights › Needs you** is where you decide. Every problem, question, suggestion and tidy-up is a card here, grouped as **Problems**, **Questions for you**, **Chores and suggestions** and **Tidy-ups**. The number on the Insights tab is how many are waiting, and so is `binary_sensor.brain_needs_you`.
+
+![Insights › Needs you on a phone: a "Needs you" picker, "Watching", "8 things need you", a Problem card "Back door battery has reported nothing since 26 July" with Add to To Do, Respond, Snooze and Ignore, then Chores and suggestions, Tidy-ups, and a To Do list with two items](./images/panel-phone.webp)
+
+Every card has the same parts: a chip (**Urgent**, **Problem**, **Question**, **Tidy-up** or **Suggestion**) with how soon to act, a title that uses the name you know the thing by, who acts (*brAIn can fix this.*, *This needs you.* or *brAIn needs an answer.*), why in up to three lines, a **Fix** line, **Details**, and one row of presses.
+
+### Answer a card
+
+The first press is the one that fits the card. The words are the same in the panel, in Repairs, on your phone and on the Morph dashboard.
+
+| Press | Use it when | What happens |
+| --- | --- | --- |
+| **Go ahead** | brAIn could make the change itself. | Opens a box with brAIn's suggested change. Nothing changes until you select **Apply**. |
+| **Add to To Do** | It is real and needs your hands. | The card moves to [To Do](#to-do). brAIn stops raising it while it waits there. |
+| **Respond** | You would rather say it in words. | *"I replaced it"* is Done, *"it's off on purpose"* is Ignore with that reason, *"do it, but at 23:00"* starts a plan. |
+| **Check again** | You want to know if it is still true. | Runs the one check that filed it. The card goes, or says *confirmed just now*. |
+| **Dismiss** | It is old or no longer relevant. | Clears the card and records nothing. A problem that is still real comes back on the next look. |
+| **Snooze** | Not now. | Nothing is recorded or taught. It returns later if still true. The toast says when. |
+| **Ignore** | brAIn has this wrong, or it is normal here. | Stops raising it for good, and asks *Why? (helps brAIn learn)*. |
+
+Behind **⋯** are **Ask** (talk it through in a new chat that already holds everything brAIn knows about the card) and **Done** (you already fixed it). Every press that ends a card hands back an **Undo** in the toast.
+
+<details>
+<summary>Questions, suggestions and other kinds of card</summary>
+
+| Card | Presses |
+| --- | --- |
+| **A yes/no question** | **Yes** files it as a fact. **No** closes it and keeps your reason as a correction. **Snooze** asks again later. **Doesn't apply** closes it and records nothing. |
+| **A question that needs words** (*where is the water shutoff?*) | Type the answer and **Send**. It goes into memory in your words. Never type a code or a password. |
+| **A suggestion** | **Apply**, **Snooze**, **Ignore**, with a week's trial under **⋯**. See [Automate](/brain/automate/#suggestions). |
+| **A plan waiting for you** | **Apply**, with **What could go wrong** on the face of the card. |
+| **A change brAIn made** | **Done** and **Undo**, with what Undo puts back written on the card. |
+| **A quick chore** (*shut the back door*) | **Done** first, with **Add to To Do** under **⋯**. |
+
+</details>
+
+### Plan, Apply and Undo
+
+![A Problem card, "Evening lights fires at 3 pm on Wi-Fi presence flaps", marked "brAIn can fix this", after Go ahead was pressed: under the Fix line a box asks "What should brAIn change? Edit its suggestion or write your own." with the suggestion already typed, and Fix and Cancel buttons](./images/panel2-goahead.webp)
+
+<Steps>
+
+1. Select **Go ahead**. The box holds brAIn's suggestion. Change the words if you want something different, then select **Fix**.
+2. brAIn reads the entity, its history and the automation, changing nothing. The card comes back with **What Apply will change**: the exact steps, one sentence on what could go wrong in this house, and whether software should make this change at all.
+3. Select **Apply**. brAIn carries out exactly those steps. If a step fails or the house has moved on, it stops, says so and puts back the edits it had made.
+
+</Steps>
+
+The steps you read are written by the code that carries them out, so what you approve is what runs. Afterwards **Undo** puts back every file the fix edited under `/config` and reloads Home Assistant. **Restore** (under **⋯**) sets the devices the fix changed back to how they were. Restore never unlocks a lock, disarms an alarm, opens a garage, door or gate, or touches a [protected entity](/brain/safety/#protected-entities).
+
+brAIn checks its own fixes. Three minutes after one, it runs the check that found the problem, and again after a day, a week and a month. If the problem is still there, the card returns saying the fix did not hold.
+
+### Ignore teaches, Snooze does not
+
+**Snooze** means "not now". **Ignore** means "you have this wrong", and the reason you give becomes a standing fact about your house:
+
+> *"That sensor always reads on, it's not stuck."*
+
+brAIn works out how far you meant it: this device, a whole room (it asks first), until a date or for good. **Ignore all like this** stops the rule that raised the card from raising anything. **Stop watching…** means no check looks at that device again.
+
+<Aside type="caution" title="What a correction never covers">
+A smoke, gas, carbon-monoxide or leak sensor, a lock, an alarm panel, anything on your protected list, or the freeze check.
+</Aside>
+
+<details>
+<summary>How long each answer lasts</summary>
+
+| Answer | Lasts |
+| --- | --- |
+| **Ignore** | For good, or for the time your reason named. |
+| **Done**, or a ticked To Do item | For as long as it stays fixed. A check raises it again if it finds it again. Anything else can return after ninety days. |
+| **Snooze** | Until the time on the toast. |
+| **Dismiss** | Until the next look, if it is still true. |
+| No answer, on a card the Resident filed | The card leaves on its own after a week, a fortnight or a month, depending on how much it matters. Safety cards never do. |
+
+</details>
+
+### To Do
+
+To Do is the work you have already decided to do. It sits under the queue.
+
+![Needs you with its groups folded (Questions for you, Chores and suggestions, Tidy-ups) and To Do below them: an "Add to To Do…" box and two items, "Replace the CR2032 in the garage door sensor." with a note about where the batteries are, and "Move the loft sensor off the joist", added by you](./images/panel-todo.webp)
+
+| To | Do this |
+| --- | --- |
+| Add an item | Select **Add to To Do** on a card, type into *Add to To Do…*, or call `brain.add_todo` from an automation. |
+| Finish one | Tick its box. This is when brAIn writes the memory line. |
+| Finish one and say what you did | Open it, then **Done, with a note**. |
+| Take it off the list | Open it and select **Delete**. brAIn may raise the problem again if it sees it. |
+| Put it off, or refuse it | **Snooze** and **Ignore** under its **⋯**. |
+
+To Do is also Home Assistant's **brAIn to-do** list (`todo.brain_system_to_do`), in the To-do panel and the companion app. Ticking an item there is **Done**. It needs Home Assistant 2023.11 or later.
+
+### History
+
+**Insights › History** keeps what you answered, under **You snoozed**, **You ignored**, **Done** and **Set aside by brAIn**, with a search box. **Restore** puts a row back. The bin clears the record only: an ignored problem stays ignored.
+
+**History › Changes brAIn made** lists everything brAIn changed in the house in the last thirty days, with where it came from: the chat, the terminal, voice, a fix you approved, an overnight repair. Each row has **Undo** or the reason it has none.
+
+![History → Changes brAIn made: "Turned off Porch light" by voice, "Edited scripts.yaml" from the chat and a fix you approved each have an Undo button, while "Edited automations.yaml" and "Sent a message" say why they cannot be put back](./images/panel2-changes.webp)
+
+Only the newest change to a file or device can be undone. A file somebody else has edited since is left alone, and a sent message cannot be unsent.
+
+brAIn also records every time it decided not to tell you something, and why. Ask it, and it answers from that record. If there is no record, it says so: it may never have seen it.
+
+## Notifications
+
+<Badge text="Reflex" variant="success" />
+
+One option turns notifications on: `findings_notify_service`, set to one of your `notify.*` services, usually your phone's `notify.mobile_app_…`. The first screen of setup asks for it. Without it nothing is lost: every card is still on Needs you and in Repairs, and safety alarms land in Home Assistant's own notifications.
+
+### Leaks, smoke, CO and gas never wait
+
+The moment a moisture, smoke, carbon-monoxide or gas sensor trips, brAIn files a critical card naming the sensor and the time and sends it at once, through quiet hours, with reminders behind it.
+
+![The top of the Insights tab in the dark theme with an urgent red banner: "16 things need you: 7 problems, 2 questions, 3 suggestions and 4 tidy-ups (1 urgent)" and, under it, "Kitchen Leak is reporting water", with Review on the right](./images/urgent-banner-dark.webp)
+
+- **No model is asked first.** Being signed out, paused or over budget cannot hold it back.
+- **Each trip is its own card.** Dismissing Tuesday's leak does not silence Friday's.
+- **When the sensor reports clear**, the reminders stop. The card stays until you answer it.
+
+What counts is the sensor's *Show as* setting in Home Assistant. brAIn asks before showing a smoke, gas, CO or leak sensor as anything else.
+
+### What gets sent, and when
+
+| Tier | What you get |
+| --- | --- |
+| **A tripped leak, smoke, CO or gas detector** | Sent the moment it trips, through quiet hours. |
+| **Critical and urgent**: a freeze, a hub that stopped answering | Pushed at once, even in quiet hours, then asked again after an hour, four hours and twelve hours. Any answer stops it. |
+| **At or above `findings_notify_min_severity`** (default `critical`) | Pushed once, and held through quiet hours unless its check says it cannot wait. |
+| **Everything else** | No message. It is on Needs you and in Repairs. |
+
+Set `findings_notify_min_severity` to `serious` to also hear once about a dying battery. brAIn does not push the same unchanged problem about the same device again within a week.
+
+**Quiet hours** run from `notify_quiet_start` to `notify_quiet_end` (22 to 7 by default). Only urgent messages get through. Everything else is held and arrives as one message when the quiet ends, without anything you fixed or dismissed overnight. Set both hours to the same value to be notified at any hour.
+
+### Say what deserves a notification
+
+**⚙ › Notifications › What deserves a notification** takes one sentence in your own words:
+
+> *"Wake me for water, smoke, the freezer or the front door at night; batteries can wait for Saturday."*
+
+![⚙ › Notifications: "Right now: urgent alerts only.", the "What deserves a notification" box with the example "Wake me for water or smoke; batteries can wait until morning.", a note that leaks, smoke and other urgent critical alerts always come through, and the "Say urgent problems aloud" switch](./images/settings-notifications.webp)
+
+For a message in the middle tier, brAIn reads that sentence, the time and what it sent you in the last day. It sends the message now, holds it, puts it on the next morning's list, or leaves it on Needs you. It also writes the message, such as *"Garage freezer is 6° warmer than a month ago. Check the seal."* Your sentence cannot hold back anything escalating, and a critical card is never left off your phone.
+
+brAIn learns from your swipes. If at least 8 of 10 notifications about one device or one check were dismissed or swiped away, it asks on Needs you whether those should wait for the morning list. Nothing changes until you answer.
+
+### Answer from your phone
+
+With the Home Assistant companion app, a message about one card carries buttons: **Add to To Do**, **Snooze**, **Ignore**, **Dismiss** and **Reply**. What you type into Reply goes to brAIn with the card:
+
+| You type | What happens |
+| --- | --- |
+| *"It's always like that in winter"* | Ignored, until spring. |
+| *"Remind me tomorrow"* | Snoozed. |
+| *"I already replaced it"* | Marked done. |
+| *"Why does this matter?"* | brAIn looks, with reading tools only, and answers in the next notification. |
+
+A reply that ends a card gets one line back with an **Undo** button that works for five minutes. A reply cannot change the house.
+
+### Repairs, voice and reports
+
+- **Repairs.** Every card that is a decision also appears under **Settings › System › Repairs** with the same answers, at most 25 entries, oldest first. Answering there is answering on Needs you.
+- **Said aloud.** **⚙ › Notifications › Say urgent problems aloud** is off by default. When on, a serious, urgent problem is announced on the voice satellite in the room where motion was just seen. It never speaks to an empty house, during quiet hours, in words that name a person, or through a protected speaker.
+- **The morning brief** (`morning_brief`) is one short message a day at the hour your house starts moving, sent only when there is something to say.
+- **The weekly report** (`weekly_report`) is one message on `weekly_report_day`: what the house used, what was found and answered, what brAIn learned, and the one thing to do this week.
+
+The brief and the report are off by default, because each one sent costs a Claude run.
+
+<details>
+<summary>For your own automations</summary>
+
+| Entity or event | What it is |
+| --- | --- |
+| `binary_sensor.brain_needs_you` | On while anything waits for a decision. |
+| `sensor.brain_status` | `watching`, `paused`, `needs_restart`, `signed_out` or `degraded`, with the sentence as an attribute. |
+| `sensor.brain_findings_open_findings` | The count, the severity split and the texts. |
+| `brain_case` / `brain_case_ended` / `brain_change` | A case opened, a case left the list, or brAIn changed the house. |
+
+In the terminal, `brain findings` lists the cards and `brain findings fix`, `apply`, `undo`, `done`, `wrong` and `snooze` answer them. The full list is in the [Reference](/brain/reference/#entities).
+
+</details>
+
+## Self-healing
+
+<Badge text="Reflex" variant="success" />
+
+With self-healing on, brAIn makes up to three small repairs a night while the house is asleep, and the morning brief tells you what it did:
+
+> *brAIn started the Mosquitto broker add-on at 03:10; it is working now.*
+
+It is **off by default**. It is the only thing brAIn does to your house without a press from you, so it is also the narrowest.
+
+| The problem | What brAIn does | Why it is safe unattended |
+| --- | --- | --- |
+| An add-on set to start at boot is not running | **Starts it** | It was meant to be running. This is what boot would have done. |
+| A Z-Wave node the controller has marked dead | **Pings it** | The controller re-marks the node if it answers. Nothing in the house moves. |
+| An integration failed to set up | **Reloads it** | Reloading something already broken cannot make it more broken. |
+
+That is the complete list, and it cannot be extended. No power-cycling, no restart, no Claude run, nothing on a protected entity, and nothing you have already answered.
+
+<Steps>
+
+1. Open the brAIn app's **Configuration** tab in Home Assistant.
+2. Switch on **Fix three things overnight** (`self_healing`).
+3. Set your quiet hours, if you have not.
+
+</Steps>
+
+It runs once a night inside your quiet hours. With no quiet hours it runs an hour after the time brAIn has measured your house settles. With neither it does not run, and **⚙ › Diagnostics** says so.
+
+<details>
+<summary>The limits, and when a fault keeps coming back</summary>
+
+| Limit | Detail |
+| --- | --- |
+| **Three repairs a night** | Oldest problem first. |
+| **One attempt per problem per night** | A failed call is not retried that night. |
+| **Protected means untouched** | Every entity on a Z-Wave device is checked against `protected_entities`, not only the one named. |
+| **Cannot tell, does not act** | If brAIn cannot work out which entities a repair would touch and your protected list is not empty, it skips. |
+| **Could not look, does not act** | If the Supervisor or Home Assistant did not answer this pass, nothing is repaired. |
+
+A repair counts as held only when the next house-checks pass finds the problem cleared. The brief says which way it went, and **⚙ › Diagnostics › Overnight repairs** shows what was tried, skipped and failed.
+
+After the third repair of the same thing in 14 days, brAIn stops repairing it and files a problem on Needs you saying the fault keeps returning, with the log lines that say why.
+
+</details>
+
+## Emergency playbooks
+
+<Badge text="Reflex + thought" variant="note" />
+
+brAIn writes the automation you want on a bad night: what the house should do when smoke, a leak or a freeze is detected. It lists every device the automation would touch, and you decide.
+
+![A Suggestion card marked Playbook, "Emergency playbook: water leak". Details lists: Runs when any of 2 sensors goes off — Kitchen, Utility room; Water valves closed (1) Mains water valve; Water heaters off (1) Hot water cylinder; Tells you, naming the room it happened in; Skipped: protected — Garden water shutoff. Rehearse it is open and shows "1 → closed: Mains water valve — open" and "1 → off: Hot water cylinder — eco". Presses: Apply, Snooze, Ignore](./images/act-playbook-leak.webp)
+
+| Playbook | Runs when | What it does |
+| --- | --- | --- |
+| **Smoke or carbon monoxide** | Any `smoke`, `carbon_monoxide` or `gas` binary sensor turns on | Every light to full brightness. Heating and cooling off. Blinds, shades and curtains open. Then it tells you, naming the room. |
+| **Water leak** | Any `moisture` binary sensor turns on | Water valves closed. Water shutoff switches thrown to closed. Water heaters off. Then it tells you, naming the room. |
+| **Freezing with the heating stopped** | The coldest room brAIn has measured is below 5 °C (41 °F) and its thermostat has been idle for 30 minutes | It tells you. |
+
+A playbook is offered only when your house has the sensor for it. Your registries decide which devices are in it. No model picks them.
+
+<Aside type="caution" title="What a playbook never does">
+- **brAIn never runs a playbook.** It writes one. Home Assistant runs it, and only after you select **Apply**.
+- **No playbook unlocks a door or disarms an alarm.** A false alarm at 3am must not open the house.
+- **Garage doors and windows are not opened.** Only blinds, shades and curtains.
+- **The freeze playbook turns no boiler on.** It tells you, and nothing else.
+</Aside>
+
+Before you apply one:
+
+<Steps>
+
+1. Open **Details** on the card. Every entity is there by name, grouped by what happens to it. **Skipped: protected** lists devices on your protected list that brAIn will not touch.
+2. Check which way each valve closes. Some water switches close the supply when switched **on**. Those are listed under **Water switches on (on closes these)**. A switch brAIn has read wrong would be thrown the wrong way in a leak.
+3. Open **Rehearse it — show me what it would do** and read each call against the current state of its target: *1 → closed: Mains water valve — open*. A rehearsal reads the house and executes nothing.
+
+</Steps>
+
+**Apply** writes an ordinary automation to your `automations.yaml`, with an id such as `brain_playbook_smoke`, and the toast offers **Undo**. To test the real thing, set the detector off on purpose and read the automation's trace. Do not use Home Assistant's **Run actions**: that runs the emergency.
+
+<details>
+<summary>How brAIn finds water shutoffs</summary>
+
+- Anything in the `valve` domain counts.
+- A switch counts when brAIn has read the device as a water shutoff, in any language.
+- Where brAIn is not sure, it goes by whole words in the name or entity id: `water`, `valve`, `stopcock`, `mains` or `shutoff`. `main` alone does not count, so `switch.main_bedroom_lamp` is never mistaken for one. A shutoff named only "Main" is missed.
+
+**Ignore** is remembered by the change, not the wording. If you later fit another detector, the automation is different and the playbook is offered again. An applied playbook that has never fired is healthy, and the "has never run" check does not flag it.
+
+</details>
+
+<CardGrid>
+  <LinkCard title="Ask and insights" href="/brain/ask/" description="Ask why something happened, and get the answer as a card." />
+  <LinkCard title="Automate" href="/brain/automate/" description="Rules in a sentence, suggestions and the new actions." />
+  <LinkCard title="Safety" href="/brain/safety/" description="What brAIn may change, protected entities and undo." />
+</CardGrid>

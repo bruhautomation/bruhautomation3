@@ -243,6 +243,7 @@ export default defineConfig({
 			],
 			customCss: [
 				'./site/styles/custom.css',
+				'./site/styles/brain.css',
 			],
 			head: [
 				// The sidebar group icons, generated above from the sidebar's own

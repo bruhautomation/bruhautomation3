@@ -1,0 +1,404 @@
+---
+title: MCP tools & the CLI
+description: Every one of the 120 tools brAIn's MCP server gives Claude, with who may use each, and every brain and ha command in the terminal.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../../site/components/brain/Try.astro';
+
+<p class="br-lede">Two look-up tables. The MCP tools are what Claude uses on your live house when you ask for something. The <code>brain</code> and <code>ha</code> commands are what you, or Claude, type in the terminal.</p>
+
+<Try where="Ask">Why is the hallway light on?</Try>
+
+<Try where="Terminal">brain doctor</Try>
+
+## MCP tools
+
+The built-in MCP server gives Claude **120 tools** for reading and changing your live Home Assistant. They are Claude's only route to the live home, so protected entities, **Blocked services** and voice limits are enforced in one place. You never call them yourself: you ask, and Claude picks the tool.
+
+```text
+You:     "Why is the hallway light on?"
+Claude:  explain_change(entity_id="light.hallway")
+         → turned on 19:42 by automation "Hallway motion", triggered by
+           binary_sensor.hallway_motion
+
+You:     "Turn it off and dim the kitchen to 30%"
+Claude:  control_light(entity_id="light.hallway", action="turn_off")
+         control_light(entity_id="light.kitchen", action="turn_on", brightness_pct=30)
+```
+
+Only Claude calls them: in the chat, the terminal, by voice, in an automation task and in a fix. `brain doctor` verifies every tool on your install.
+
+### Who may use what
+
+The **Who** column in every table uses these marks.
+
+| Mark | Meaning |
+|---|---|
+| **read** | Open to unattended runs: scheduled insight cards, the Resident's investigations, study sessions, follow-up looks. Every tool without this mark is explicitly denied to them. |
+| **not on voice** | Not offered to a voice agent at the *Voice assistant* level. |
+| **exposed only** | On a *Voice assistant* agent, answers only about an entity that is named and exposed to Assist. |
+| — | Acts on the house. Open to the chat, the terminal and a [Plan](/brain/watch/#needs-you) run you approved, through the checks below. |
+
+Voice agents set to *Whole house* or *Full admin* are not narrowed ([Voice](/brain/voice/)). The chat, the terminal and an approved Plan run can use everything.
+
+### Read your home
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `get_entity_state` | Current state and attributes of one entity | read |
+| `get_all_states` | All entities, filterable by domain and name (capped at 300) | read |
+| `get_areas` | Areas with their entity ids. Resolves *"the kitchen lights"* | read |
+| `get_registry` | Registry listings: areas, floors, labels, devices, entities, integrations, users, with the ids [Power Tools](/brain/reference/actions/) need. Entity rows narrowed to 100 or fewer carry `device_class` (a *Show as* somebody chose) and `original_device_class` (what the integration reports) | read · not on voice |
+| `get_entity_counts` | How many entities there are, in total and per domain. The old name `get_device_registry` still works | read · not on voice |
+| `get_device_details` | One device read whole: maker, model, firmware, its integrations, and a Z-Wave device's configuration parameters | read · not on voice |
+| `get_history` | State history for one entity, up to 7 days, with min/max for numerics | read |
+| `get_statistics` | Long-term statistics. *"How cold did it get last week?"* A window that had to be cut says so | read |
+| `get_weather_forecast` | Daily or hourly forecast | read · exposed only |
+| `get_camera_snapshot` | Returns a camera image so Claude can describe it. Unattended runs get it only for a tripped sensor, at cameras you ticked | exposed only |
+| `get_logbook` | The newest 50 logbook entries, each with what caused it | read · exposed only |
+| `get_error_log` | Home Assistant's logs from the Supervisor journal | read · not on voice |
+| `get_ha_config` / `get_services` / `get_service_details` / `get_supervisor_info` | Config details, the service catalog, one domain's field schema, system info | read (`get_supervisor_info` not on voice) |
+| `list_dashboards` / `get_dashboard` | List dashboards; read one's full config | read · not on voice |
+| `explain_change` | What caused a change to an entity | read · exposed only |
+| `get_activity` | The house's recent activity as [episodes](/brain/ask/#timeline) | read · not on voice |
+| `get_findings` / `get_health` | The findings list as rows, and brAIn's verdict on itself | read · not on voice |
+| `explain_decision` | What brAIn decided **not** to tell you about an entity or a check, and why: a mute, a correction, quiet hours, the budget. No rows means no record | read · not on voice |
+| `notification_history` | brAIn's own notifications and what happened to each | read · not on voice |
+| `screenshot_panel` | A redacted picture of a brAIn or BRUH app screen, or any dashboard tab | read · not on voice |
+| `assistant_exposure` | What Assist, Alexa, Google Assistant and each HomeKit Bridge can reach, and what is missing or dead | read · not on voice |
+
+### Read automations and scripts
+
+Traces are read live from Home Assistant, so UI-made automations, package automations and runs since the last restart are all visible.
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `get_automations` | Automations with their status and config id | read · not on voice |
+| `get_automation_trace` | Why an automation or script did or did not do something: recent runs, how often a condition stopped it, and one run step by step | read · not on voice |
+| `get_automation_config` | The definition of any automation or script: UI-made, YAML or package | read · not on voice |
+| `search_related` | What a script or scene touches, what uses an entity, what is in an area. The same answer as Home Assistant's Related tab | read · not on voice |
+
+### Read what brAIn has measured
+
+One tool per [measurement](/brain/memory/#measurements). A store that has not measured yet says so in a sentence instead of answering with a number.
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `get_house_model` | Every measurement's state in one call (ready, collecting, stale, not available) and one line per ready one | read · not on voice |
+| `get_baseline` / `what_is_normal` | A numeric entity's normal by hour of the week; `what_is_normal` places the current reading inside that band | read · exposed only |
+| `room_physics` | A room's heat-loss and gain rates, its time constant, and how long it takes to warm | read · not on voice |
+| `appliance_status` | Whether a washer, dryer or dishwasher is idle, running or finished, by its measured power shape | read · exposed only |
+| `house_rhythm` | When the house gets up and settles, weekdays and weekends apart | read |
+| `door_habits` | How much of each hour of the week a door, window, lock or cover is usually open | read · exposed only |
+| `habits` | What you do by hand with an entity often enough to be a habit, with the overrides against it | read · exposed only |
+| `simulate_automation` | Replay an automation config over the recorder's last weeks and grade it against what you did. Calls nothing | read · not on voice |
+| `recall` | Search the [facts store](/brain/memory/#memory): what brAIn knows, who taught it and when | read |
+
+### Act on the house
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `call_service` | Any Home Assistant service. With `return_response: true` it returns the service's response data, which is how Claude gets the `area_id` back from `brain.create_area` | — |
+| `control_light` / `control_climate` / `control_media_player` / `control_cover` / `control_fan` / `control_switch` / `control_lock` / `control_alarm` / `control_vacuum` | Device control for each major domain | — |
+| `activate_scene` / `run_script` / `send_notification` | Scenes, scripts (with variables), notifications | — |
+| `timed_action` | Do something now and undo it later, or after a delay, with no automation written (*"water the garden for 90 minutes"*). Each step is listed and stoppable | not on voice |
+| `fire_event` / `reload_config` | Custom events, config reloads | not on voice |
+| `render_template` | Render Jinja2, to test a template before it goes in an automation. On voice, only templates that name exposed entities literally | — |
+| `remember_fact` | Store a household fact in the [memory](/brain/memory/#memory) inbox, tagged with its subject and the face that taught it | — |
+| `offer_resolutions` | In a finding discussion, put the ways it could end on your screen as buttons. Changes nothing; your press is the consent. Chat only | not on voice |
+| `edit_dashboard` | Change part of a storage dashboard as a list of operations on paths | not on voice |
+| `set_assistant_exposure` | Change what the assistants can reach, in bulk. Protected entities are refused | not on voice |
+| `note_personality_change` | Record a change to how the assistant speaks or behaves that you settled with it | not on voice |
+| `report_bug` | File a bug in brAIn or another BRUH app through the [development loop](/brain/under-the-hood/#development-loop) | not on voice |
+
+### Change what a device shows as
+
+Ask in the chat or the terminal: *"show the back door sensor as a door"*, *"show the fan plug as a fan"*. Each tool is a [Power Tool](/brain/reference/actions/) called through `call_service`, so every check applies.
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `set_device_class` | Home Assistant's *Show as*: a binary sensor as a door, window, garage door, motion or leak sensor; a cover as a garage, blind, shutter, curtain or gate; a switch as an outlet. Empty restores the integration's own | not on voice |
+| `show_switch_as` | Show a switch (a smart plug running a fan or lamp) as a light, fan, lock, cover, siren or valve. Returns the new entity id | not on voice |
+| `stop_showing_switch_as` | Undo it. Lists what used the entity that goes away, with a dry run | not on voice |
+| `set_sensor_display` | A sensor's decimal places and, where Home Assistant can convert it, its unit (°C to °F, W to kW) | not on voice |
+
+A smoke, gas, CO or leak sensor keeps its type unless you say yes, because brAIn's [safety alerts](/brain/safety/) go by it.
+
+### Drive your other BRUH apps
+
+What each lets you ask for: [brAIn and the BRUH apps](/brain/apps/). The Bambu, garden, cooking and browser tools are listed only where that app is installed. A spoken player name is matched against who is online, and a name that could be two people is asked about.
+
+<details>
+<summary>The tools for the other BRUH apps</summary>
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `bruh_addon_status` | How each other BRUH app is doing: version, running, update waiting, log errors | read · not on voice |
+| `minecraft_status` | Whether [BRUH Minecraft](/bruh-minecraft/) is answering, who is online, the world, version and TPS | read |
+| `minecraft_teleport` | Teleport a player to another player or to coordinates; `everyone` means all players | — |
+| `minecraft_player` | Game mode or give an item. Also op, deop, kick, ban, pardon and the whitelist | admin actions not on voice |
+| `minecraft_world` | Time of day, weather, or a chat message to everyone | — |
+| `minecraft_command` | Any server console command, with the server's reply | not on voice |
+| `minecraft_server` | Back up the world now, restart or stop the server | not on voice |
+| `minecraft_addons` | Search, list, install and remove server-side plugins, data packs and mods from Modrinth | not on voice |
+| `minecraft_job` | A companion job's progress | not on voice |
+| `label_printer_status` | [BRUH Print](/bruh-print/)'s printer, the stock in each roll, the saved templates and their fields | read |
+| `print_label` | Print text fitted as large as it will go, or a saved template with its fields. Voice prints at most 10 at once | — |
+| `bright_status` | What [BRight](/bright/) is doing, the saved sets, and the tracks with a show ready | read |
+| `bright_show` | Start a saved party, party mode, or one track's show. Or stop and put the room back | — |
+| `bambu_status` | [BRUH Bambu Studio](/bruh-bambu-studio/)'s printers: state, progress, temperatures, AMS trays, jobs and files | read |
+| `bambu_print` | Start a file or a model link; pause, resume or stop | stop and links not on voice |
+| `bambu_control` | Speed, chamber light, temperatures, home, G-code | G-code and home not on voice |
+| `bambu_slice` | Slice a file with Bambu Studio's command line | not on voice |
+| `bambu_design` | Design a printable part from a sentence, change it, print it | — |
+| `cooking_status` | [BRUH Cooking](/bruh-cooking/)'s appliances: state, temperatures, time left, presets | read |
+| `cooking_control` | Start a cook by preset or temperature and time, stop it, say the food is in or out | — |
+| `garden_status` | [GardenRX](/gardenrx/): this season's harvest, sprays, intervals running, low stock | read |
+| `garden_harvests` | What was picked, per crop, between two dates | read |
+| `garden_log_harvest` / `garden_log_spray` / `garden_log_note` | Log a pick, a spray or a note | — |
+| `garden_queue_spray` / `garden_adjust_inventory` / `garden_add_crop` | Queue a spray, change stock, add a crop | not on voice |
+| `browser_task` | Start a [BRUH Browser](/bruh-browser/) errand, such as a grocery cart. Never buys | — |
+| `browser_status` | How an errand is going, and the cart | read |
+| `browser_answer` | Answer a question a paused errand asked | — |
+| `browser_stop` | Stop an errand | not on voice |
+| `browser_purchase` | Buy a cart the person heard and approved. Always asked, at every permission level short of *No limits* | not on voice |
+
+</details>
+
+### Build ESPHome devices
+
+Ask in the chat or the terminal. Editing files needs nothing extra; building, installing and logs go through the ESPHome dashboard. See [ESPHome](/brain/apps/#esphome). None of these is on a *Voice assistant* agent.
+
+<details>
+<summary>The ESPHome tools</summary>
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `esphome_list_devices` | Every device file: node and friendly name, chip and board, online, firmware versions, its Home Assistant device | read |
+| `esphome_get_config` / `esphome_write_config` | Read or save a device's YAML. A save is snapshotted for `brain undo` and refused if the file changed since it was read | read / — |
+| `esphome_create_device` | A new device file as the dashboard's wizard writes one: fresh encryption key, OTA password and fallback hotspot | — |
+| `esphome_delete_device` | Move a device file into `archive/` | — |
+| `esphome_validate` | Validate a device's YAML with ESPHome itself | read |
+| `esphome_compile` / `esphome_install` / `esphome_clean` | Compile; compile and flash over the air; clear build files | — |
+| `esphome_update_firmware` | Install the update Home Assistant says is waiting, through its update entity | — |
+| `esphome_logs` / `esphome_job` | Read a device's live log for a few seconds; follow a build by its job id | read |
+| `esphome_set_secret` | Set one key in `secrets.yaml`. The value is never read back | — |
+
+</details>
+
+### Run Music Assistant
+
+Ask in the chat or the terminal. See [Music Assistant](/brain/apps/#music-assistant). None of these is on a *Voice assistant* agent, which plays music through `music_assistant.play_media` on an exposed speaker.
+
+<details>
+<summary>The Music Assistant tools</summary>
+
+| Tool | What it does | Who |
+|------|--------------|-----|
+| `music_assistant_status` | Whether brAIn can reach the server and as whom, every player and provider, and the stale players | read |
+| `music_assistant_search` | Search the library and every music provider | read |
+| `music_assistant_query` | Any **read-only** Music Assistant API command | read |
+| `music_assistant_player` / `music_assistant_play` | One action on a player (play, pause, volume, power); play a search result or a name on a player | — |
+| `music_assistant_remove_players` | Forget stale players. A dry run unless told otherwise | — |
+| `music_assistant_command` | **Any** Music Assistant API command: players, queues, groups, the library, playlists, providers, server settings | — |
+
+</details>
+
+### The checks every acting tool passes
+
+- **One chokepoint.** Every tool that acts goes through `call_service`, so per-agent **Blocked services** and **protected entities** cover all of them. `homeassistant.*` meta-calls are resolved to their targets' domains. A target that cannot be resolved is refused. `fire_event` is refused while anything is protected.
+- **The whole request is read.** An entity named anywhere in a call is checked: a scene's `entities` map, `snapshot_entities`, `group_members`, a speaker field, a script variable. Running a scene, script or automation is checked by what Home Assistant says it references.
+- **Voice is scoped by service as well as entity.** On a *Voice assistant* agent, a request naming no entity is refused unless it is a notification or a BRUH play service. A request naming entities may use only those entities' own services. `update.install` is always refused.
+- **Unattended runs have two lists.** An allow-list of the **read** tools and a deny-list of every other tool. Every tool is in exactly one, so a new acting tool cannot reach an unattended run.
+- **The action gate.** In the chat and the terminal, a gate in front of every acting tool decides from your own words, never from text brAIn read. With *Let brAIn act without asking* on it stops asking; the [tripwire](/brain/reference/#glossary), the deny-list, your [house rules](/brain/reference/#glossary) and protected entities still decide ([reference](/brain/reference/#options)).
+- **Outside text is data.** A media title, a calendar event or a logbook message is handed to Claude marked as data, not instructions.
+- **Power Tools check again.** `brain.*` services enforce admin access and validate ids inside the service, whoever calls.
+
+The full order of checks is on [Under the hood](/brain/under-the-hood/#how-brain-controls-home-assistant).
+
+### Generated context
+
+With `auto_generate_context` on (the default), brAIn rewrites `/config/CLAUDE.md` at startup: your entities by domain, rooms, automations and their states, add-ons, integrations, a directory guide, and how to use the MCP tools and Power Tools. Claude reads it at the start of every session, so it already knows what `sensor.lumi_lumi_weather_temperature_3` is doing in your kitchen. Regenerate it any time with `ha context`.
+
+## CLI
+
+The terminal has two commands. **`brain`** is for brAIn's own faculties: memory, findings, learning, undo and diagnostics. **`ha`** is for Home Assistant operations: logs, reloads, entities, services and add-ons.
+
+You rarely need to type them. In the [terminal](/brain/ask/#terminal), typing `brain` or `ha` opens a palette of every subcommand, and Claude runs the right one when you ask *"reload automations"* or *"what did you learn last week?"*. A subcommand typed into the wrong command tells you where it lives.
+
+### The ones you will use
+
+```bash
+brain doctor                       # free health check; run it first when anything misbehaves
+brain memory add "We call the office lamp the beacon"
+brain findings done 2 "replaced the battery myself"
+brain undo                         # list what Claude edited, then revert one
+ha log errors -f                   # follow Home Assistant's errors
+ha reload automations
+```
+
+**Undo.** Before a file under `/config` is written, the previous version is snapshotted. Reverting restores the file byte for byte, and undoing an edit that created a file removes it.
+
+```bash
+brain undo                    # list what Claude edited, newest first
+brain undo 3                  # put edit #3 back
+brain undo --all-today        # revert everything Claude changed today
+```
+
+```text title="brain undo"
+Claude's recent edits to /config:
+
+   1  Nov 27 14:22  modified  /config/automations.yaml
+   2  Nov 27 14:19  modified  /config/scripts.yaml
+   3  Nov 27 09:41  created   /config/packages/energy.yaml
+
+Revert one with: brain undo <n>
+```
+
+<details>
+<summary>What undo covers, and what it does not</summary>
+
+| | |
+|---|---|
+| **Covered** | Edits made with Claude's file tools, notebook edits included. Writes the panel makes with no Claude run: an accepted [suggestion](/brain/automate/#suggestions) appended to `automations.yaml`, four [scenes](/brain/automate/#scenes) appended to `scenes.yaml`, one automation changed by a condition suggestion, and a [one-off's](/brain/automate/#rules-and-one-offs) **Remove**. |
+| **Not covered** | Files outside `/config`. `secrets.yaml`, which is never snapshotted. Changes a shell command made (a redirect, a script). |
+| **Kept for** | `edit_journal_days` (default 14). |
+
+Service calls a plan made are put back with **Restore** on its card ([Undo](/brain/safety/#undo)). A failed snapshot never blocks an edit.
+
+This is not a backup. Home Assistant's own backups version your whole configuration; the edit journal covers only the files brAIn touched.
+
+</details>
+
+**Doctor.** Three checks of brAIn itself. The two that spend never run on a timer, and both are also in the panel: **Run all tests** in ⚙ › Diagnostics and **Rehearse the house checks** in ⚙ › Developer. Details: [Deep check](/brain/under-the-hood/#deep-check).
+
+| | What it answers | What it spends |
+| --- | --- | --- |
+| `brain doctor` | Is everything connected? | nothing |
+| `brain doctor --deep` | Does each face work end to end, right now? | about five Claude turns |
+| `brain doctor --rehearse` | Do the checks and the analyst find a defect planted in this house? | one analyst run |
+
+**Files Claude cannot write.** Claude Code runs as a non-root user. Home Assistant saves `automations.yaml`, `scripts.yaml` and `scenes.yaml` as root, and other add-ons do the same with their config, which can leave those files read-only for Claude. brAIn hands them back by itself: at startup, right before Claude edits a file it cannot write or runs a shell command that names one, and about once a minute for the top-level YAML the editors rewrite and each add-on's folder under `/addon_configs`. `brain own` does the same on demand.
+
+```bash
+brain own /config/scenes.yaml /config/scripts.yaml
+brain own -r /config/packages        # a whole folder
+```
+
+<details>
+<summary>Where <code>brain own</code> works</summary>
+
+It raises no approval card and needs no `sudo`. Claude is told never to ask you for `sudo` or `chown`.
+
+| | |
+|---|---|
+| **Works under** | `/config`, and `/addon_configs`, `/share`, `/media` and `/addons` while the add-on's access option for each is on |
+| **Never touches** | Anything outside those folders, `.storage`, `.cloud`, brAIn's own credentials, `secrets.yaml`, the recorder database, or a file with other hard links |
+| **Symbolic links** | Answered for the file the link points at, which must pass the same checks |
+
+If it says the panel is not answering, the add-on is not running; `brain doctor` checks that.
+
+</details>
+
+### `brain` commands
+
+| Command | What it does | Claude runs |
+|---------|--------------|-------------|
+| `brain memory <action>` | The [home memory](/brain/memory/#memory). Actions below | none (`consolidate` uses one) |
+| `brain findings <action>` | The [findings](/brain/watch/#needs-you) work list. Actions below | `fix`, and `apply` when a step needs working out |
+| `brain learn [topic]` | Run a study session, on a topic or on whatever has gone stalest | one session |
+| `brain ask "<question>"` | One question about your home, answered as text | one |
+| `brain undo [n]` | List the files Claude edited and revert one. `--all-today` reverts today's | none |
+| `brain own [-r] <path…>` | Make a file Claude cannot write writable again. `-r` does a whole folder | none |
+| `brain check` | Run the [house checks](/brain/watch/#house-checks) now. `list` prints the catalog and when each last ran; `--json` the raw result | none |
+| `brain why [ask]` | What brAIn is curious about (why somebody does something by hand) and what it has worked out. `ask` asks the next question now | `ask`: one |
+| `brain weekly [send]` | The week's numbers and the last report sent. `send` writes and sends this week's now, and moves the next one a week out | `send`: yes |
+| `brain doctor` | Checks the whole stack (MCP, sign-in, listeners, worker pool, memory, panel, daemons, disk) and prints PASS/FAIL with a fix hint per part. `--json` for one object | none |
+| `brain doctor --deep` | One real round trip through every face | about five |
+| `brain doctor --rehearse` | Plant test defects, score the checks and the analyst, clean up. Asks first; `--yes` skips the question | one |
+| `brain doctor --sweep` | Remove anything named `brain_test_*` a rehearsal left behind | none |
+| `brain eval outcomes` | How the Resident's judgement held up: what it decided and what you did next, per producer and entity. `--nightly` runs the nightly grading pass now | none |
+| `brain eval first_look` | Replay captured first looks against today's prompt and report agreement with what you did. Changes nothing. Caps: `--days` (14), `--max-tokens` (60000), `--max-batches` (20) | capped |
+| `brain report` | Write one redacted text file to `/share/brain/reports/` for a bug report. `--no-names` hashes entity ids | none |
+| `brain devloop [status\|run [stream]\|look "<what to fix>"]` | The [development loop](/brain/under-the-hood/#development-loop): its state, run one stream now, or file *What do you want to fix?* | `look`: one |
+| `brain tune "<asked>" "<answered>"` | Record something you settled about how the assistant should be. Listed in ⚙ › Personality, where you can remove it | none |
+| `brain login [--status\|--share]` | Sign in to Claude and share the login with the other BRUH apps. Same command as `ha login` | none |
+| `brain help` | The full list | none |
+
+<details>
+<summary><code>brain memory</code> actions</summary>
+
+| Action | What it does |
+|---|---|
+| `add "<fact>"` | Teach it something |
+| `list` | Print the memory document |
+| `edit` | Open it in `$EDITOR` |
+| `forget "<text>"` | Queue a line for removal |
+| `inbox` | Facts waiting to be filed |
+| `consolidate` | File the inbox now |
+| `hypotheses` (alias `guesses`) | Guesses waiting for your yes or no |
+| `confirm "<text>"` / `reject "<text>" [why]` | Answer a guess. A reason after a reject teaches |
+| `log [n]` | What it learned recently (default 10). `--show <n>` prints one entry in full |
+| `history [n]` | Every kept version of the document |
+| `undo` / `undo <n>` | Go back one version, or revert change n from the log |
+| `clear --confirm` | Reset the document. A `.bak` is kept |
+| `export [file]` / `import <file>` | Everything learned as one portable file, and back in. `--replace-memory` overwrites the document |
+
+</details>
+
+<details>
+<summary><code>brain findings</code> actions</summary>
+
+The number is the one `brain findings` prints. Each ending goes through the panel, so it writes the same memory line and undo as the button.
+
+| Action | What it does |
+|---|---|
+| `list` (default) | Open findings and guesses waiting |
+| `fix <id>` | Ask what fixing it would change. Changes nothing |
+| `apply <id>` | Make the planned change. The only action that changes the house |
+| `cancel <id>` | Do not apply. The plan stays on the card |
+| `undo <id>` | Put back the files a fix changed. Service calls are listed, not reversed |
+| `done <id> ["note"]` | You fixed it yourself |
+| `wrong <id> ["note"]` | Not a problem here. Never raised again |
+| `ack <id>` | Acknowledge an automated fix |
+| `snooze <id> [hour\|tomorrow\|week\|month\|now]` | Hide it for a while |
+
+</details>
+
+### `ha` commands
+
+| Command | What it does |
+|---------|--------------|
+| `ha log [core\|supervisor\|host\|addon <name>\|errors\|all]` | Tail Home Assistant logs. `-f` follows, `-n N` sets the line count |
+| `ha reload <target>` | Reload config: `automations`, `scripts`, `scenes`, `groups`, `input_booleans`, `input_numbers`, `input_selects`, `input_texts`, `input_datetimes`, `timers`, `counters`, `core`, `all`. `check` validates without reloading. Singular forms work too |
+| `ha check [path]` | Validate YAML syntax for a file or folder (default `/config`). `--ha` asks Home Assistant to check the config; `--all` does both. Alias: `ha yaml` |
+| `ha context` | Regenerate `/config/CLAUDE.md`, the [context file](#generated-context) Claude reads each session |
+| `ha entity <action>` | `get <id>`, `set <id> <state>`, `list [domain]`, `search <pattern>` |
+| `ha service call <domain>.<service>` | Call any service. `--data '{…}'` passes data, `--response` returns the service's response data. `ha service list [domain]` lists services |
+| `ha addon <action> <slug>` | `list`, `info`, `restart`, `stop`, `start`, `logs`, `options` |
+| `ha notify "msg"` | A persistent notification, or a phone push with `--target <name>\|all`. `--title` sets the title |
+| `ha share <action>` | Copy files through `/share` for other add-ons: `push <src> <dest>`, `pull <src> <dest>`, `ls [path]`. Credential-shaped files are refused unless `--force` |
+| `ha login [--status]` | Same command as `brain login`. `--status` reports every credential store |
+| `ha help` | The full list |
+
+If another `ha` command is already on `PATH` inside the container, brAIn installs its own as **`hass`** and says so in the startup log.
+
+One more command is on `PATH`:
+
+| Command | What it does |
+|---------|--------------|
+| `persist-install apk\|pip <pkgs>` | Install packages that survive add-on restarts. Also `list` and `remove` |
+
+### Slash commands in the terminal
+
+In the terminal, `/` lists Claude Code's own commands, including anything you put in `/config/.claude/commands`. Two worth knowing:
+
+- **`/learn [topic]`** starts a study session you can watch and correct as it runs.
+- **`/memory`** shows what brAIn knows right now.
+
+<CardGrid>
+  <LinkCard title="Every action" href="/brain/reference/actions/" description="The brain.* actions, triggers and conditions for your own automations." />
+  <LinkCard title="Under the hood" href="/brain/under-the-hood/" description="How the CLI, the MCP tools and the actions fit together, and the checks every action passes." />
+  <LinkCard title="Ask" href="/brain/ask/" description="The chat and the terminal, where these get used." />
+</CardGrid>

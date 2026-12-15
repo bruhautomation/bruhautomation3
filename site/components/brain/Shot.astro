@@ -1,0 +1,16 @@
+---
+// A screenshot in a window frame. `src` is an imported image; `phone` draws it
+// as a phone instead; `tilt` leans it until it scrolls into view.
+import { Image } from 'astro:assets';
+const { src, alt, caption, phone = false, tilt = false, label } = Astro.props;
+---
+
+<figure class:list={['br-shot not-content', { 'br-shot--phone': phone, 'br-shot--tilt': tilt }]} data-reveal>
+	<div class="br-shot__frame">
+		{!phone && (
+			<div class="br-win__bar"><span class="br-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>{label && <span class="br-win__where">{label}</span>}</div>
+		)}
+		<Image src={src} alt={alt} widths={[640, 960, 1600]} sizes="(min-width: 72rem) 68rem, 100vw" />
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
