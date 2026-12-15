@@ -1,18 +1,18 @@
 ---
-title: Quick Start
+title: Installing brAIn
 description: Install brAIn, restart Home Assistant once, sign in with your Claude account and let it learn your home. About five minutes, plus a few minutes of study in the background.
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Install brAIn, sign in, and let it study your house. It takes about five minutes, plus a few
 minutes of study in the background.
 
-## Before you start
+## Requirements
 
 | | |
 | --- | --- |
-| **Home Assistant** | OS or Supervised, 2023.6 or later. |
+| **Home Assistant** | OS or Supervised, 2023.6 or later. The To-do list needs 2023.11, AI Task 2025.7, and brAIn's triggers and conditions a Home Assistant that lists integration triggers (tested on 2026.2). |
 | **Host** | 64-bit, `amd64` or `aarch64`: a Raspberry Pi 4 or 5, an x86 mini PC, a 64-bit server. 32-bit boards are not supported. |
 | **Memory** | About 1 GB free beyond Home Assistant's own. On a tight host, turn `assist_fast_mode` off. |
 | **Account** | An Anthropic account. A Claude Pro or Max subscription is the most economical. An API key works too, but the usage-limit sensors need the subscription sign-in. |
@@ -20,45 +20,53 @@ minutes of study in the background.
 <Aside type="caution" title="Back up Home Assistant first, somewhere that isn't this machine">
 brAIn edits your real configuration: automations, dashboards, helpers, entities. It snapshots
 files before it changes them and `brain undo` puts them back, but that is not a backup you can
-restore from. Use **Settings → System → Backups**, then copy the backup off the device.
+restore from. Use **Settings › System › Backups**, then copy the backup off the device. brAIn
+is experimental and changes often.
 </Aside>
 
-## Install it
+## Installation
 
 <Steps>
 
-1. **Add the repository.** In Home Assistant open **Settings → Add-ons → Add-on Store**, then
-   **⋮ → Repositories**, and paste:
+1. **Add the repository.** Select the button, and Home Assistant offers to add the BRUH app
+   repository.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or do it by hand: open **Settings › Add-ons › Add-on Store**, then **⋮ › Repositories**,
+   and paste:
 
    ```text title="Repository URL"
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-2. **Install brAIn.** Find **brAIn** in the store, press **Install**, then **Start**. It
+2. **Install brAIn.** Find **brAIn** in the store, select **Install**, then **Start**. It
    pulls a prebuilt image, so nothing is built on your machine.
 
-3. **Restart Home Assistant** once: **Settings → System → Restart**. This loads the brAIn
+3. **Restart Home Assistant** once: **Settings › System › Restart**. This loads the brAIn
    integration. A notification tells you whenever a later update needs a restart.
 
-4. **Accept the integration.** Home Assistant discovers **brAIn** in **Settings → Devices &
-   services**. Accepting it adds the conversation agent, the sensors, the To-do list, the
-   `brain.*` services and the 102 [Power Tools](/brain/power-tools/) admin services.
-
-5. **Sign in.** Open **brAIn** in the sidebar and sign in with your Claude account. This one
-   login covers the chat, the terminal, cards, voice and memory. Manage it later in
-   **⚙ → Account**.
+4. **Accept the integration.** Home Assistant discovers **brAIn** in
+   [**Settings › Devices & services**](https://my.home-assistant.io/redirect/integrations/).
+   Accepting it adds the conversation agent, the sensors, the To-do list, the `brain.*`
+   actions and the [Power Tools](/brain/power-tools/) administration actions.
 
 </Steps>
+
+## Signing in
+
+Open **brAIn** in the sidebar and sign in with your Claude account. This one login covers the
+chat, the terminal, cards, voice and memory. Manage it later in **⚙ › Account**.
 
 ## Let it learn your home
 
 <Steps>
 
-1. **Say where brAIn may reach you.** The first screen asks for a notify service (your
+1. **Say where brAIn may reach you.** The first screen asks for a notify action (your
    phone's `notify.mobile_app_…`) and, optionally, quiet hours. This is how a leak reaches
    you at 3 am. [Notifications →](/brain/notifications/)
 
-2. **Press Start learning.** brAIn studies your house one topic at a time: names and areas,
+2. **Select Start learning.** brAIn studies your house one topic at a time: names and areas,
    occupancy rhythms, energy, climate, device reliability. Findings appear under the progress
    as they land. You can close the panel. It carries on.
 
@@ -76,63 +84,21 @@ A fresh install has no insight cards until you pick them, apart from one overvie
 starts straight away. If your home is too sparse to learn from, brAIn says what is missing.
 Add entities, let some history build up, and run it again.
 
-## Your first day
-
-### Answer what needs you
-
-Open **Insights → Needs you**. The [house checks](/brain/checks/) run two minutes after the
-app starts and cost no Claude run, so this list usually fills first: a battery gone quiet, a
-device unavailable for days, an automation naming an entity that no longer exists. Each card
-leads with one press: **Go ahead**, **Add to To Do**, **Snooze** or **Ignore**.
-[Needs you →](/brain/needs-you/)
-
-![Insights → Needs you on a phone: a "Needs you" picker, "Watching", "8 things need you", a Problem card "Back door battery has reported nothing since 26 July" with Add to To Do, Respond, Snooze and Ignore, then Chores and suggestions, Tidy-ups, and a To Do list with two items](./images/panel-phone.webp)
-
-### Ask for something
-
-Open **Ask** and type what you would otherwise go digging for:
-
-```text title="In Ask"
-Why did the hallway light come on at 3am? Fix it.
-Which of my devices have stopped reporting?
-Write me an automation that turns the towel rail on when the shower humidity spikes
-Rename the switches in the garage to what they actually control
-```
-
-brAIn asks before it changes anything. A card appears in the chat with **Allow once** or
-**Don't allow**. [Ask →](/brain/terminal/)
-
-![An approval card in the chat: "Claude wants to use Bash", the command "ha core check", the buttons Allow once, Don't allow and Always allow, a line saying what Always allow adds and that it lasts until the add-on restarts, and Stop asking…](./images/core-approval-card.webp)
-
-### Teach it something
-
-Type a fact into **Memory → Knowledge**, such as *"the garage fridge is meant to run 24/7"*.
-Or tell a voice assistant *"remember that we call the office lamp the beacon"*.
-[Memory →](/brain/memory/)
-
-## Next steps
+## Set it up your way
 
 | To | Do this |
 | --- | --- |
 | Turn on the dashboard, a personality or the loops | [⚙ › Features](/brain/features/) |
-| Use brAIn as your voice assistant | **Settings → Voice assistants → your assistant → Conversation agent → brAIn**. The default agent reaches only what you expose to Assist. [Voice →](/brain/voice/) |
-| Decide how much it asks | ⚙ → Permissions: *Ask first* (the default), *Act* or *No limits*. [Permissions & Safety →](/brain/safety/) |
+| Use brAIn as your voice assistant | **Settings › Voice assistants › your assistant › Conversation agent › brAIn**. The default agent reaches only what you expose to Assist. [Voice →](/brain/voice/) |
+| Decide how much it asks | **⚙ › Permissions**: *Ask first* (the default), *Act* or *No limits*. [Permissions & Safety →](/brain/safety/) |
 | Protect locks, alarms and the garage door | Add them to `protected_entities`. [Protected entities →](/brain/safety/#protected-entities) |
-| Let brAIn use cameras and calendars on its own | Tick them in ⚙ → Cameras & calendars. None are ticked at first. |
+| Let brAIn use cameras and calendars on its own | Tick them in **⚙ › Cameras & calendars**. None are ticked at first. |
 | Get a morning brief or weekly report | Turn on `morning_brief` and `weekly_report`. |
-| Call it from automations | `brain.ask` returns data, `brain.run_task` runs a job. [Automations →](/brain/automations/) |
-| Drive your other BRUH apps | Ask. [brAIn and the BRUH apps →](/brain/apps/) |
 | See every option | [Reference](/brain/reference/) |
 
-## If something goes wrong
+## What's next
 
-| Symptom | Fix |
-|---------|-----|
-| The app won't install or start | Check the **Log** tab. It is almost always an architecture mismatch: images exist for `amd64` and `aarch64` only. |
-| The integration was not discovered | You probably skipped the restart. Restart Home Assistant, then check **Settings → Devices & services**, or add **brAIn** there by hand. |
-| A banner says Home Assistant needs a restart | The app was updated with a newer integration than Home Assistant has loaded. Restart Home Assistant. |
-| Sign-in fails | Check the host can reach Anthropic. **⚙ → Account → Sign in again** opens the sign-in screen. |
-| The usage pill shows `~` and the sensors stay unavailable | They need the account sign-in, not a pasted token or `ha login`. **⚙ → Account → Sign in again → Sign in to your Claude account**. |
-| "It can't see my entities" | Confirm `enable_ha_mcp_server` is on, then run `brain doctor` in the terminal. It names any tool that fails. |
-| Learning seems stuck | Study sessions run for up to `study_timeout_minutes` (30 by default). The progress list shows which topic is in flight. |
-| Something else | ⚙ → Diagnostics → **Run all tests**, and **Report a problem** for one redacted text file to share. [Deep check →](/brain/doctor/) |
+<CardGrid>
+  <LinkCard title="Your first ten minutes" description="Five things to try, in order, and what each one costs." href="/brain/first-ten-minutes/" />
+  <LinkCard title="Something not working?" description="Not installing, not discovered, not signing in: start here." href="/brain/troubleshooting/" />
+</CardGrid>

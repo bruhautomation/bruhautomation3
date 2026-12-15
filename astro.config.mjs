@@ -187,7 +187,11 @@ const liveProjectUrls = Object.fromEntries(
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://bruhautomation.com',
+	// The host the site is actually served from. The bare domain answers with a
+	// redirect to this one, and a link-preview crawler that is handed a
+	// redirecting image URL often draws no image at all — so the canonical URL,
+	// the sitemap and every og: tag are built on the `www` host.
+	site: 'https://www.bruhautomation.com',
 	output: 'static',
 	adapter: vercel({
 		webAnalytics: { enabled: true }
@@ -206,6 +210,7 @@ export default defineConfig({
 			title: 'BRUH Automation',
 			editLink: { baseUrl: 'https://github.com/bruhautomation/bruhautomation3/edit/main/' },
 			lastUpdated: true,
+			routeMiddleware: './site/routeData.ts',
 			components: {
 				ThemeSelect: './site/components/ThemeToggle.astro',
 				// Adds the site version to the header, linking to /changelog/.
@@ -223,6 +228,9 @@ export default defineConfig({
 				// are published ahead of its prose, and still passes a page's own
 				// `banner:` through.
 				Banner: './site/components/Banner.astro',
+				// The default footer, plus a "something missing or wrong?" line
+				// on brAIn's pages that leads to Getting help.
+				Footer: './site/components/Footer.astro',
 			},
 			logo: {
 				dark: './site/assets/bruh-logo-light.svg',
@@ -306,7 +314,9 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						property: 'og:image',
-						content: 'https://bruhautomation.com/og-image.png',
+						// The fallback. A docs page replaces it with its own card:
+						// see site/routeData.ts and site/og.mjs.
+						content: 'https://www.bruhautomation.com/og/home.jpg',
 					},
 				},
 				{
@@ -381,64 +391,72 @@ export default defineConfig({
 						{
 							label: 'brAIn',
 							items: [
+								// Grouped by what someone came to do, in the order they
+								// tend to need it: get it running, understand it, then
+								// the parts of the house it works on, then look-up pages.
 								{
 									label: 'Start Here',
 									items: [
 										{ label: 'Overview', slug: 'brain' },
-										{ label: 'Quick Start', slug: 'brain/quickstart' },
+										{ label: 'Installing', slug: 'brain/quickstart' },
 										{ label: 'Your First Ten Minutes', slug: 'brain/first-ten-minutes' },
 										{ label: 'Everything brAIn Adds', slug: 'brain/everything' },
+										{ label: 'Straight Answers', slug: 'brain/straight-answers' },
+										{ label: 'Updating & Removing', slug: 'brain/updating-and-removing' },
+										{ label: 'Troubleshooting', slug: 'brain/troubleshooting' },
+										{ label: 'Getting Help', slug: 'brain/support' },
+									],
+								},
+								{
+									label: 'Understand It',
+									collapsed: true,
+									items: [
 										{ label: 'Reflexes and Thoughts', slug: 'brain/reflexes-and-thoughts' },
 										{ label: 'The Four Switches', slug: 'brain/features' },
 										{ label: 'Permissions & Safety', slug: 'brain/safety' },
+										{ label: 'brAIn and Other Tools', slug: 'brain/compare' },
 									],
 								},
 								{
-									label: 'It Notices',
+									label: 'Find and Fix',
+									collapsed: true,
 									items: [
 										{ label: 'House Checks', slug: 'brain/checks' },
+										{ label: 'The Resident', slug: 'brain/resident' },
+										{ label: 'Needs You & To Do', slug: 'brain/needs-you' },
+										{ label: 'Notifications & Repairs', slug: 'brain/notifications' },
+										{ label: 'Overnight Self-Healing', slug: 'brain/self-healing' },
+										{ label: 'Emergency Playbooks', slug: 'brain/playbooks' },
+									],
+								},
+								{
+									label: 'Ask and Learn',
+									collapsed: true,
+									items: [
+										{ label: 'Ask (Chat & Terminal)', slug: 'brain/terminal' },
+										{ label: 'Insights', slug: 'brain/insights' },
+										{ label: 'Memory & Knowledge', slug: 'brain/memory' },
+										{ label: 'Learning', slug: 'brain/learning' },
 										{ label: 'What brAIn Measures', slug: 'brain/measurements' },
 										{ label: 'Heating & Climate', slug: 'brain/climate' },
 										{ label: 'Timeline', slug: 'brain/activity' },
-										{ label: 'Notifications & Repairs', slug: 'brain/notifications' },
-									],
-								},
-								{
-									label: 'It Thinks',
-									items: [
-										{ label: 'The Resident', slug: 'brain/resident' },
-										{ label: 'Needs You & To Do', slug: 'brain/needs-you' },
-										{ label: 'Insights', slug: 'brain/insights' },
-										{ label: 'Ask (Chat & Terminal)', slug: 'brain/terminal' },
-										{ label: 'Learning', slug: 'brain/learning' },
-									],
-								},
-								{
-									label: 'It Remembers',
-									items: [
-										{ label: 'Memory & Knowledge', slug: 'brain/memory' },
 										{ label: 'Upkeep & the House Book', slug: 'brain/upkeep' },
 									],
 								},
 								{
-									label: 'It Changes the House',
-									items: [
-										{ label: 'Suggestions', slug: 'brain/proposals' },
-										{ label: 'Rules & One-Offs', slug: 'brain/intents' },
-										{ label: 'Scene Designer', slug: 'brain/scenes' },
-										{ label: 'Emergency Playbooks', slug: 'brain/playbooks' },
-										{ label: 'Overnight Self-Healing', slug: 'brain/self-healing' },
-										{ label: 'Shadow Runner & Replay', slug: 'brain/replay' },
-									],
-								},
-								{
-									label: 'In Your Automations',
+									label: 'Automate',
+									collapsed: true,
 									items: [
 										{ label: 'Actions, Triggers & Conditions', slug: 'brain/actions' },
 										{ label: 'Automations & Insight Jobs', slug: 'brain/automations' },
+										{ label: 'Suggestions', slug: 'brain/proposals' },
+										{ label: 'Rules & One-Offs', slug: 'brain/intents' },
+										{ label: 'Scene Designer', slug: 'brain/scenes' },
+										{ label: 'Shadow Runner & Replay', slug: 'brain/replay' },
 										{
 											label: 'Power Tools',
 											collapsed: true,
+											badge: { text: '102', variant: 'note' },
 											items: [
 												{ label: 'Overview', slug: 'brain/power-tools' },
 												{ label: 'Areas & Floors', slug: 'brain/power-tools/areas-and-floors' },
@@ -457,13 +475,15 @@ export default defineConfig({
 									],
 								},
 								{
-									label: 'It Talks',
+									label: 'Voice',
+									collapsed: true,
 									items: [
 										{ label: 'Voice Assistant', slug: 'brain/voice' },
 									],
 								},
 								{
-									label: 'Its Face: Morph',
+									label: 'Dashboard (Morph)',
+									collapsed: true,
 									items: [
 										{ label: 'Overview', slug: 'brain/morph' },
 										{ label: 'Quick Start', slug: 'brain/morph/quickstart' },
@@ -475,20 +495,12 @@ export default defineConfig({
 									],
 								},
 								{
-									label: 'Its Hands',
+									label: 'Other Apps and Devices',
+									collapsed: true,
 									items: [
 										{ label: 'brAIn and the BRUH Apps', slug: 'brain/apps' },
 										{ label: 'ESPHome', slug: 'brain/esphome' },
 										{ label: 'Music Assistant', slug: 'brain/music-assistant' },
-									],
-								},
-								{
-									label: 'Help',
-									items: [
-										{ label: 'Troubleshooting', slug: 'brain/troubleshooting' },
-										{ label: 'Updating & Removing', slug: 'brain/updating-and-removing' },
-										{ label: 'brAIn and Other Tools', slug: 'brain/compare' },
-										{ label: 'Glossary', slug: 'brain/glossary' },
 									],
 								},
 								{
@@ -503,8 +515,22 @@ export default defineConfig({
 										{ label: 'Development Loop', slug: 'brain/development-loop' },
 									],
 								},
-								{ label: 'Reference', slug: 'brain/reference' },
-								{ label: 'Changelog', slug: 'brain/changelog' },
+								{
+									label: 'Reference',
+									collapsed: true,
+									items: [
+										{ label: 'Overview', slug: 'brain/reference' },
+										{ label: 'Options', slug: 'brain/reference/options' },
+										{ label: 'The Panel & Its Settings', slug: 'brain/reference/panel' },
+										{ label: 'Entities & Events', slug: 'brain/reference/entities-and-events' },
+										{ label: 'Actions', slug: 'brain/reference/actions' },
+										{ label: 'MCP Tools & CLI', slug: 'brain/reference/commands-and-tools' },
+										{ label: 'Files & Ports', slug: 'brain/reference/files-and-ports' },
+										{ label: 'Permissions & Privacy', slug: 'brain/reference/permissions-and-privacy' },
+										{ label: 'Glossary', slug: 'brain/glossary' },
+										{ label: 'Changelog', slug: 'brain/changelog' },
+									],
+								},
 								{
 									label: 'Archive',
 									collapsed: true,
