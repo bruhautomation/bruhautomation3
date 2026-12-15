@@ -28,7 +28,8 @@ bruhautomation3/
 ├── apps/                    # Home Assistant app docs, one folder per app
 │   ├── brain/               # → /brain/  (Morph is brain/morph/ → /brain/morph/)
 │   ├── bright/  bruh-print/  bruh-minecraft/  bruh-bambu-studio/
-│   └── gardenrx/  bruh-task-manager/  bruh-cooking/  bruh-browser/
+│   ├── gardenrx/  bruh-task-manager/  bruh-cooking/  bruh-browser/
+│   └── acapella-studio/     # desktop app, not an add-on → /acapella-studio/
 └── site/                    # the website that renders all of the above
     ├── pages/               # landing page, command generator
     ├── components/          # StlViewer, ThemeToggle, changelog/*
@@ -70,6 +71,15 @@ group in the sidebar in `astro.config.mjs`, and an entry in `APP_LIST` in
 Screenshots come from the add-ons' demo panels in
 [BRUH-HA-Apps](https://github.com/bruhautomation/BRUH-HA-Apps) (`tests/manual/`),
 never from a real house.
+
+## Desktop Apps
+
+[Acapella Studio](https://bruhautomation.com/acapella-studio/), a free a cappella
+recording app for Windows, is documented under `apps/acapella-studio/` like the
+add-ons, but it is not a Home Assistant app: it has its own sidebar group
+(`DESKTOP_APPS` in `site/catalog.mjs`) and is left out of `APP_LIST` and the
+apps hub. Its source and releases are in
+[acapella-studio](https://github.com/bruhautomation/acapella-studio).
 
 ## Getting Started
 
