@@ -1,35 +1,185 @@
 ---
-title: Permissions & Safety
-description: What brAIn may do in your house without asking, what always asks, what is refused whatever anyone says, and how to put a change back.
+title: Safety & straight answers
+description: What brAIn costs, what it can change, what leaves your house, what it will never touch, and how to put back anything it did. The page to read before you install.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Bento from '../../site/components/brain/Bento.astro';
+import Tile from '../../site/components/brain/Tile.astro';
 
-You decide how much brAIn does without asking, what it may never touch, and you can put back
-anything it changed. brAIn has real authority: `/config` read-write, admin access to the Home
-Assistant API, and a shell.
+<p class="br-lede">brAIn has real authority in your house: your configuration read-write, admin access to Home Assistant, and a shell. You decide how much it does without asking, what it may never touch, and you can put back what it changed.</p>
 
-![⚙ › Permissions: "brAIn asks you first whenever it wants to change something in your house", the three levels Ask first, Act and No limits, a note that the off-limits list blocks brAIn's usual ways of changing the house but not every way, and the Talk it through in chat switch](./images/settings-permissions.webp)
+<Bento cols={4}>
+  <Tile icon="chat" title="Straight answers" href="#straight-answers">Cost, internet, your data, removing it.</Tile>
+  <Tile icon="bolt" title="Reflexes and thoughts" href="#reflexes-and-thoughts">What needs Claude and what never does.</Tile>
+  <Tile icon="shield" title="Permissions" href="#permissions">How it asks, and what is refused whatever anyone says.</Tile>
+  <Tile icon="undo" title="Undo" href="#undo">A way back for every change.</Tile>
+  <Tile icon="heart" title="Protected entities" href="#protected-entities">It can look, and never act.</Tile>
+  <Tile icon="eye" title="Cameras" href="#cameras">Off until you tick one.</Tile>
+  <Tile icon="grid" title="The four switches" href="#the-four-switches">How much brAIn does, and what leaves the house.</Tile>
+  <Tile icon="puzzle" title="brAIn and other tools" href="#brain-and-other-tools">Next to the toolbox you may already run.</Tile>
+</Bento>
 
-## The rules in short
+## Straight answers
+
+**What does it cost?** The app is free. Thoughts use your Claude subscription or API key.
+Reflexes, including the house checks and every action that does not ask Claude, use nothing.
+A Claude Pro or Max subscription is the most economical way to pay for the thinking.
+
+**Does it need the internet?** Only for Claude. Reflexes run inside your Home Assistant with
+no connection at all, and they keep working when you are signed out.
+
+**Can it break my house?** It can change your real configuration, so back up first. It asks
+before every change unless you tell it not to. It keeps a list of everything it changed, with
+an undo. It never acts on [protected entities](#protected-entities), and it refuses some
+things at every permission level. Nothing on a schedule acts on your house.
+
+**Will it ever be wrong?** Yes, sometimes. A check can flag something you did on purpose, and
+Claude can misread a cause. Select **Ignore** on a card and say why: brAIn stops raising it
+and keeps your reason. Code recomputes every number on an insight card from history, so a
+card never makes one up.
+
+**Does my data leave the house?** Everything runs in your Home Assistant. What Claude reads
+to answer you goes to Anthropic for that answer, under your own account. Reflexes never leave
+the house, and neither does the Learning loop. The Development loop is the one exception: it
+files redacted reports as issues in a private GitHub repository you own, and it is off by
+default. See [the four switches](#the-four-switches).
+
+**Can it see my cameras?** Not until you tick one. See [Cameras](#cameras).
+
+**Is my Claude sign-in safe in a backup?** Your Claude credential lives in the app's own
+storage and stays out of Home Assistant backups on purpose. Your memory, findings, settings
+and dashboard live in your configuration folder, so an update never loses them.
+
+**Is it finished?** No. brAIn is experimental and changes often. Read the
+[changelog](/brain/changelog/) before you update.
+
+**What do I need to run it?** Home Assistant OS or Supervised on a 64-bit host, about 1 GB of
+free memory, and an Anthropic account. [Get started →](/brain/quickstart/#install)
+
+**How do I get rid of it?** Uninstall the app, delete the integration, and restart. What
+brAIn wrote for you stays, because it is yours: automations, scripts, scenes, helpers,
+dashboards, names and rooms keep working. Automations that call a `brain.*` action or use one
+of brAIn's triggers or conditions stop working, so find those first.
+[Removing →](/brain/quickstart/#removing)
+
+**I already run other tools. Do I need this?** Maybe not all of it. See
+[brAIn and other tools](#brain-and-other-tools).
+
+## Reflexes and thoughts
+
+Your hand leaves a hot stove before your brain has heard about it. brAIn is built the same
+way. Most of what keeps your house safe and measured is **reflex**: ordinary code inside
+Home Assistant that runs on its own, costs nothing and works with nobody signed in. Claude is
+the **thought**: it explains, investigates, writes and plans, and that is the part that uses
+your Claude subscription or API key.
+
+| Marker | What it means | Uses your Claude allowance? | Works signed out? |
+| --- | --- | --- | --- |
+| <Badge text="Reflex" variant="success" /> | Plain code. The same input gives the same answer, every time. | No | Yes |
+| <Badge text="Thought" variant="tip" /> | A Claude run. It reads, reasons and writes. | Yes | No |
+| <Badge text="Reflex + thought" variant="note" /> | Code finds or does the work and Claude explains it. Or Claude writes something once, and code runs it forever after. | Only for the thinking half | The reflex half does |
+
+About four in ten of brAIn's features are pure reflex, a third are both, and a quarter are
+pure thought. brAIn runs Claude for exactly 47 named jobs, each with its own model and its
+own budget, and you can see and change every one in **⚙ › Models**.
+
+Anything Claude writes for you once, like an automation or a set of scenes, then runs as
+plain Home Assistant forever.
+
+### When Claude is not there
+
+Signed out, or your allowance has run out for the week? brAIn does not go quiet.
+
+| Still works | Waits until Claude is back |
+| --- | --- |
+| Every house check, and Needs you fills up. A finding nobody has looked at says **Not looked at yet** after 15 minutes, and is announced anyway after an hour. | Looking into findings, plans and **Apply**. |
+| Leak, smoke, CO and gas alarms, and the repeats. | New and refreshed insight cards. Existing cards keep their live numbers. |
+| Notifications, in plainer words. | The morning brief and the weekly report. |
+| Every measurement, the timeline and the climate model. | The chat, the terminal's Claude, and voice. |
+| Safety rules, house rules you already have, and undo. | New house rules, rules in a sentence, Tell brAIn. |
+| Every automation, playbook and scene brAIn wrote for you. | Folding new facts into memory. They wait in the inbox. |
+| The dashboard, and every `brain.*` action except the ones that ask Claude. | `brain.ask`, `brain.send_prompt` and `brain.run_task`. |
+
+When your allowance is low, scheduled thinking waits first and what you press still runs.
+Food storage, water and security findings are still filed and announced by rule while a look
+is held for spend.
+
+<details>
+<summary>Every feature, and which kind it is</summary>
+
+| Feature | Kind | What the code does | What Claude adds |
+| --- | --- | --- | --- |
+| [House checks](/brain/watch/#house-checks) (70 of them) | <Badge text="Reflex" variant="success" /> | Reads the house every six hours and files what is broken. Clears each row when it is fixed. | Nothing. |
+| [What normal looks like](/brain/memory/#measurements): baselines, doors, machines, energy, rhythm, habits | <Badge text="Reflex" variant="success" /> | Works it out overnight from what Home Assistant already records. | Nothing. |
+| [Heating and climate](/brain/memory/#heating-and-climate) | <Badge text="Reflex" variant="success" /> | A model per room of how fast it loses heat, and six checks built on it. | Nothing. |
+| [Timeline](/brain/ask/#timeline) | <Badge text="Reflex + thought" variant="note" /> | Groups changes into episodes and names their cause. | A one-paragraph summary when you select **Ask about it**. |
+| What the house is doing right now | <Badge text="Reflex + thought" variant="note" /> | Who is home, which rooms are busy, open doors, running machines, the weather. | A mode (*away*, *bedtime*…) and one sentence. |
+| The next three days | <Badge text="Reflex + thought" variant="note" /> | Frost, heat, rain and wind thresholds. | Reads the calendars you allow. |
+| Leak, smoke, CO and gas alarms | <Badge text="Reflex" variant="success" /> | Reach your phone the moment a detector trips, through quiet hours, and repeat until you answer. | Nothing, on purpose: an alarm never waits for a model. |
+| [Notifications](/brain/watch/#notifications) | <Badge text="Reflex + thought" variant="note" /> | Decides the level, holds quiet hours, never sends the same thing twice in a week, keeps a record of every send. | Picks the best moment and words it for the lock screen. Without Claude it goes out in plainer words, never dropped. |
+| Learning from your swipes | <Badge text="Reflex" variant="success" /> | Notices what you always dismiss and offers to stop sending it. | Nothing. |
+| Speaking a notice on a speaker | <Badge text="Reflex" variant="success" /> | Picks the room and says the row's own sentence. | Nothing. |
+| [Emergency playbooks](/brain/watch/#emergency-playbooks) | <Badge text="Reflex + thought" variant="note" /> | Builds the smoke, leak or freeze automation from your own devices. Home Assistant runs it. | An optional plain-English paragraph about it. |
+| [Overnight self-healing](/brain/watch/#self-healing) | <Badge text="Reflex" variant="success" /> | Restarts a stopped app, pings a dead Z-Wave node or reloads a failed integration, at most three a night. | Nothing. |
+| Safety rules: protected entities, the tripwire, camera policy, voice limits | <Badge text="Reflex" variant="success" /> | Checked on every action, on every channel, before anything runs. | Nothing. A model cannot talk its way past them. |
+| [House rules](#house-rules) | <Badge text="Reflex + thought" variant="note" /> | Every rule is checked in code on every action. | Turns your sentence into a rule, once. |
+| [Undo](#undo) and **Put back** | <Badge text="Reflex" variant="success" /> | Snapshots before every change, and restores them. | Nothing. |
+| [Actions for your automations](/brain/automate/#new-actions) | <Badge text="Reflex" variant="success" /> | Over a hundred `brain.*` actions you can call from any automation or script. | Claude uses the same actions when you ask it to. |
+| Looking into a problem before you see it | <Badge text="Thought" variant="tip" /> | Queues, ranks and caps what is worth a look. Safety findings never wait for it. | Decides ignore, watch, investigate or act, and writes why. |
+| **Fix it** and **Apply** ([Needs you](/brain/watch/#needs-you)) | <Badge text="Reflex + thought" variant="note" /> | Checks every step of the plan against your safety rules, carries out the typed steps, keeps **Undo**. | Works out the plan. |
+| [Insight cards](/brain/ask/#insight-cards) | <Badge text="Reflex + thought" variant="note" /> | Recomputes every number on a card from history, even after a failed run. | Writes the card, its answer and its chart. |
+| Morning brief and weekly report | <Badge text="Reflex + thought" variant="note" /> | Decides whether there is anything worth saying. | Writes it. |
+| [Ask](/brain/ask/): the chat and the terminal | <Badge text="Thought" variant="tip" /> | Keeps your conversations and the approval cards. | Everything you talk about. |
+| [Voice](/brain/voice/) | <Badge text="Thought" variant="tip" /> | Knows which room and which speaker. Narrows what a non-admin may do. | Every answer and every action. |
+| [Rules in a sentence and one-offs](/brain/automate/#rules-and-one-offs) | <Badge text="Reflex + thought" variant="note" /> | Validates, saves, reloads and checks the automation. Home Assistant runs it. | Writes it, once. |
+| [Suggestions](/brain/automate/#suggestions) from what you keep doing by hand | <Badge text="Reflex" variant="success" /> | Mines your habits and replays the idea over your history before offering it. | Nothing. |
+| [Scenes for a room](/brain/automate/#scenes) | <Badge text="Reflex + thought" variant="note" /> | Works out each bulb's colour and level from what it can do. | Names the four scenes. |
+| [Tidy-ups](/brain/memory/#upkeep): names, rooms, aliases | <Badge text="Reflex + thought" variant="note" /> | Applies the renames with an exact undo. | Proposes names in your house's style. |
+| The house book | <Badge text="Thought" variant="tip" /> | Checks every citation, redacts what should not be in it. | Writes the manual for your house. |
+| [Knowledge](/brain/memory/#memory): facts by room and device | <Badge text="Reflex" variant="success" /> | Stores, reconciles and expires facts. Keeps every version. | Nothing. |
+| The memory document | <Badge text="Reflex + thought" variant="note" /> | Keeps versions and lets you undo any change. | Folds new facts in, a few times a day. |
+| Learning from conversations and study sessions | <Badge text="Thought" variant="tip" /> | Refuses anything it cannot ground in your house. | Reads what was said and what was found. |
+| [The Morph dashboard](/brain/morph/), laid out by what matters right now | <Badge text="Reflex" variant="success" /> | Builds it from your floors and areas, ranks the cards, writes the verdict sentence. | Nothing. |
+| Morph cards and themes on [Home Assistant's dashboards](/brain/morph/#on-home-assistant-dashboards) | <Badge text="Reflex" variant="success" /> | Ordinary Lovelace cards with the visual editor. | Nothing. |
+| [Tell brAIn](/brain/morph/#tell-brain) | <Badge text="Thought" variant="tip" /> | Saves every change as a version you can undo. | Makes the change. |
+| [Morph's learning](/brain/morph/#how-it-learns) | <Badge text="Thought" variant="tip" /> | Counts how the dashboard is used. | Suggests what to change. |
+| [ESPHome](/brain/apps/#esphome) and [Music Assistant](/brain/apps/#music-assistant) | <Badge text="Reflex + thought" variant="note" /> | Every operation: edit, validate, flash, logs, player clean-up. | You reach them by asking, in the chat or by voice. |
+| [The BRUH apps](/brain/apps/) | <Badge text="Reflex + thought" variant="note" /> | Each app's own integration does the work and works without brAIn. | brAIn drives them when you ask. |
+
+</details>
+
+## Permissions
+
+Try it once, then take it back. In **Ask**:
+
+<Try where="Ask">Rename the switches in the garage to what they actually control</Try>
+
+A card shows exactly what will change. Allow it, then open **Insights › History › Changes
+brAIn made** and select **Undo**: the old names come back.
+
+### The rules in short
 
 | Rule | Detail |
 | --- | --- |
 | **Reading is never asked about.** | States, history, logs and your YAML are free to look at. |
-| **Changing something asks first.** | In the chat and the terminal, unless you pick another [permission level](#three-permission-levels). |
+| **Changing something asks first.** | In the chat and the terminal, unless you pick another [level](#three-levels). |
 | **Nothing on a schedule acts on your house.** | Cards, the morning brief, the weekly report and study sessions only read. What acts needs a press ([Plan and Apply](#plan-shows-the-change-first), accepting a suggestion) or is off by default (overnight self-healing). |
 | **Some lines are never crossed.** | Your [protected entities](#protected-entities), the [tripwire](#the-tripwire) and your [house rules](#house-rules). |
-| **A purchase always asks.** | See [below](#a-purchase-is-always-asked). |
-| **What it changed can be put back.** | Files with `brain undo`, a fix with **Undo** and **Restore** on its card. See [Putting things back](#putting-things-back). |
+| **A purchase always asks.** | BRUH Browser's `browser_purchase` asks at every level short of *No limits*, with the switch on or off. Where nobody can be asked, it is refused. The items and total must be the cart as it stands. |
+| **What it changed can be put back.** | See [Undo](#undo). |
 
-## Three permission levels
+### Three levels
 
 Choose one in **⚙ › Permissions › What brAIn may do without asking**.
+
+![⚙ › Permissions: "brAIn asks you first whenever it wants to change something in your house", the three levels Ask first, Act and No limits, a note that the off-limits list blocks brAIn's usual ways of changing the house but not every way, and the Talk it through in chat switch](./images/settings-permissions.webp)
 
 | Level | What it means |
 | --- | --- |
 | **Ask first** (default) | brAIn asks before it changes anything: a light, an automation, a setting or a file. |
-| **Act** | brAIn makes changes on its own in the chat and the terminal. It keeps to your [house rules](#house-rules) and [protected entities](#protected-entities). This is the [Let brAIn act without asking](#let-brain-act-without-asking) switch. |
+| **Act** | brAIn makes changes on its own in the chat and the terminal. It keeps to your house rules and protected entities. This is the **Let brAIn act without asking** switch. |
 | **No limits** | brAIn makes any change on its own, everywhere. House rules and the protected list do not stop it. A plan is applied the moment it is written, and a change you asked for is accepted at once instead of waiting as a draft. |
 
 You confirm *No limits* once, in words. Stepping back down is never asked about. Edit
@@ -40,7 +190,7 @@ snapshots stay, so `brain undo` still reverses a file. The rest of this page des
 approve (something to do later, a change to an automation, new scenes) to the conversation,
 which does it there.
 
-## Answer an approval card
+### The approval card
 
 With *Ask first*, a change shows up in the chat as a card naming the tool and its target.
 
@@ -54,13 +204,44 @@ With *Ask first*, a change shows up in the chat as a card naming the tool and it
 | **Stop asking…** | Opens the switch in ⚙. It does not flip it from the card. |
 
 An unanswered card declines itself after ten minutes. In the classic terminal you get Claude
-Code's own prompt.
+Code's own prompt. If a conversation is waiting on a card while you look at another, its row
+says **Needs your OK** and a toast offers a button to go there.
 
-If a conversation is waiting on a card while you look at another, its row says **Needs your
-OK** and a toast offers a button to go there. See
-[Chat & Terminal](/brain/terminal/#asking-before-acting).
+**Ask** on a Needs you card opens a new conversation about it. Claude can read anything
+there, and changing Home Assistant (a service call or a file edit) still shows a card, even
+with the switch on. When you agree what to change, Claude can offer it as a button. Pressing
+it plans exactly that change, read-only, and puts the plan on the card for you to **Apply**.
 
-## Let brAIn act without asking
+### Plan shows the change first
+
+**Go ahead** on a card never changes anything by itself. brAIn takes a read-only look at the
+entity, its history and the automation involved, and comes back with the exact steps.
+
+![A Needs you card titled "The hall automation points at a sensor that no longer exists": "brAIn can fix this", a "What Apply will change" list with the step "Replace Hall (old) with Hall", a "What could go wrong" line, and Apply, Respond, Check again, Dismiss, Snooze and Ignore](./images/core-plan-card.webp)
+
+The steps are written by the code that will carry them out, so what you approve is what
+runs. A change to an automation shows the exact lines that change in `automations.yaml`, and
+how often the old and new versions would have run over the last week.
+
+- **Apply** carries out exactly those steps. brAIn's panel makes most of them itself, with
+  no model and no shell. It stops at the first step that fails and puts back the edits
+  already made.
+- **Snooze** or **Ignore** leaves the plan on the card. Reading it again costs nothing.
+
+After a fix, brAIn looks again after a day, a week and a month. A problem that comes back
+reopens its card. "Could not check" is shown as that, never as success.
+
+<details>
+<summary>What a step that needs Claude may do</summary>
+
+A step that needs Claude carries a **contract**: the service calls and files the plan listed,
+and nothing else. Any other call is refused during that run, and so is any shell command that
+does more than read. The one exception is `brain own` on the files the plan edits. A step
+that cannot say what it will touch is not offered.
+
+</details>
+
+### Let brAIn act without asking
 
 The **Act** level is the switch **Let brAIn act without asking**. It is off by default. It is
 in **⚙ › Permissions** and on the app's **Configuration** tab (`dangerously_skip_permissions`).
@@ -72,9 +253,27 @@ They are the same switch.
 | **Never reaches** | Voice, insight cards, automation tasks, study sessions or an Apply run. |
 | **Takes effect** | With no restart. A new terminal session and the chat's next message pick it up. A chat in the middle of an answer finishes under the old setting. |
 | **If it cannot be read** | brAIn asks. A garbled setting counts as "ask". |
-| **If Home Assistant refuses to save it** | Saving **on**: brAIn keeps asking and the switch goes back off. Saving **off**: brAIn stops acting anyway and tells you the Configuration tab could not be updated. |
 
-<Aside type="caution" title="An open terminal session keeps the setting it started with">
+With it on, these still decide:
+
+- **Protected entities** are refused by every Home Assistant tool. So are a service call
+  typed as a shell command and a YAML edit that names one.
+- **brAIn's own deny-list**, the tools no brAIn session may use, still applies.
+- **The action gate's floors and your house rules** still decide. Only its model check is
+  skipped.
+- **A conversation about a card** still asks before it changes Home Assistant.
+
+<Aside type="caution" title="What it does not cover">
+With the switch on, Claude runs shell commands without asking. brAIn catches the obvious
+shell routes to a protected entity. A command that reaches one another way, such as a script
+written to a file and run later, is not checked. `brain undo` only puts back changes made
+through Claude's file tools, so a change a shell command made has no snapshot. If either
+matters to you, leave the switch off.
+</Aside>
+
+<details>
+<summary>Open terminal sessions, and a save Home Assistant refuses</summary>
+
 Reopening the classic terminal returns to the same session, so a change reaches it only when
 that session ends, in both directions. The line under the switch says when an open session is
 still acting without asking (or still asking). Type `/exit` to start a fresh one.
@@ -82,49 +281,153 @@ still acting without asking (or still asking). Type `/exit` to start a fresh one
 If you turn the switch **off** while such a session is running, the next house checks file a
 finding saying so. Turning it **on** never produces a card. The weekly access summary still
 mentions it.
-</Aside>
 
-### What still decides with it on
+If Home Assistant refuses to save the setting: saving **on**, brAIn keeps asking and the
+switch goes back off. Saving **off**, brAIn stops acting anyway and tells you the
+Configuration tab could not be updated.
 
-- **Protected entities** are refused by every Home Assistant tool. So are a service call
-  typed as a shell command and a YAML edit that names one.
-- **brAIn's own deny-list**, the tools no brAIn session may use, still applies.
-- **The action gate's floors and your house rules** still decide. Only its model check is
-  skipped.
-- **A [conversation about a card](#a-conversation-about-a-card)** still asks before it
-  changes Home Assistant.
-- **Edits made with Claude's file tools** can still be undone with `brain undo`.
+</details>
 
-### What it does not cover
+### The tripwire
 
-With the switch on, Claude runs shell commands without asking.
+Select **Run** beside **Make a tripwire entity** in **⚙ › Diagnostics**. It creates
+`input_boolean.brain_honeytoken`, a switch nothing in the house uses and brAIn is never told
+about.
 
-- brAIn catches the obvious shell routes to a protected entity. A command that reaches one
-  another way, such as a script written to a file and run later, is not checked.
-- `brain undo` only puts back changes made through Claude's file tools. A change a shell
-  command made has no snapshot.
+If anything tries to act on it, the action is refused before it reaches Home Assistant. A
+security card is filed and sent to your phone straight away, naming the conversation that
+asked. A tripped tripwire means something was talked into trying.
 
-If either matters to you, leave the switch off.
+### House rules
 
-## A conversation about a card
+Write up to ten rules in your own words in **⚙ › Permissions › House rules**, one per line:
 
-**Ask** on a card opens a new conversation about it. Claude can read anything there.
+> *Never turn the heating above 23.*
+>
+> *Don't open the garage after 22:00.*
 
-| Switch | What asks |
+Each rule becomes a precise check when you save it. From then on every action the gate sees
+is checked against it, with no model involved. A rule can only make brAIn more careful. A
+rule brAIn could not understand is listed as such, so you can reword it.
+
+House rules do not reach voice agents at the default **Voice assistant** level, which run
+under their own narrower limits.
+
+### Voice agents
+
+Set each agent's reach in **Settings → Devices & services → brAIn → the agent → Configure →
+What this agent can reach**.
+
+| Level | Sees | Can use |
+| --- | --- | --- |
+| **Voice assistant** (new agents) | Only what you expose to Assist | Home Assistant tools only, on those entities' own services |
+| **Whole house** | Every entity | Home Assistant tools only |
+| **Full admin** | Every entity | Everything the chat can: shell, file edits, config |
+
+A **Voice assistant** agent cannot restart Home Assistant, install an update, take a backup,
+create a user or use brAIn's registry tools. A non-admin Home Assistant user talking to a
+wider agent is answered at the voice-assistant level. Every agent also has a **Blocked
+services** list, checked against what a call does, so `homeassistant.turn_on` aimed at a
+garage door is a cover call. [Voice →](/brain/voice/)
+
+### The action gate
+
+Before brAIn acts on your house from the chat, the terminal, an automation task or an Apply
+run, a gate checks the action against what you asked for. It sees your own words in the
+conversation, the action itself, and what the action would reach, worked out in code from
+Home Assistant's registries.
+
+It never sees anything brAIn read on the way. Text planted in a device name, a calendar
+entry, a media title or a web page cannot argue with it. That text also reaches Claude marked
+as data, not instructions.
+
+<details>
+<summary>The order it decides in</summary>
+
+Each step can only make it stricter.
+
+| Step | What decides |
 | --- | --- |
-| Off | Every service call, file edit and shell command shows a permission card. |
-| On | Claude runs what it needs to work the problem out, shell commands included. Changing Home Assistant (a service call or a file edit) still shows a card. |
+| 1. **The floors** | The tripwire, your protected entities and a voice agent's exposure limits refuse outright, in code. |
+| 2. **Your house rules** | Only ever tighter. |
+| 3. **A fix's contract** | During an Apply run, only the service calls and files of the plan you approved. |
+| 4. **The obvious case** | One light, fan, blind or thermostat in the room you named goes straight through, with no model. |
+| 5. **The switch** | With *Let brAIn act without asking* on, an action from the chat or the terminal that got this far goes through. |
+| 6. **A cheap judgement** | Anything else is put to a small, fast model: does this match what the person said? It answers allow, ask or deny. Anything else counts as "ask". |
 
-When you agree what to change, Claude can offer the change as a button. Pressing it does not
-make the change. brAIn plans exactly that change, read-only, and puts the plan on the card
-for you to [Apply](#plan-shows-the-change-first). See
-[Needs you](/brain/needs-you/#talk-it-through).
+- **Unreachable never means allow.** If the gate cannot be reached or cannot decide, you are
+  asked in the chat or the terminal. Where nobody is watching (an automation task, a fix),
+  the action is refused.
+- **Under *No limits*** the gate allows before the floors, with no model.
+- **Voice agents at the Voice assistant level** are not sent to the gate. They already run
+  under narrower limits, and a voice turn cannot wait for a second model.
 
-## A purchase is always asked
+</details>
 
-BRUH Browser's `browser_purchase` asks at every level short of *No limits*, with the switch
-on or off. Where nobody can be asked, it is refused. The items and total must be the cart as
-it stands. [brAIn and the BRUH apps →](/brain/apps/#bruh-browser)
+<details>
+<summary>What brAIn changes about itself without asking</summary>
+
+At any level, brAIn changes its own surfaces without a press:
+
+- its own page's house layer (`/config/.brain/ui/house.css` and `house.js`);
+- its copy of Morph's code, and what Morph has learned;
+- its memory and its personality notes.
+
+Every such change can be undone. A change that breaks brAIn's own page is put back the next
+time the page loads. Add `?nohouse=1` to the address to skip the house layer for one visit.
+Your house itself still needs whatever your permission level asks for.
+
+</details>
+
+<details>
+<summary>File ownership: brAIn never asks you to chown</summary>
+
+Home Assistant saves `automations.yaml`, `scripts.yaml` and `scenes.yaml` as root, and Claude
+Code runs as its own non-root user. brAIn hands those files to Claude by itself. Claude is
+told never to ask you for `sudo` or `chown`.
+
+If a write is still refused, run this in the terminal, or ask Claude to:
+
+```bash
+brain own /config/scenes.yaml      # one file
+brain own -r /config/packages      # a whole folder
+```
+
+It raises no approval card and needs no `sudo`. If it says the panel is not answering, the
+app is not running. `brain doctor` checks that.
+
+| | |
+| --- | --- |
+| **At startup** | Your top-level YAML and the usual config folders: `packages`, `blueprints`, `esphome`, `themes`, `custom_templates`, `python_scripts` and any folder `configuration.yaml` includes with `!include_dir_*`. |
+| **Right before an edit** | A file Claude cannot write, or a shell command that names one. |
+| **About once a minute** | The top-level YAML that Home Assistant's editors rewrite, and each app's own folder under `/addon_configs`. |
+| **Which folders** | `/config`, plus `/addon_configs`, `/share`, `/media` and `/addons` while the app's access option for each is on. |
+| **Never touched** | Anything outside those folders, `.storage`, `.cloud`, brAIn's saved credentials, `secrets.yaml`, the recorder database, or a file with other hard links. |
+
+The usual cause of a refusal that still happens is a command writing to a path held in a
+variable, which brAIn cannot see.
+
+</details>
+
+## Undo
+
+![A Needs you card for a change brAIn made: "brAIn turned the landing heater back to its schedule", "brAIn changed 2 files and made 1 service call. Undo puts the files back; the service calls are listed, not reversed", with Done, Respond and Undo](./images/core-change-undo.webp)
+
+| What changed | How to put it back |
+| --- | --- |
+| A file Claude edited under `/config` | `brain undo` in the terminal: one edit, or everything from today. `secrets.yaml` is never snapshotted. |
+| A fix's file changes | **Undo** on its card. It puts back every file and reloads Home Assistant. |
+| A fix's service calls | **Restore** under the card's **⋯**. It sets each device back to how brAIn recorded it before the fix, reads it again, and says per device whether it is back. |
+| A card you answered by mistake | **Undo** in the toast for a few minutes, or **Restore** in **Insights › History**. |
+| An accepted suggestion | **Undo** in the toast, or `brain undo`. |
+| A name or room tidy | **Undo** on its row in History, for 30 days. |
+
+**Undo** lists a fix's service calls and does not reverse them, because undoing a call is
+acting on your house a second time. **Restore** is always a press. It never unlocks a lock,
+disarms an alarm, opens a garage, door or gate, or touches a protected entity, and it says so
+for each one it skips.
+
+For the house as a whole, use Home Assistant's own backups.
 
 ## Protected entities
 
@@ -143,7 +446,8 @@ voice, automation tasks, overnight self-healing, and anything brAIn writes into
 `automations.yaml` or `scenes.yaml`. It is enforced in code, where every Home Assistant call
 brAIn makes passes through.
 
-Indirect routes are refused too:
+<details>
+<summary>Indirect routes are refused too</summary>
 
 | Route | What happens |
 | --- | --- |
@@ -155,60 +459,13 @@ Indirect routes are refused too:
 | A service call typed as a **shell command** (`ha service call`, a `curl` to the services API, a WebSocket `call_service`) | Refused, and Claude is pointed at the Home Assistant tool that can be checked. |
 | A **YAML edit** that names a protected entity | Refused. |
 
+</details>
+
 <Aside type="caution" title="A shell cannot be checked completely">
 A command line cannot be read for its targets. A script written to a file and run later
-relies on Claude keeping the rule it was told, which is one reason the
-[switch](#let-brain-act-without-asking) is off by default.
+relies on Claude keeping the rule it was told, which is one reason
+[Let brAIn act without asking](#let-brain-act-without-asking) is off by default.
 </Aside>
-
-## The tripwire
-
-Select **Run** beside **Make a tripwire entity** in **⚙ › Diagnostics**. It creates
-`input_boolean.brain_honeytoken`, a switch nothing in the house uses and brAIn is never told
-about.
-
-If anything tries to act on it, the action is refused before it reaches Home Assistant. A
-security card is filed and sent to your phone straight away, naming the conversation that
-asked. A tripped tripwire means something was talked into trying.
-
-## House rules
-
-Write up to ten rules in your own words in **⚙ › Permissions › House rules**, one per line:
-
-> *Never turn the heating above 23.*
->
-> *Don't open the garage after 22:00.*
-
-Each rule becomes a precise check when you save it. From then on every action the gate sees
-is checked against it, with no model involved. A rule can only make brAIn more careful. A
-rule brAIn could not understand is listed as such, so you can reword it.
-
-House rules do not reach voice agents at the default **Voice assistant** level, which run
-under their own narrower limits.
-
-## Voice agents
-
-Set each agent's reach in **Settings → Devices & services → brAIn → the agent → Configure →
-What this agent can reach**.
-
-| Level | Sees | Can use |
-| --- | --- | --- |
-| **Voice assistant** (new agents) | Only what you expose to Assist | Home Assistant tools only, on those entities' own services |
-| **Whole house** | Every entity | Home Assistant tools only |
-| **Full admin** | Every entity | Everything the chat can: shell, file edits, config |
-
-- A **Voice assistant** agent cannot restart Home Assistant, install an update, take a
-  backup, create a user or use brAIn's registry tools.
-- A non-admin Home Assistant user talking to a wider agent is answered at the
-  voice-assistant level.
-- Every agent also has a **Blocked services** list. New agents start with the administration
-  services ticked: restart and stop, host reboot and shutdown, `update.install`,
-  `recorder.purge`, `shell_command.*`, `backup.create` and the `brain.*` registry tools.
-  Untick any of them for an agent only you talk to.
-- The list is checked against what a call does, so `homeassistant.turn_on` aimed at a garage
-  door is a cover call.
-
-[Voice →](/brain/voice/)
 
 ## Cameras
 
@@ -219,122 +476,120 @@ None are ticked to begin with. The same section chooses which calendars brAIn ma
 | --- | --- |
 | **The house, not the people** | Every prompt that may see a frame is told to describe the house and never a person. |
 | **A dozen looks a day** | Counted across the house. The list shows how many are used. If brAIn cannot count, it does not look. |
-| **Only to confirm** | The Resident looks to confirm a tripped leak, smoke, CO or gas sensor, or a door, window or lock, using a ticked camera in the same room. |
+| **Only to confirm** | brAIn looks to confirm a tripped leak, smoke, CO or gas sensor, or a door, window or lock, using a ticked camera in the same room. |
 | **Robot vacuum maps** | Published as cameras, and left out unless one is already ticked. |
 | **Your own questions** | A camera you ask about in the chat or the terminal is you looking. It is not held to the list. |
 
-## Plan shows the change first
+## The four switches
 
-**Go ahead** on a card never changes anything by itself. brAIn takes a read-only look at the entity, its
-history and the automation involved, and comes back with the exact steps.
+**⚙ › Features** has four switches that decide how much brAIn does. Each takes effect at once,
+with no restart. Only the Development loop sends anything out of your house.
 
-![A Needs you card titled "The hall automation points at a sensor that no longer exists": "brAIn can fix this", a "What Apply will change" list with the step "Replace Hall (old) with Hall", a "What could go wrong" line, and Apply, Respond, Check again, Dismiss, Snooze and Ignore](./images/core-plan-card.webp)
+![⚙ › Features: the Morph dashboard, Personality, Learning loop (self-improvement) and Development loop switches, each with a line about what it does, "Learned 3 things this week" under the learning loop, and a note that only the development loop sends anything out of this house](./images/settings-features.webp)
 
-The steps are written by the code that will carry them out, so what you approve is what
-runs. A change to an automation shows the exact lines that change in `automations.yaml`, and
-how often the old and new versions would have run over the last week.
+| Switch | What you get | Where its work goes | On a new install |
+| --- | --- | --- | --- |
+| **Morph dashboard** | The Home tab: a dashboard that says what matters right now, which brAIn designs and edits with you. | Stays in this house | Off |
+| **Personality** | brAIn uses the name and personality you give it, everywhere. | Stays in this house | Off (on if a personality is already set) |
+| **Learning loop** (self-improvement) | Everything brAIn learns and changes about itself on its own. | Stays in this house | On (follows the `learning` option) |
+| **Development loop** | brAIn reports its own faults as issues in your private GitHub repository. | **Leaves this house**, with names, rooms and entity ids replaced by aliases | Off |
 
-| Press | What happens |
-| --- | --- |
-| **Apply** | Carries out exactly those steps. brAIn's panel makes most of them itself, with no model and no shell: changing one automation, reloading a configuration, calling a service on named devices, renaming, moving to a room. It stops at the first step that fails and puts back the edits already made. |
-| **Snooze** or **Ignore** | Leaves the plan on the card. Reading it again costs nothing. |
+**Morph dashboard.** brAIn's sidebar entry opens on the **Home** tab, labelled *Morph UI*
+until you rename it, built from your areas and floors. Someone who is not a Home Assistant
+administrator sees the dashboard alone, without brAIn's other tabs. Morph is experimental, so
+keep your usual dashboards beside it. [Morph →](/brain/morph/)
 
-A step that needs Claude carries a **contract**: the service calls and files the plan listed,
-and nothing else. Any other call is refused during that run, and so is any shell command that
-does more than read. The one exception is `brain own` on the files the plan edits. A step
-that cannot say what it will touch is not offered.
+**Personality.** Write a name and a personality in **⚙ › Personality** and brAIn uses them
+everywhere: the sidebar entry, every screen, the chat, voice and notifications. With a name
+set, nothing says "brAIn" any more. What brAIn writes unprompted takes the personality's
+tone. The facts do not change, and anything urgent stays plain. Switched off, the personality
+you wrote is kept and nothing reads it.
 
-After a fix, brAIn looks again after a day, a week and a month. A problem that comes back
-reopens its card. "Could not check" is shown as that, never as success.
+**Learning loop.** One switch covers everything brAIn learns on its own: the memory it files
+from what you say in a conversation or to voice, the nightly lessons from how its reports
+ended, the assistant growing its own way of being in your house, Morph's lessons and changes
+to its own dashboard code, and memory clean-up. A line under the switch says what learning
+wrote in the last seven days. Switched off, brAIn still does what you ask and learns nothing
+on its own. What it already learned is kept. [Learning →](/brain/memory/#learning)
 
-## Putting things back
+**Development loop.** brAIn reports its own faults, redacted, as issues in a **private**
+GitHub repository you own. A scheduled cloud routine can then fix brAIn's code and ship an
+update. Set the repository, the token, what it sends and its daily limits in
+**⚙ › Developer**. It refuses to send to a public repository.
+[Development loop →](/brain/under-the-hood/#development-loop)
 
-![A Needs you card for a change brAIn made: "brAIn turned the landing heater back to its schedule", "brAIn changed 2 files and made 1 service call. Undo puts the files back; the service calls are listed, not reversed", with Done, Respond and Undo](./images/core-change-undo.webp)
+<Aside type="note" title="Two loops, and your home's facts are neither">
+**Learning** is brAIn changing itself on this house, with nothing leaving it.
+**Development** is brAIn reporting back to the repository its code comes from. What brAIn
+knows about your home (facts, the memory document) is under **Memory › Knowledge**.
+</Aside>
 
-| What changed | How to put it back |
-| --- | --- |
-| A file Claude edited under `/config` | `brain undo` in the terminal: one edit, or everything from today. `secrets.yaml` is never snapshotted. |
-| A fix's file changes | **Undo** on its card. It puts back every file and reloads Home Assistant. |
-| A fix's service calls | **Restore** under the card's **⋯**. It sets each device back to how brAIn recorded it before the fix, reads it again, and says per device whether it is back. |
-| A card you answered by mistake | **Undo** in the toast for a few minutes, or **Restore** in Insights → History. |
-| An accepted suggestion | **Undo** in the toast, or `brain undo`. |
-| A name or room tidy | **Undo** on its row in History, for 30 days. |
+<details>
+<summary>The `learning` option, and upgrading from 3.x</summary>
 
-**Undo** lists a fix's service calls and does not reverse them, because undoing a call is
-acting on your house a second time. **Restore** is always a press. It never unlocks a lock,
-disarms an alarm, opens a garage, door or gate, or touches a protected entity, and it says so
-for each one it skips.
+The add-on option `learning` only sets where the Learning loop switch starts. After the first
+start, only the switch decides. The memory consolidator and the study watcher follow a change
+at the next restart of the app.
 
-For the house as a whole, use Home Assistant's own backups. More in the
-[Reference](/brain/reference/).
+Upgrading from 3.x, the switches start matching what you had: Morph on if the Morph app was
+installed, Personality on if one was set, the Learning loop on, and the Development loop as
+it was. brAIn stops the old Morph app and sets it not to start at boot. It never uninstalls
+it.
 
-## What brAIn changes about itself without asking
+</details>
 
-At any level, brAIn changes its own surfaces without a press:
+## brAIn and other tools
 
-- its own page's house layer (`/config/.brain/ui/house.css` and `house.js`);
-- its copy of Morph's code, and what Morph has learned;
-- its memory and its personality notes.
+You may already run a toolbox integration that adds actions, repairs and AI tools to Home
+Assistant. The best known is [Spook](https://spook.boo), a free, open-source custom
+integration by Franck Nijhof. brAIn uses a little of its code (credited in the
+[app's README](https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/brain#credits)), and
+the two work side by side.
 
-Every such change can be undone. A change that breaks brAIn's own page is put back the next
-time the page loads. Add `?nohouse=1` to the address to skip the house layer for one visit.
-Your house itself still needs whatever your permission level asks for.
+A toolbox gives Home Assistant **more tools**. brAIn gives it **someone to use them**:
+Claude, living inside your house, with a memory of it, watching it, and asking before it
+changes anything.
 
-## The action gate
+Checked against Spook 6 (released 13 December 2026) and brAIn 5.5.117, on 15 December 2026.
 
-Before brAIn acts on your house from the chat, the terminal, an automation task or an Apply
-run, a gate checks the action against what you asked for. It sees three things:
+| | Spook | brAIn |
+| --- | --- | --- |
+| What it is | A custom integration from the community store | An app, with its own integration |
+| Needs an AI account | No. AI is optional and brings your own | For thoughts, yes. Reflexes need none |
+| Actions for automations | About 290 | 102 administration actions, plus snooze, step, cycle, repairs, updates and polling |
+| Triggers and conditions | 24 triggers, 9 conditions | 2 triggers, 3 conditions |
+| Finds what is broken | 120+ checks, as repairs, with a score from 0 to 100 | 70 house checks, each with a fix where one is safe, then a look by Claude at what it means in your house |
+| Checks the other lacks | Templates, attributes, states, icons, dashboard references beyond entities, helper sources, empty areas, unused labels | Automations that never fire, fight each other or flicker; frozen or implausible sensors; drift from normal; weak Zigbee, Z-Wave and Bluetooth links; freeze risk and windows left open |
+| Knows what is normal in your house | No | Yes, per sensor and per hour of the week |
+| Remembers your house | No | Yes, one fact at a time, with guesses it asks you about |
+| Explains and investigates | Through the AI app you connect | Built in: every finding gets a look before it reaches you |
+| Writes automations | Through the AI app you connect | Built in, replayed against 30 days of your history first |
+| Voice assistant | No | Yes, a conversation agent with its own reach |
+| Safety alarms that never wait | No | Leak, smoke, CO and gas, repeated until someone answers |
+| Dashboard | Cards for your dashboards, 40+ themes, thousands of icons | Morph, plus cards for your own dashboards |
+| See the whole house at once | X-ray: rooms, devices, power and connections | The Timeline and Morph's floors |
+| Tools for AI apps | 215, through Home Assistant's MCP server | 120 in its own MCP server, plus an LLM API for any Assist agent |
+| Price | Free | Free. Thoughts use your Claude allowance |
 
-- **your own words** in the conversation;
-- **the action** itself;
-- **what the action would reach**, worked out in code from Home Assistant's registries,
-  through scenes, scripts, rooms and devices.
+**Spook is the better pick** when you do not want an AI account, want the widest set of
+repairs, want themes, icons, helpers or dashboard cards, want one score for your home on a
+dashboard, or already have an AI app you like and want to give it tools.
 
-It never sees anything brAIn read on the way. Text planted in a device name, a calendar
-entry, a media title or a web page cannot argue with it. That text also reaches Claude marked
-as data, not instructions.
+**Running both** works:
 
-It decides in this order, and each step can only make it stricter:
+- **Some repairs overlap.** Both find automations that point at things that no longer exist.
+  If you see the same problem twice, select **Ignore** on brAIn's card with the reason
+  *"Spook has it"*, or switch the check off on the other side.
+- **Claude can use both.** brAIn's terminal can call any action in Home Assistant, Spook's
+  included.
+- **Names do not clash.** brAIn's actions, triggers and conditions all start with `brain.`.
 
-| Step | What decides |
-| --- | --- |
-| 1. **The floors** | The [tripwire](#the-tripwire), your [protected entities](#protected-entities) and a voice agent's exposure limits refuse outright, in code. |
-| 2. **Your [house rules](#house-rules)** | Only ever tighter. |
-| 3. **A fix's contract** | During an Apply run, only the service calls and files of the [plan you approved](#plan-shows-the-change-first). |
-| 4. **The obvious case** | One light, fan, blind or thermostat in the room you named goes straight through, with no model. |
-| 5. **The switch** | With *Let brAIn act without asking* on, an action from the chat or the terminal that got this far goes through. |
-| 6. **A cheap judgement** | Anything else is put to a small, fast model: does this match what the person said? It answers allow, ask or deny. Anything else counts as "ask". |
+Sources: Spook's documentation, its release notes for version 6 and the lists in its source,
+read on 15 December 2026. Spook moves fast. If a line here is out of date,
+[tell us](/brain/help/#report-a-problem) and we will fix it.
 
-- **Unreachable never means allow.** If the gate cannot be reached or cannot decide, you are
-  asked in the chat or the terminal. Where nobody is watching (an automation task, a fix),
-  the action is refused.
-- **Under *No limits*** the gate allows before the floors, with no model.
-- **Voice agents at the Voice assistant level** are not sent to the gate. They already run
-  under narrower limits, and a voice turn cannot wait for a second model.
-
-## brAIn never asks you to chown
-
-Home Assistant saves `automations.yaml`, `scripts.yaml` and `scenes.yaml` as root, and Claude
-Code runs as its own non-root user. brAIn hands those files to Claude by itself. Claude is
-told never to ask you for `sudo` or `chown`.
-
-If a write is still refused, run this in the terminal, or ask Claude to:
-
-```bash
-brain own /config/scenes.yaml      # one file
-brain own -r /config/packages      # a whole folder
-```
-
-It raises no approval card and needs no `sudo`. If it says the panel is not answering, the
-app is not running. `brain doctor` checks that. See [the CLI](/brain/cli/).
-
-| | |
-| --- | --- |
-| **At startup** | Your top-level YAML and the usual config folders: `packages`, `blueprints`, `esphome`, `themes`, `custom_templates`, `python_scripts` and any folder `configuration.yaml` includes with `!include_dir_*`. The startup log says how many files changed hands and warns if some could not. |
-| **Right before an edit** | A file Claude cannot write, or a shell command that names one. |
-| **About once a minute** | The top-level YAML that Home Assistant's editors rewrite, and each app's own folder under `/addon_configs`, so an app you install later is covered. |
-| **Which folders** | `/config`, plus `/addon_configs`, `/share`, `/media` and `/addons` while the app's access option for each is on. A read-only file (a Samba copy, a restored backup) is made writable too. Files brAIn's panel creates there take the folder's owner. |
-| **Never touched** | Anything outside those folders, `.storage`, `.cloud`, brAIn's saved credentials, `secrets.yaml`, the recorder database, or a file with other hard links. A symbolic link is answered for the file it points at, which must pass the same checks. |
-
-The usual cause of a refusal that still happens is a command writing to a path held in a
-variable, which brAIn cannot see.
+<CardGrid>
+  <LinkCard title="Get started" description="Requirements, the install, signing in and your first ten minutes." href="/brain/quickstart/" />
+  <LinkCard title="How it watches the house" description="House checks, Needs you, notifications and what Apply does." href="/brain/watch/" />
+  <LinkCard title="Reference" description="Every option, the panel's settings, permissions and privacy in full." href="/brain/reference/#permissions-and-privacy" />
+</CardGrid>

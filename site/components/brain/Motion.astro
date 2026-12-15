@@ -1,0 +1,241 @@
+---
+// The one script behind brAIn's pages: things that fade in as they are
+// scrolled to, numbers that count up, the hero's typed line, the scripted
+// demos and the copy buttons. Loaded by the footer on brAIn's pages only.
+//
+// Nothing is hidden until this has run (`br-motion` on <html>), so a page with
+// scripts off, or one where this fails, shows everything. With reduced motion
+// it never hides anything and the demos are shown finished.
+---
+
+<script>
+	const root = document.documentElement;
+	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+	// ── Reveal on scroll ────────────────────────────────────────────────
+	const reveal = new IntersectionObserver(
+		(entries) => {
+			for (const e of entries) {
+				if (!e.isIntersecting) continue;
+				e.target.classList.add('is-in');
+				reveal.unobserve(e.target);
+			}
+		},
+		{ rootMargin: "0px 0px -8% 0px", threshold: 0 }
+	);
+
+	// ── Count up ────────────────────────────────────────────────────────
+	function countUp(el: HTMLElement) {
+		const to = Number(el.dataset.brCount);
+		if (calm || !Number.isFinite(to)) return;
+		const t0 = performance.now();
+		const tick = (t: number) => {
+			const k = Math.min(1, (t - t0) / 1100);
+			el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+			if (k < 1) requestAnimationFrame(tick);
+		};
+		el.textContent = '0';
+		requestAnimationFrame(tick);
+	}
+
+	// ── Typing ──────────────────────────────────────────────────────────
+	// Types `text` into `el`. `alive()` lets a newer run cancel an older one.
+	async function type(el: HTMLElement, text: string, alive: () => boolean, ms = 22) {
+		el.textContent = '';
+		for (let i = 1; i <= text.length; i++) {
+			if (!alive()) return;
+			el.textContent = text.slice(0, i);
+			await wait(text[i - 1] === ' ' ? ms * 0.6 : ms + Math.random() * 18);
+		}
+	}
+
+	function hero(box: HTMLElement) {
+		const prompts = JSON.parse(box.dataset.prompts || '[]');
+		const q = box.querySelector<HTMLElement>('[data-q]')!;
+		const a = box.querySelector<HTMLElement>('[data-a]')!;
+		const aText = box.querySelector<HTMLElement>('[data-a-text]')!;
+		if (calm || prompts.length < 2) return;
+		let i = 0;
+		(async () => {
+			await wait(2600);
+			for (;;) {
+				i = (i + 1) % prompts.length;
+				a.classList.add('is-out');
+				await wait(350);
+				await type(q, prompts[i].q, () => true);
+				await wait(450);
+				aText.textContent = prompts[i].a;
+				a.classList.remove('is-out');
+				await wait(3400);
+				// Do not spend a phone's battery typing at a tab nobody is looking at.
+				while (document.hidden) await wait(800);
+			}
+		})();
+	}
+
+	// ── Demos ───────────────────────────────────────────────────────────
+	const runs = new WeakMap<Element, number>();
+
+	async function play(demo: HTMLElement): Promise<boolean> {
+		const run = (runs.get(demo) || 0) + 1;
+		runs.set(demo, run);
+		const alive = () => runs.get(demo) === run && demo.isConnected;
+		const parts = [...demo.querySelectorAll<HTMLElement>('[data-s]')];
+		demo.classList.add('is-playing');
+		demo.querySelector('.is-pressed')?.classList.remove('is-pressed');
+		for (const p of parts) p.classList.remove('is-on');
+		if (calm) {
+			for (const p of parts) p.classList.add('is-on');
+			return true;
+		}
+		await wait(250);
+		for (const p of parts) {
+			if (!alive()) return false;
+			const kind = p.dataset.s;
+			if (kind === 'type') {
+				const span = p.querySelector<HTMLElement>('[data-typed]')!;
+				const text = span.dataset.text || (span.dataset.text = span.textContent || '');
+				span.textContent = '';
+				p.classList.add('is-on', 'is-typing');
+				await type(span, text, alive, 16);
+				p.classList.remove('is-typing');
+				await wait(420);
+			} else if (kind === 'step') {
+				p.classList.add('is-on');
+				await wait(520);
+			} else if (kind === 'card') {
+				p.classList.add('is-on');
+				await wait(900);
+				const press = p.dataset.press;
+				if (press != null) {
+					p.querySelectorAll('.br-chip')[Number(press)]?.classList.add('is-pressed');
+					await wait(520);
+				}
+			} else {
+				p.classList.add('is-on');
+				await wait(kind === 'after' ? 200 : 700);
+			}
+		}
+		return alive();
+	}
+
+	function showcase(show: HTMLElement) {
+		const tabs = [...show.querySelectorAll<HTMLElement>('[role=tab]')];
+		const panels = [...show.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+		let auto = !calm;
+		let current = 0;
+		let started = false;
+
+		async function open(i: number) {
+			current = i;
+			tabs.forEach((t, n) => {
+				t.setAttribute('aria-selected', String(n === i));
+				t.tabIndex = n === i ? 0 : -1;
+				t.classList.toggle('is-auto', auto && n === i);
+			});
+			panels.forEach((p, n) => (p.hidden = n !== i));
+			const done = await play(panels[i].querySelector<HTMLElement>('[data-br-demo]')!);
+			if (!done || !auto || current !== i) return;
+			await wait(3800);
+			while (document.hidden) await wait(800);
+			if (auto && current === i) open((i + 1) % tabs.length);
+		}
+
+		tabs.forEach((t, i) => {
+			t.addEventListener('click', () => {
+				auto = false;
+				open(i);
+			});
+			t.addEventListener('keydown', (e) => {
+				const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+				if (!d) return;
+				e.preventDefault();
+				auto = false;
+				const n = (i + d + tabs.length) % tabs.length;
+				tabs[n].focus();
+				open(n);
+			});
+		});
+		// Whoever is reading or pointing at it has stopped watching the slideshow.
+		show.addEventListener('pointerdown', () => (auto = false), { once: true });
+
+		new IntersectionObserver(
+			(entries, io) => {
+				if (started || !entries.some((e) => e.isIntersecting)) return;
+				started = true;
+				io.disconnect();
+				open(0);
+			},
+			{ threshold: 0.3 }
+		).observe(show);
+	}
+
+	function soloDemo(demo: HTMLElement) {
+		demo.querySelector('[data-br-replay]')?.addEventListener('click', () => play(demo));
+		if (demo.closest('[data-br-show]')) return;
+		new IntersectionObserver(
+			(entries, io) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				io.disconnect();
+				play(demo);
+			},
+			{ threshold: 0.35 }
+		).observe(demo);
+	}
+
+	// ── Copy buttons ────────────────────────────────────────────────────
+	function copyable(box: HTMLElement) {
+		const btn = box.querySelector<HTMLButtonElement>('.br-try__copy');
+		const text = box.querySelector<HTMLElement>('[data-br-copy]');
+		if (!btn || !text) return;
+		btn.addEventListener('click', async (e) => {
+			e.preventDefault();
+			try {
+				await navigator.clipboard.writeText((text.textContent || '').trim());
+				btn.textContent = 'Copied';
+			} catch {
+				btn.textContent = 'Select it';
+			}
+			setTimeout(() => (btn.textContent = 'Copy'), 1600);
+		});
+	}
+
+	// ── A glow that follows the pointer over a tile ─────────────────────
+	function glow(el: HTMLElement) {
+		el.addEventListener('pointermove', (e) => {
+			const r = el.getBoundingClientRect();
+			el.style.setProperty('--gx', `${e.clientX - r.left}px`);
+			el.style.setProperty('--gy', `${e.clientY - r.top}px`);
+		});
+	}
+
+	function start() {
+		if (!calm) root.classList.add('br-motion');
+		// Screenshots and tables on brAIn's ordinary pages come in the same way,
+		// without each page having to say so.
+		const prose = '.sl-markdown-content > p > img, .sl-markdown-content > img, .sl-markdown-content > .starlight-aside';
+		document.querySelectorAll<HTMLElement>(prose).forEach((el) => el.setAttribute('data-reveal', ''));
+		document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+			// What is already on screen when the page opens is simply there.
+			if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('is-in', 'is-first');
+			else reveal.observe(el);
+		});
+		const counts = new IntersectionObserver((entries) => {
+			for (const e of entries) {
+				if (!e.isIntersecting) continue;
+				counts.unobserve(e.target);
+				countUp(e.target as HTMLElement);
+			}
+		});
+		document.querySelectorAll<HTMLElement>('[data-br-count]').forEach((el) => counts.observe(el));
+		document.querySelectorAll<HTMLElement>('[data-br-typer]').forEach(hero);
+		document.querySelectorAll<HTMLElement>('[data-br-show]').forEach(showcase);
+		document.querySelectorAll<HTMLElement>('[data-br-demo]').forEach(soloDemo);
+		document.querySelectorAll<HTMLElement>('[data-br-try]').forEach(copyable);
+		if (matchMedia('(hover: hover)').matches)
+			document.querySelectorAll<HTMLElement>('[data-br-glow]').forEach(glow);
+	}
+
+	start();
+</script>

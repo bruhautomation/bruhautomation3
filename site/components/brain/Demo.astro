@@ -1,0 +1,72 @@
+---
+// One scripted exchange, drawn as a brAIn window. All of it is in the page as
+// ordinary text: the script only decides when each part appears, so it reads
+// the same with scripts off, with reduced motion, and to a screen reader.
+import { DEMOS } from './demos.mjs';
+import Icon from './Icon.astro';
+const { id, demo = DEMOS[id], auto = true, replay = true } = Astro.props;
+const d = demo;
+---
+
+<div class="br-demo not-content" data-br-demo data-auto={auto ? '' : undefined}>
+	<div class="br-win">
+		<div class="br-win__bar">
+			<span class="br-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+			<span class="br-win__where">{d.where}</span>
+			{replay && <button class="br-win__replay" type="button" data-br-replay>Replay</button>}
+		</div>
+		<div class="br-win__body">
+			<p class={`br-msg br-msg--you ${d.voice ? 'br-msg--voice' : ''}`} data-s="type">
+				{d.voice && <span class="br-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>}
+				<span data-typed>{d.ask}</span>
+			</p>
+			{d.steps?.length > 0 && (
+				<ul class="br-steps">
+					{d.steps.map((s) => (
+						<li data-s="step"><span class="br-tick" aria-hidden="true"></span>{s}</li>
+					))}
+				</ul>
+			)}
+			<p class="br-msg br-msg--ai" data-s="say">{d.answer}</p>
+			{d.chart && (
+				<svg class="br-chart" data-s="say" viewBox="0 0 320 90" role="img" aria-label="A chart of the nursery temperature on a weekday morning: it reaches the 20 degree target well after 06:50, when the house gets up.">
+					<line x1="0" y1="22" x2="320" y2="22" class="br-chart__target"></line>
+					<text x="4" y="16" class="br-chart__label">20 °C asked for</text>
+					<line x1="150" y1="6" x2="150" y2="84" class="br-chart__now"></line>
+					<text x="154" y="82" class="br-chart__label">06:50 · first up</text>
+					<path class="br-chart__line" pathLength="1" d="M0 70 C40 70 70 69 100 66 S150 50 180 40 S250 24 320 21"></path>
+					<circle cx="150" cy="52" r="4" class="br-chart__dot"></circle>
+				</svg>
+			)}
+			{d.followUp && (
+				<>
+					<p class="br-msg br-msg--you br-msg--voice" data-s="type">
+						<span class="br-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+						<span data-typed>{d.followUp.ask}</span>
+					</p>
+					<p class="br-msg br-msg--ai" data-s="say">{d.followUp.answer}</p>
+				</>
+			)}
+			{d.card && (
+				<div class="br-card" data-s="card" data-press={d.card.press}>
+					<p class="br-card__kicker">{d.card.kicker}</p>
+					<p class="br-card__title">{d.card.title}</p>
+					<dl>
+						{d.card.rows.map(([k, v]) => (
+							<div><dt>{k}</dt><dd>{v}</dd></div>
+						))}
+					</dl>
+					{d.card.progress && (
+						<div class="br-progress" style={`--p:${d.card.progress}`} aria-hidden="true"><i></i></div>
+					)}
+					<div class="br-card__row">
+						{d.card.buttons.map((b, i) => (
+							<span class={`br-chip ${i === 0 ? 'br-chip--main' : ''}`}>{b}</span>
+						))}
+						{d.card.after && <span class="br-card__after" data-s="after"><Icon name="check" size={16} />{d.card.after}</span>}
+					</div>
+				</div>
+			)}
+		</div>
+	</div>
+</div>

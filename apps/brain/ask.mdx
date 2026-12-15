@@ -1,0 +1,511 @@
+---
+title: Ask & insights
+description: Ask your house anything and have Claude do the work, as a chat or a real terminal. Keep an answer as an insight card with its numbers and a chart, and see what happened in the house and what caused it.
+---
+
+import { Aside, Badge, Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Demo from '../../site/components/brain/Demo.astro';
+import Bento from '../../site/components/brain/Bento.astro';
+import Tile from '../../site/components/brain/Tile.astro';
+
+<p class="br-lede">The <strong>Ask</strong> tab is Claude Code with your Home Assistant in front of it. Ask a question and it reads the history and the traces. Ask for a change and it edits the YAML, validates it and reloads, after asking you first.</p>
+
+<Demo id="fix" />
+
+<Try where="Ask">Why did the hallway light come on at 3am?</Try>
+<Try where="Ask">Write an automation that turns the towel rail on when the shower humidity spikes.</Try>
+<Try where="Ask">Rename every switch in the garage to what it controls.</Try>
+<Try where="Ask">Clean up the entities left behind by the Hue bridge I removed.</Try>
+
+<Bento cols={4}>
+  <Tile icon="chat" title="Chat" href="#chat" kind="thought">Ask, approve, undo. Several conversations at once.</Tile>
+  <Tile icon="terminal" title="Terminal" href="#terminal" kind="thought">The real Claude Code CLI, on the same login.</Tile>
+  <Tile icon="chart" title="Insight cards" href="#insight-cards" kind="both">An answer kept as a card that refreshes itself.</Tile>
+  <Tile icon="clock" title="Timeline" href="#timeline" kind="reflex">What happened, and who or what caused it.</Tile>
+</Bento>
+
+## Chat
+
+<Badge text="Thought" variant="tip" />
+
+![The Ask tab in chat mode: "Your chats" down the left, the question "The hallway light came on at 3am again. Find out why and fix it.", a folded "Worked through 6 steps", and brAIn's answer explaining the missing brightness and confirming it edited the automation, validated the YAML and reloaded, with Save as report under it](./images/panel-chat.webp)
+
+### What you can ask
+
+| You type | What happens |
+| --- | --- |
+| *"Why did the hallway light come on at 3am?"* | It reads the logbook, finds the automation, pulls the trace and shows the trigger that fired and the condition that passed. |
+| *"Write an automation that turns the towel rail on when the shower humidity spikes."* | It writes the YAML, validates it, reloads the domain and reads the trace to check it fires. |
+| *"Rename every switch in the garage to what it controls."* | It lists them, proposes names from what each is wired to, and renames them. |
+| *"Something's wrong with my energy dashboard."* | It reads the dashboard, the statistics behind it and the error log, and names the sensor that stopped feeding it. |
+| *"Clean up the entities left behind by the Hue bridge I removed."* | A dry run first, so you see the list before anything goes. |
+| *"Why didn't you tell me the garage was open?"* | It answers from brAIn's record of what it chose not to say. |
+
+You can also ask about anything else in the panel. **Ask** on a card opens a conversation
+about that card, and a right-click (or press and hold) on most things opens a box quoting
+what you pressed.
+
+### It asks before it acts
+
+By default Claude asks before it runs a command, edits a file or changes something in Home
+Assistant. Reading Home Assistant is never asked about. In the chat, the question is a card
+that says which tool, aimed at what.
+
+![An approval card in the chat: "Claude wants to use Bash", the command "ha core check", the buttons Allow once, Don't allow and Always allow, a line saying what Always allow adds and that it lasts until the add-on restarts, and Stop asking…](./images/core-approval-card.webp)
+
+| Button | What it does |
+| --- | --- |
+| **Allow once** | Lets this one action through. |
+| **Don't allow** | Refuses it. The refusal shows in amber as *Not permitted*. |
+| **Always allow** | Shown when Claude Code suggests a rule. The line under it says what is added and for how long: the rest of this conversation, or until the app restarts. Nothing here outlives a restart. |
+| **Stop asking…** | Opens ⚙ at *Let brAIn act without asking*. |
+
+A card nobody answers declines itself after ten minutes. When Claude asks *you* a
+multiple-choice question mid-task (which zone, which approach), tap an option, pick several
+where allowed, or type your own answer. **Don't answer** tells Claude to use its judgement.
+
+Two things are never done: editing or snapshotting `secrets.yaml`, and running as root.
+
+### It can be put back
+
+Every file Claude edits under `/config` is snapshotted first, so
+[`brain undo`](/brain/reference/tools/#cli) puts it back. Everything brAIn changed is also
+listed in [History](/brain/watch/#history), each with **Undo**.
+
+<details>
+<summary>Let brAIn act without asking</summary>
+
+**⚙ › Permissions › Let brAIn act without asking** stops the asking. It is **off** by
+default. It is the same switch as the app's Configuration tab, where the option key is
+`dangerously_skip_permissions`.
+
+| | |
+| --- | --- |
+| **Reaches** | The terminal and the chat. There it also stops the action gate asking its own model. |
+| **Never reaches** | Voice, cards, automation tasks or plans. |
+| **Still holds with it on** | Protected entities, brAIn's deny-list, the action gate's floors, your house rules. |
+| **Takes effect** | With no restart: on a new terminal session and the chat's next message. |
+
+An open terminal session keeps the setting it started with. The line under the switch says
+when one is still acting the old way. End it with `/exit`.
+
+With the switch on, a shell command can reach a protected entity in a way brAIn cannot
+see, and `brain undo` cannot put back what a shell command changed. Read
+[Permissions](/brain/safety/#permissions) before you turn it on.
+
+If Claude ever says a file is read-only, run `brain own /config/<file>`, or ask Claude to.
+It should not happen: brAIn hands `automations.yaml`, `scripts.yaml` and `scenes.yaml` to
+Claude on its own, and Claude is told never to ask you for `sudo` or `chown`.
+
+</details>
+
+### Use the chat
+
+- **Tool calls fold into one line**: *Worked through 6 steps*. Open it for each step's
+  arguments and result.
+- **A status line** shows what Claude is doing while it works, with elapsed seconds.
+- **⏹** stops an answer. **＋** starts a new chat.
+- **Save as report**, under the last answer to a question, asks it again as an
+  [insight card](#insight-cards) that can refresh on a schedule.
+- Type **`/`** for Claude Code's commands, or **`brain`** / **`ha`** for brAIn's
+  [CLI](/brain/reference/tools/#cli). The palette lists what your install has, including
+  anything in `/config/.claude/commands`.
+- It survives a reload, a locked phone and the app restarting.
+
+![The Ask tab on a phone: the question, "Worked through 6 steps", brAIn's answer and Save as report, the message box, and the Insights, Ask and Memory tabs along the bottom](./images/panel-chat-phone.webp)
+
+On a phone the chat has a real text box, so dictation and autocorrect work, and it lifts
+itself above the keyboard.
+
+### Several conversations at once
+
+Each open conversation holds its own Claude Code process, like a terminal tab. Picking
+another one only moves your view. Ask for something slow (*"read the last week of the
+error log and tell me what's failing"*), select **＋**, and ask something else. The first
+keeps writing, and the whole answer is waiting when you come back.
+
+On a wide screen (about 900px and up) a rail down the left lists your conversations,
+grouped by time. On a phone, Ask opens on the same list. Voice, automation tasks, cards,
+fixes, memory and study runs are pills over the list. Cards and fixes open read-only, as a
+record of what brAIn sent and what came back.
+
+<details>
+<summary>What a conversation's state means, and limiting how many run</summary>
+
+| State | What it means | What to do |
+| --- | --- | --- |
+| **Answering…** | A reply is being written, possibly in the background. | Wait, or work elsewhere. |
+| **Needs your OK** | It is waiting on an approval card. | Open it and answer. |
+| **In the terminal** | A terminal window holds this conversation. | Press the row to bring that window forward. |
+| *No mark* | Idle or paused. | Send a message. A paused one resumes with its context. |
+| **Paused to make room** | It was the quietest when room was needed. | Send a message to resume it. |
+| **Context lost** | Claude Code no longer holds this conversation. You can still read it. | **Start fresh**. |
+| **Record** | A card or fix run, kept to be read. | **Ask about it** opens a new chat about it. |
+
+A background **Needs your OK** also raises a toast in the chat you are in, with a button
+that opens the conversation.
+
+**⚙ › Permissions › Ask tab › Conversations kept running at once** is **No limit** by
+default. With no limit, brAIn puts the quietest idle conversation to sleep when memory runs
+short, and a message wakes it. With a number set (1–32), the conversation untouched for
+longest is closed to make room. One that is mid-answer is never closed. What closes is the
+process: the conversation keeps its transcript and its row. If every open chat is answering
+at your limit, a new one is refused with the count and the setting.
+
+**⋯ › Delete** on a row removes a conversation, and the toast has **Undo**. The checklist
+button selects several for one **Delete** and one Undo. Hitting a session's turn limit does
+not end a conversation: the next message carries on.
+
+</details>
+
+<details>
+<summary>The ⋯ menu, the model and the context meter</summary>
+
+| Item | What it does |
+| --- | --- |
+| **New chat** | Start a separate conversation. The old one stays in the list. |
+| **Your chats** | The conversation list, where there is no rail beside the chat. |
+| **Session details** | The model, the project directory, how you are billed and this conversation's id. Copy the id to resume it over SSH or on another machine. |
+| **What brAIn brings** | What a conversation starts with and what it can look up. |
+| **Model…** | Pick the model for the chat. |
+| **Switch to terminal** / **Switch to chat** | Change face, carrying the conversation. |
+
+Under the message box is the model that is answering and how much of its context window
+the conversation uses: `42k / 200k context · 21%`, turning amber past 80%. Press the model
+name to change it. The choice belongs to the chat: insight runs and background work keep
+the model set in **⚙ › Model & usage**, and **Default** follows that setting. You cannot
+change the model of a conversation while it is answering.
+
+A per-message price only appears if an API key is paying. On a Pro or Max subscription the
+footnote shows the duration and turn count instead.
+
+</details>
+
+### It knows the house before you tell it
+
+Every conversation starts with a short brief: what brAIn is, the open cases on Needs you,
+its own health, when the house usually wakes and settles, and what brAIn has told you
+lately. Each message you send then brings in the facts brAIn has about what you mentioned
+(the boiler, the garage, the beacon). Both faces also read `/config/CLAUDE.md`, which brAIn
+writes at startup with a map of your rooms and their entities.
+
+It learns from you here too. After each turn, a small run reads what you said and queues
+anything durable for [memory](/brain/memory/).
+
+### Talk about a card
+
+**Ask** on a [Needs you](/brain/watch/#needs-you) card or an insight card opens a new
+conversation that starts with the card's evidence, how sure brAIn was and what its
+investigation said. When you have talked it through, Claude offers the ways the card could
+end as buttons (*"Replaced the CR2032"*, *"That cupboard is never opened"*). An agreed
+change can be a button that has brAIn plan it, read-only, and put the plan on the card for
+you to **Apply**, with an Undo.
+
+## Terminal
+
+<Badge text="Thought" variant="tip" />
+
+Ask opens as a **terminal** or as a **chat**. Both run the same Claude Code, on the same
+login, in `/config`, with the same permissions.
+
+| | Terminal | Chat |
+| --- | --- | --- |
+| **What it is** | Claude Code's own terminal (ttyd over tmux). The default. | Claude Code's output drawn as a conversation. |
+| **Use it for** | Anything that draws its own screen (a TUI, `htop`, an installer), shell commands, Claude Code's `/` commands as you know them. | Phones, dictation, reading long answers, several conversations side by side. |
+| **Permission questions** | Claude Code's own prompt. | An approval card in the conversation. |
+
+Switch with **⋯ › Switch to chat** / **Switch to terminal**, or **⚙ › Permissions › Ask tab ›
+Chat or terminal**. The choice is saved. Switching hands the conversation over, both ways,
+with its full history, and your shell in the terminal is never killed to make it work.
+
+![The chat's ⋯ menu, open over a conversation: New chat, Session details, What brAIn brings, Model…, and Switch to terminal with the line "Ask opens this way from now on"](./images/panel2-askmenu.webp)
+
+<details>
+<summary>The terminal on a phone, and its port</summary>
+
+A one-tap toolbar sits above the keyboard:
+
+| Keys | For |
+| --- | --- |
+| `ESC`, `Tab`, `⇧Tab`, arrows, `PgUp`/`PgDn` | Moving around Claude Code and its scrollback. |
+| `^C`, `^D`, `^L`, `^U` | Interrupt, end, clear, erase the line. |
+| `/`, `@`, `#`, `!`, `\|` | Punctuation that is two keyboard layers deep on iOS. |
+| **🎤 Talk** | Claude Code's voice mode with your phone's microphone. Tap to start, tap to stop and send. |
+| **Paste** | Sends your clipboard as one paste. Where the browser will not hand it over, a box opens that you can long-press and paste into. |
+| **▾ Kbd** | Puts the keyboard away. |
+
+The terminal's port (7681) is unpublished by default, and ttyd always requires a generated
+password that the panel presents for you. Publish the port in the app's Network panel only
+if you want direct access: a published port answers the LAN with no Home Assistant login in
+front of it.
+
+A chat session cannot appear as "connected" in the Claude app. Switch to the terminal,
+which can register.
+
+</details>
+
+## Insight cards
+
+<Badge text="Reflex + thought" variant="note" />
+
+**Insights › Cards** answers questions about your house. Each card is one finding: the
+answer first, the numbers it rests on and a chart built for your data. Cards refresh on
+their own schedule, so the answer keeps up with the house.
+
+![Insights → Cards: the Cards, Needs you and History control, and four insight cards: "Why did the hallway light come on at 3 am?" with the automation's trace, "Downstairs dries 15 min before it cools" with number tiles and humidity and temperature charts, "The dehumidifier is your quiet £12 a month" and "Three sensors have gone quiet this week"](./images/panel-insights.webp)
+
+### Get a card
+
+- **Ask, then keep the answer.** Select **Save as report** under an answer in Ask. A
+  question that is not about the house, or an answer that read nothing from it, stays in
+  Ask.
+- **Take a suggestion.** **Memory › Knowledge › Suggested reports** lists cards brAIn thinks
+  you are missing, each with *why this house* and *what it would answer*. **Save** turns
+  one into a card. **Ignore** refuses it, with a reason if you like (*"we don't have
+  solar"*), and it is never suggested again, reworded or not. The list is topped up once a
+  week, and **Run** asks for a fresh look.
+- **From the first study.** During setup brAIn studies the home and proposes cards with the
+  evidence behind each. Only the ones you tick are created.
+
+A card also appears on its own the first time brAIn has measured enough to say something
+new, such as when the house usually wakes. Deleted cards do not come back on their own.
+
+### Read a card
+
+![An insight card headed "HVAC · Humidity · Cooling", titled "Downstairs dries 15 min before it cools". The answer reads "Yes — the drying comes first and nearly free", with number tiles and two line charts of humidity and temperature across three cooling cycles](./images/insight-card.webp)
+
+| Part | What it tells you |
+| --- | --- |
+| **Title** | The finding in one line. It names what brAIn found, not your question. |
+| **Summary** | The answer first, in bold, then the reason with its numbers, compared with the thing's own history. A card that is not all fine says what to do next. |
+| **Tiles** | The numbers the answer rests on, each with its unit. |
+| **Chart** | One visualisation drawn for this answer. Hover for exact values. |
+| **Also on Needs you** | A link when a problem the card found is waiting on [Needs you](/brain/watch/#needs-you). |
+| **Foot** | When it was analysed, why it ran and what it cost. |
+
+Press a card to open it full size. A scheduled card whose verdict is all fine folds into an
+*All quiet* line. A card with **live** readings keeps those numbers current while it is on
+screen.
+
+### Change, share and keep a card
+
+| You want to | Do this |
+| --- | --- |
+| Talk about a card | **Ask** on the card. |
+| Change what it shows | **⋯ › Edit**, and say what should be different. |
+| Send it to someone | **⋯ › Share › Copy picture** or **Download**. |
+| Put it on a Home Assistant dashboard | **⋯ › Share › Add card**. |
+| See what it said last week | **⋯ › Past versions**, or **‹ ›** in the card's foot. |
+| Refresh it now | **⋯ › Run**. |
+
+<Steps>
+
+1. Open **⋯ › Edit** on the card.
+
+2. Say what should change:
+
+   ```text
+   Compare it with upstairs
+   Use the last 7 days, not one Tuesday
+   Show costs in dollars
+   Fewer numbers, just the three that matter
+   Ignore the guest room sensor, it's in a drawer
+   ```
+
+3. Leave **Keep asking this on every future run** ticked if the change should stick.
+
+4. Select **Regenerate with changes**. The card redraws in a minute or two, keeping
+   everything you did not ask to change.
+
+</Steps>
+
+The same dialog holds the card's schedule and prompt, **Rename it**, **Make it recurring**
+and a list of everything you have asked the card to keep doing, each with a ✕. Kept changes
+also go into [memory](/brain/memory/).
+
+<details>
+<summary>Share as a picture, or put it on a dashboard</summary>
+
+![The Share dialog: a preview of the card drawn as a picture, with Copy picture and Download buttons; below it "On a dashboard" with Dashboard, View and Show pickers and an Add card button; and a folded "YAML, for a dashboard kept in YAML" section](./images/insight-share.webp)
+
+<Tabs>
+<TabItem label="As a picture">
+
+The card's face, with no buttons, drawn as a PNG. **Copy picture** puts it on your
+clipboard and **Download** saves it. Some browsers, including the Home Assistant app on a
+phone, will not let a page copy a picture. If Copy says so, press and hold the preview and
+copy it from there, or use Download.
+
+</TabItem>
+<TabItem label="On a dashboard">
+
+Pick a **Dashboard**, a **View** and what to **Show** (**The whole card** or **Just the
+chart**), then select **Add card**. The dashboard card always shows the latest run. On a
+*sections* dashboard it arrives as a section of its own, so nothing you arranged moves.
+
+| Dashboard that cannot be written to | What to do |
+| --- | --- |
+| **Kept in YAML** | Copy the YAML from the folded section into it. |
+| **Still built automatically by Home Assistant** | Open it, choose **⋮ › Edit dashboard › Take control**, then try again. |
+
+```yaml title="The YAML, for a YAML-mode dashboard"
+type: iframe
+url: /local/brain/custom-1790000000-<your-card-token>.card.html
+aspect_ratio: 110%
+```
+
+The address contains a private token. Anyone with the exact link can view that insight and
+nothing else. If Home Assistant has never had a `www` folder, brAIn creates it, and Home
+Assistant needs one restart to notice.
+
+</TabItem>
+</Tabs>
+
+</details>
+
+### A card can suggest an automation
+
+When a card points at an automation your house lacks (*"the hall light is left on most
+nights after everyone's upstairs"*), brAIn drafts it, replays it against your recorder and
+offers it as a [suggestion](/brain/automate/#suggestions) on **Needs you**. Nothing is
+written until you accept it there. Limits: two suggestions per card, four a day, and a card
+never re-offers what it suggested last time.
+
+### Schedules and cost
+
+Set a card's schedule in **⋯ › Edit**: an interval, fixed daily times (`07:00, 19:00`,
+which cost far less than a short interval), or `0` for manual only. By default a scheduled
+card also needs something new to say: what it reads has to have changed. A card that
+skipped says what it is waiting for.
+
+A card is the most expensive thing brAIn does, typically 25k–45k tokens. Every card says
+what it cost in its foot. **⚙ › Model & usage** caps how much of each 5-hour session window
+brAIn may spend on scheduled work. Automatic runs pause at the budget. Things you press
+never do.
+
+<details>
+<summary>Refresh rules, back-offs and how a card is made</summary>
+
+**When to refresh a card** in ⚙ › Model & usage picks the rule:
+
+| Setting | A scheduled card runs when… |
+| --- | --- |
+| **When something it reads has changed** | The interval has passed and something it reads has moved. The default. |
+| **Always, on the interval** | The interval has passed. |
+| **Never on a schedule** | Never on its own. **Run** still works. |
+
+If brAIn cannot tell whether anything changed, the card refreshes anyway.
+
+| When | What happens |
+| --- | --- |
+| A card fails | It waits longer each time, from 15 minutes doubling up to 12 hours. The next success clears it. |
+| Your Claude plan's usage limit is hit | Scheduled cards pause (30 minutes, doubling up to 4 hours) until a run succeeds. |
+| You select **Run** | It runs. A press is never held. |
+
+An asked question costs more than a recurring card, and **Edit** costs about the same as a
+run. The meter uses your real Anthropic account usage, so brAIn backs off when you use
+Claude elsewhere.
+
+For every card, Claude gets a map of your home plus read-only Home Assistant tools and
+fetches the history and statistics the question needs. It is handed the memory about the
+rooms and devices the card reads. Free text from your house (media titles, calendar
+entries, notification bodies) reaches it marked as data, never as instructions. The chart
+is shown in a sandboxed frame that cannot touch your Home Assistant session.
+
+</details>
+
+<Aside type="note" title="Nothing on this path can change your house">
+An insight run holds reading tools only, and an automation a card suggests is only offered
+on Needs you. See [Safety](/brain/safety/).
+</Aside>
+
+### The weekly report and a deep review
+
+**The weekly report** (*Send a weekly report*) ends on **one thing to do this week**: the
+open problem whose fixing would make the most difference, with a sentence saying why. It
+never passes over something critical, and its counts match Needs you.
+
+**A deep review** is **Memory › Knowledge › Tools › Review the whole house**. brAIn's most
+capable model, with reading tools only, reads the open problems, the measurements, the
+memory and the last weekly report, and writes a handful of observations: patterns across
+rooms, a cause behind several symptoms, what to do next. It files nothing, never runs on a
+schedule, and the **Run** button shows roughly what it will cost before you press it. The
+last six are kept.
+
+For scheduled reports written to sensors instead of cards, see
+[Ask Claude from an automation](/brain/automate/#ask-claude-from-an-automation).
+
+## Timeline
+
+<Badge text="Reflex" variant="success" />
+
+**Memory › Timeline** tells you what happened in your house and what caused it: an
+automation, a person, a voice command, or brAIn.
+
+![Memory → Timeline over the last 24 hours: a search box, Filter, Earlier and Later, an "Ask about the last 24 hours" button, the line "Today the house was empty from 04:56 PM to 10:00 PM", then events grouped as Home Assistant, Heating & cooling, People, Doors, windows & blinds, Media, Cameras & motion and Lights & switches. The Kitchen light row reads "Automation: Evening lights when it gets dark" and "a person undid Evening lights"; the Kettle row reads "Voice: Assist"](./images/panel2-timeline.webp)
+
+- **The top line** says what the house is doing now: who is home, which rooms are in use,
+  which machines are running.
+- **Events are grouped by kind of thing.** Each row has the device, what changed, when, how
+  long, and the cause.
+- **Noise is folded.** A Home Assistant restart and the devices that dropped out around it
+  are one row. A device that kept flipping is one row with a count.
+- **The foot** says how many sensor readings were left out and how many changes have no
+  recorded cause.
+
+| To | Use |
+| --- | --- |
+| Find a device | **Search devices**. |
+| Narrow by room, cause or kind of thing | **Filter**. |
+| Change the window | **6 hours**, **12 hours**, **24 hours** or **2 days**, with **‹ Earlier** and **Later ›**. |
+| Have brAIn read it for you | **Ask about the last 24 hours**. One Claude run reads what is on screen and says what it adds up to. Everything else on this tab costs nothing. |
+
+<Try where="Ask">What turned the porch light on last night?</Try>
+
+Claude reads the same record and answers with the chain of causes. A voice agent at the
+default *Voice assistant* level cannot read house-wide activity.
+
+### What each cause means
+
+| Cause | What it means |
+| --- | --- |
+| **Person** | A named user did it, from the app or the UI. A change you asked for in brAIn's chat or terminal is yours too, marked *via brAIn*. |
+| **Automation** | A rule fired. |
+| **Script** / **Scene** | Something ran. |
+| **Voice** | An assistant command: Home Assistant's Assist, or a brAIn voice agent. |
+| **brAIn** | brAIn changed it unattended: a fix you approved, a background run. |
+| *Nothing shown* | Unattributed. Nothing in the record says. |
+
+Both the immediate and the root cause are kept. An automation somebody started from the UI
+shows the automation *and* the user. A wall switch and a device's own integration reach
+Home Assistant the same way, so brAIn shows no cause instead of the likeliest one.
+
+### An automation you keep undoing
+
+An **override** is a person putting something back within a few minutes of an automation
+moving it. The row says so, as in *a person undid Evening lights*, and overrides ride above
+the list. Turning off a light an automation just turned on counts, by hand or by voice.
+Pressing "on" after a rule turned it on does not: that is agreement.
+
+Past three overrides of one automation in a day, brAIn files a card on
+[Needs you](/brain/watch/#needs-you). The card says how often the rule ran, because three
+undos of a rule that ran three times means something different from three in three hundred.
+
+<details>
+<summary>How brAIn knows what it did</summary>
+
+The Timeline follows Home Assistant's record of what set off each state change. brAIn adds
+its own ledger of every service call it makes. Each row says which face asked (voice, the
+chat, the terminal, or an unattended run) and the conversation it came from. That is how
+*"turn the hall light back on"*, said to brAIn, counts as you overriding the motion rule.
+The ledger also records each entity's state just before brAIn's call, which a fix's Restore
+uses to set things back.
+
+</details>
+
+<CardGrid>
+  <LinkCard title="Memory & learning" href="/brain/memory/" description="What brAIn knows about your house, and how to teach and correct it." />
+  <LinkCard title="Watching the house" href="/brain/watch/" description="House checks, Needs you, notifications and what happens overnight." />
+  <LinkCard title="Things to ask" href="/brain/examples/" description="More prompts, sorted by what you want done." />
+</CardGrid>

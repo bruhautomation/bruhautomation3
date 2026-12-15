@@ -1,0 +1,19 @@
+---
+// Rows of real prompts drifting past. The second copy of each row is only
+// there so the loop has no seam, and is hidden from screen readers.
+import { PROMPTS } from './demos.mjs';
+const { prompts = PROMPTS, rows = 3 } = Astro.props;
+const lanes = Array.from({ length: rows }, (_, r) => prompts.filter((_, i) => i % rows === r));
+---
+
+<div class="br-marquee not-content" data-reveal>
+	{lanes.map((lane, r) => (
+		<div class="br-marquee__lane" style={`--dur:${46 + r * 9}s`} data-dir={r % 2 ? 'back' : undefined}>
+			{[0, 1].map((copy) => (
+				<ul aria-hidden={copy ? 'true' : undefined}>
+					{lane.map((p) => <li>“{p}”</li>)}
+				</ul>
+			))}
+		</div>
+	))}
+</div>

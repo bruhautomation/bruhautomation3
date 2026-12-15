@@ -1,0 +1,17 @@
+---
+// One tile in a Bento: an icon, a title, a few words, and where it leads.
+// `span` makes it two columns wide; `kind` marks it reflex, thought or both.
+import Icon from './Icon.astro';
+const { icon = 'spark', title, href, span = 1, kind, stat } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const KIND = { reflex: 'Reflex', thought: 'Thought', both: 'Reflex + thought' };
+---
+
+<Tag class:list={['br-tile', { 'br-tile--wide': span > 1 }]} href={href} data-br-glow>
+	<span class="br-tile__icon"><Icon name={icon} size={22} /></span>
+	{stat && <span class="br-tile__stat">{stat}</span>}
+	<span class="br-tile__title">{title}</span>
+	<span class="br-tile__text"><slot /></span>
+	{kind && <span class={`br-kind br-kind--${kind}`}>{KIND[kind]}</span>}
+	{href && <span class="br-tile__go" aria-hidden="true">→</span>}
+</Tag>

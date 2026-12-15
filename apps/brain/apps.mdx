@@ -1,13 +1,23 @@
 ---
-title: brAIn and the BRUH apps
-description: What you can ask brAIn to do with each of the other BRUH apps (Bambu Studio, Cooking, Browser, GardenRX, BRight, Print, Minecraft, Task Manager), and what a voice agent may and may not do.
+title: Other apps & devices
+description: Ask brAIn to design and print a part, start a cook, fill a grocery cart, print labels, run a light show, play Minecraft, flash an ESPHome device or run Music Assistant. What you can ask, and what a voice agent may do.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Badge, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Demo from '../../site/components/brain/Demo.astro';
 
-Install another BRUH app with its Home Assistant integration and brAIn can drive it. Ask in the chat, the terminal, an automation task or by voice. There is nothing to set up.
+<p class="br-lede">Install another BRUH app with its Home Assistant integration and brAIn can drive it. Ask in the chat, the terminal, an automation task or by voice. There is nothing to set up. brAIn also runs ESPHome and Music Assistant in depth.</p>
+
+<Demo id="make" />
 
 ## What you can ask
+
+<Badge text="Thought" variant="tip" />
+
+<Try where="Ask">Design a 40 mm knob for a 6 mm D-shaft and print two.</Try>
+<Try where="Ask">Add a DHT22 on GPIO4 to the garage sensor and install it.</Try>
+<Try where="Voice">Print three freezer-bag labels for bolognese.</Try>
 
 | App | Ask | Voice may |
 | --- | --- | --- |
@@ -19,18 +29,29 @@ Install another BRUH app with its Home Assistant integration and brAIn can drive
 | [BRUH Print](#bruh-print) | *"Print three freezer-bag labels for bolognese."* | Print up to 10 labels |
 | [BRUH Minecraft](#bruh-minecraft) | *"Teleport Alex to Sam and make it day."* | Play, not administer |
 | [BRUH Task Manager](#bruh-task-manager) | *"Which app is using the most memory?"* | Read its sensors |
+| [ESPHome](#esphome) | *"Update every device that has firmware waiting."* | Nothing at the default level |
+| [Music Assistant](#music-assistant) | *"Group the kitchen and the lounge and play my Discover Weekly."* | Play music through Home Assistant's own action |
 
 ## Rules for every app
 
 - **Tools appear only where the app is.** A house without BRUH Bambu Studio is offered no `bambu_*` tool, on any channel.
 - **The app decides.** Each tool calls the app's own Home Assistant services, and the app says no when it should. BRUH Browser has no integration, so brAIn calls its API with a token the app writes.
 - **The usual checks apply.** An agent's **Blocked services** list applies, so you can take `bruh_minecraft.teleport` away from the kitchen speaker. [Protected entities](/brain/safety/#protected-entities) are refused. A speaker or scene named to a voice agent has to be one that agent can see.
-- **Voice may use, and may not administer.** Each section lists what an agent at the default **Voice assistant** level can do. The rest needs **Whole house** or **Full admin**, or the chat. [Voice →](/brain/voice/)
-- **Faults are reported.** With the [development loop](/brain/development-loop/) on, each app's stopped service, log errors and integration errors are reported under the app's name.
+- **Voice may use, and may not administer.** Each section says what an agent at the default **Voice assistant** level can do. The rest needs **Whole house** or **Full admin**, or the chat. [Voice →](/brain/voice/)
+- **Faults are reported.** With the [development loop](/brain/under-the-hood/#development-loop) on, each app's stopped service, log errors and integration errors are reported under the app's name.
 
 ## BRUH Bambu Studio
 
 Bambu Lab printers over LAN, and Bambu Studio in the sidebar. [BRUH Bambu Studio →](/bruh-bambu-studio/)
+
+Ask: *"Print the cable clip on the X1"*, *"how long is left on the print?"*, *"design a 40 mm knob for a 6 mm D-shaft and print two"*.
+
+While a print runs, the app watches its camera and brAIn looks for a failure.
+
+**Voice** may design a part and start a print (a file, never a link; at most 4 copies), pause and resume, and change speed, light and temperature. It may not stop a print, slice, send G-code, open Bambu Studio or import a link.
+
+<details>
+<summary>Tools</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -40,23 +61,11 @@ Bambu Lab printers over LAN, and Bambu Studio in the sidebar. [BRUH Bambu Studio
 | `bambu_slice` | Slice a file with Bambu Studio's own command line. |
 | `bambu_design` | Design a printable part from a sentence (*"a wall hook 4 cm long, two screw holes"*) in the app's Design tab, change it, and print it. |
 
-Ask: *"Print the cable clip on the X1"*, *"how long is left on the print?"*, *"design a 40 mm knob for a 6 mm D-shaft and print two"*.
-
-While a print runs, the app watches its camera and brAIn looks for a failure.
-
-**Voice** may design a part and start a print (a file, never a link; at most 4 copies), pause
-and resume, and change speed, light and temperature. It may not stop a print, slice, send
-G-code, open Bambu Studio or import a link.
+</details>
 
 ## BRUH Cooking
 
-Breville+ and Sage appliances: the Joule sous vide, Joule Turbo and Joule Oven Air Fryer Pro.
-BRUH Cooking needs brAIn. [BRUH Cooking →](/bruh-cooking/)
-
-| Tool | What it does |
-| --- | --- |
-| `cooking_status` | Each appliance's state (preheating, ready and waiting for the food, cooking, done, keeping warm, waiting for Start), current and target temperature, minutes left, the oven's mode and door, and the presets it can cook. Read-only. |
-| `cooking_control` | Start a cook by preset (*steak medium rare*) or temperature and time, with the oven's mode, convection and level; stop it; or say the food is in or out. |
+Breville+ and Sage appliances: the Joule sous vide, Joule Turbo and Joule Oven Air Fryer Pro. BRUH Cooking needs brAIn. [BRUH Cooking →](/bruh-cooking/)
 
 Ask: *"Start the Joule at 57 for two hours"*, *"preheat the oven to 200 on air fry"*. Name appliances the way you say them.
 
@@ -64,10 +73,30 @@ A sous vide must be in water, and the oven waits for Start on its own panel. brA
 
 **Voice** may start and stop a cook and say the food is in or out. The appliances themselves are the last check.
 
+<details>
+<summary>Tools</summary>
+
+| Tool | What it does |
+| --- | --- |
+| `cooking_status` | Each appliance's state (preheating, ready and waiting for the food, cooking, done, keeping warm, waiting for Start), current and target temperature, minutes left, the oven's mode and door, and the presets it can cook. Read-only. |
+| `cooking_control` | Start a cook by preset (*steak medium rare*) or temperature and time, with the oven's mode, convection and level; stop it; or say the food is in or out. |
+
+</details>
+
 ## BRUH Browser
 
-A real Chrome with Claude in Chrome, signed in to your shops, for errands such as a grocery
-cart. BRUH Browser needs brAIn and runs on amd64 only. [BRUH Browser →](/bruh-browser/)
+A real Chrome with Claude in Chrome, signed in to your shops, for errands such as a grocery cart. BRUH Browser needs brAIn and runs on amd64 only. [BRUH Browser →](/bruh-browser/)
+
+Ask: *"Add my usual order plus oat milk to the cart."* An errand never buys: it builds the cart and stops on the review page.
+
+<Aside type="caution" title="A purchase is always a second step you approve">
+`browser_purchase` is always asked in the chat and the terminal, whether **Let brAIn act without asking** is on or off. It is refused anywhere nobody can be asked. The items and the total must match the cart as it stands, the cart must be under 30 minutes old, and it is bought once.
+</Aside>
+
+**Voice** may start a cart errand and read how it went. It may never buy or stop one.
+
+<details>
+<summary>Tools</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -77,15 +106,18 @@ cart. BRUH Browser needs brAIn and runs on amd64 only. [BRUH Browser →](/bruh-
 | `browser_stop` | Stop an errand. Nothing already in a cart is removed. |
 | `browser_purchase` | Buy a cart, only after you heard it and said to buy it. |
 
-<Aside type="caution" title="A purchase is always a second step you approve">
-`browser_purchase` is always asked in the chat and the terminal, whether **Let brAIn act without asking** is on or off. It is refused anywhere nobody can be asked. The items and the total must match the cart as it stands, the cart must be under 30 minutes old, and it is bought once.
-</Aside>
-
-**Voice** may start a cart errand and read how it went. It may never buy or stop one.
+</details>
 
 ## GardenRX
 
 The spray decision engine for an orchard and garden. [GardenRX →](/gardenrx/)
+
+Ask: *"Log two pounds of tomatoes"*, *"how many apples did we get this year?"*. Each pass of the house checks turns the season's harvest into facts brAIn can recall, so the second question works in any conversation.
+
+**Voice** may log a harvest, a spray and a note. Queueing a spray, changing inventory and adding a crop need a wider agent.
+
+<details>
+<summary>Tools</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -98,40 +130,58 @@ The spray decision engine for an orchard and garden. [GardenRX →](/gardenrx/)
 | `garden_adjust_inventory` | Change a product's stock. |
 | `garden_add_crop` | Add a crop, or a variety of one. |
 
-Ask: *"Log two pounds of tomatoes"*, *"how many apples did we get this year?"*. Each pass of the house checks turns the season's harvest into facts brAIn can recall, so the second question works in any conversation.
-
-**Voice** may log a harvest, a spray and a note. Queueing a spray, changing inventory and adding
-a crop need a wider agent.
+</details>
 
 ## BRight
 
 The music-driven light show director. [BRight →](/bright/)
+
+Ask: *"Start the Friday party on the den speaker"*, *"stop the lights and put the bedtime scene on"*.
+
+**Voice** may start and stop shows on speakers and scenes it can see. Importing an edited show needs a wider agent.
+
+<details>
+<summary>Tools</summary>
 
 | Tool | What it does |
 | --- | --- |
 | `bright_status` | What BRight is doing, the saved sets by name, and the tracks with a show ready. Read-only. |
 | `bright_show` | Start a saved party or party mode, play one track's show, stop and put the room back (or run a scene), or import an edited show file. |
 
-Ask: *"Start the Friday party on the den speaker"*, *"stop the lights and put the bedtime scene on"*.
-
-**Voice** may start and stop shows. Importing an edited show needs a wider agent.
+</details>
 
 ## BRUH Print
 
 DYMO LabelWriter labels. [BRUH Print →](/bruh-print/)
+
+Ask: *"Print a label that says chili"*, *"three freezer-bag labels for bolognese"*. brAIn reads what is loaded first, so it names a stock and a template that exist.
+
+**Voice** prints at most 10 copies at once, because a misheard "two hundred" is a roll.
+
+<details>
+<summary>Tools</summary>
 
 | Tool | What it does |
 | --- | --- |
 | `label_printer_status` | Which printer is attached, what stock is in each roll, the saved templates and their fields, and the last few labels. Read-only. |
 | `print_label` | Print text, fitted as large as it will go, or a saved template with its fields. |
 
-Ask: *"Print a label that says chili"*, *"three freezer-bag labels for bolognese"*. brAIn reads what is loaded first, so it names a stock and a template that exist.
-
-**Voice** prints at most 10 copies at once, because a misheard "two hundred" is a roll.
+</details>
 
 ## BRUH Minecraft
 
 A Minecraft Java server with Bedrock players through Geyser. [BRUH Minecraft →](/bruh-minecraft/)
+
+Ask: *"Who's on?"*, *"teleport Alex to Sam"*, *"put Alex in creative"*, *"make it day"*.
+
+Names are matched the way you say them. Case, spaces and a Bedrock player's `.` are ignored, and a unique partial name counts, so "Alex" finds `.AlexPlays`. A name that could be two people is asked about, never guessed.
+
+brAIn can also play in the world as a companion, under the name you gave it in ⚙ › Personality. Set it up in **⚙ › Minecraft**.
+
+**Voice** may play: teleport, game modes, items, time, weather and chat. Op, ban, kick, the whitelist, console commands, backups, restarts, stopping the server and installing add-ons need a wider agent.
+
+<details>
+<summary>Tools</summary>
 
 | Tool | What it does |
 | --- | --- |
@@ -144,25 +194,178 @@ A Minecraft Java server with Bedrock players through Geyser. [BRUH Minecraft →
 | `minecraft_addons` | Search, install and remove Modrinth plugins, data packs and mods. |
 | `minecraft_job` | A companion job's progress. |
 
-Ask: *"Who's on?"*, *"teleport Alex to Sam"*, *"put Alex in creative"*, *"make it day"*.
-
-Names are matched the way you say them. Case, spaces and a Bedrock player's `.` are ignored, and a unique partial name counts. A name that could be two people is asked about, never guessed.
-
-brAIn can also play in the world as a companion, under the name you gave it in ⚙ › Personality. Set it up in **⚙ › Minecraft**.
-
-**Voice** may play: teleport, game modes, items, time, weather and chat. Op, ban, kick, the
-whitelist, console commands, backups, restarts and installing add-ons need a wider agent.
+</details>
 
 ## BRUH Task Manager
 
-Per-app CPU, memory, network and disk from the Supervisor, and a runaway-app sensor.
-[BRUH Task Manager →](/bruh-task-manager/)
+Per-app CPU, memory, network and disk from the Supervisor, and a runaway-app sensor. [BRUH Task Manager →](/bruh-task-manager/)
 
-There are no dedicated tools. Task Manager's sensors are ordinary Home Assistant entities, so brAIn reads them like any other: *"which app is using the most memory?"*. An automation can hand a runaway app to brAIn with [`brain.run_task`](/brain/automations/#run-a-background-job).
+There are no dedicated tools. Task Manager's sensors are ordinary Home Assistant entities, so brAIn reads them like any other: *"which app is using the most memory?"*. An automation can hand a runaway app to brAIn with [`brain.run_task`](/brain/automate/#ask-claude-from-an-automation).
 
-## Not BRUH, also supported
+## ESPHome
 
-brAIn also manages two other apps in depth:
+<Badge text="Thought" variant="tip" />
 
-- [ESPHome](/brain/esphome/): edit, validate, compile, flash and read logs.
-- [Music Assistant](/brain/music-assistant/): players, the library, and the stale speakers Home Assistant cannot delete.
+Ask brAIn in a sentence to change an ESPHome device, and it edits the YAML, validates it, and installs the firmware over the air.
+
+![brAIn's Ask tab: a request to add a DHT22 on GPIO4 to the garage sensor and install it, the four steps brAIn took (get config, write config, validate, install over the air), and its summary of the new entities](./images/connect-esphome-chat.webp)
+
+| Ask | What happens |
+| --- | --- |
+| *"What ESPHome devices do I have, and which need a firmware update?"* | A list of every file in `/config/esphome`: chip and board, online or not, running firmware against what the dashboard would build now (*2026.8.0 → 2026.9.0*), and which Home Assistant device it is. Shared packages and includes are listed and marked. |
+| *"Add a DHT22 on GPIO4 to the garage sensor and install it."* | brAIn edits the YAML, validates it, fixes what ESPHome complains about, then compiles and flashes over the air. "Done" means flashed. |
+| *"Why does the porch light keep dropping off Wi-Fi?"* | brAIn reads the device's live log and tells you what it shows. |
+| *"Update every device that has firmware waiting."* | Each device with an update is rebuilt and flashed. |
+| *"Make a new ESP32 device for the shed with a relay on GPIO26."* | A new file like the dashboard's wizard writes: a fresh API encryption key, OTA password and fallback hotspot, and Wi-Fi from your secrets. |
+| *"Change the Wi-Fi password in my ESPHome secrets."* | That one line of `secrets.yaml` changes. The value is never read back. |
+| *"Clean the build files for the garage sensor."* | A stuck build is cleared. brAIn can also compile without flashing. |
+| *"Delete the old test device."* | Its file moves into `archive/`, as the dashboard does. The device keeps running its firmware. |
+
+Two limits to know:
+
+- **A new board's first install is over USB**, from the ESPHome dashboard. Every install after that can be asked for.
+- **An offline device is compiled now** and flashed by the dashboard when it comes back. brAIn tells you so.
+
+### Set up ESPHome
+
+brAIn edits files in `/config/esphome` directly. To validate, compile, install and read logs it needs to reach the ESPHome dashboard.
+
+<Steps>
+
+1. **Install and start the ESPHome app** (ESPHome Device Builder).
+
+2. **Create a long-lived access token** as a Home Assistant administrator: your profile › **Security** › **Long-lived access tokens**.
+
+3. **Paste it into `esphome_ha_token`** on brAIn's Configuration tab and restart brAIn.
+
+4. **Ask** *"what ESPHome devices do I have?"* in the chat. If brAIn cannot reach the dashboard, the answer names the setting that is missing.
+
+</Steps>
+
+If the dashboard cannot be reached, brAIn says why and which setting fixes it. File editing keeps working, and a device with an update waiting can still be updated through Home Assistant's own update entity.
+
+<details>
+<summary>Other ways to reach the dashboard</summary>
+
+brAIn finds the ESPHome app on its own and reaches its dashboard one of three ways:
+
+| Route | When to use it |
+| --- | --- |
+| `esphome_ha_token` | The usual one. brAIn uses the token only to ask Home Assistant for an ingress session, the way your browser opens the dashboard. |
+| The ESPHome app's own port | Used automatically if you gave the app a port under its **Network** settings. It answers without a password only when that app's `leave_front_door_open` is on, which leaves the dashboard open to your whole network. |
+| `esphome_dashboard_url` | A dashboard somewhere else, such as `http://192.168.1.20:6052`. Set it instead of the token. |
+
+brAIn works with both the current **ESPHome Device Builder** (ESPHome 2026.9 and later) and the older dashboard.
+
+</details>
+
+### ESPHome safety
+
+- **Every save can be undone.** The file is snapshotted before it is written, so `brain undo` puts it back.
+- **Your edits are not overwritten.** If a file was saved from the ESPHome dashboard since brAIn read it, brAIn refuses to save over it.
+- **Broken YAML is still saved**, because it is your file. brAIn says where the parser stopped.
+- **Protected entities apply.** A device that carries anything on `protected_entities` is refused for install, upload, update and delete, and the refusal names the entity.
+- **Secret values are never shown.** brAIn can list the names in `secrets.yaml`, not the values.
+
+| Who is asking | What they get |
+| --- | --- |
+| The chat and the terminal | Everything. |
+| A voice agent set to **Whole house** or **Full admin** | Everything. |
+| A voice agent set to **Voice assistant** | None of the ESPHome tools. |
+| Scheduled, unattended runs (cards, the Resident) | Read device files, validate them, read logs and check on a build. Writing, compiling, installing and deleting happen only when somebody asks. |
+
+<details>
+<summary>ESPHome tools</summary>
+
+| Tool | What it does |
+| --- | --- |
+| `esphome_list_devices` | Every device file with its name, platform, board, address, online state, deployed and current firmware version, its Home Assistant device and whether it carries a protected entity. Also discovered devices not yet adopted, the key names in `secrets.yaml`, and whether the dashboard can be reached. |
+| `esphome_get_config` | Read one device's YAML as it is on disk. |
+| `esphome_write_config` | Save a device's YAML. Nothing changes on the device until it is installed. |
+| `esphome_create_device` | Start a new device file the way the dashboard's wizard does. |
+| `esphome_delete_device` | Move a device file into the archive folder. |
+| `esphome_validate` | Validate a configuration with ESPHome itself. |
+| `esphome_compile` | Compile firmware without installing it. |
+| `esphome_install` | Compile and install, over the air by default or to an address. The device reboots. |
+| `esphome_update_firmware` | Install a waiting update through Home Assistant's update entity. Works when the dashboard cannot be reached. |
+| `esphome_clean` | Delete a device's build files. |
+| `esphome_logs` | Read a device's live log for 20 seconds by default, 120 at most. |
+| `esphome_job` | Follow a validate, compile, install, logs or clean job by its id. |
+| `esphome_set_secret` | Set one key in `secrets.yaml`. |
+
+</details>
+
+brAIn's panel has no ESPHome screen. Use the ESPHome dashboard for that, and brAIn for everything you would rather ask for.
+
+## Music Assistant
+
+<Badge text="Thought" variant="tip" />
+
+Ask brAIn in a sentence for anything Music Assistant's own interface can do, from the chat or the terminal.
+
+| Ask | What happens |
+| --- | --- |
+| *"Group the kitchen and the lounge and play my Discover Weekly."* | The two players are grouped and the playlist starts. |
+| *"What's playing everywhere right now?"* | Every player with what it is playing. |
+| *"Why is the Sonos provider erroring?"* | The provider's last reported error, read and explained. |
+| *"Turn on crossfade for the office."* | That player's setting changes. |
+| *"Make a playlist of what we played on Saturday."* | A new playlist in your library. |
+| *"Remove every AirCast player."* | A list of the stale ones first, then removal when you say so. |
+
+### Clear out stale players
+
+Music Assistant remembers every player it has seen. A speaker left behind by a removed provider or an AirCast bridge comes back as a Home Assistant entity each time you delete it, because its settings live in Music Assistant.
+
+![brAIn's Ask tab: asked to remove the stale Music Assistant players, brAIn lists four stale players with why each is stale, says nothing has been removed yet, and waits for "go ahead"](./images/connect-music-assistant-chat.webp)
+
+Ask *"remove the stale players"* and brAIn:
+
+1. **Lists them first**, with why each is stale. Nothing is removed until you say so.
+2. **Has Music Assistant forget them** when you say go ahead. Home Assistant then drops the entities by itself.
+3. **Reports any that are held** by a provider that cannot remove players, and can disable those instead.
+
+A working player is never swept up by *"remove every player from that provider"*. Only the stale ones go.
+
+### Set up Music Assistant
+
+Usually there is nothing to do. brAIn connects where Home Assistant's Music Assistant integration connects, with the sign-in Music Assistant gave Home Assistant. That sign-in can control, group, configure and remove players and edit the library.
+
+Two options cover the rest:
+
+| Option | When you need it |
+| --- | --- |
+| `music_assistant_token` | To add, change or remove **providers**, or change **server settings**. Create a long-lived token in Music Assistant → Settings → your profile → Tokens. Without it, brAIn tells you when it is refused. The token is in Home Assistant backups like every option, so use one you can revoke. |
+| `music_assistant_url` | For a Music Assistant server Home Assistant is not connected to, such as `http://192.168.1.20:8095`. Set a token with it. |
+
+### Who may use Music Assistant
+
+| Who is asking | What they get |
+| --- | --- |
+| The chat and the terminal | Everything. |
+| Scheduled, unattended runs (cards, the Resident) | The overview, the search and read-only queries. Nothing that changes a player, the library or a setting. |
+| Voice | None of these tools. Voice plays music through Home Assistant's own `music_assistant.play_media`, on the media players you have [exposed to voice](/brain/voice/). |
+
+**Protected entities apply.** A player that is a Home Assistant entity on your `protected_entities` list is not played, changed or removed, and the refusal names it.
+
+<details>
+<summary>Music Assistant tools</summary>
+
+| Tool | What it does |
+| --- | --- |
+| `music_assistant_status` | The overview: whether brAIn can reach the server and with which role, every player (state, volume, what it is playing, group), the players worth clearing out and why, and every provider with its last error. |
+| `music_assistant_search` | Search the library and every provider for tracks, albums, artists, playlists, radio stations, audiobooks or podcasts. |
+| `music_assistant_play` | Play a search result, a list of them, or a name. Options: play, replace, next, replace next or add. Radio mode keeps similar music going. |
+| `music_assistant_player` | One action on one player: play, pause, stop, next, previous, power, volume, mute, seek, group, ungroup, shuffle, repeat, clear the queue, enable, disable, rename. |
+| `music_assistant_query` | Run one read-only command in Music Assistant's API. |
+| `music_assistant_command` | Run any command in Music Assistant's API: players, queues, groups, the library, playlists, providers and server settings. |
+| `music_assistant_remove_players` | The clean-up above. A dry run by default, stale players only by default, filtered by player or provider. |
+
+</details>
+
+brAIn's panel has no Music Assistant screen. Use Music Assistant's own for that.
+
+<CardGrid>
+  <LinkCard title="Voice" href="/brain/voice/" description="Agents, their reach, and what each level may do." />
+  <LinkCard title="Things to ask" href="/brain/examples/" description="More prompts, sorted by what you want done." />
+  <LinkCard title="Tools & CLI" href="/brain/reference/tools/" description="Every tool Claude can use on your house." />
+</CardGrid>

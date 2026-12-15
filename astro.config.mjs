@@ -100,28 +100,98 @@ const retiredAppUrls = {
 	'/bruh-claude/quickstart/': '/brain/quickstart/',
 	'/bruh-claude/memory/': '/brain/memory/',
 	'/bruh-claude/voice/': '/brain/voice/',
-	'/bruh-claude/automations/': '/brain/automations/',
-	'/bruh-claude/mcp/': '/brain/mcp/',
-	'/bruh-claude/cli/': '/brain/cli/',
+	'/bruh-claude/automations/': '/brain/automate/',
+	'/bruh-claude/mcp/': '/brain/reference/tools/#mcp-tools',
+	'/bruh-claude/cli/': '/brain/reference/tools/#cli',
 	'/bruh-claude/reference/': '/brain/reference/',
-	'/bruh-claude/how-claude-controls-ha/': '/brain/how-brain-controls-ha/',
+	'/bruh-claude/how-claude-controls-ha/': '/brain/under-the-hood/#how-brain-controls-home-assistant',
 	// The two add-ons are one now, so "using them together" has no successor
 	// page; what survived of it is the shared-memory model.
 	'/bruh-claude/better-together/': '/brain/memory/',
 	'/bruh-claude/changelog/': '/brain/archive/bruh-terminal-changelog/',
-	'/bruh-claude/power-tools/': '/brain/power-tools/',
+	'/bruh-claude/power-tools/': '/brain/reference/actions/',
 	'/bruh-insights/': '/brain/',
 	'/bruh-insights/quickstart/': '/brain/quickstart/',
-	'/bruh-insights/how-it-works/': '/brain/insights/',
+	'/bruh-insights/how-it-works/': '/brain/ask/#insight-cards',
 	'/bruh-insights/reference/': '/brain/reference/',
 	'/bruh-insights/changelog/': '/brain/archive/bruh-insights-changelog/',
 	// Pages folded into others when the app docs were rebuilt (November 2026).
 	'/bruh-print/labels/': '/bruh-print/designer/',
-	'/brain/findings/': '/brain/needs-you/',
-	'/brain/ideas/': '/brain/insights/',
 	// The add-on's PLUGINS.md links here.
 	'/bruh-minecraft/commands/': '/bruh-minecraft/command-generator/',
 };
+
+// brAIn's docs were 77 pages and are 16 (December 2026). Every page that went
+// has a line here, pointing at the section of the page that took it in, so a
+// link from the add-on, a forum post or a bookmark still lands on the answer.
+const retiredBrainPages = {
+	'first-ten-minutes': 'quickstart/#your-first-ten-minutes',
+	'everything': '',
+	'straight-answers': 'safety/#straight-answers',
+	'updating-and-removing': 'quickstart/#updating',
+	'troubleshooting': 'help/',
+	'support': 'help/',
+	'reflexes-and-thoughts': 'safety/#reflexes-and-thoughts',
+	'features': 'safety/#the-four-switches',
+	'compare': 'safety/#brain-and-other-tools',
+	'checks': 'watch/#house-checks',
+	'resident': 'watch/',
+	'needs-you': 'watch/#needs-you',
+	'findings': 'watch/#needs-you',
+	'notifications': 'watch/#notifications',
+	'self-healing': 'watch/#self-healing',
+	'playbooks': 'watch/#emergency-playbooks',
+	'terminal': 'ask/',
+	'insights': 'ask/#insight-cards',
+	'ideas': 'ask/#insight-cards',
+	'activity': 'ask/#timeline',
+	'learning': 'memory/#learning',
+	'measurements': 'memory/#measurements',
+	'climate': 'memory/#heating-and-climate',
+	'upkeep': 'memory/#upkeep',
+	'actions': 'reference/actions/',
+	'automations': 'automate/',
+	'proposals': 'automate/#suggestions',
+	'intents': 'automate/#rules-and-one-offs',
+	'scenes': 'automate/#scenes',
+	'replay': 'automate/#replay',
+	'power-tools': 'reference/actions/',
+	'morph/quickstart': 'morph/#quick-start',
+	'morph/using': 'morph/',
+	'morph/tell-brain': 'morph/#tell-brain',
+	'morph/home-assistant-dashboards': 'morph/#on-home-assistant-dashboards',
+	'morph/learning': 'morph/#how-it-learns',
+	'morph/settings': 'morph/#settings',
+	'esphome': 'apps/#esphome',
+	'music-assistant': 'apps/#music-assistant',
+	'how-brain-controls-ha': 'under-the-hood/#how-brain-controls-home-assistant',
+	'mcp': 'reference/tools/#mcp-tools',
+	'cli': 'reference/tools/#cli',
+	'doctor': 'under-the-hood/#deep-check',
+	'corpus': 'under-the-hood/#corpus',
+	'development-loop': 'under-the-hood/#development-loop',
+	'reference/options': 'reference/#options',
+	'reference/panel': 'reference/#panel-settings',
+	'reference/entities-and-events': 'reference/#entities',
+	'reference/commands-and-tools': 'reference/tools/',
+	'reference/files-and-ports': 'reference/#files-and-ports',
+	'reference/permissions-and-privacy': 'reference/#permissions-and-privacy',
+	'glossary': 'reference/#glossary',
+	'power-tools/areas-and-floors': 'reference/actions/',
+	'power-tools/labels': 'reference/actions/',
+	'power-tools/entities': 'reference/actions/',
+	'power-tools/devices-and-integrations': 'reference/actions/',
+	'power-tools/helpers': 'reference/actions/',
+	'power-tools/zones-and-persons': 'reference/actions/',
+	'power-tools/blueprints-and-statistics': 'reference/actions/',
+	'power-tools/dashboards': 'reference/actions/',
+	'power-tools/users': 'reference/actions/',
+	'power-tools/diagnostics-and-repairs': 'reference/actions/',
+	'power-tools/system': 'reference/actions/',
+};
+for (const [from, to] of Object.entries(retiredBrainPages)) {
+	retiredAppUrls[`/brain/${from}/`] = `/brain/${to}`;
+}
 
 const powerToolsPages = [
 	'areas-and-floors',
@@ -138,7 +208,7 @@ const powerToolsPages = [
 
 for (const page of powerToolsPages) {
 	retiredAppUrls[`/bruh-claude/power-tools/${page}/`] =
-		`/brain/power-tools/${page}/`;
+		'/brain/reference/actions/';
 }
 
 // Projects used to be filed by three sections — `/smart-home-projects/`,
@@ -243,6 +313,7 @@ export default defineConfig({
 			],
 			customCss: [
 				'./site/styles/custom.css',
+				'./site/styles/brain.css',
 			],
 			head: [
 				// The sidebar group icons, generated above from the sidebar's own
@@ -391,152 +462,31 @@ export default defineConfig({
 						{
 							label: 'brAIn',
 							items: [
-								// Grouped by what someone came to do, in the order they
-								// tend to need it: get it running, understand it, then
-								// the parts of the house it works on, then look-up pages.
-								{
-									label: 'Start Here',
-									items: [
-										{ label: 'Overview', slug: 'brain' },
-										{ label: 'Installing', slug: 'brain/quickstart' },
-										{ label: 'Your First Ten Minutes', slug: 'brain/first-ten-minutes' },
-										{ label: 'Everything brAIn Adds', slug: 'brain/everything' },
-										{ label: 'Straight Answers', slug: 'brain/straight-answers' },
-										{ label: 'Updating & Removing', slug: 'brain/updating-and-removing' },
-										{ label: 'Troubleshooting', slug: 'brain/troubleshooting' },
-										{ label: 'Getting Help', slug: 'brain/support' },
-									],
-								},
-								{
-									label: 'Understand It',
-									collapsed: true,
-									items: [
-										{ label: 'Reflexes and Thoughts', slug: 'brain/reflexes-and-thoughts' },
-										{ label: 'The Four Switches', slug: 'brain/features' },
-										{ label: 'Permissions & Safety', slug: 'brain/safety' },
-										{ label: 'brAIn and Other Tools', slug: 'brain/compare' },
-									],
-								},
-								{
-									label: 'Find and Fix',
-									collapsed: true,
-									items: [
-										{ label: 'House Checks', slug: 'brain/checks' },
-										{ label: 'The Resident', slug: 'brain/resident' },
-										{ label: 'Needs You & To Do', slug: 'brain/needs-you' },
-										{ label: 'Notifications & Repairs', slug: 'brain/notifications' },
-										{ label: 'Overnight Self-Healing', slug: 'brain/self-healing' },
-										{ label: 'Emergency Playbooks', slug: 'brain/playbooks' },
-									],
-								},
-								{
-									label: 'Ask and Learn',
-									collapsed: true,
-									items: [
-										{ label: 'Ask (Chat & Terminal)', slug: 'brain/terminal' },
-										{ label: 'Insights', slug: 'brain/insights' },
-										{ label: 'Memory & Knowledge', slug: 'brain/memory' },
-										{ label: 'Learning', slug: 'brain/learning' },
-										{ label: 'What brAIn Measures', slug: 'brain/measurements' },
-										{ label: 'Heating & Climate', slug: 'brain/climate' },
-										{ label: 'Timeline', slug: 'brain/activity' },
-										{ label: 'Upkeep & the House Book', slug: 'brain/upkeep' },
-									],
-								},
-								{
-									label: 'Automate',
-									collapsed: true,
-									items: [
-										{ label: 'Actions, Triggers & Conditions', slug: 'brain/actions' },
-										{ label: 'Automations & Insight Jobs', slug: 'brain/automations' },
-										{ label: 'Suggestions', slug: 'brain/proposals' },
-										{ label: 'Rules & One-Offs', slug: 'brain/intents' },
-										{ label: 'Scene Designer', slug: 'brain/scenes' },
-										{ label: 'Shadow Runner & Replay', slug: 'brain/replay' },
-										{
-											label: 'Power Tools',
-											collapsed: true,
-											badge: { text: '102', variant: 'note' },
-											items: [
-												{ label: 'Overview', slug: 'brain/power-tools' },
-												{ label: 'Areas & Floors', slug: 'brain/power-tools/areas-and-floors' },
-												{ label: 'Labels', slug: 'brain/power-tools/labels' },
-												{ label: 'Entities', slug: 'brain/power-tools/entities' },
-												{ label: 'Devices & Integrations', slug: 'brain/power-tools/devices-and-integrations' },
-												{ label: 'Helpers', slug: 'brain/power-tools/helpers' },
-												{ label: 'Zones & Persons', slug: 'brain/power-tools/zones-and-persons' },
-												{ label: 'Blueprints & Statistics', slug: 'brain/power-tools/blueprints-and-statistics' },
-												{ label: 'Dashboards', slug: 'brain/power-tools/dashboards' },
-												{ label: 'Users', slug: 'brain/power-tools/users' },
-												{ label: 'Diagnostics & Repairs', slug: 'brain/power-tools/diagnostics-and-repairs' },
-												{ label: 'Backups, Energy, Networks & More', slug: 'brain/power-tools/system' },
-											],
-										},
-									],
-								},
-								{
-									label: 'Voice',
-									collapsed: true,
-									items: [
-										{ label: 'Voice Assistant', slug: 'brain/voice' },
-									],
-								},
-								{
-									label: 'Dashboard (Morph)',
-									collapsed: true,
-									items: [
-										{ label: 'Overview', slug: 'brain/morph' },
-										{ label: 'Quick Start', slug: 'brain/morph/quickstart' },
-										{ label: 'Using Morph', slug: 'brain/morph/using' },
-										{ label: 'Tell brAIn & Edit', slug: 'brain/morph/tell-brain' },
-										{ label: 'Morph on HA Dashboards', slug: 'brain/morph/home-assistant-dashboards' },
-										{ label: 'How It Learns', slug: 'brain/morph/learning' },
-										{ label: 'Settings & Files', slug: 'brain/morph/settings' },
-									],
-								},
-								{
-									label: 'Other Apps and Devices',
-									collapsed: true,
-									items: [
-										{ label: 'brAIn and the BRUH Apps', slug: 'brain/apps' },
-										{ label: 'ESPHome', slug: 'brain/esphome' },
-										{ label: 'Music Assistant', slug: 'brain/music-assistant' },
-									],
-								},
-								{
-									label: 'Under the Hood',
-									collapsed: true,
-									items: [
-										{ label: 'How brAIn Controls HA', slug: 'brain/how-brain-controls-ha' },
-										{ label: 'MCP Tools', slug: 'brain/mcp' },
-										{ label: 'The CLI', slug: 'brain/cli' },
-										{ label: 'Deep Check & Rehearsal', slug: 'brain/doctor' },
-										{ label: 'Capture & the Corpus', slug: 'brain/corpus' },
-										{ label: 'Development Loop', slug: 'brain/development-loop' },
-									],
-								},
+								// One level, in the order someone meets it: what it does, what to
+								// ask, getting it running, then one page per thing it does. It was
+								// 77 pages in ten groups, and nobody could find the page they were
+								// on. The look-up pages are the only group, and it starts shut.
+								{ label: 'Overview', slug: 'brain' },
+								{ label: 'Things to Ask It', slug: 'brain/examples' },
+								{ label: 'Get Started', slug: 'brain/quickstart' },
+								{ label: 'Notice & Fix', slug: 'brain/watch' },
+								{ label: 'Ask & Insights', slug: 'brain/ask' },
+								{ label: 'Memory & Learning', slug: 'brain/memory' },
+								{ label: 'Automate', slug: 'brain/automate' },
+								{ label: 'Voice', slug: 'brain/voice' },
+								{ label: 'Morph Dashboard', slug: 'brain/morph' },
+								{ label: 'Other Apps & Devices', slug: 'brain/apps' },
+								{ label: 'Safety & Straight Answers', slug: 'brain/safety' },
+								{ label: 'Help', slug: 'brain/help' },
 								{
 									label: 'Reference',
 									collapsed: true,
 									items: [
-										{ label: 'Overview', slug: 'brain/reference' },
-										{ label: 'Options', slug: 'brain/reference/options' },
-										{ label: 'The Panel & Its Settings', slug: 'brain/reference/panel' },
-										{ label: 'Entities & Events', slug: 'brain/reference/entities-and-events' },
-										{ label: 'Actions', slug: 'brain/reference/actions' },
-										{ label: 'MCP Tools & CLI', slug: 'brain/reference/commands-and-tools' },
-										{ label: 'Files & Ports', slug: 'brain/reference/files-and-ports' },
-										{ label: 'Permissions & Privacy', slug: 'brain/reference/permissions-and-privacy' },
-										{ label: 'Glossary', slug: 'brain/glossary' },
+										{ label: 'Options, Entities & Glossary', slug: 'brain/reference' },
+										{ label: 'Actions, Triggers & Conditions', slug: 'brain/reference/actions' },
+										{ label: 'MCP Tools & CLI', slug: 'brain/reference/tools' },
+										{ label: 'Under the Hood', slug: 'brain/under-the-hood' },
 										{ label: 'Changelog', slug: 'brain/changelog' },
-									],
-								},
-								{
-									label: 'Archive',
-									collapsed: true,
-									items: [
-										{ label: 'BRUH Terminal changelog', slug: 'brain/archive/bruh-terminal-changelog' },
-										{ label: 'BRUH Insights changelog', slug: 'brain/archive/bruh-insights-changelog' },
 									],
 								},
 							],

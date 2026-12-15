@@ -1,14 +1,17 @@
 ---
-title: Installing brAIn
-description: Install brAIn, restart Home Assistant once, sign in with your Claude account and let it learn your home. About five minutes, plus a few minutes of study in the background.
+title: Get started
+description: Install brAIn, restart Home Assistant once, sign in with your Claude account and let it learn your home. Then five things to try in your first ten minutes, and how to update or remove it.
 ---
 
-import { Steps, Aside, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Aside, Badge, Steps, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
 
-Install brAIn, sign in, and let it study your house. It takes about five minutes, plus a few
-minutes of study in the background.
+<p class="br-lede">Install brAIn, sign in, and let it study your house. It takes about five minutes, plus a few minutes of study in the background. Ten minutes after that you will have seen the whole idea.</p>
 
-## Requirements
+<Try where="Ask">Why did the hallway light come on at 3am last night?</Try>
+<Try where="Ask">Rename the switches in the garage to what they actually control</Try>
+
+## What you need
 
 | | |
 | --- | --- |
@@ -24,7 +27,7 @@ restore from. Use **Settings › System › Backups**, then copy the backup off 
 is experimental and changes often.
 </Aside>
 
-## Installation
+## Install
 
 <Steps>
 
@@ -49,11 +52,11 @@ is experimental and changes often.
 4. **Accept the integration.** Home Assistant discovers **brAIn** in
    [**Settings › Devices & services**](https://my.home-assistant.io/redirect/integrations/).
    Accepting it adds the conversation agent, the sensors, the To-do list, the `brain.*`
-   actions and the [Power Tools](/brain/power-tools/) administration actions.
+   actions and the [administration actions](/brain/reference/actions/).
 
 </Steps>
 
-## Signing in
+## Sign in
 
 Open **brAIn** in the sidebar and sign in with your Claude account. This one login covers the
 chat, the terminal, cards, voice and memory. Manage it later in **⚙ › Account**.
@@ -64,7 +67,7 @@ chat, the terminal, cards, voice and memory. Manage it later in **⚙ › Accoun
 
 1. **Say where brAIn may reach you.** The first screen asks for a notify action (your
    phone's `notify.mobile_app_…`) and, optionally, quiet hours. This is how a leak reaches
-   you at 3 am. [Notifications →](/brain/notifications/)
+   you at 3 am.
 
 2. **Select Start learning.** brAIn studies your house one topic at a time: names and areas,
    occupancy rhythms, energy, climate, device reliability. Findings appear under the progress
@@ -84,21 +87,142 @@ A fresh install has no insight cards until you pick them, apart from one overvie
 starts straight away. If your home is too sparse to learn from, brAIn says what is missing.
 Add entities, let some history build up, and run it again.
 
+## Your first ten minutes
+
+Five steps show you what brAIn notices on its own, what it thinks about, what it remembers,
+how it changes things, and the new tricks it gives your automations. Steps 1, 4 and 5 cost
+nothing. Steps 2 and 3 use a little of your Claude [allowance](/brain/reference/#glossary).
+
+<Steps>
+
+1. **See what it noticed** <Badge text="Reflex" variant="success" />
+
+   About two minutes after the app starts, the [house checks](/brain/watch/#house-checks)
+   finish their first pass. Open **brAIn › Insights › Needs you**. Most houses have a few
+   cards here already: a battery gone quiet, a device unavailable for days, an automation
+   that names something deleted last spring.
+
+   Pick one and select its button: **Go ahead**, **Add to To Do**, **Snooze** or **Ignore**.
+   If a card is about something you did on purpose, select **Ignore** and say why: brAIn
+   stops raising it and keeps your reason.
+
+   ![Insights › Needs you on a phone: a "Needs you" picker, "Watching", "8 things need you", a Problem card "Back door battery has reported nothing since 26 July" with Add to To Do, Respond, Snooze and Ignore, then Chores and suggestions, Tidy-ups, and a To Do list with two items](./images/panel-phone.webp)
+
+2. **Ask it something you would normally go digging for** <Badge text="Thought" variant="tip" />
+
+   Open **Ask** and type a real question about your house:
+
+   <Try where="Ask">Why did the hallway light come on at 3am last night?</Try>
+
+   Claude reads the history, the automation traces and the logbook, and answers with what it
+   found. It can read anything; it asks before it changes anything. [Ask →](/brain/ask/)
+
+3. **Tell it one thing it could not know** <Badge text="Thought" variant="tip" />
+
+   Open **Memory › Knowledge** and type a fact, such as *"the garage fridge is meant to run
+   24/7"* or *"nobody uses the guest room in winter"*. Every check, card and answer after this
+   one knows it. [Memory →](/brain/memory/)
+
+4. **Let it change something, then take it back** <Badge text="Reflex + thought" variant="note" />
+
+   Back in **Ask**:
+
+   <Try where="Ask">Rename the switches in the garage to what they actually control</Try>
+
+   A card shows exactly what will change, with **Allow once** and **Don't allow**. Allow it.
+
+   ![An approval card in the chat: "Claude wants to use Bash", the command "ha core check", the buttons Allow once, Don't allow and Always allow, a line saying what Always allow adds and that it lasts until the add-on restarts, and Stop asking…](./images/core-approval-card.webp)
+
+   Then open **Insights › History › Changes brAIn made** and select **Undo** on that change:
+   the old names come back. Everything brAIn changes is listed there, and anything that cannot
+   be put back says why. [Permissions and undo →](/brain/safety/#permissions)
+
+5. **Give one of your automations a new trick** <Badge text="Reflex" variant="success" />
+
+   brAIn adds actions, triggers and conditions to the automation editor. None of them call
+   Claude. Open an automation that turns something on, add an action, search for **brAIn**, and
+   try **Turn off for a while**: the thing goes off now and comes back on by itself later, even
+   across a restart. Or add the **Gone quiet** trigger to catch a sensor that stopped
+   reporting. [The new actions →](/brain/automate/#new-actions)
+
+</Steps>
+
 ## Set it up your way
 
 | To | Do this |
 | --- | --- |
-| Turn on the dashboard, a personality or the loops | [⚙ › Features](/brain/features/) |
+| Turn on the dashboard, a personality or the loops | **⚙ › Features**. [The four switches →](/brain/safety/#the-four-switches) |
 | Use brAIn as your voice assistant | **Settings › Voice assistants › your assistant › Conversation agent › brAIn**. The default agent reaches only what you expose to Assist. [Voice →](/brain/voice/) |
-| Decide how much it asks | **⚙ › Permissions**: *Ask first* (the default), *Act* or *No limits*. [Permissions & Safety →](/brain/safety/) |
+| Decide how much it asks | **⚙ › Permissions**: *Ask first* (the default), *Act* or *No limits*. [Permissions →](/brain/safety/#permissions) |
 | Protect locks, alarms and the garage door | Add them to `protected_entities`. [Protected entities →](/brain/safety/#protected-entities) |
 | Let brAIn use cameras and calendars on its own | Tick them in **⚙ › Cameras & calendars**. None are ticked at first. |
 | Get a morning brief or weekly report | Turn on `morning_brief` and `weekly_report`. |
-| See every option | [Reference](/brain/reference/) |
+| See every option | [Reference](/brain/reference/#options) |
 
-## What's next
+## Updating
+
+brAIn updates like any other app: **Settings › Add-ons › brAIn › Update**, or turn on
+**Auto update** on the same page. Read what changed first in the
+[changelog](/brain/changelog/).
+
+The app carries its own Home Assistant integration and copies it into place when it starts.
+When the new version's integration is newer than the one Home Assistant has loaded, a banner
+asks you to **restart Home Assistant**. Until you do, the panel works but the integration's
+newest actions, triggers and sensors are not there yet.
+
+<Aside type="tip">
+Your memory, findings, settings and dashboard live in your configuration folder, not in the
+app, so an update never loses them. Your Claude sign-in lives in the app's own storage and is
+kept out of Home Assistant backups on purpose.
+</Aside>
+
+<details>
+<summary>Moving from BRUH Terminal, BRUH Insights or the Morph app</summary>
+
+brAIn replaced BRUH Terminal, BRUH Insights and the Morph app. On its first start it stops the
+Morph app and sets it not to start at boot; it never uninstalls anything. Once you are happy,
+uninstall the old apps yourself from **Settings › Add-ons**.
+
+</details>
+
+## Removing
+
+<Steps>
+
+1. **Uninstall the app first.** **Settings › Add-ons › brAIn › Uninstall**. The app's own
+   storage goes with it: the Claude sign-in, the terminal's home folder and its credentials.
+
+2. **Remove the integration.** **Settings › Devices & services › brAIn › ⋮ › Delete**.
+   This removes brAIn's entities, its conversation agent and its actions. Do it after
+   the app is gone, or the running app offers it again.
+
+3. **Delete what it left in your configuration folder**, if you do not want to keep it. These
+   are plain files, so you can also keep them and install brAIn again later to pick up where
+   it left off.
+
+   | Path | What it is |
+   | --- | --- |
+   | `/config/custom_components/brain/` | The integration's code. |
+   | `/config/.brain/` | Memory, facts, findings, settings, sessions and logs. |
+   | `/config/morph/` | The Morph dashboard, its card types and its history (a git repository). |
+   | `/config/.mcp.json` and `/config/.claude/` | The settings that let Claude Code reach your house. |
+   | `/config/.storage/brain.holds` | Things a **for a while** action is still holding. |
+   | `/share/brain/` | Problem reports, and the houses you contributed if you turned that on. |
+
+4. **Restart Home Assistant.**
+
+</Steps>
+
+<Aside type="caution">
+Anything brAIn wrote **for** you stays, because it is yours now: automations, scripts,
+scenes, helpers, dashboards, names and rooms. They are ordinary Home Assistant and keep
+working with brAIn gone. The exceptions are automations that call a `brain.*` action or use
+one of brAIn's triggers or conditions. Those stop working, so find them before you remove
+brAIn: search your automations for `brain.`.
+</Aside>
 
 <CardGrid>
-  <LinkCard title="Your first ten minutes" description="Five things to try, in order, and what each one costs." href="/brain/first-ten-minutes/" />
-  <LinkCard title="Something not working?" description="Not installing, not discovered, not signing in: start here." href="/brain/troubleshooting/" />
+  <LinkCard title="Things to ask it" description="Real prompts, sorted by what you want done." href="/brain/examples/" />
+  <LinkCard title="Safety & straight answers" description="What it costs, what it can change, and what leaves your house." href="/brain/safety/" />
+  <LinkCard title="Something not working?" description="Not installing, not discovered, not signing in: start with the free self-test." href="/brain/help/" />
 </CardGrid>
