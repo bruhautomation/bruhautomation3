@@ -44,7 +44,8 @@ tilts the slats. It does not raise or lower the blind.
 | Printed parts | None. Make your own bracket | Everything in `models/` |
 | Wiring diagram | None | Fritzing file in the folder |
 
-Build the ESPHome version for the tidier electronics. Build the stepper version
+Build the ESPHome version for the tidier electronics, and expect to
+[update its config for current ESPHome](#esphome-servo-build) first. Build the stepper version
 to print the box and follow a wiring diagram. The STL's coupler has a
 3.6 × 5.6 mm double-D socket, which is a 28BYJ-48 shaft, not a servo horn.
 
@@ -88,9 +89,8 @@ before you choose.
 
 ### ESPHome servo build
 
-`bruh_blinds.yaml` is a template. Its header comment lists seven substitutions
-and the file uses eight. `${led_pin}` is the one missing from the comment, and
-the compile fails without it.
+`bruh_blinds.yaml` is a template with eight substitutions. The compile fails if
+any of them is missing.
 
 | Substitution | What it is |
 |---|---|
@@ -103,16 +103,66 @@ the compile fails without it.
 | `open_setpoint_servo` | Servo level at fully open, from `-1.0` to `1.0` |
 | `open_setpoint_tilt` | Tilt value published at fully open, `0.0` to `1.0` |
 
-Secrets are `api_password`, `ota_password`, `wifi_ssid_iot` and
-`wifi_password_iot`. The repo's `secrets.yaml.example` lists every key.
+Secrets, as the file ships, are `api_password`, `ota_password`, `wifi_ssid_iot`
+and `wifi_password_iot`. The repo's `secrets.yaml.example` lists every key.
 
-This is a 2019-era config. On current ESPHome:
+:::caution[Legacy config: it does not validate on current ESPHome as written]
+`bruh_blinds.yaml` is a 2019-era config, kept as it ran on the original build.
+The ESPHome version it last ran on was not recorded. Copied unchanged into
+ESPHome 2026.11.2 it stops at `esphome.platform: ESP32`, and fixing that
+uncovers the next error. It needs all five changes below.
+:::
 
-- Delete `platform: ESP32` and `board: nodemcu-32s` from under `esphome:` and
-  add a top-level `esp32:` block with `board: nodemcu-32s`.
-- Replace the plaintext `api: password:` with `api:` → `encryption:` →
-  `key: !secret api_key`, and let Home Assistant re-adopt the device.
-- Leave the `lib_deps` pin on `NeoPixelBus@2.6.0` unless the compiler complains.
+With these five changes the config validates (`esphome config`) and compiles
+(`esphome compile`) on **ESPHome 2026.11.2**. That is as far as it has been
+taken: the migrated config has **not been flashed or run on the hardware**, so
+treat the servo, touch and pixel behaviour as unconfirmed until you have tried
+it on a bench.
+
+1. **Board.** Delete `platform: ESP32` and `board: nodemcu-32s` from under
+   `esphome:` and add a top-level [`esp32:`](https://esphome.io/components/esp32/)
+   block. Name the Arduino framework in it. ESP32 builds now default to ESP-IDF,
+   and the `neopixelbus` light only builds on Arduino:
+
+   ```yaml
+   esp32:
+     board: nodemcu-32s
+     framework:
+       type: arduino
+   ```
+
+2. **Library pins.** Delete the whole `platformio_options:` block under
+   `esphome:`. ESPHome brings its own NeoPixelBus now, and the old
+   `NeoPixelBus@2.6.0` pin stops the build with *Cannot reconcile libraries
+   with different names*.
+
+3. **OTA.** [`ota:`](https://esphome.io/components/ota/) became a list of
+   platforms in 2024.6.0:
+
+   ```yaml
+   ota:
+     - platform: esphome
+       password: !secret ota_password
+   ```
+
+4. **API.** `api: password:` was removed in 2026.1.0. Use an encryption key,
+   and let Home Assistant re-adopt the device:
+
+   ```yaml
+   api:
+     encryption:
+       key: !secret api_key
+   ```
+
+   The key is 32 random bytes in base64: `openssl rand -base64 32`.
+
+5. **Secrets.** `api_password` is no longer read; `api_key` takes its place.
+
+Two warnings remain after that, and both are fine for now. `neopixelbus` on
+ESP32 is deprecated in favour of
+[`esp32_rmt_led_strip`](https://esphome.io/components/light/esp32_rmt_led_strip/)
+and is due to be removed around 2027.1, so the strip will need moving over
+before then. And GPIO2, which `status_led` uses, is a strapping pin.
 
 **Set the two setpoints.** `-1.0` is hard-coded as closed. Mount the servo with
 the horn at one extreme of its travel matching the slats fully closed.

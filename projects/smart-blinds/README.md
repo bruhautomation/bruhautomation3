@@ -16,8 +16,10 @@ Two generations live here, and they are different machines.
 - `esphome/bruh_blinds.yaml` — the current build. ESP32 (`board: nodemcu-32s`),
   a hobby servo on the tilt rod through an `ledc` output at 50 Hz, an
   `esp32_touch` pad as a manual button, a 24-pixel WS2812B strip, and a template
-  cover. Everything is a substitution; there are eight of them and the header
-  comment only lists seven (`led_pin` is the missing one).
+  cover. Everything is a substitution; there are eight of them. It is a
+  2019-era config and does not validate on current ESPHome as written: the
+  header comment lists the four changes it needs, which validate and compile on
+  ESPHome 2026.11.2 but have not been run on hardware.
 - `arduino-legacy/BRUHBlindsV4/` — the original. NodeMCU (ESP8266), a 28BYJ-48
   geared stepper on a ULN2003 board, and an MPU-6050 stuck to a slat for closed-
   loop angle feedback. MQTT, with optional DHT22 / PIR / photoresistor.
