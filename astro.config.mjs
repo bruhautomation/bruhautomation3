@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import vercel from '@astrojs/vercel';
-import { APPS, DESKTOP_APPS, OTHER_PROJECTS, groupByCategory, iconMaskUrl, readProjects } from './site/catalog.mjs';
+import { APPS, OTHER_PROJECTS, groupByCategory, iconMaskUrl, readProjects } from './site/catalog.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -62,14 +62,13 @@ const draftProjects = allProjects
 //
 // So the rules are generated here. `sidebarIcons` is the running order of the
 // top-level groups — Welcome first with no icon, then the categories that have
-// something published, then Apps, then Other Projects — and the nth-child index
+// something published, then HA Apps, then Other Projects — and the nth-child index
 // falls out of it. The dev-only drafts group is last and iconless, so it needs
 // no entry; anything added *between* these does, or the glyphs slide again.
 const sidebarIcons = [
 	null,
 	...publishedGroups.map((g) => g.icon),
 	APPS.icon,
-	DESKTOP_APPS.icon,
 	OTHER_PROJECTS.icon,
 ];
 const sidebarIconCss = sidebarIcons
@@ -375,10 +374,10 @@ export default defineConfig({
 				// a category with nothing published in it does not appear at all.
 				...projectGroups,
 				{
-					label: 'Apps',
+					label: APPS.label,
 					collapsed: true,
 					items: [
-						{ label: 'All Apps', slug: 'apps' },
+						{ label: 'All HA Apps', slug: 'apps' },
 						{
 							label: 'brAIn',
 							items: [
@@ -622,31 +621,30 @@ export default defineConfig({
 						},
 					],
 				},
-				// Desktop software, not a Home Assistant app — so not in the Apps
-				// group, whose hub and counts are about the add-ons. See
-				// DESKTOP_APPS in site/catalog.mjs.
-				{
-					label: DESKTOP_APPS.label,
-					collapsed: true,
-					items: [
-						{ label: 'Overview', slug: 'acapella-studio' },
-						{ label: 'Quick Start', slug: 'acapella-studio/quickstart' },
-						{ label: 'User Guide', slug: 'acapella-studio/guide' },
-						{ label: 'Writing & AI Tools', slug: 'acapella-studio/ai-tools' },
-						{ label: 'Shortcuts & Troubleshooting', slug: 'acapella-studio/reference' },
-						{ label: 'Changelog', slug: 'acapella-studio/changelog' },
-						{ label: 'Download', link: 'https://github.com/bruhautomation/acapella-studio/releases/latest' },
-					],
-				},
-				// Not a BRUH project and not in this repo — just a link out, so
-				// there is no page here to send anyone to. Last, after everything
-				// the repo can actually show you. These open in the same tab and
-				// carry no external marker, which is what every other off-site
-				// link here does; the heading is what says they leave the docs.
+				// Everything of mine that is neither a project in this repo nor a
+				// Home Assistant app. Acapella Studio is desktop software whose
+				// docs do live here (under `apps/`, published at
+				// `/acapella-studio/`), so it is a group of pages; the rest are
+				// finished sites that document themselves, so they are links out.
+				// Those open in the same tab and carry no external marker, which
+				// is what every other off-site link here does.
 				{
 					label: OTHER_PROJECTS.label,
 					collapsed: true,
 					items: [
+						{
+							label: 'Acapella Studio',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'acapella-studio' },
+								{ label: 'Quick Start', slug: 'acapella-studio/quickstart' },
+								{ label: 'User Guide', slug: 'acapella-studio/guide' },
+								{ label: 'Writing & AI Tools', slug: 'acapella-studio/ai-tools' },
+								{ label: 'Shortcuts & Troubleshooting', slug: 'acapella-studio/reference' },
+								{ label: 'Changelog', slug: 'acapella-studio/changelog' },
+								{ label: 'Download', link: 'https://github.com/bruhautomation/acapella-studio/releases/latest' },
+							],
+						},
 						{ label: 'Endless', link: 'https://endless-devotional.vercel.app/' },
 						{ label: 'Pray His Promises', link: 'https://prayhispromises.com/' },
 					],

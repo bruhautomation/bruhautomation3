@@ -161,40 +161,27 @@ export const APP_LIST = [
 /** The add-ons. Not a project category, but it sits beside them in the nav. */
 export const APPS = {
 	id: 'apps',
-	label: 'Apps',
+	label: 'HA Apps',
 	blurb: `${APP_LIST.length} Home Assistant apps — brAIn, Morph, BRight, BRUH Print, Minecraft, Bambu Studio and more.`,
 	icon: `<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
 };
 
 /**
- * Desktop software: apps that run on a computer rather than inside Home
- * Assistant. Not part of APP_LIST, which feeds the "Home Assistant apps"
- * counts and hub, so it gets a sidebar group of its own beside the Apps.
- * Its docs live under `apps/` like the add-ons' (published at `/<slug>/`).
- */
-export const DESKTOP_APPS = {
-	id: 'desktop-apps',
-	label: 'Acapella Studio',
-	blurb: 'A free, open-source recording app for a cappella singers.',
-	// A microphone.
-	icon: `<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8 22h8"/>`,
-};
-
-/**
- * Work that isn't a BRUH project, and isn't in this repo — it just gets a link.
+ * Everything of mine that is neither a project in this repo nor a Home
+ * Assistant app.
  *
- * Everything else in the nav is something this repo holds: a project folder, or
- * an add-on's docs under `apps/`. These are finished sites that document
- * themselves, so they are links and never pages — a stub page for an app
- * explained better on its own site is a second copy to keep true. It sits last
- * for the same reason, after everything the repo can actually show you.
+ * Acapella Studio is desktop software: it is not in APP_LIST, which feeds the
+ * "Home Assistant apps" counts and hub, but its docs do live under `apps/`
+ * (published at `/acapella-studio/`), so it is a group of pages here. The rest
+ * are finished sites that document themselves, so they are links and never
+ * pages — a stub page for an app explained better on its own site is a second
+ * copy to keep true. The group sits last, after the projects and the HA apps.
  */
 export const OTHER_PROJECTS = {
 	id: 'other-projects',
 	label: 'Other Projects',
 	blurb: "Other projects I've worked on.",
-	// An arrow leaving a box: every item under this heading goes off-site, and
-	// it is the one group in the nav where that is true of all of it.
+	// An arrow leaving a box: most of what is under this heading goes off-site.
 	icon: `<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/>`,
 };
 
