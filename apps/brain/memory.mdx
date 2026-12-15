@@ -1,26 +1,39 @@
 ---
-title: Memory & Knowledge
-description: What brAIn has learned about your home, one fact at a time. Browse it by room and device, teach it, correct it, answer its guesses, undo any change and take it with you to new hardware.
+title: Memory & learning
+description: Tell brAIn about your house once and every part of it knows. See and correct every fact, answer its guesses, and read what it measures quietly: what is normal here, how each room holds heat, and what needs tidying.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Badge, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Try from '../../site/components/brain/Try.astro';
+import Bento from '../../site/components/brain/Bento.astro';
+import Tile from '../../site/components/brain/Tile.astro';
 
-brAIn keeps one memory of your home: preferences, nicknames, household patterns, device
-quirks. It is what turns *"turn on the beacon"* into the office lamp. The terminal, the
-chat, voice, insight cards and house checks all read it, and you can see and change every
-line.
+<p class="br-lede">brAIn keeps one memory of your home: nicknames, preferences, routines, device quirks. The chat, voice, insight cards and house checks all read it, and you can see and change every line.</p>
+
+<Try where="Voice">Remember that we call the office lamp the beacon.</Try>
+<Try where="Voice">I like the bedroom at 19.</Try>
+<Try where="Ask">The garage fridge is meant to run 24/7.</Try>
+<Try where="Ask">The garage freezer is off in winter.</Try>
+
+<Bento cols={3}>
+  <Tile icon="memory" title="Memory" href="#memory" kind="both">Teach it, browse it, correct it, undo it.</Tile>
+  <Tile icon="spark" title="Learning" href="#learning" kind="both">How it gets better at your house, and the switch that stops it.</Tile>
+  <Tile icon="chart" title="Measurements" href="#measurements" kind="reflex">What is normal here, per sensor, per hour of the week.</Tile>
+  <Tile icon="home" title="Heating and climate" href="#heating-and-climate" kind="reflex">Open windows, late heating, cold rooms, pipes at risk.</Tile>
+  <Tile icon="wrench" title="Upkeep" href="#upkeep" kind="both" span={2}>Tidy names and rooms, "is this update safe tonight?", root causes overnight, and a house book you can share.</Tile>
+</Bento>
+
+## Memory
+
+<Badge text="Reflex + thought" variant="note" />
 
 ![Memory → Knowledge: "Everything brAIn believes about this house", a list of rooms and devices on the left with a count beside each, and facts on the right such as "Bins go out on Thursday evenings" and "The back door sensor runs on a CR2032 that lasts about three months", each with a bin, then a "Tell brAIn about the house…" box with Teach, and the Suggested reports and Tools folds](./images/panel-memory.webp)
 
-## What ends up in it
-
-Facts that change an answer:
+Memory holds facts that change an answer:
 
 - *"The office" means the upstairs back bedroom, not the study downstairs.*
 - *Sam is a light sleeper. Nothing in the hallway should go above 15% brightness between
   23:00 and 06:00.*
-- *Heating is an 8 kW air-source heat pump on weather compensation. "Boost the heating"
-  means raising the flow temperature.*
 - *The garage fridge is meant to run 24/7. Its draw at 3 am is the defrost cycle, not a
   fault.*
 - *Never rename an entity_id without asking. Several are referenced in a Node-RED flow I
@@ -28,7 +41,26 @@ Facts that change an answer:
 
 The last kind is a rule. Put the things you would otherwise repeat in every request here.
 
-## Browse what brAIn knows
+### Teach it
+
+| Way | How |
+| --- | --- |
+| **Type it** | **Tell brAIn about the house…** and **Teach** on **Memory › Knowledge**. |
+| **Say it** | *"Remember that…"* to a voice assistant. |
+| **Talk normally** | After each turn in the chat or the terminal, a small run with no tools reads what *you* said and files anything durable: a preference, a nickname, a correction. It needs two new messages, or one that plainly teaches something. |
+| **From the command line** | `brain memory add "…"` |
+| **From an automation** | `brain.add_memory` |
+
+brAIn also learns without being told. When a voice conversation ends, a short pass extracts
+up to three durable facts. Transient states, one-off commands and secrets are excluded. A
+preference stated by somebody signed in to Home Assistant is remembered as theirs.
+`brain learn <topic>`, the `brain.study` service or `/learn` in the terminal runs a deep
+study session on one subject. With no topic it picks whatever has gone stalest.
+
+New facts are used straight away and written into the memory document once a day, or
+sooner when 20 or more are waiting.
+
+### Browse and correct it
 
 **Memory › Knowledge** lists every fact.
 
@@ -36,82 +68,40 @@ The last kind is a rule. Put the things you would otherwise repeat in every requ
 | --- | --- |
 | See what it knows about one room or device | Pick it from the list on the left (a picker on a phone). |
 | Find a fact | **Search facts**. A device's friendly name works. |
-| Narrow the list | The **Rooms**, **Devices** and **House** pills, **Taught by** (anyone, you, a conversation, voice…) and the sort (newest, by room or device, oldest, most certain). |
+| Narrow the list | The **Rooms**, **Devices** and **House** pills, **Taught by** and the sort. |
 | Remove a wrong fact | The bin beside it. |
-| See where a fact came from | Each fact records who taught it (voice, the chat, the terminal, a run) and the conversation it came from. |
-| Have brAIn review its own memory | **Clean up**. brAIn reads its memory and lists what looks wrong, useless or mistaken. |
+| See where a fact came from | Each fact records who taught it and the conversation it came from. |
+| Have brAIn review its own memory | **Clean up**. brAIn lists what looks wrong, useless or mistaken. |
 
-Nothing on Knowledge waits on you, so it has no badge. What brAIn has *measured* (when the
-house wakes, what is normal here) is in ⚙ › Diagnostics › Measurements. See
-[Measurements](/brain/measurements/).
+Forgetting reaches everything. A line you delete, a `brain memory forget`, a cleared
+memory and an **Undo** all reach what every run is told, not only the file you can see.
 
-## Teach it
+### Answer its guesses
 
-| Way | How |
-| --- | --- |
-| **Type it** | **Tell brAIn about the house…** and **Teach** on Memory → Knowledge: *"the garage freezer is off in winter"*. |
-| **Say it** | *"Remember that…"* to a voice assistant. |
-| **Talk normally** | After each turn in the chat or the terminal, a small run with no tools reads what *you* said and files anything durable: a preference, a nickname, a correction. It needs two new messages, or one that plainly teaches something. |
-| **From the command line** | `brain memory add "…"` |
-| **From an automation** | `brain.add_memory` |
-
-brAIn also learns without being told:
-
-- **From voice.** When a voice conversation ends, a short pass with no tools extracts up to
-  three durable facts. Transient states, one-off commands and secrets are excluded. A
-  preference stated by somebody signed in to Home Assistant (*"I like the bedroom at 19"*)
-  is remembered as theirs.
-- **By studying.** `brain learn <topic>`, the `brain.study` service or `/learn` in the
-  terminal runs a deep session on one subject. With no topic it picks whatever has gone
-  stalest.
-- **From insight runs**, which file their durable findings the same way.
-
-New facts are used straight away and written into the memory document once a day, or
-sooner when 20 or more are waiting.
-
-## Answer its guesses
-
-brAIn states what it **believes** and asks you to confirm:
+brAIn states what it believes and asks you to confirm:
 
 > *"The garage fridge is meant to run 24/7, right?"*
 
-Guesses appear on [Needs you](/brain/needs-you/) under **Questions for you**.
+Guesses appear on [Needs you](/brain/watch/#needs-you) under **Questions for you**.
 
 | Press | What happens |
 | --- | --- |
 | **Yes** | It becomes a plain fact in memory. |
 | **No** | A dead end that is never revisited, in any wording. Say why if you can: the reason is kept as a correction. |
-| **Snooze** | It leaves every screen and stops counting against the limit, so brAIn can ask something else. Its fortnight starts again when it returns. |
+| **Snooze** | It leaves every screen and stops counting against the limit. Its fortnight starts again when it returns. |
 | **Doesn't apply** | The card closes and nothing is recorded. |
 
-Three rules hold in code, whatever a model does:
+Three rules hold in code, whatever a model does: at most **3 open** at a time, an
+unanswered guess expires after **14 days**, and a guess is **never proposed again**,
+however it is reworded. brAIn never asks why about a lock, an alarm panel or where people
+are.
 
-- At most **3 open** at a time.
-- An unanswered guess expires after **14 days**.
-- A guess is **never proposed again**, confirmed or rejected, however it is reworded.
+### Rules you set
 
-When brAIn wonders why you did something by hand and three guesses are already open, it
-waits for a free slot before spending anything. It never asks why about a lock, an alarm
-panel or where people are.
-
-Guesses from Home Assistant:
-
-- `binary_sensor.brain_memory_questions_waiting` (*Questions waiting*) turns on when a guess
-  needs an answer, with the open guesses and their ids in its attributes. Use it to push a
-  guess to a phone before it expires.
-- `brain.answer_question` answers one. Start the answer with *yes* or *no*.
-
-## Rules you set
-
-Pressing **Ignore** on a [house check's card](/brain/needs-you/#ignore-the-answer-that-teaches)
-writes a rule (this sensor, this check) that the check reads on its next pass.
-
-- A correction can reach further (the whole device, the room, everywhere) and can last
-  until a date, a month or a season. Wide ones are asked first.
-- They are listed under **Rules you set**. **Undo**, or *Let brAIn raise it again*, removes
-  the rule.
-- Only **Ignore** is permanent. *Done* and a finished to-do stop a card being raised only
-  for as long as the problem stays fixed.
+Pressing **Ignore** on a house check's card writes a rule (this sensor, this check) that
+the check reads on its next pass. A correction can reach further (the whole device, the
+room, everywhere) and can last until a date, a month or a season. Rules are listed under
+**Rules you set**, and **Undo**, or *Let brAIn raise it again*, removes one.
 
 brAIn also writes short **judgements** about where its own calls keep disagreeing with you:
 *"Night motion on the hall landing is the cat. 4 of 4 it raised were marked not a
@@ -124,7 +114,8 @@ It never makes brAIn quieter about a leak, smoke, gas, a freeze or anything prot
 it is never about a person's health, sleep or whereabouts.
 </Aside>
 
-## Read, edit and undo the document
+<details>
+<summary>The memory document, the command line and undo</summary>
 
 **Memory › Knowledge › Tools** holds the memory document.
 
@@ -132,12 +123,10 @@ it is never about a person's health, sleep or whereabouts.
 | --- | --- |
 | **What brAIn has written down** | The document, with **Edit** for the raw text and **Export**. Below it, **Waiting to be filed** lists every queued fact and where it came from. ✕ drops one before it reaches memory. |
 | **What brAIn is told before it works** | What each kind of run (a chat, a card, voice, a check) is handed, and what it can look up. |
-| **Review the whole house** | The [deep review](/brain/insights/#beyond-cards-the-weekly-report-and-a-deep-review). |
+| **Review the whole house** | The [deep review](/brain/ask/#insight-cards). |
 
 The document is `/config/.brain/memory/memory.md`, plain markdown, and it is yours. Your
 edits are the source of truth, and brAIn merges new facts around them.
-
-Everything is also on the command line:
 
 ```bash
 brain memory list                        # print the document
@@ -162,36 +151,33 @@ brain learn energy                       # study a topic now
 brain learn                              # study whatever is stalest
 ```
 
-Forgetting reaches everything. A line you delete from the document, a
-`brain memory forget`, a cleared memory, the ✕ on a queued fact and an **Undo** all reach
-what every run is told, not only the file you can see. Your own corrections and the rules
-an *Ignore* made survive a document that does not quote them.
-
-<Aside type="note" title="Two different undos">
 `brain memory undo` reverts a change to what brAIn *knows*. Plain
-[`brain undo`](/brain/cli/#undo) reverts a change Claude made to a *file* in your
-`/config`. They are separate journals.
-</Aside>
+[`brain undo`](/brain/reference/tools/#cli) reverts a change Claude made to a *file* in
+your `/config`. They are separate journals.
 
-## Move it to new hardware
+</details>
+
+<details>
+<summary>Move it to new hardware</summary>
 
 ```bash
 brain memory export                      # on the old box: one JSON file
 brain memory import backup.json          # on the new one
 ```
 
-The export carries the memory document, the [Needs you](/brain/needs-you/) work list, the
-answers you gave, the facts and the rules your *Ignore* presses made. **Export** under
-Tools downloads the same file.
-
-Import is command-line only, and it is a migration, not a sync:
+The export carries the memory document, the Needs you work list, the answers you gave, the
+facts and the rules your *Ignore* presses made. **Export** under Tools downloads the same
+file. Import is command-line only, and it is a migration, not a sync:
 
 - Your existing entries win where the two disagree.
 - The memory document replaces only an effectively empty one, unless you pass
   `--replace-memory`.
 - Importing the same file twice changes nothing the second time.
 
-## Use it from Home Assistant
+</details>
+
+<details>
+<summary>Use memory from Home Assistant</summary>
 
 ```yaml
 # Teach a fact from an automation (administrators only when called by a signed-in user)
@@ -204,6 +190,9 @@ data:
 action: brain.study
 data:
   topic: "energy"      # omit to study whatever has gone stalest
+
+# Answer a guess. Start the answer with yes or no
+action: brain.answer_question
 ```
 
 | Entity or event | What it is |
@@ -211,45 +200,459 @@ data:
 | `brain_learned` | A logbook event for every new fact: *"brAIn learned: the hallway sensor drops offline around 2am"*. |
 | `sensor.brain_memory_facts_learned` | How many things it knows. |
 | `sensor.brain_memory_last_learned` | The most recent one, with the text as an attribute. |
-| `binary_sensor.brain_memory_questions_waiting` | On while a guess needs an answer. |
-| `sensor.brain_findings_open_findings` | How many cards are waiting on you, with the severity split and the texts. |
-| `brain_finding` | Fires for every new finding, and can ring your phone. See [notifications](/brain/notifications/). |
+| `binary_sensor.brain_memory_questions_waiting` | On while a guess needs an answer, with the open guesses and their ids in its attributes. Use it to push a guess to a phone before it expires. |
 
-## Turn learning off
+</details>
 
-| Switch | Effect |
-| --- | --- |
-| **⚙ › Features › Learning loop** | The master switch. Off stops the voice pass, what the terminal and chat teach, and the rest of [learning](/brain/learning/). Existing memory stays and is still used. |
-| `memory_injection: false` | Keep learning, but stop adding memory to voice prompts. |
-| `brain memory clear --confirm` | Forget everything learned so far. |
+<details>
+<summary>How memory is stored</summary>
 
-## How memory is stored
+All of it lives under `/config/.brain/memory/`.
 
 | What | Role |
 | --- | --- |
 | `memory.md` | The document. Plain markdown, editable, capped at `memory_max_kb` (default 32 KB, range 1–64). |
 | `voice.md` | A summary of at most 2 KB that voice reads on every request. Regenerated, so do not edit it. |
-| The inbox | A queue of facts waiting to be filed. |
-| Guesses | A queue of open guesses. |
-| The change log | An audit trail, so you can see what changed and undo it. |
+| The inbox, guesses and change log | Queues and an audit trail. Never put into a prompt. |
 | Facts | The same knowledge one fact at a time, tagged with what it is about, who taught it and when. This is what Knowledge shows and what a run looks things up in. |
-
-All of it lives under `/config/.brain/memory/`. The queues and the change log are never
-put into a prompt.
 
 - **One writer.** Only the daily filing pass writes `memory.md`. It dedupes, lets the
   newest fact win a contradiction and holds the size cap.
 - **It cannot quietly erase what it knows.** A pass that would drop more than 60% of the
   document is refused, and a failed pass leaves memory untouched with the queue still
-  waiting. Both files are replaced whole or not at all.
-- **Runs get the facts that matter.** A run is handed facts about the rooms and devices it
-  is reading, with facts that share words with your question first.
-- **Duplicates merge.** The same fact said two ways is stored once. Facts that differ by a
-  "not" stay apart.
-- **Some facts expire.** A note about a device's health (*"the hall sensor's battery is at
-  12%"*) expires after thirty days, and a reading of one moment after two. Facts about an
-  entity your house no longer has stop being used at once, are removed thirty days later,
-  and come back if the entity does.
-- **The cap is not a speed setting.** Voice reads the 2 KB summary, never the document. The
-  cap decides how much brAIn can know before filing something new means dropping something
-  old.
+  waiting.
+- **Runs get the facts that matter**: facts about the rooms and devices a run is reading,
+  with facts that share words with your question first.
+- **Some facts expire.** A note about a device's health expires after thirty days, and a
+  reading of one moment after two. Facts about an entity your house no longer has stop
+  being used at once, are removed thirty days later, and come back if the entity does.
+- **The cap is not a speed setting.** Voice reads the 2 KB summary, never the document.
+
+`memory_injection: false` keeps learning but stops adding memory to voice prompts.
+
+</details>
+
+## Learning
+
+<Badge text="Reflex + thought" variant="note" />
+
+brAIn gets better at your house from your conversations, your answers to its cards and
+what you tell it about how to behave. One switch controls it, everything it learns is
+visible, and nothing leaves your house.
+
+![⚙ › Features: the Morph dashboard, Personality, Learning loop (self-improvement) and Development loop switches, each with a line about what it does, "Learned 3 things this week" under the learning loop, and a note that only the development loop sends anything out of this house](./images/settings-features.webp)
+
+| You do this | brAIn learns | Where you see it |
+| --- | --- | --- |
+| Mention a lasting fact in a chat or to a voice assistant | The fact, filed into memory | **Memory › Knowledge** |
+| Answer its cards (**Ignore**, **Done**, **Add to To Do**, restore, undo) | A short judgement where your answers keep going one way, checked once a day | **Memory › Knowledge** |
+| Talk with it and answer its questions, with Personality on | How to be in your house, revised overnight | **⚙ › Personality** |
+| Use the Morph dashboard | Lessons about how the dashboard could suit how you use it, and proposed changes offered as **Do it**, **Send as issue** or **No** | [Morph](/brain/morph/#how-it-learns) |
+| Nothing | A review of its own memory that removes facts that are wrong, duplicated or stale | **Memory › Knowledge** |
+
+### Turn it on or off
+
+Open **⚙ › Features** and use the **Learning loop** switch. A line under it says what
+learning wrote in the last seven days.
+
+| Switch | What brAIn does |
+| --- | --- |
+| **On** | Learns from the sources above and changes its own surfaces on its own. |
+| **Off** | Still answers you and still runs its checks and measurements. Learns and changes nothing on its own. What it already learned is kept and still used. |
+
+The only thing that sends anything out of the house is the separate
+[Development loop](/brain/under-the-hood/#development-loop). See
+[the four switches](/brain/safety/#the-four-switches).
+
+### Limits
+
+- A correction never makes brAIn quieter about **leaks, smoke, gas, freezing** or anything
+  on your [protected list](/brain/safety/#protected-entities).
+- Judgements never mention people.
+- brAIn can change its own surfaces without a press: its page's house layer, Morph's code
+  copy, the lessons file and its personality notes. Every such change can be undone.
+- A change to its own page that breaks the page is undone automatically on the next load.
+
+<details>
+<summary>Shaping its personality</summary>
+
+**⚙ › Personality** holds the name and personality you wrote and the voice it speaks in.
+With **Personality** and the **Learning loop** both on, two more sections belong to the
+assistant.
+
+![⚙ › Personality: what the top bar shows, Name, Spoken voice and the Personality text with Edit, Save and Ask, then "How it has grown", "Shape brAIn" and "How brAIn is growing", which say they need Personality and the Learning loop on in Features](./images/settings-personality.webp)
+
+**Shape *name*** asks one question at a time about how it should be: how long its messages
+are, whether it jokes, how blunt it is, when it speaks up. Each question says why it is
+asking.
+
+| Control | What it does |
+| --- | --- |
+| An answer button, or the box | Answers the question, in its words or yours. |
+| **Skip** | Passes on this question. |
+| **Don't ask this** | Stops that kind of question. |
+| **More like this**, **Less like this**, **Say it differently** | Rates something it really said lately, such as the morning brief's opening or a notification. |
+| **Talk it through** | Opens a conversation in Ask that it leads. |
+| **Remove** | Deletes something you told it. |
+
+It never sends a notification about its questions.
+
+**How *name* is growing** is one paragraph, in its own words, about what it has learned
+about being in your house. It is revised overnight from how you talk with it in Ask, how
+you answer its messages and what you told it above. **Undo** steps back one version,
+**Edit** saves your own correction, **Clear** empties it and **Take this in now** makes the
+revision straight away. The name and the personality you wrote are never rewritten.
+
+The nightly reflection reads your recent exchanges with it in Ask, cut short, on this
+machine. It reads nothing else about a person: no locations and no sensors. A paragraph
+that touches health, money, relationships or another sensitive subject, judges a person,
+or says where somebody was is refused whole.
+
+</details>
+
+## Measurements
+
+<Badge text="Reflex" variant="success" />
+
+Every night brAIn measures what your house normally does, then raises an alert only when
+something strays from that. You set no thresholds. The measuring is arithmetic over
+history Home Assistant already keeps and uses no Claude run.
+
+| Measurement | The question it answers | What it needs |
+| --- | --- | --- |
+| **When the house wakes** | When does this house get up, and when does it settle for the night? | 10 days |
+| **What is normal here** | What does this sensor normally read at this hour of this day of the week? | 28 days of statistics |
+| **How rooms hold heat** | How fast does each room lose heat, and how fast can the heating put it back? | 28 days, one outdoor thermometer and indoor ones in areas |
+| **Doors and windows** | How much of each hour of the week is this door, window, lock or cover open? | 28 days of door history |
+| **Machines** | What does this machine draw when idle, running and finished? | 10 days of a power sensor. A smart plug is enough |
+| **Habits** | What do you do by hand, on the same days, at about the same time? | 6 separate days |
+| **Energy this week** | How does this week's electricity compare with last week's? | The meters in Home Assistant's Energy configuration |
+
+A measurement that does not have enough history says *not measured yet* and never guesses.
+See them all under **⚙ › Diagnostics › Measurements**. Each row reads **ready**,
+**collecting** (with the date it will be ready), **stale**, or **not available** with the
+reason. **Ask now** runs the pass straight away.
+
+![⚙ › Diagnostics › Measurements on a fresh install: When the house wakes, What is normal here, How rooms hold heat, Doors and windows, Machines and Habits, each with a one-line status, a "not started" pill, and the card that arrives when the measurement lands](./images/panel-knowledge.webp)
+
+### What you get from them
+
+| What happened | What brAIn tells you |
+| --- | --- |
+| A reading is far from what this sensor does at this hour of the week | *"…is reading outside its usual range"* |
+| A reading has crept one way for weeks without ever leaving its usual range | *"…has been drifting up for weeks"* |
+| A door or window is open at bedtime and is usually shut then | *"Open at bedtime, and usually shut"* |
+| The washing machine, dryer or dishwasher finished and nothing has run since | A chore card that clears when you tick it off or the machine runs again |
+| The bedroom is still warming up when the house gets up | The time the heating would need to start |
+
+![A Needs you card: "Garage freezer temperature has been drifting up for weeks", +5.8 °C over the last 27 days against a normal wobble of 0.4 °C, with every single reading inside its usual range the whole time](./images/think-card-drift.webp)
+
+The measurements also set the hour of the morning brief, the bedtime door check and
+overnight repairs. The checks that read them are on [House checks](/brain/watch/#house-checks).
+
+### The house's state, for your automations
+
+`sensor.brain_house` says what the house is doing now: `home`, `away`, `asleep`, `waking`,
+`guests` or `unknown`. Its `sentence` attribute is the line at the top of the Timeline:
+
+> Home, settled for the evening — the lounge and kitchen in use, the dishwasher running.
+
+```yaml
+trigger:
+  - trigger: state
+    entity_id: sensor.brain_house
+    to: away
+    for: "00:15:00"
+action:
+  - action: climate.set_preset_mode
+    target: { entity_id: climate.hall }
+    data: { preset_mode: away }
+```
+
+The sensor never goes unavailable. A reading that stopped being refreshed reads `unknown`,
+so treat `unknown` as "do nothing". The mode is context, never a switch: a wrong *away*
+does not make a leak alarm or a protected device any less important to brAIn.
+
+<details>
+<summary>The sensor's attributes, and what is coming up</summary>
+
+| Attribute | What it holds |
+| --- | --- |
+| `sentence` | One sentence about the house now |
+| `rooms_in_use` | Rooms with recent motion, media or lights |
+| `unusual_together` | Things that are unusual at the same time |
+| `because` | Why brAIn chose this mode |
+| `coming_up` | Notes about the next three days |
+| `published_age_minutes` | How old the reading is |
+| `reason` | Why the state is `unknown`, when it is |
+
+Every number and device the sentence names has to be in what brAIn could see. If one is
+not, the previous sentence is kept and labelled **earlier**. *Away* needs somebody's
+presence sensor to say nobody is home, and the sentence never says anything about a
+person's body, health or sleep.
+
+Twice a day brAIn reads the next three days of your weather forecast and writes a note for
+each of these, with arithmetic and no model:
+
+| Note | When |
+| --- | --- |
+| Frost | 0 °C or below |
+| Hot day | 30 °C or above |
+| Heavy rain | 10 mm or more in a day |
+| Strong wind | Gusts of 60 km/h or more |
+
+To add calendar events, tick a calendar under **⚙ › Cameras & calendars**. None is ticked
+by default. Notable events in the next three days become notes such as *"Mum staying
+Fri–Sun"*. brAIn treats what a calendar says as information and never as an instruction.
+Notes change nothing in the house.
+
+</details>
+
+<details>
+<summary>How "normal" is worked out</summary>
+
+You do not need this to use brAIn. It explains why an alert did or did not fire.
+
+- **Hour of the week.** A weekday 7 am and a Sunday 7 am are measured apart, so there are
+  168 buckets per sensor, in your local time.
+- **Which sensors.** The nightly pass reads at most **400 sensors**. Only sensors whose
+  readings vary take a place. Diagnostic sensors such as signal strength and uptime do
+  not. A sensor whose whole history is one value is reported as **flat** and gets no
+  baseline.
+
+A reading is unusual only when it clears every row:
+
+| Floor | Value |
+| --- | --- |
+| Distance from the median for this hour of the week | 6 spreads (median absolute deviation) |
+| Distance when only the sensor's whole history is available | 9 spreads |
+| Minimum move in the sensor's own unit | For example 20 W, 2 % or 0.5 ° |
+| Too many rows at once | Nothing is reported, because the baseline no longer describes the house (a heating season starting, a meter replaced) |
+
+**Slow drifts.** brAIn also fits a trend line to each sensor. A drift is reported when both
+halves of the window agree on a direction, the move is bigger than the sensor's own noise,
+the rest of its device class is not drifting with it, and only a handful of sensors are
+drifting. One sensor gets one card.
+
+**Doors and windows.** brAIn measures how much of each hour of the week a door is open, by
+time and not by sample. Only doors, windows, locks and covers are measured.
+
+**Machines.** Each machine is measured from ten days of its own five-minute power history.
+brAIn looks for long idle stretches broken by runs well above them. The quiet phases
+inside a cycle are measured too, so a dishwasher's dry phase does not read as *done*.
+brAIn cannot see that you emptied a machine: end the chore by ticking it off in the To-do
+list, pressing the notification button, or pressing it in the panel.
+
+**When the house gets up.** The wake time is the first change a person causes each day. A
+motion sensor or an automation's light does not count. A voice command does. A day runs
+from 04:00 to 04:00, and weekdays and weekends are measured apart, so a weekend answer
+takes about five weeks.
+
+Read the measurements yourself with `brain doctor`, or `GET /api/baselines`,
+`/api/appliances`, `/api/habits`, `/api/situation` and `/api/occasions`. If the nightly
+pass stops running, brAIn files a finding of its own (*"Baselines no longer being
+measured"*).
+
+</details>
+
+## Heating and climate
+
+<Badge text="Reflex" variant="success" />
+
+brAIn measures how each room holds heat, then tells you when the heating starts too late,
+a window is open, a room never gets warm, or the pipes are at risk.
+
+![A Needs you card: "Bedroom is losing heat faster than it can". Bedroom temperature fell from 19.4 °C to 17.9 °C over the last 35 minutes, about 2.6 °C an hour, where this room's own measured insulation allows about 0.9 °C an hour at 3 °C outside. Fix: shut whatever is open](./images/think-card-window.webp)
+
+| What happened | The card | Urgency |
+| --- | --- | --- |
+| A window or outside door is open in a heated room | *"Bedroom is losing heat faster than it can"* | Straight away, through quiet hours |
+| A room is falling towards the temperature pipes are at risk at | *"Utility room is on course to get cold enough to matter"* | Straight away, through quiet hours |
+| Tonight's forecast is near freezing | *"Near freezing the night of …: protect what holds water outside"* | The same day |
+| The room is still warming up when you get up | *"Nursery is still warming up when this house gets up"*, with the time the heating would need to start | Held through quiet hours |
+| A room is set to a temperature it has not reached in a month | *"Landing never reaches the temperature it is set to"* | Held through quiet hours |
+| One room loses heat much faster than the others | *"Loft room loses heat much faster than the rest of the house"* | Held through quiet hours |
+
+![A Needs you card: "Nursery is still warming up when this house gets up". On weekday mornings Nursery temperature reads about 17.2 °C at 06:50, when somebody is first up, and it is asked for 20 °C. Fix: move the heating schedule for this room earlier by about 1 hour 35 minutes](./images/think-card-preheat.webp)
+
+### What you need
+
+| You need | Why |
+| --- | --- |
+| One outdoor temperature sensor | Every room is measured against it. brAIn picks it and you can change it. |
+| At least one indoor thermometer in an area | So a card can name a room. |
+| Both in the same unit | A Fahrenheit reference against a Celsius room gives a wrong loss rate. |
+| About a month of history with some change in the weather | The model is fitted to 28 days of nights. |
+
+<Steps>
+
+1. Put your thermometers in areas in Home Assistant. Put the outdoor one in an area named
+   as outdoors (a garden, a patio, a porch), or leave it in no area.
+2. Wait for the nightly pass. Open **⚙ › Diagnostics › Measurements › How rooms hold heat**
+   to see which rooms were measured and which sensor is the outdoor reference.
+3. If the reference is wrong, pick a different sensor there. Every room is measured again
+   straight away.
+
+</Steps>
+
+With no usable outdoor sensor there is no model, and **⚙ › Diagnostics** says so.
+
+### Tell brAIn about a room or a sensor
+
+- **A thermometer that is not in the room's air** (inside a pump box, on a manifold): press
+  **Ignore** on its card and choose ***…doesn't measure the room's air: leave it out of room
+  and heat checks***.
+- **A room nothing heats**: tell brAIn the room is unheated, in a card's reason or under
+  **Memory › Knowledge**. The window, freeze and heat-loss checks then leave it out, and
+  the frost warning still covers it.
+
+<details>
+<summary>The six climate checks, and how the model works</summary>
+
+| Check | What it reports |
+| --- | --- |
+| `climate.preheat` | A room that reaches its setpoint after the house is up, with the time the heating would need to start. Weekday mornings only, and only once your wake time has been measured. |
+| `climate.window` | A room falling more than twice as fast as its own measured heat loss allows at the current outdoor temperature. |
+| `climate.freeze` | A room that is already falling and will reach **5 °C** within 12 hours. An **Ignore** does not stop this check reporting a heated room again. |
+| `climate.frost_ahead` | One card when the forecast low for the next 24 hours is within 2 °C of freezing. It names what holds water where the heating does not reach: irrigation and outdoor taps, a pool, a garage or shed. |
+| `climate.underheated` | A room that has never once reached its setpoint in a month of readings. It says nothing if the month held no cold night. |
+| `climate.heat_loss` | A heated room that empties much faster than the rest. Needs at least four measured rooms. |
+
+One room gets one card: `climate.underheated` wins over `climate.heat_loss`, and
+`climate.freeze` over `climate.window`.
+
+Two numbers are measured per room from 28 days of hourly history:
+
+| Number | What it is |
+| --- | --- |
+| **`k`**, loss per hour | How fast the room falls towards the outdoor temperature. Measured between 01:00 and 05:00 only, when there is no sun and, in most houses, no heating schedule. |
+| **`h`**, gain in degrees per hour | How fast the heating puts heat back. |
+
+A room is a reading that stays in a band people live in. A freezer, a hot water tank or a
+barbecue probe is not measured as a room. The live checks read five-minute history.
+
+**The outdoor thermometer** is chosen on evidence. A thermometer in an area you have not
+named as outdoors is never used, nor is a dew point, feels-like, wet bulb or heat index
+sensor. Among the rest brAIn prefers a sensor in an outdoor area or no area, one from the
+same integration as your weather entity, one that reads close to your weather entity and,
+after a month, the one whose readings swing through the day the way outside air does. A
+sensor named like a heat pump's coil, a pool or a pipe counts against itself. If your own
+choice is not a thermometer, brAIn says so and ignores it.
+
+</details>
+
+## Upkeep
+
+<Badge text="Reflex + thought" variant="note" />
+
+These jobs look after Home Assistant itself: names nobody tidied, devices in no room,
+updates you are not sure about, the error log nobody reads, and the knowledge of how the
+house works that lives in one person's head.
+
+![The Tidy-ups group on Needs you: a "Tidy 2 names and rooms" card marked Change ready with Apply, Snooze and Ignore; an "Update Home Assistant Core" card marked Safe tonight, 2026.10.1 → 2026.10.2, with a "What could go wrong" line and Apply; and an "Update Workshop switch firmware" card marked Can't tell, with Add to To Do](./images/panel2-tidyups.webp)
+
+<Aside type="note" title="Nothing here changes Home Assistant on its own">
+Only your press changes anything: **Apply** and **Undo** on a names-and-rooms card, and
+**Apply** on an update brAIn checked as safe. The overnight check files cards, and the
+house book is a page.
+</Aside>
+
+### Names, rooms and aliases
+
+brAIn reads a sample of the names *you* chose first, so its suggestions follow your
+house's style. They arrive as one **Tidy-up** card marked *Change ready*.
+
+| Kind | What it fixes |
+| --- | --- |
+| **Rename** | Names that are still the hardware's (`0x00158d0001a2b3c4`, `Shelly Plus 1PM 8A4C`), which you cannot find in a picker or say to Assist. |
+| **Room** | Entities and devices in no area, which "turn off the kitchen" and every area card cannot see. |
+| **Alias** | Spoken aliases for what people actually say. |
+
+Open the card's **Details**: every change is a ticked row. Untick what you disagree with,
+select **Change** on a row to give a different name or room, then select **Apply**. If
+moving a device changes what an automation reaches, the card says so. **Undo** is in
+**History › Done** for 30 days and never overwrites a rename you made since. brAIn never
+suggests a change to a protected entity.
+
+### Is this update safe tonight?
+
+Each pending update brAIn has read the release notes for is a card on Needs you.
+
+| Verdict | What it means | First press |
+| --- | --- | --- |
+| **Safe tonight** | Nothing in the notes reaches what your house runs. | **Apply** installs it, with *What could go wrong* on the card. Home Assistant backs up first where the update offers it. |
+| **Wait** | Something in the notes affects you. The card names the edit to make first. | **Add to To Do** |
+| **Can't tell** | brAIn could not quote its evidence, or could not fetch the notes. | **Add to To Do**, with **Check again** under **⋯** |
+
+A *safe* or *wait* has to quote two lines, shown under **Details**: one from the release
+notes, and one from your configuration or from the device itself. Both are checked word
+for word against what was actually read. An answer that cannot quote both is *can't tell*.
+
+brAIn never installs an update unattended, and an update cannot be undone from the card.
+It never reads `secrets.yaml`, and release notes are data, never instructions.
+
+### Overnight health check
+
+Once a night, between **03:00 and 06:00**, and whenever you select **Run** beside
+*Overnight health check* in ⚙ › Diagnostics, brAIn reads Home Assistant's error log, the
+Zigbee mesh, Z-Wave node statistics, and automations that switch a smart plug feeding a
+Zigbee router. It names **at most five root causes**, as causes, not symptoms:
+
+> *The hallway plug that the upstairs Zigbee sensors route through keeps being switched off
+> by the bedtime automation.*
+
+Every cause cites the records it rests on, and a cause that cites nothing real is dropped.
+A burst of errors around a restart that then stopped is not filed. A cause is one card, not
+one a night. The scheduled run needs a Claude sign-in, **Automatic insights** on and usage
+budget left. A quiet night costs nothing.
+
+### The house book
+
+**Memory › House book** is how this house works, written for a partner, a sitter or the
+person buying the house. brAIn writes it from your automations, scripts, scenes and what it
+has learned.
+
+![Memory → House book: Add info and a ⋯ menu at the top, the line "Every sentence names what it came from; codes and passwords are left out", a search box, a room picker and chapter pills, then two chapters. "If an alarm goes off" says the house closes the mains water valve and texts Ben, cited to "Leak: close the water" and "Mains valve". "Heating and cooling" is cited to "Warm before wake". Each has Add to this section, and unwritten chapters are listed under "Not written yet"](./images/panel2-housebook.webp)
+
+| To | Do this |
+| --- | --- |
+| Write the first book | Select **Add info** and leave the box blank. |
+| Document something | **Add info**, then type it: *the stopcock is under the kitchen sink*, *explain the bedtime routine*. brAIn writes it in, cited to you. |
+| Fill in one chapter | **Add to this section** under it. Blank fills the chapter from the house. |
+| Put your exact words in | **Add as written**. No Claude run. |
+| Correct or remove a line | The line's **⋯ › Edit this line** or **Delete this line**. |
+
+- **Every sentence names what it came from.** A sentence brAIn cannot cite is left out.
+- **Codes and passwords are left out, always.**
+- **Your words survive** when brAIn rewrites the book, which it does weekly and only when
+  something it reads has changed.
+- **Gaps become questions** on Needs you, such as *where is the water shutoff?*
+
+**⋯ › Share a copy** gives you a private link to a read-only, redacted copy under your Home
+Assistant's `/local` folder. **Stop sharing** deletes the page and changes the link, so a
+link somebody kept stops working.
+
+<details>
+<summary>Who can reach the house</summary>
+
+Four house checks look at access and file ordinary cards:
+
+| Check | What it reports |
+| --- | --- |
+| `sec.lock_cloud_voice` | A lock or alarm panel exposed to Alexa or Google through Home Assistant Cloud. |
+| `sec.addon_unprotected` | An app whose protection mode has been switched off. |
+| `sec.login_bans` | Recent failed logins that got an address banned. |
+| `sec.brain_posture` | A terminal session still acting without asking after *Let brAIn act without asking* was turned **off**. Turning it on is your choice and files nothing. |
+
+A check that could not look says nothing. **Ignore** with a reason stops it for that lock
+or app. Once a week brAIn also writes **one sentence** about who and what can reach the
+house. It is in ⚙ › Diagnostics under *Who can reach the house*, and **Run** writes it on
+demand.
+
+</details>
+
+<CardGrid>
+  <LinkCard title="Ask & insights" href="/brain/ask/" description="Ask about anything brAIn knows, and keep the answer as a card." />
+  <LinkCard title="Watching the house" href="/brain/watch/" description="The checks that read these measurements, and the cards they file." />
+  <LinkCard title="Safety" href="/brain/safety/" description="The four switches, protected entities and what leaves the house." />
+</CardGrid>
