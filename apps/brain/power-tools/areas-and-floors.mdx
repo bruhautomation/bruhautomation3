@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+import { Aside, Badge, LinkButton } from '@astrojs/starlight/components';
+
 Ask brAIn to build and maintain the rooms and floors of your home, and to put every device and entity in the right one.
 
 ## Ask brAIn
@@ -22,40 +24,38 @@ brAIn looks up the ids, checks every one, makes the change, and tells you what m
 
 ## What brAIn can do
 
-Every service is admin-only. Call one from **Developer tools → Actions**, a script or an automation, or ask brAIn. \* marks a required field, and `[]` marks a field that takes one value or a list.
+Every action is admin-only. Call one from **Developer tools › Actions**, a script or an automation, or ask brAIn. Each action below lists its fields. A type marked "one or a list" takes one value or a list.
 
 ### Areas
 
-| Service | What it does | Fields |
-| --- | --- | --- |
-| `brain.create_area` | Create an area. Returns its `area_id`. | `name`\*, `icon`, `aliases[]`, `floor_id` |
-| `brain.rename_area` | Rename an area. | `area_id`\*, `name`\* |
-| `brain.set_area_aliases` | Replace the alternative names voice assistants listen for. Send the full new list. | `area_id`\*, `aliases[]`\* |
-| `brain.set_area_icon` | Set the area's icon. Leave `icon` out to clear it. | `area_id`\*, `icon` |
-| `brain.delete_area` | Delete an area. Its devices and entities are left unassigned. `dry_run: true` lists what would lose its area. | `area_id`\*, `dry_run` |
-| `brain.add_device_to_area` | Move devices into an area. | `area_id`\*, `device_id[]`\* |
-| `brain.remove_device_from_area` | Take devices out of whatever area they are in. | `device_id[]`\* |
-| `brain.add_entity_to_area` | Move entities into an area. This overrides the area of the device they belong to. | `area_id`\*, `entity_id[]`\* |
-| `brain.remove_entity_from_area` | Take entities out of whatever area they are in. | `entity_id[]`\* |
+| Action | What it does |
+| --- | --- |
+| [Create area](#create-area) `brain.create_area` | Create an area. |
+| [Rename area](#rename-area) `brain.rename_area` | Rename an area. |
+| [Set area aliases](#set-area-aliases) `brain.set_area_aliases` | Replace the alternative names voice assistants listen for. |
+| [Set area icon](#set-area-icon) `brain.set_area_icon` | Set the area's icon, or clear it. |
+| [Delete area](#delete-area) `brain.delete_area` | Delete an area. |
+| [Add device to area](#add-device-to-area) `brain.add_device_to_area` | Move devices into an area. |
+| [Remove device from area](#remove-device-from-area) `brain.remove_device_from_area` | Take devices out of whatever area they are in. |
+| [Add entity to area](#add-entity-to-area) `brain.add_entity_to_area` | Move entities into an area. |
+| [Remove entity from area](#remove-entity-from-area) `brain.remove_entity_from_area` | Take entities out of whatever area they are in. |
 
-### Floors
+#### Create area
 
-| Service | What it does | Fields |
-| --- | --- | --- |
-| `brain.create_floor` | Create a floor. Returns its `floor_id`. `level` is the storey number: 0 for the ground floor. | `name`\*, `icon`, `level`, `aliases[]` |
-| `brain.rename_floor` | Rename a floor. | `floor_id`\*, `name`\* |
-| `brain.update_floor` | Change a floor's icon, level or aliases. Fields you leave out stay as they are. Use a negative `level` for a basement. | `floor_id`\*, `icon`, `level`, `aliases[]` |
-| `brain.delete_floor` | Delete a floor. Its areas are left without a floor. `dry_run: true` lists them. | `floor_id`\*, `dry_run` |
-| `brain.add_area_to_floor` | Put areas on a floor. | `floor_id`\*, `area_id[]`\* |
-| `brain.remove_area_from_floor` | Take areas off whatever floor they are on. | `area_id[]`\* |
+`brain.create_area` · <Badge text="Reflex" variant="success" />
 
-## Good to know
+Creates an area. You can give it an icon, voice aliases and a floor in the same call.
 
-- A device gives its area to all of its entities. Assign an **entity** to an area to override that, for example when one hub owns gadgets in different rooms.
-- Aliases are what voice assistants use to resolve "turn off the lights upstairs" or "the lounge".
-- Find ids by asking brAIn, or in the pickers under **Developer tools → Actions**.
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_area" variant="secondary" icon="external">Try this action</LinkButton>
 
-## Examples
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `name` | text | Yes | `Guest Room` |
+| `icon` | icon | No | `mdi:bed` |
+| `aliases` | text, one or a list | No | — |
+| `floor_id` | floor | No | — |
+
+Returns: the new `area_id`.
 
 ```yaml title="Create a room on a floor"
 action: brain.create_area
@@ -66,6 +66,253 @@ data:
   floor_id: upstairs
 response_variable: area   # area.area_id
 ```
+
+#### Rename area
+
+`brain.rename_area` · <Badge text="Reflex" variant="success" />
+
+Renames an area.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.rename_area" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area | Yes | — |
+| `name` | text | Yes | — |
+
+#### Set area aliases
+
+`brain.set_area_aliases` · <Badge text="Reflex" variant="success" />
+
+Replaces the alternative names voice assistants listen for.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.set_area_aliases" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area | Yes | — |
+| `aliases` | text, one or a list | Yes | — |
+
+**Good to know**
+
+- Send the full new list. It replaces the old one.
+
+#### Set area icon
+
+`brain.set_area_icon` · <Badge text="Reflex" variant="success" />
+
+Sets the area's icon.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.set_area_icon" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area | Yes | — |
+| `icon` | icon | No | — |
+
+**Good to know**
+
+- Leave `icon` out to clear it.
+
+#### Delete area
+
+`brain.delete_area` · <Badge text="Reflex" variant="success" />
+
+Deletes an area. Its devices and entities are left unassigned.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_area" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area | Yes | — |
+| `dry_run` | boolean (on/off) | No | Default `false` |
+
+Returns: the devices and entities that lose their area.
+
+**Good to know**
+
+- `dry_run: true` lists what would lose its area, and changes nothing.
+
+```yaml title="See what deleting an area would unassign"
+action: brain.delete_area
+data:
+  area_id: guest_room
+  dry_run: true
+response_variable: preview
+```
+
+#### Add device to area
+
+`brain.add_device_to_area` · <Badge text="Reflex" variant="success" />
+
+Moves devices into an area.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.add_device_to_area" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area | Yes | — |
+| `device_id` | device, one or a list | Yes | — |
+
+#### Remove device from area
+
+`brain.remove_device_from_area` · <Badge text="Reflex" variant="success" />
+
+Takes devices out of whatever area they are in.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.remove_device_from_area" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `device_id` | device, one or a list | Yes | — |
+
+#### Add entity to area
+
+`brain.add_entity_to_area` · <Badge text="Reflex" variant="success" />
+
+Moves entities into an area.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.add_entity_to_area" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area | Yes | — |
+| `entity_id` | entity, one or a list | Yes | — |
+
+**Good to know**
+
+- This overrides the area of the device they belong to.
+
+#### Remove entity from area
+
+`brain.remove_entity_from_area` · <Badge text="Reflex" variant="success" />
+
+Takes entities out of whatever area they are in.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.remove_entity_from_area" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `entity_id` | entity, one or a list | Yes | — |
+
+### Floors
+
+| Action | What it does |
+| --- | --- |
+| [Create floor](#create-floor) `brain.create_floor` | Create a floor. |
+| [Rename floor](#rename-floor) `brain.rename_floor` | Rename a floor. |
+| [Update floor](#update-floor) `brain.update_floor` | Change a floor's icon, level or aliases. |
+| [Delete floor](#delete-floor) `brain.delete_floor` | Delete a floor. |
+| [Add area to floor](#add-area-to-floor) `brain.add_area_to_floor` | Put areas on a floor. |
+| [Remove area from floor](#remove-area-from-floor) `brain.remove_area_from_floor` | Take areas off whatever floor they are on. |
+
+#### Create floor
+
+`brain.create_floor` · <Badge text="Reflex" variant="success" />
+
+Creates a floor.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_floor" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `name` | text | Yes | `Upstairs` |
+| `icon` | icon | No | `mdi:home-floor-2` |
+| `level` | number (-10 to 20) | No | — |
+| `aliases` | text, one or a list | No | — |
+
+Returns: the new `floor_id`.
+
+**Good to know**
+
+- `level` is the storey number: 0 for the ground floor.
+
+#### Rename floor
+
+`brain.rename_floor` · <Badge text="Reflex" variant="success" />
+
+Renames a floor.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.rename_floor" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `floor_id` | floor | Yes | — |
+| `name` | text | Yes | — |
+
+#### Update floor
+
+`brain.update_floor` · <Badge text="Reflex" variant="success" />
+
+Changes a floor's icon, level or aliases.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_floor" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `floor_id` | floor | Yes | — |
+| `icon` | icon | No | — |
+| `level` | number (-10 to 20) | No | — |
+| `aliases` | text, one or a list | No | — |
+
+**Good to know**
+
+- Give at least one field. Fields you leave out stay as they are.
+- Use a negative `level` for a basement.
+- `aliases` is the full new list.
+- Use `brain.rename_floor` for the name.
+
+#### Delete floor
+
+`brain.delete_floor` · <Badge text="Reflex" variant="success" />
+
+Deletes a floor. Its areas are left without a floor.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_floor" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `floor_id` | floor | Yes | — |
+| `dry_run` | boolean (on/off) | No | Default `false` |
+
+Returns: the areas that lose the floor.
+
+**Good to know**
+
+- `dry_run: true` lists them, and changes nothing.
+
+#### Add area to floor
+
+`brain.add_area_to_floor` · <Badge text="Reflex" variant="success" />
+
+Puts areas on a floor.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.add_area_to_floor" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `floor_id` | floor | Yes | — |
+| `area_id` | area, one or a list | Yes | — |
+
+#### Remove area from floor
+
+`brain.remove_area_from_floor` · <Badge text="Reflex" variant="success" />
+
+Takes areas off whatever floor they are on.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.remove_area_from_floor" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `area_id` | area, one or a list | Yes | — |
+
+## Good to know
+
+- A device gives its area to all of its entities. Assign an **entity** to an area to override that, for example when one hub owns gadgets in different rooms.
+- Aliases are what voice assistants use to resolve "turn off the lights upstairs" or "the lounge".
+- Find ids by asking brAIn, or in the pickers under **Developer tools › Actions**.
+
+## Examples
 
 ```yaml title="Move a device, and one entity that lives elsewhere"
 - action: brain.add_device_to_area
@@ -92,12 +339,4 @@ response_variable: area   # area.area_id
     area_id:
       - master_bedroom
       - kids_room
-```
-
-```yaml title="See what deleting an area would unassign"
-action: brain.delete_area
-data:
-  area_id: guest_room
-  dry_run: true
-response_variable: preview
 ```

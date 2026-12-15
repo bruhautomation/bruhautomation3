@@ -5,6 +5,8 @@ sidebar:
   order: 6
 ---
 
+import { Aside, Badge, LinkButton } from '@astrojs/starlight/components';
+
 Ask brAIn for a toggle, a slider, a dropdown or a timer, and it creates the helper together with the automation that uses it.
 
 ## Ask brAIn
@@ -18,12 +20,28 @@ Clean up the test helpers I made last month.
 
 ## What brAIn can do
 
-Every service is admin-only. Call one from **Developer tools → Actions**, a script or an automation, or ask brAIn. \* marks a required field, and `[]` marks a field that takes one value or a list.
+Every action is admin-only. Call one from **Developer tools › Actions**, a script or an automation, or ask brAIn. Each action below lists its fields. A type marked "one or a list" takes one value or a list.
 
-| Service | What it does | Fields |
-| --- | --- | --- |
-| `brain.create_helper` | Create a helper. `helper_type` is `input_boolean`, `input_number`, `input_select`, `input_text`, `input_datetime`, `counter`, `timer` or `schedule`. Returns the new helper's id and `entity_id`. | `helper_type`\*, `name`\*, `options` |
-| `brain.delete_helper` | Delete helpers that were made in the UI. `dry_run: true` lists what would go. | `entity_id[]`\*, `dry_run` |
+| Action | What it does |
+| --- | --- |
+| [Create helper](#create-helper) `brain.create_helper` | Create a helper. |
+| [Delete helper](#delete-helper) `brain.delete_helper` | Delete helpers that were made in the UI. |
+
+### Create helper
+
+`brain.create_helper` · <Badge text="Reflex" variant="success" />
+
+Creates a helper. `helper_type` is `input_boolean`, `input_number`, `input_select`, `input_text`, `input_datetime`, `counter`, `timer` or `schedule`.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_helper" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `helper_type` | choice: `input_boolean`, `input_number`, `input_select`, `input_text`, `input_datetime`, `counter`, `timer`, `schedule` | Yes | — |
+| `name` | text | Yes | `Guest Mode` |
+| `options` | object | No | — |
+
+Returns: the new helper's `id` and `entity_id`.
 
 `options` holds the settings for that type, checked the way the UI checks them:
 
@@ -34,10 +52,6 @@ Every service is admin-only. Call one from **Developer tools → Actions**, a sc
 | `input_datetime` | `has_date`, `has_time` |
 | `timer` | `duration` |
 | `schedule` | weekday time blocks |
-
-Helpers defined in YAML are refused by these services. brAIn edits the YAML file for those instead.
-
-## Examples
 
 ```yaml title="A heating-target slider"
 action: brain.create_helper
@@ -52,6 +66,25 @@ data:
 response_variable: helper   # helper.entity_id
 ```
 
+### Delete helper
+
+`brain.delete_helper` · <Badge text="Reflex" variant="success" />
+
+Deletes helpers that were made in the UI.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_helper" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `entity_id` | entity, one or a list | Yes | — |
+| `dry_run` | boolean (on/off) | No | Default `false` |
+
+Returns: the helpers deleted, or in a preview the ones that would be.
+
+**Good to know**
+
+- `dry_run: true` lists what would go, and deletes nothing.
+
 ```yaml title="Delete a helper"
 action: brain.delete_helper
 data:
@@ -59,4 +92,7 @@ data:
     - input_boolean.old_test_toggle
 ```
 
-To change the members of a group helper, see [`set_group_members`](/brain/power-tools/system/#integrations-groups-users-and-dashboards).
+## Good to know
+
+- Helpers defined in YAML are refused by these actions. brAIn edits the YAML file for those instead.
+- To change the members of a group helper, see [`set_group_members`](/brain/power-tools/system/#integrations-groups-users-and-dashboards).

@@ -5,7 +5,7 @@ sidebar:
   order: 8
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, LinkButton } from '@astrojs/starlight/components';
 
 Give brAIn a blueprint link and it imports and configures it. Give it meter history and it backfills your long-term statistics.
 
@@ -19,14 +19,58 @@ Bring the gas meter history over from my old system.
 
 ## What brAIn can do
 
-Every service is admin-only. Call one from **Developer tools → Actions**, a script or an automation, or ask brAIn. \* marks a required field, and `[]` marks a field that takes one value or a list.
+Every action is admin-only. Call one from **Developer tools › Actions**, a script or an automation, or ask brAIn.
 
-| Service | What it does | Fields |
-| --- | --- | --- |
-| `brain.import_blueprint` | Import an automation or script blueprint from a Home Assistant community forum topic, a GitHub file or a Gist. Returns the blueprint's domain, name and file path. | `url`\* |
-| `brain.import_statistics` | Import or backfill long-term statistics rows. **Reports only** unless you pass `dry_run: false`: the preview gives the affected time range and the existing rows that would be overwritten. | `statistic_id`\*, `has_mean`\*, `has_sum`\*, `name`, `unit_of_measurement`, `stats[]`\*, `dry_run` |
+| Action | What it does |
+| --- | --- |
+| [Import blueprint](#import-blueprint) | Import an automation or script blueprint from a link. |
+| [Import statistics](#import-statistics) | Import or backfill long-term statistics rows. Previews by default. |
 
-Fields of `import_statistics`:
+### Blueprints
+
+#### Import blueprint
+
+`brain.import_blueprint`
+
+Imports an automation or script blueprint from a Home Assistant community forum topic, a GitHub file or a Gist.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.import_blueprint" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url` | text | Yes | e.g. `https://community.home-assistant.io/t/motion-activated-light/123456` |
+
+Returns: the blueprint's domain, name and file path.
+
+```yaml title="Import a blueprint"
+action: brain.import_blueprint
+data:
+  url: https://community.home-assistant.io/t/motion-activated-light/123456
+```
+
+### Statistics
+
+#### Import statistics
+
+`brain.import_statistics`
+
+Imports or backfills long-term statistics rows. It **reports only** unless you pass `dry_run: false`.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.import_statistics" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `statistic_id` | text | Yes | e.g. `sensor.gas_meter` |
+| `has_mean` | boolean (on/off) | Yes | — |
+| `has_sum` | boolean (on/off) | Yes | — |
+| `name` | text | No | — |
+| `unit_of_measurement` | text | No | e.g. `kWh` |
+| `stats` | list of rows | Yes | — |
+| `dry_run` | boolean (on/off) | No | `true` |
+
+Returns: in a preview, the affected time range and the existing rows that would be overwritten.
+
+What to send in each field:
 
 | Field | What to send |
 | --- | --- |
@@ -39,14 +83,6 @@ Fields of `import_statistics`:
 <Aside type="caution">
 A real import overwrites the existing rows in that window. They cannot be restored without a backup of the recorder database, so run the preview first.
 </Aside>
-
-## Examples
-
-```yaml title="Import a blueprint"
-action: brain.import_blueprint
-data:
-  url: https://community.home-assistant.io/t/motion-activated-light/123456
-```
 
 ```yaml title="Backfill two hours of gas meter history"
 action: brain.import_statistics

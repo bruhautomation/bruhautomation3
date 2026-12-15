@@ -5,7 +5,7 @@ description: The three ways brAIn reaches Home Assistant (the brain and ha comma
 
 brAIn reaches Home Assistant three ways. You ask in plain words and brAIn picks the route:
 
-> **Files → CLI. Live home → MCP tools. Admin changes → Power Tools, called through MCP.**
+> **Files › CLI. Live home › MCP tools. Admin changes › Power Tools, called through MCP.**
 
 ![brAIn architecture: the Home Assistant core on the left, the add-on container with the ingress panel, Claude Code, the MCP server, listeners and background services on the right, over shared file IPC and persistent storage](./images/architecture-overview.svg)
 
@@ -38,7 +38,7 @@ brAIn reaches Home Assistant three ways. You ask in plain words and brAIn picks 
         └── ha reload automations                           (CLI)
 ```
 
-- **MCP is the only route to the live home.** Every read, every device command and every service call goes through it, so the safety checks run in one place. A service call typed as a shell command (`ha service call`, a `curl` to the services API) is refused while you have protected entities set.
+- **MCP is the only route to the live home.** Every read, every device command and every service call goes through it, so the safety checks run in one place. A service call typed as a shell command (`ha service call`, a `curl` to the services API) is refused while you have [protected entities](/brain/glossary/#protected-entity) set.
 - **Power Tools are services, so your automations get them too.** A nightly automation can call `brain.find_orphaned_references` with no Claude run. They are admin-only. A voice agent at the default **Voice assistant** level cannot use them, and new agents start with `brain.*` ticked under **Blocked services**.
 - **The CLI covers what a live API cannot.** Editing and reloading YAML, tailing logs, the memory document, the edit journal, persistent packages.
 
@@ -83,7 +83,7 @@ Every Claude run the panel starts waits in one queue, three at a time by default
 
 - **Adding an integration.** Config flows are interactive (OAuth, discovery, pairing buttons), so brAIn takes you to the right screen. Removing one it can do: `brain.delete_integration` drops the config entry and reports the entities and devices that went with it.
 - **Credentials.** API keys inside `core.config_entries`, tokens, MFA. Never read, never written, never snapshotted.
-- **Backups of your configuration.** That is Home Assistant's own backups. brAIn keeps an [edit journal](/brain/reference/#undo) of the files it touched so `brain undo` can revert one.
+- **Backups of your configuration.** That is Home Assistant's own backups. brAIn keeps an [edit journal](/brain/reference/files-and-ports/#undo) of the files it touched so `brain undo` can revert one.
 - **Home Assistant Core/OS updates and add-on installs.** `ha addon` covers restarts and logs. Installs stay your decision.
 
 ### YAML config is not an exception

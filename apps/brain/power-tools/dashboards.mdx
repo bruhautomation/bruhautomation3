@@ -5,6 +5,8 @@ sidebar:
   order: 9
 ---
 
+import { LinkButton } from '@astrojs/starlight/components';
+
 Ask brAIn to build or change a Home Assistant dashboard. Every change is backed up first, so one sentence puts it back.
 
 ## Ask brAIn
@@ -22,28 +24,41 @@ brAIn reads the dashboard, changes it, and saves the whole configuration back. I
 
 ## What brAIn can do
 
-Every service is admin-only. Call one from **Developer tools → Actions**, a script or an automation, or ask brAIn. \* marks a required field, and `[]` marks a field that takes one value or a list.
+Every action is admin-only. Call one from **Developer tools › Actions**, a script or an automation, or ask brAIn.
 
-| Service | What it does | Fields |
-| --- | --- | --- |
-| `brain.create_dashboard` | Create a dashboard. `url_path` must contain a hyphen, such as `lovelace-lights`. `show_in_sidebar` defaults to on and `require_admin` to off. Returns the `url_path` and id. | `url_path`\*, `title`\*, `icon`, `show_in_sidebar`, `require_admin` |
-| `brain.update_dashboard` | Replace a dashboard's configuration, or one view with `view_index` (0-based). The previous configuration is backed up first and the backup name is returned. `dry_run: true` reports the target and a change summary. | `config`\*, `url_path`\*, `take_control`, `view_index`, `dry_run` |
-| `brain.restore_dashboard` | Restore a dashboard from a backup. Uses the most recent one unless you name a `backup`. Leave `url_path` out for the default dashboard. | `url_path`, `backup` |
-| `brain.reset_dashboard_config` | Back up and delete a dashboard's saved configuration, so it goes back to auto-generated. The dashboard stays in the sidebar. `dry_run: true` reports the view count that would go. | `url_path`\*, `dry_run` |
-| `brain.delete_dashboard` | Delete a dashboard. Its configuration is backed up first and the backup name is returned. `dry_run: true` shows what would go. | `url_path`\*, `dry_run` |
-| `brain.add_dashboard_resource` | Register a custom card's JavaScript module or stylesheet, such as `/hacsfiles/...` or `/local/...`. `res_type` is `module` (default), `css`, `js` or `html`. Returns the resource id. A duplicate URL is refused. | `url`\*, `res_type` |
-| `brain.remove_dashboard_resource` | Remove a registered resource by its URL. | `url`\* |
+| Action | What it does |
+| --- | --- |
+| [Create dashboard](#create-dashboard) | Create a dashboard. |
+| [Update dashboard](#update-dashboard) | Replace a dashboard's configuration, or one view. |
+| [Restore dashboard](#restore-dashboard) | Restore a dashboard from a backup. |
+| [Reset dashboard config](#reset-dashboard-config) | Back up and delete a dashboard's saved configuration. |
+| [Delete dashboard](#delete-dashboard) | Delete a dashboard, with a backup first. |
+| [Add dashboard resource](#add-dashboard-resource) | Register a custom card's JavaScript module or stylesheet. |
+| [Remove dashboard resource](#remove-dashboard-resource) | Remove a registered resource by its URL. |
 
-To change a dashboard's sidebar title, icon or visibility, use [`update_dashboard_info`](/brain/power-tools/system/#integrations-groups-users-and-dashboards).
+### Dashboards
 
-## Good to know
+#### Create dashboard
 
-- **Backups.** The last 20 backups per dashboard are kept. To recover a deleted dashboard, create it again and restore.
-- **The default dashboard.** `update_dashboard` and `reset_dashboard_config` need `url_path`, and the default dashboard is the literal `default`. It is never targeted by leaving the field out.
-- **Auto-generated dashboards.** Saving onto a dashboard that was never saved needs `take_control: true`, because you then manage it by hand. `reset_dashboard_config` reverts that.
-- **YAML dashboards.** These services decline a dashboard defined in YAML and name the file. brAIn then edits that file in the [terminal](/brain/terminal/), validates it and reloads. `brain undo` covers both routes.
+`brain.create_dashboard`
 
-## Examples
+Creates a dashboard.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_dashboard" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url_path` | text | Yes | e.g. `lovelace-lights` |
+| `title` | text | Yes | e.g. `Lights` |
+| `icon` | icon | No | e.g. `mdi:lightbulb-group` |
+| `show_in_sidebar` | boolean (on/off) | No | `true` |
+| `require_admin` | boolean (on/off) | No | `false` |
+
+Returns: the `url_path` and id.
+
+**Good to know**
+
+- `url_path` must contain a hyphen, such as `lovelace-lights`.
 
 ```yaml title="Create a dashboard"
 action: brain.create_dashboard
@@ -52,6 +67,31 @@ data:
   title: Guest
   icon: mdi:account-heart
 ```
+
+#### Update dashboard
+
+`brain.update_dashboard`
+
+Replaces a dashboard's configuration, or one view with `view_index` (0-based). The previous configuration is backed up first.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_dashboard" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `config` | object | Yes | — |
+| `url_path` | text | Yes | e.g. `lovelace-lights` |
+| `take_control` | boolean (on/off) | No | `false` |
+| `view_index` | number | No | — |
+| `dry_run` | boolean (on/off) | No | `false` |
+
+Returns: the backup name.
+
+**Good to know**
+
+- `url_path` is required. For the default dashboard, pass the literal `default`.
+- Saving onto a dashboard that was never saved needs `take_control: true`.
+- With `view_index`, `config` is a single view.
+- `dry_run: true` reports the target and a change summary.
 
 ```yaml title="Save a configuration"
 action: brain.update_dashboard
@@ -66,11 +106,87 @@ data:
 response_variable: saved   # carries the backup name
 ```
 
+#### Restore dashboard
+
+`brain.restore_dashboard`
+
+Restores a dashboard from a backup. It uses the most recent one unless you name a `backup`.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.restore_dashboard" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url_path` | text | No | e.g. `lovelace-lights` |
+| `backup` | text | No | — |
+
+**Good to know**
+
+- Leave `url_path` out for the default dashboard.
+
 ```yaml title="Undo the last edit"
 action: brain.restore_dashboard
 data:
   url_path: lovelace-lights
 ```
+
+#### Reset dashboard config
+
+`brain.reset_dashboard_config`
+
+Backs up and deletes a dashboard's saved configuration, so it goes back to auto-generated. The dashboard stays in the sidebar.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.reset_dashboard_config" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url_path` | text | Yes | e.g. `lovelace-lights` |
+| `dry_run` | boolean (on/off) | No | `false` |
+
+**Good to know**
+
+- `url_path` is required. For the default dashboard, pass the literal `default`.
+- `dry_run: true` reports the view count that would go.
+
+#### Delete dashboard
+
+`brain.delete_dashboard`
+
+Deletes a dashboard. Its configuration is backed up first.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_dashboard" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url_path` | text | Yes | e.g. `lovelace-lights` |
+| `dry_run` | boolean (on/off) | No | `false` |
+
+Returns: the backup name.
+
+**Good to know**
+
+- `dry_run: true` shows what would go.
+- To recover a deleted dashboard, create it again and restore.
+
+### Resources
+
+#### Add dashboard resource
+
+`brain.add_dashboard_resource`
+
+Registers a custom card's JavaScript module or stylesheet, such as `/hacsfiles/...` or `/local/...`.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.add_dashboard_resource" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url` | text | Yes | e.g. `/local/mushroom.js` |
+| `res_type` | choice: `module`, `css`, `js`, `html` | No | `module` |
+
+Returns: the resource id.
+
+**Good to know**
+
+- A duplicate URL is refused.
 
 ```yaml title="Register a custom card"
 action: brain.add_dashboard_resource
@@ -78,3 +194,24 @@ data:
   url: /local/community/mushroom/mushroom.js
   res_type: module
 ```
+
+#### Remove dashboard resource
+
+`brain.remove_dashboard_resource`
+
+Removes a registered resource by its URL.
+
+<LinkButton href="https://my.home-assistant.io/redirect/developer_call_service/?service=brain.remove_dashboard_resource" variant="secondary" icon="external">Try this action</LinkButton>
+
+| Field | Type | Required | Default / example |
+| --- | --- | --- | --- |
+| `url` | text | Yes | e.g. `/local/mushroom.js` |
+
+To change a dashboard's sidebar title, icon or visibility, use [`update_dashboard_info`](/brain/power-tools/system/#update-dashboard-settings).
+
+## Good to know
+
+- **Backups.** The last 20 backups per dashboard are kept. To recover a deleted dashboard, create it again and restore.
+- **The default dashboard.** `update_dashboard` and `reset_dashboard_config` need `url_path`, and the default dashboard is the literal `default`. It is never targeted by leaving the field out.
+- **Auto-generated dashboards.** Saving onto a dashboard that was never saved needs `take_control: true`, because you then manage it by hand. `reset_dashboard_config` reverts that.
+- **YAML dashboards.** These actions decline a dashboard defined in YAML and name the file. brAIn then edits that file in the [terminal](/brain/terminal/), validates it and reloads. `brain undo` covers both routes.

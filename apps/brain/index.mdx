@@ -11,24 +11,20 @@ hero:
     light: ./brain-logo-onlight.svg
     dark: ./brain-logo-ondark.svg
   actions:
-    - text: Quick Start
+    - text: Install brAIn
       link: /brain/quickstart/
       icon: right-arrow
-    - text: Reflexes and thoughts
-      link: /brain/reflexes-and-thoughts/
-      icon: random
-      variant: minimal
-    - text: Configuration Reference
-      link: /brain/reference/
+    - text: See what it adds
+      link: /brain/everything/
       icon: open-book
       variant: minimal
-    - text: Changelog
-      link: /brain/changelog/
-      icon: list-format
+    - text: Straight answers
+      link: /brain/straight-answers/
+      icon: information
       variant: minimal
 ---
 
-import { CardGrid, LinkCard, Aside, Badge } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard, Badge, Steps } from '@astrojs/starlight/components';
 
 <Badge text="Version 5.5" variant="note" /> <Badge text="Experimental" variant="caution" />
 
@@ -62,7 +58,7 @@ about it. brAIn is built the same way.
 | | <Badge text="Reflex" variant="success" /> | <Badge text="Thought" variant="tip" /> |
 | --- | --- | --- |
 | **What it is** | Plain code inside Home Assistant | Claude, reading and reasoning |
-| **What it does** | Checks, measurements, alarms, notifications, safety rules, undo, the dashboard, over a hundred `brain.*` actions | Explains, investigates, writes cards and reports, plans fixes, chats, answers by voice |
+| **What it does** | Checks, measurements, alarms, notifications, safety rules, undo, the dashboard, the `brain.*` actions | Explains, investigates, writes cards and reports, plans fixes, chats, answers by voice |
 | **Costs** | Nothing | Your Claude allowance |
 | **Signed out?** | Keeps working | Waits until you're back |
 
@@ -75,39 +71,27 @@ scenes, then runs as plain Home Assistant forever.
 
 <Badge text="Reflex" variant="success" />
 
-69 [house checks](/brain/checks/) read the whole house every six hours: dead batteries,
-devices that went quiet, automations pointing at things you deleted, integrations that failed,
-backups that stopped, a freezer drifting warm. Every night brAIn also
-[measures what normal is](/brain/measurements/) here: what each sensor reads at this hour on
-this weekday, which doors are usually open, how fast each room loses heat.
-
-- The garage freezer's door is open at 23:30 and it never is. You get one line before bed.
-- A leak, smoke, CO or gas sensor trips. Your phone hears about it at once, through quiet
-  hours, and keeps hearing until you answer.
+70 house checks read the whole house every six hours: dead batteries, devices that went quiet,
+automations pointing at things you deleted, backups that stopped. Every night brAIn also
+measures what normal is here, so a freezer door open at 23:30 gets one line before bed. A
+leak, smoke, CO or gas sensor reaches your phone at once, through quiet hours.
 
 ![The Insights tab in the dark theme with a red banner across the top: "16 things need you: 7 problems, 2 questions, 3 suggestions and 4 tidy-ups (1 urgent)", "Kitchen Leak is reporting water", and a Review link](./images/urgent-banner-dark.webp)
 
-[House checks →](/brain/checks/) · [What brAIn measures →](/brain/measurements/) ·
-[Heating & climate →](/brain/climate/) · [Notifications →](/brain/notifications/)
+[House checks →](/brain/checks/)
 
 ## It thinks about it before it bothers you
 
 <Badge text="Thought" variant="tip" />
 
-Before a problem reaches you, brAIn [looks into it](/brain/resident/): reads the history,
-the traces and what it remembers, and either explains it properly or sets it aside with a
-reason. What's left lands on **Needs you** as one kind of card, with the same buttons
-everywhere: in the panel, on your phone, and in Home Assistant's own Repairs.
-
-- **A broken automation.** **Go ahead** shows the exact change. **Apply** makes it. **Undo**
-  takes it back.
-- **A dead battery.** **Add to To Do**, **Snooze** or **Ignore**.
-- **Not actually a problem?** Say why. It doesn't raise it again, in any words.
+Before a problem reaches you, brAIn looks into it: reads the history, the traces and what it
+remembers, and either explains it properly or sets it aside with a reason. What's left lands
+on **Needs you** as one kind of card, with the same buttons in the panel, on your phone and in
+Home Assistant's own Repairs.
 
 ![A Needs you card titled "The hall automation points at a sensor that no longer exists": "brAIn can fix this", a "What Apply will change" list with one step, a "What could go wrong" line, and Apply, Respond, Check again, Dismiss, Snooze and Ignore](./images/core-plan-card.webp)
 
-[Needs you & To Do →](/brain/needs-you/) · [The Resident →](/brain/resident/) ·
-[Notifications & Repairs →](/brain/notifications/)
+[Needs you & To Do →](/brain/needs-you/)
 
 ## It explains your house to you
 
@@ -116,10 +100,7 @@ everywhere: in the panel, on your phone, and in Home Assistant's own Repairs.
 Ask anything and get a card: the answer first, the numbers it rests on, and a chart drawn for
 your data. Code recomputes every number from history, so a card never makes one up.
 
-![The Insights tab: Cards, Needs you and History along the top, and insight cards such as "Why did the hallway light come on at 3 am?" with the automation trace that explains it, and "Downstairs dries 15 min before it cools" with humidity and temperature charts](./images/panel-insights.webp)
-
-[Insights →](/brain/insights/) · [Timeline →](/brain/activity/) ·
-[Upkeep & the house book →](/brain/upkeep/)
+[Insights →](/brain/insights/)
 
 ## It remembers
 
@@ -127,71 +108,49 @@ your data. Code recomputes every number from history, so a card never makes one 
 
 Nicknames, routines, the sensor that is *meant* to read high, the reason you turned that
 automation off. brAIn keeps one memory of your house that every part of it reads, and that you
-can open, edit and correct. **Memory → Knowledge** lists every fact with a bin beside it.
+can open, edit and correct.
 
-![Memory → Knowledge: a list of rooms and devices on the left, and facts such as "The fridge sits at 3–4 °C; above 6 °C for an hour means the door was left open" with a bin beside each](./images/panel-memory.webp)
-
-[Memory & knowledge →](/brain/memory/) · [Learning →](/brain/learning/)
+[Memory & knowledge →](/brain/memory/)
 
 ## It does the work, after asking
 
 <Badge text="Thought" variant="tip" />
 
-Open **Ask** and type. It's Claude Code with the run of Home Assistant: a chat that reflows to
-a phone, or a real terminal.
-
-| You say | What happens |
-| --- | --- |
-| *"Why did the hallway light come on at 3 am? Fix it."* | It reads the trace, explains the cause, edits the automation, validates and reloads. `brain undo` puts the old file back. |
-| *"Rename the Sonoff switches to what they control, and put the basement lights in a Basement area."* | The whole sweep, through Home Assistant's registries. |
-| *"Whenever the front door opens after dark, turn the hall light on."* | An automation, replayed over your last month before it's offered. |
-| *"Design scenes for the living room."* | Four moods, shown as swatches before you accept. |
-| *"Add a soil moisture sensor to the greenhouse ESP and flash it."* | It edits the ESPHome YAML, validates it and installs over the air. |
+Open **Ask** and type. It's Claude Code with the run of Home Assistant: *"Why did the hallway
+light come on at 3 am? Fix it."* It reads the trace, explains the cause, edits the automation,
+validates and reloads. `brain undo` puts the old file back.
 
 ![The Ask tab in chat mode: the question "The hallway light came on at 3am again. Find out why and fix it.", a collapsed "Worked through 6 steps", and brAIn's answer explaining the missing brightness and the fix it made](./images/panel-chat.webp)
 
-[Ask →](/brain/terminal/) · [Rules in a sentence →](/brain/intents/) ·
-[Suggestions →](/brain/proposals/) · [Scenes →](/brain/scenes/) · [ESPHome →](/brain/esphome/)
+[Ask →](/brain/terminal/)
 
 ## It gives your automations new tricks
 
 <Badge text="Reflex" variant="success" />
 
-brAIn adds actions, triggers and conditions to the automation editor you already use. They
-are plain code: no Claude, no allowance, no sign-in.
+brAIn adds actions, triggers and conditions to the automation editor you already use. Snooze
+the doorbell announcement for an hour. Catch a sensor that has gone quiet. Nudge the thermostat
+half a degree, never past its limit. They are plain code: no Claude, no [allowance](/brain/glossary/#allowance), no sign-in.
 
-- Snooze the doorbell announcement for an hour. It comes back by itself: `brain.turn_off_for`.
-- Do something when a sensor has gone quiet for an hour, even if its value never changed:
-  **Gone quiet** (`brain.stale`).
-- Notify at most once every ten minutes: the **Cooldown** condition.
-- Nudge the thermostat half a degree, never past its limit: `brain.step`.
-- Next scene, next preset, next source: `brain.cycle`.
-- Rename, move, disable or delete anything Home Assistant keeps behind the Settings screens:
-  over a hundred [Power Tools](/brain/power-tools/).
-
-And when you want judgment rather than a rule, `brain.ask` returns an answer your automation
-can branch on.
-
-[Every action, trigger and condition →](/brain/actions/) ·
-[Automations & insight jobs →](/brain/automations/)
+[Every action, trigger and condition →](/brain/actions/)
 
 ## It talks
 
 <Badge text="Thought" variant="tip" />
 
-Pick brAIn as your Assist conversation agent. *"Is anyone still in the garage?"* *"Turn the
-lounge down for a film."* *"Remember that we call the office lamp the beacon."* Each agent has
-its own name, model and reach, and a new one reaches only what you expose to Assist.
-[Voice →](/brain/voice/) · [Connect Claude desktop →](/brain/mcp/)
+Pick brAIn as your Assist conversation agent. *"Is anyone still in the garage?"* *"Remember
+that we call the office lamp the beacon."* Each agent has its own name, model and reach, and a
+new one reaches only what you expose to Assist.
+
+[Voice →](/brain/voice/)
 
 ## It has a face
 
 <Badge text="Reflex + thought" variant="note" />
 
-Switch on **Morph** and brAIn's first tab is a dashboard laid out by what matters right now,
-with a sentence at the top saying what's going on. To change it, hold anything and tell brAIn
-what should be different. Morph's cards and themes also work on Home Assistant's own
-dashboards.
+Switch on **Morph** and brAIn's first tab is a dashboard laid out by what matters right now.
+To change it, hold anything and tell brAIn what should be different. Morph's cards and themes
+also work on Home Assistant's own dashboards.
 
 ![A Morph light group held open in place in the light theme: the Kitchen's Cans card with a lane for each of six lights, an All slider at 35%, a colour track, and today's on and off history, with the Countertop and Bar cards moved down to make room](./morph/images/morph-card-open-light.webp)
 
@@ -199,50 +158,41 @@ dashboards.
 
 ## It drives your other BRUH apps
 
-*"Print three freezer labels for bolognese."* *"Start the benchy on the X1."* *"Start the sous
-vide at 54."* Install another BRUH app and brAIn can use it, with nothing to set up.
+*"Print three freezer labels for bolognese."* *"Start the benchy on the X1."* Install another
+BRUH app and brAIn can use it, with nothing to set up.
+
 [brAIn and the BRUH apps →](/brain/apps/)
 
 ## It asks first, and it can be undone
 
-- **Changing something asks first**, unless you choose otherwise. Reading never asks.
-- **Nothing on a schedule acts on your house.**
-- **Protected entities are never touched.** Put locks, alarms and the garage door on the list.
-- **Every change can be put back**: files with `brain undo`, a fix with **Undo** on its card.
-- **Cameras are off until you tick one.**
+Changing something asks first, unless you choose otherwise. Nothing on a schedule acts on your
+house. Protected entities are never touched. Every change can be put back. Claude runs go to
+Anthropic under your own account, and reflexes never leave the house.
 
-[Permissions & safety →](/brain/safety/)
+[Straight answers: cost, safety, your data, removing it →](/brain/straight-answers/)
 
-## Where your data goes
+## Three steps
 
-- **Everything runs in your Home Assistant.**
-- **Claude runs go to Anthropic** under your own account. Reflexes never leave the house.
-- **Only the development loop sends anything elsewhere**: redacted reports to a private GitHub
-  repository you own. It is off by default. [Development loop →](/brain/development-loop/)
-- **Your Claude credential stays out of Home Assistant backups.**
+<Steps>
 
-## What you need
+1. **Install it.** Add the BRUH repository, install **brAIn**, restart Home Assistant once.
 
-| | |
-| --- | --- |
-| **Home Assistant** | OS or Supervised, 2023.6 or later. The To-do list needs 2023.11, AI Task 2025.7, and brAIn's triggers and conditions a Home Assistant that lists integration triggers (tested on 2026.2). |
-| **Host** | 64-bit, `amd64` or `aarch64`. A Raspberry Pi 4 or 5 is fine. |
-| **Memory** | About 1 GB free beyond Home Assistant's own. |
-| **Account** | An Anthropic account. Claude Pro or Max is the most economical. An API key works too. |
+2. **Sign in.** Open **brAIn** in the sidebar and sign in with your Claude account.
 
-<Aside type="caution" title="Back up Home Assistant first, somewhere that isn't this machine">
-brAIn edits your real configuration. It snapshots files before it changes them, but that is
-not a backup you can restore from. Use **Settings → System → Backups**, then copy the backup
-off the device. brAIn is experimental and changes often.
-</Aside>
+3. **Select Start learning.** brAIn studies your house and shows what it found.
+
+</Steps>
+
+It takes about five minutes. Back up Home Assistant first: brAIn edits your real
+configuration, is experimental and changes often. [Installing brAIn →](/brain/quickstart/)
 
 ## Where to go next
 
 <CardGrid>
-  <LinkCard title="Quick Start" description="Install, restart once, sign in, press Start learning. About five minutes." href="/brain/quickstart/" />
+  <LinkCard title="Installing brAIn" description="Requirements, the install, signing in and the first study." href="/brain/quickstart/" />
   <LinkCard title="Your first ten minutes" description="Where brAIn shows up, and the first things worth trying." href="/brain/first-ten-minutes/" />
   <LinkCard title="Everything brAIn adds" description="Sorted by where you'll find it: Repairs, the automation editor, your phone, the sidebar." href="/brain/everything/" />
-  <LinkCard title="Reflexes and thoughts" description="What runs as plain code, what needs Claude, and what still works signed out." href="/brain/reflexes-and-thoughts/" />
+  <LinkCard title="Straight answers" description="What it costs, what it can change, what leaves your house, and how to remove it." href="/brain/straight-answers/" />
   <LinkCard title="brAIn and other tools" description="How brAIn compares with the toolboxes and checkers you may already run." href="/brain/compare/" />
-  <LinkCard title="Troubleshooting & FAQ" description="Something not showing up, not signing in, or not working the way you expected." href="/brain/troubleshooting/" />
+  <LinkCard title="Getting help" description="Troubleshooting, the self-test, and how to report a problem." href="/brain/support/" />
 </CardGrid>

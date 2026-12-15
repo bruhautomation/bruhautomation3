@@ -1,0 +1,34 @@
+---
+/**
+ * Starlight's page footer (edit link, last updated, previous/next), with one
+ * line above it on brAIn's pages saying where to go when the page did not
+ * answer the question. The docs are long; a reader who reaches the bottom of a
+ * page without what they came for should not have to go looking for the way to
+ * say so.
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const { id } = Astro.locals.starlightRoute;
+const isBrain = id === 'brain' || id.startsWith('brain/');
+---
+
+{
+	isBrain && (
+		<p class="page-feedback">
+			Something missing or wrong? <a href="/brain/support/">Get help</a> or{' '}
+			<a href="/brain/support/#report-a-problem">report a problem</a>.
+		</p>
+	)
+}
+<Default><slot /></Default>
+
+<style>
+	.page-feedback {
+		margin-top: 3rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+</style>

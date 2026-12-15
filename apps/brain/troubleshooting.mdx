@@ -10,94 +10,195 @@ option that limits what brAIn may touch, or an automation that changed under it.
 finds which one.
 
 <Aside type="tip" title="Start here: it is free">
-Open **⚙ → Diagnostics → Right now**, or type `brain doctor` in the terminal. It checks every
+Open **⚙ › Diagnostics › Right now**, or type `brain doctor` in the terminal. It checks every
 connection, never calls Claude, and names whatever fails. If it is all green, the problem is
 probably in the list below. [Deep check →](/brain/doctor/)
 </Aside>
 
 ## Installing and starting
 
-| Symptom | Fix |
-| --- | --- |
-| The app will not install or start | Look at the app's **Log** tab. It is almost always an architecture mismatch: images exist for `amd64` and `aarch64` only. |
-| brAIn does not show in **Devices & services** | You skipped the Home Assistant restart after the first start. Restart Home Assistant, or add **brAIn** there by hand. |
-| A banner says Home Assistant needs a restart | The app was updated with a newer integration than Home Assistant has loaded. Restart Home Assistant. |
-| The sidebar shows two brAIn entries | The dashboard's shell has not loaded in this browser yet. Reload the page. The second entry goes away by itself once it has. |
+### The app will not install or start
+
+It is almost always an architecture mismatch. Images exist for `amd64` and `aarch64`
+only. Look at the app's **Log** tab to confirm.
+
+### brAIn does not show in Devices & services
+
+You skipped the Home Assistant restart after the first start. Restart Home Assistant, or
+add **brAIn** in **Devices & services** by hand.
+
+### A banner says Home Assistant needs a restart
+
+The app was updated with a newer integration than Home Assistant has loaded. Restart
+Home Assistant.
+
+### The sidebar shows two brAIn entries
+
+The dashboard's shell has not loaded in this browser yet. Reload the page. The second
+entry goes away by itself once it has.
 
 ## Signing in and usage
 
-| Symptom | Fix |
-| --- | --- |
-| Sign-in fails | Check the host can reach Anthropic. **⚙ → Account → Sign in again** opens the sign-in screen. |
-| The usage pill shows `~` and the usage sensors are unavailable | They need the account sign-in, not a pasted token or `ha login`. **⚙ → Account → Sign in again → Sign in to your Claude account**. |
-| Findings say **Not looked at yet** | Claude is signed out or the allowance is used up. Checks, alarms, notifications, undo and every `brain.*` action that does not ask Claude keep working. [Reflexes and thoughts →](/brain/reflexes-and-thoughts/#when-claude-is-not-there) |
+### Sign-in fails
+
+Check that the host can reach Anthropic. Then select **⚙ › Account › Sign in again**,
+which opens the sign-in screen.
+
+### The usage pill shows `~` and the usage sensors are unavailable
+
+The usage figures need the account sign-in, not a pasted token or `ha login`. Select
+**⚙ › Account › Sign in again › Sign in to your Claude account**.
+
+If you are signed in that way and they are still unavailable, read the **Usage tracker**
+sensor's state. `no_oauth_token` means sign in with the account (an API key does not count).
+`http_429` means the tracker is waiting out a rate limit, and `next_attempt_at` says until
+when.
+
+### The terminal asks for a second login
+
+One credential is shared with the command line in both directions. If it does not take, run
+`brain doctor`. Its auth check names the file it found and the one it expected.
+
+### Findings say Not looked at yet
+
+Claude is signed out or the allowance is used up, so findings show **Not looked at
+yet**. Checks, alarms, notifications, undo and every `brain.*` action that does not ask
+Claude keep working.
+[Reflexes and thoughts →](/brain/reflexes-and-thoughts/#when-claude-is-not-there)
 
 ## It cannot see or do something
 
-| Symptom | Fix |
-| --- | --- |
-| "It can't see my entities" | Confirm `enable_ha_mcp_server` is on, then run `brain doctor`. It names any tool that fails. |
-| A voice assistant ignores most of the house | That is by design. The default agent reaches only what you expose to Assist. [Choose what an agent can reach →](/brain/voice/#choose-what-an-agent-can-reach) |
-| It refuses to touch a lock, alarm or garage door | It is in `protected_entities`. Protected entities are never changed without you, whatever the permission level. [Protected entities →](/brain/safety/#protected-entities) |
-| A `brain.*` action is refused as unauthorized | Actions that change Home Assistant itself need an administrator. Run them from an automation, or as an administrator. |
-| It will not use a camera or a calendar on its own | None are allowed at first. Tick them in **⚙ → Cameras & calendars**. |
-| A feature described here is missing from the panel | Check the four switches in **⚙ › Features**: the dashboard, Personality and both loops can be off. [Features →](/brain/features/) |
+### "It can't see my entities"
+
+Confirm `enable_ha_mcp_server` is on. Then run `brain doctor`. It names any tool that
+fails.
+
+### A voice assistant ignores most of the house
+
+That is by design. The default agent reaches only what you expose to Assist.
+[Choose what an agent can reach →](/brain/voice/#choose-what-an-agent-can-reach)
+
+### It refuses to touch a lock, alarm or garage door
+
+The entity is in `protected_entities`. Protected entities are never changed without you,
+whatever the permission level. [Protected entities →](/brain/safety/#protected-entities)
+
+### A `brain.*` action is refused as unauthorized
+
+Actions that change Home Assistant itself need an administrator. Run them from an
+automation, or as an administrator.
+
+### It will not use a camera or a calendar on its own
+
+None are allowed at first. Select the ones it may use in **⚙ › Cameras & calendars**.
+
+### A feature described here is missing from the panel
+
+One of the four switches in **⚙ › Features** is probably off: the dashboard, Personality
+and both loops can be off. Check them there. [Features →](/brain/features/)
+
+### Claude says it cannot write `automations.yaml`
+
+Run `brain own /config/automations.yaml` in the terminal. The startup log says how many files
+changed hands.
+
+### A voice agent answers for the wrong room
+
+Run `brain doctor`. Its **Assist area map** check confirms the room map is built.
+
+### New findings never reach your phone
+
+`findings_notify_service` is unset, which is the default. Or the finding is below
+`findings_notify_min_severity`, which defaults to `critical`. Set it to `serious` to hear
+about dying batteries too. Needs you, Repairs and the `brain_case` event carry everything
+either way. [Notifications →](/brain/notifications/)
 
 ## The new actions, triggers and conditions
 
-| Symptom | Why, and the fix |
-| --- | --- |
-| **Turn off for a while** did not turn the thing back on | Someone changed it by hand in the meantime, so brAIn left it alone. That is on purpose: a hold never fights a person. Use `brain.list_holds` to see what is held. |
-| **Turn on for a while** did nothing | The thing was already on, so there was nothing to put back. |
-| **Gone quiet** never fires | The entity reports more often than the time you set, or it is unavailable and **Include unavailable** is off. |
-| **Step** did nothing on a light | The light is off. Steps never turn a light or fan on. |
-| `brain.install_updates` installed nothing | `dry_run` is on by default: it lists what it would install. Set it to `false`. |
+### Turn off for a while did not turn the thing back on
+
+Someone changed it by hand in the meantime, so brAIn left it alone. That is on purpose:
+a hold never fights a person. Use `brain.list_holds` to see what is held.
+
+### Turn on for a while did nothing
+
+The thing was already on, so there was nothing to put back.
+
+### Gone quiet never fires
+
+The entity reports more often than the time you set. Or it is unavailable and **Include
+unavailable** is off.
+
+### Step did nothing on a light
+
+The light is off. Steps never turn a light or fan on.
+
+### `brain.install_updates` installed nothing
+
+`dry_run` is on by default, so the action lists what it would install. Set `dry_run` to
+`false`.
 
 [Actions, triggers and conditions →](/brain/actions/)
 
 ## It did something you did not expect
 
-| Symptom | Fix |
-| --- | --- |
-| A change you did not want | **Insights → History → Changes brAIn made** lists every change, who asked for it, and an **Undo** where one is possible. |
-| A card you answered by mistake | **Undo** in the toast for a few minutes, or **Restore** in **Insights → History**. |
-| It keeps raising something you did on purpose | Press **Ignore** and say why. brAIn keeps your reason and stops raising it. |
-| It acts without asking, and you want it to ask | **⚙ → Permissions → Ask first**. [Permissions & Safety →](/brain/safety/) |
-| A notification at the wrong time | Set quiet hours. Leak, smoke, CO and gas alarms ignore them, on purpose. [Notifications →](/brain/notifications/) |
+### A change you did not want
+
+Open **Insights › History › Changes brAIn made**. It lists every change, who asked for
+it, and an **Undo** where one is possible.
+
+### A card you answered by mistake
+
+Select **Undo** in the toast, which stays for a few minutes. After that, select
+**Restore** in **Insights › History**.
+
+### It keeps raising something you did on purpose
+
+Select **Ignore** and say why. brAIn keeps your reason and stops raising it.
+
+### It acts without asking, and you want it to ask
+
+Select **⚙ › Permissions › Ask first**. [Permissions & Safety →](/brain/safety/)
+
+### A notification at the wrong time
+
+Set quiet hours. Leak, smoke, CO and gas alarms ignore them, on purpose.
+[Notifications →](/brain/notifications/)
 
 ## Slow or stuck
 
-| Symptom | Fix |
-| --- | --- |
-| Learning seems stuck | Study sessions run for up to `study_timeout_minutes` (30 by default). The progress list shows which topic is in flight. |
-| Voice answers are slow | See **Speed and health** on the [voice page](/brain/voice/#speed-and-health). |
-| Needs you is empty right after install | The house checks first run two minutes after the app starts. Give it a moment, then reload. |
+### Learning seems stuck
+
+Study sessions run for up to `study_timeout_minutes` (30 by default). The progress list
+shows which topic is in flight.
+
+### Voice answers are slow
+
+See **Speed and health** on the [voice page](/brain/voice/#speed-and-health).
+
+### Needs you is empty right after install
+
+The house checks first run two minutes after the app starts. Give it a moment, then
+reload.
+
+### A card looks thin
+
+The card found few matching entities. Check that areas are assigned and that the sensors it
+needs are enabled.
+
+### A card says generation timed out
+
+Raise `generation_timeout_minutes`, or set a faster `model`.
+[Options →](/brain/reference/options/)
 
 ## Still stuck
 
-**⚙ → Diagnostics → Run all tests** does one real round trip through every part of brAIn
+**⚙ › Diagnostics › Run all tests** does one real round trip through every part of brAIn
 (about five Claude turns). **Report a problem** then writes one redacted text file you can
-share. If you turned on the Development loop, reports go to the BRUH team on their own.
+share. For the most detail, set `log_level: debug` before you reproduce the problem, and read
+**Settings › Add-ons › brAIn › Log**. [Getting help →](/brain/support/)
 
-## Questions people ask
+## Questions before you install
 
-**Does brAIn need the internet?**
-Only for Claude. Reflexes run inside your Home Assistant with no connection at all.
-[Reflexes and thoughts →](/brain/reflexes-and-thoughts/)
-
-**What does it cost?**
-The app is free. Thoughts use your Claude subscription or API key. Reflexes, including the
-house checks and every action that does not ask Claude, use nothing.
-
-**Can it break my house?**
-It asks before every change unless you tell it not to, keeps a list of everything it
-changed with an undo, never touches protected entities on its own, and refuses some things
-at every permission level. [Permissions & Safety →](/brain/safety/)
-
-**Does my data leave the house?**
-What Claude reads to answer you goes to Anthropic for that answer. Reports from the
-Development loop go to the BRUH team's private repository, redacted, and only if you turn it
-on. The Learning loop never leaves the house. [Features →](/brain/features/)
-
-**How do I get rid of it?**
-[Updating and removing →](/brain/updating-and-removing/)
+What it costs, whether it needs the internet, whether it can break your house, what leaves
+the house, and how to remove it: [Straight answers →](/brain/straight-answers/)
