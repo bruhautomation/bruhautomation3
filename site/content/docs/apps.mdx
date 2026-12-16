@@ -1,49 +1,72 @@
 ---
 title: Home Assistant Apps
-description: "Nine open-source Home Assistant apps from BRUH Automation: brAIn and its Morph dashboard, BRight, BRUH Print, BRUH Minecraft, BRUH Bambu Studio, GardenRX, BRUH Task Manager, BRUH Cooking and BRUH Browser. What each does, what it needs, and how they work together."
+description: "Open-source Home Assistant apps from BRUH Automation: brAIn and its Morph dashboard, BRight, BRUH Print, BRUH Minecraft, BRUH Bambu Studio, GardenRX, BRUH Task Manager, BRUH Cooking and BRUH Browser. What each does, what it needs, and how to install them."
 tableOfContents:
   maxHeadingLevel: 2
 ---
 
-import { Card, CardGrid, LinkCard, Steps, Aside } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkButton, Steps, Aside } from '@astrojs/starlight/components';
 
-Everything here installs from **one repository** into Home Assistant's app store, runs on
-your own hardware, and shows up in your sidebar. Each app works on its own. Most get better
-with brAIn installed beside them, because brAIn picks up their tools.
+{/* Checked against each app's config.yaml (arch, homeassistant) and DOCS.md in BRUH-HA-Apps. */}
 
-![brAIn's Home tab — the Morph dashboard, which knows what matters right now and says why](../../assets/images/apps/brain-hero.webp)
+Every app here installs from **one repository** into Home Assistant, runs on your own
+hardware and opens from the sidebar. Each works on its own. Most do more with brAIn
+installed beside them, because brAIn picks up their tools.
+
+![brAIn's Home tab: the Morph dashboard, laid out by what matters right now](../../assets/images/apps/brain-hero.webp)
+
+## At a glance
+
+| App | What it does | Needs | Runs on |
+|---|---|---|---|
+| [**brAIn**](/brain/) | Claude with the run of Home Assistant: the Morph dashboard, findings, memory, voice, chat and a terminal | A Claude Pro or Max plan, or an Anthropic API key | amd64, aarch64 |
+| [**BRight**](/bright/) | Music-driven light shows on LIFX bulbs and switched party lights, in sync with your speaker | Music under `/media`, a media player, LIFX bulbs on the LAN or lights on any `switch`/`light` entity | amd64, aarch64 |
+| [**BRUH Print**](/bruh-print/) | Design and print labels on a DYMO LabelWriter | A USB DYMO LabelWriter plugged into the Home Assistant machine | amd64, aarch64 |
+| [**BRUH Minecraft**](/bruh-minecraft/) | A Java Edition server with Bedrock cross-play, world backups and an add-on browser | Memory for the server (2 GB by default) | amd64, aarch64 |
+| [**BRUH Bambu Studio**](/bruh-bambu-studio/) | Bambu Studio in the sidebar, and Bambu Lab printers over the LAN | A Bambu Lab printer on your network; Home Assistant 2024.7 | amd64 only |
+| [**GardenRX**](/gardenrx/) | What to spray, when, and how much, for a home orchard and garden | Home Assistant 2024.1 | amd64, aarch64 |
+| [**BRUH Task Manager**](/bruh-task-manager/) | CPU, memory, network and disk per app, and per process if you allow it | Home Assistant OS | amd64, aarch64 |
+| [**BRUH Cooking**](/bruh-cooking/) | Breville+ and Sage cooking appliances in Home Assistant and brAIn | **brAIn**, a Breville+ or Sage account, Home Assistant 2026.2 | amd64, aarch64 |
+| [**BRUH Browser**](/bruh-browser/) | A real Chrome that brAIn drives to run errands on websites, stopping before any purchase | **brAIn**, a paid Claude plan, Home Assistant 2024.7 | amd64 only |
+
+Home Assistant's store marks every one of these apps *experimental*. BRUH Task Manager,
+BRUH Cooking and BRUH Browser are the newest and change fastest.
 
 ## What you can do with each app
 
 ### brAIn
 
-Claude with the run of Home Assistant. It notices, investigates, explains, remembers and fixes, and it asks before it changes anything.
+Claude with the run of Home Assistant. It notices, investigates, explains, remembers and
+fixes, and by default it asks before it changes anything. [Open the brAIn docs →](/brain/)
 
-![The Insights tab: insight cards such as "Why did the hallway light come on at 3 am?" with the automation trace that explains it](../../../apps/brain/images/panel-insights.webp)
+![The Insights tab: the card "Why did the hallway light come on at 3 am?" with the automation trace that explains it](../../../apps/brain/images/panel-insights.webp)
 
-- Ask in chat or by voice: *"why did the hallway light come on at 3 am?"* and get the automation trace that explains it.
-- Open **Needs you** and answer the decisions it found on its own: a dead battery, a stuck automation, a heating schedule that fights itself.
-- Use **Morph**, a dashboard that lays itself out by what matters right now and says why. Hold any card and **Tell brAIn** to change it.
-- Let it learn the house: one memory of rooms, devices and habits that you can read and delete fact by fact.
-
-**Needs:** A Claude Pro or Max plan, or an Anthropic API key. [Open the brAIn docs →](/brain/)
+- Ask in chat or by voice, *"why did the hallway light come on at 3 am?"*, and get the
+  automation trace that explains it.
+- Open **Needs you** and answer the decisions it found on its own: a dead battery, a stuck
+  automation, a heating schedule that fights itself.
+- Use **Morph**, a dashboard that lays itself out by what matters right now and says why.
+  In Edit, hold any card and select **Tell brAIn** to change it.
+- Let it learn the house: one memory of rooms, devices and habits that you can read and
+  delete fact by fact.
 
 ### BRight
 
-Music-driven light shows on the lights you already own, in sync with the speaker that is playing.
+Music-driven light shows on the lights you already own, in sync with the speaker that is
+playing. [Open the BRight docs →](/bright/)
 
 ![BRight's Light Map with lights placed on a floor plan](../../../apps/bright/images/light-map.webp)
 
-- Say *"start party mode"*. Your set plays and every track gets its own show.
-- Type *"the chorus needs more movement"* and press **Revise with Claude**. Every version is kept.
-- Play the room live from your phone on the **Manual** tab: tap bulbs on the beat, record loops, hit **DROP**.
-- Start a show from an automation with `bright.start_show`.
-
-**Needs:** LIFX bulbs on the LAN or any switch, a media player, music under `/media`. [Open the BRight docs →](/bright/)
+- Start party mode and your set plays, every track with its own show.
+- Write *"the chorus needs more movement"* and select **Revise with Claude** (needs brAIn).
+  Every version of a show is kept.
+- Play the room live from your phone on the **Manual** tab: tap bulbs on the beat, record
+  loops, hit **DROP**.
+- Start a show from an automation with `bright.start_show` or `bright.party_mode`.
 
 ### BRUH Print
 
-Design and print labels on a DYMO LabelWriter from anywhere in the house.
+Design and print labels on a DYMO LabelWriter from anywhere in the house. [Open the BRUH Print docs →](/bruh-print/)
 
 ![BRUH Print's quick label screen](../../../apps/bruh-print/images/quick.webp)
 
@@ -52,124 +75,106 @@ Design and print labels on a DYMO LabelWriter from anywhere in the house.
 - Fill in a template: the same layout, new words each time.
 - Print from a dashboard card or an automation, and pick the roll on a Twin Turbo.
 
-**Needs:** A USB DYMO LabelWriter plugged into the Home Assistant machine. [Open the BRUH Print docs →](/bruh-print/)
-
 ### BRUH Minecraft
 
-A Minecraft Java Edition server the whole family can run, with Bedrock cross-play.
+A Minecraft Java Edition server the whole family can use, with Bedrock cross-play. [Open the BRUH Minecraft docs →](/bruh-minecraft/)
 
 ![The BRUH Minecraft panel's Dashboard tab with server status and performance](../../../apps/bruh-minecraft/images/panel-dashboard.webp)
 
 - Start, stop and watch the server from the sidebar, with a live console and player list.
-- Back up every world to git and restore any earlier version.
-- Browse and install plugins, data packs and mods from Modrinth. iPad players get them with nothing to install.
-- Automate the house from the game, and let an in-game brAIn companion play along.
-
-**Needs:** Enough RAM for the worlds you run. [Open the BRUH Minecraft docs →](/bruh-minecraft/)
+- Back up worlds on a schedule, as git snapshots or archives, and restore any of them.
+- Add plugins, data packs and mods from Modrinth. They run on the server, so iPad players
+  get them with nothing to install.
+- Automate the house from the game, and let a brAIn companion play along in the world.
 
 ### BRUH Bambu Studio
 
-Bambu Studio in your sidebar and Bambu Lab printers over the LAN.
+Bambu Studio in your sidebar and Bambu Lab printers over the LAN. [Open the BRUH Bambu Studio docs →](/bruh-bambu-studio/)
 
 ![A Bambu Lab printer card showing a print in progress](../../../apps/bruh-bambu-studio/images/printer-card.webp)
 
 - Open Bambu Studio in the browser. Nothing to install on your computer.
-- Send a file to a printer. It is sliced if needed, uploaded and started, and you watch it from Home Assistant.
+- Send a file to a printer. It is sliced if needed, uploaded and started, and you watch it
+  from Home Assistant.
 - Describe a part to brAIn, see it, and print it.
-- Turn on failure detection. A print that comes loose is paused and your phone gets the picture.
-
-**Needs:** A Bambu Lab printer in LAN mode; amd64 only. [Open the BRUH Bambu Studio docs →](/bruh-bambu-studio/)
+- Turn on failure detection (needs brAIn). A print that fails is paused, and your phone
+  gets the camera picture.
 
 ### GardenRX
 
-What to spray, when, and how much, for a home orchard and garden.
+What to spray, when, and how much, for a home orchard and garden. [Open the GardenRX docs →](/gardenrx/)
 
 ![GardenRX's Today screen with what needs doing in the garden](../../../apps/gardenrx/images/today.webp)
 
 - Open **Today** to see what needs doing and whether the weather allows it.
-- Plan a spray. Mixes that conflict or would harm pollinators are blocked before you queue them.
+- Plan a spray. A mix that conflicts, or an insecticide while anything is in bloom, is
+  blocked before you queue it.
 - Get the tank mix worked out for your sprayer, and keep stock and harvests in one place.
-- Put the spray window, stock and harvest on a dashboard with the included cards.
+- Put the last spray, stock and harvest on a dashboard with the included cards.
 
-**Needs:** Nothing else. [Open the GardenRX docs →](/gardenrx/)
+### BRUH Task Manager
 
-### BRUH Task Manager (experimental)
-
-Task Manager for Home Assistant OS: what the machine is doing, app by app.
+Task Manager for Home Assistant OS: what the machine is doing, app by app. [Open the BRUH Task Manager docs →](/bruh-task-manager/)
 
 ![BRUH Task Manager's Apps tab listing each app with CPU and memory](../../../apps/bruh-task-manager/images/apps.webp)
 
 - See CPU, memory, network and disk for every app.
-- Switch on process view to see every process, grouped by the app it belongs to.
-- **Restart**, **Stop** or **Start** an app, or end a single process inside one.
-- Get a binary sensor that turns on when an app runs away.
+- Switch on Level 2 to see every process, grouped by the app it belongs to.
+- **Restart**, **Stop** or **Start** an app, or, with Level 2 on, end a single process
+  inside one.
+- Get a **Runaway app** binary sensor that turns on when an app runs away.
 
-**Needs:** Home Assistant OS or Supervised. [Open the BRUH Task Manager docs →](/bruh-task-manager/)
+### BRUH Cooking
 
-### BRUH Cooking (experimental)
-
-Breville+ and Sage cooking appliances in Home Assistant and brAIn.
+Breville+ and Sage cooking appliances in Home Assistant and brAIn. [Open the BRUH Cooking docs →](/bruh-cooking/)
 
 ![BRUH Cooking's overview of Breville appliances](../../../apps/bruh-cooking/images/overview.webp)
 
 - Ask brAIn to start the sous vide or check how the oven is doing.
-- Watch each appliance in a panel drawn for it: Joule, Joule Turbo and the Joule Oven Air Fryer Pro.
+- Watch each appliance in a panel drawn for it: Joule, Joule Turbo and the Joule Oven Air
+  Fryer Pro.
 - Automate on the water reaching temperature, or ten minutes before a cook ends.
 
-**Needs:** **brAIn** and a Breville+ account. [Open the BRUH Cooking docs →](/bruh-cooking/)
+### BRUH Browser
 
-### BRUH Browser (experimental)
-
-brAIn's hands on the web: a real Chrome it drives to run errands.
+brAIn's hands on the web: a real Chrome it drives to run errands. [Open the BRUH Browser docs →](/bruh-browser/)
 
 ![BRUH Browser showing a filled cart waiting for approval](../../../apps/bruh-browser/images/cart.webp)
 
-- Ask brAIn to fill a grocery cart, or to find and compare something on a website.
+- Ask brAIn to fill a grocery cart, or to run another errand on a website.
 - Watch it work in the sidebar, one errand at a time.
-- Approve the cart yourself. It never buys anything you have not heard and approved.
-
-**Needs:** **brAIn** and a paid Claude plan; amd64 only. [Open the BRUH Browser docs →](/bruh-browser/)
-
-## At a glance
-
-| App | What it is for | Needs | Hardware |
-|---|---|---|---|
-| [**brAIn**](/brain/) | Claude with the full run of Home Assistant: the Morph dashboard, a Resident that notices and investigates, memory, voice, chat and a terminal | A Claude Pro or Max plan, or an Anthropic API key | amd64, aarch64 |
-| [**BRight**](/bright/) | Music-driven light shows on LIFX bulbs and switches, in sync with your speaker | LIFX bulbs on the LAN, a media player, music under `/media` | amd64, aarch64 |
-| [**BRUH Print**](/bruh-print/) | Design and print labels on a DYMO LabelWriter from anywhere | A USB DYMO LabelWriter plugged into the HA machine | amd64, aarch64 |
-| [**BRUH Minecraft**](/bruh-minecraft/) | A Java Edition server with Bedrock cross-play, world backups in git and an add-on browser | Enough RAM for the worlds you run | amd64, aarch64 |
-| [**BRUH Bambu Studio**](/bruh-bambu-studio/) | Bambu Studio in the sidebar, Bambu Lab printers over the LAN, parts designed with brAIn | A Bambu Lab printer in LAN mode | amd64 only |
-| [**GardenRX**](/gardenrx/) | What to spray, when, and how much, for a home orchard and garden | Nothing else | amd64, aarch64 |
-| [**BRUH Task Manager**](/bruh-task-manager/) | CPU, memory, network and disk per app, and per process if you allow it | Home Assistant OS or Supervised | amd64, aarch64 |
-| [**BRUH Cooking**](/bruh-cooking/) | Breville+ and Sage cooking appliances in Home Assistant and brAIn | **brAIn**, a Breville+ account | amd64, aarch64 |
-| [**BRUH Browser**](/bruh-browser/) | A real Chrome that brAIn drives to run errands on websites, stopping before any purchase | **brAIn**, a paid Claude plan | amd64 only |
-
-Every app is listed as *experimental* in Home Assistant's store, which means it is not an
-official add-on. The three marked experimental above are also the newest. They work, and
-they change fastest.
+- Approve the cart yourself. It never buys anything you have not approved, and voice
+  cannot buy at all.
 
 ## Install the repository
 
+Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
+**Settings › Add-ons** wherever this page says **Settings › Apps**.
+
 <Steps>
 
-1. In Home Assistant, open **Settings → Apps** (called **Add-ons** on older versions) and
-   then the **App Store** (Add-on Store).
+1. **Add the repository.** Select the button, and Home Assistant offers to add it.
 
-2. Open the **⋮** menu in the top-right corner, choose **Repositories**, and add:
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
 
-   ```text
+   Or do it by hand: open **Settings › Apps › Install app**, then **⋮ › Repositories**,
+   and paste:
+
+   ```text title="Repository URL"
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-3. Close the dialog. A **BRUH HA Apps** section appears in the store with every app below.
-   Install the ones you want, then follow each app's Quick Start.
+2. **Check it worked.** A **BRUH HA Apps** section appears in the app store with every app
+   in it. Reload the page if it is not there yet.
+
+3. **Install the apps you want**, then follow each app's own setup page.
 
 </Steps>
 
 <Aside type="tip">
-Start with **brAIn**. Two apps (BRUH Cooking, BRUH Browser) require it. Most of the others
-give brAIn tools of their own once both are installed: "what's printing?", "make a shelf
-label for the batteries", "play the party playlist with lights".
+Start with **brAIn**. BRUH Cooking and BRUH Browser will not start without it, and most of
+the others give brAIn tools of their own: "what's printing?", "make a shelf label for the
+batteries", "start the party on the den speaker".
 </Aside>
 
 ## How they work together
@@ -177,32 +182,31 @@ label for the batteries", "play the party playlist with lights".
 <CardGrid>
   <Card title="One brAIn, many hands" icon="puzzle">
     When brAIn and another app are both installed, brAIn picks up that app's tools on its
-    own: Bambu's print status and controls, Print's labels, BRight's shows, Minecraft's
-    server and companion, Cooking's appliances, Browser's errands. Ask in the chat, by voice
-    or from an automation.
+    own: Bambu's prints and designs, Print's labels, BRight's shows, Minecraft's server and
+    companion, GardenRX's sprays and harvests, Cooking's appliances, Browser's errands. Ask
+    in the chat, by voice or from an automation.
   </Card>
   <Card title="One dashboard" icon="laptop">
-    Apps that publish cards (BRUH Print, GardenRX, BRUH Bambu Studio, BRUH Minecraft) offer
-    them to [Morph](/brain/morph/), brAIn's dashboard, as well as to ordinary Home Assistant
-    dashboards.
+    GardenRX, BRUH Bambu Studio and BRUH Minecraft put their own cards in
+    [Morph](/brain/morph/), brAIn's dashboard. Any other Home Assistant card, BRUH Print's
+    included, can sit in Morph too.
   </Card>
   <Card title="Safety travels with the tool" icon="approve-check">
     Each app decides what brAIn and voice may do with it. Voice may start a print but not
-    send G-code. BRUH Browser can fill a cart but never pay for one you have not heard and
+    send G-code. BRUH Browser can fill a cart but never pays for one you have not
     approved. See [brAIn's safety model](/brain/safety/).
   </Card>
   <Card title="Your house stays yours" icon="seti:lock">
-    Everything runs on your Home Assistant machine. What leaves it is spelled out on
-    each app's page: Claude's requests, and Bambu's or Breville's own cloud where the device
-    needs it.
-    brAIn's optional development loop redacts before anything is sent.
+    Everything runs on your Home Assistant machine. Each app's page says what leaves it:
+    Claude's requests, and Breville's cloud for BRUH Cooking. brAIn's optional development
+    loop redacts before anything is sent.
   </Card>
 </CardGrid>
 
 ## Source, issues and updates
 
-All nine apps live in
+The apps live in
 [bruhautomation/BRUH-HA-Apps](https://github.com/bruhautomation/BRUH-HA-Apps) on GitHub.
-Updates arrive through Home Assistant's normal update flow. Each app's page has its own
+Updates arrive through Home Assistant's normal update flow, and each app's docs have its
 changelog. Found a bug or want a feature?
 [Open an issue](https://github.com/bruhautomation/BRUH-HA-Apps/issues).
