@@ -159,27 +159,16 @@ export const APP_LIST = [
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**
- * The 3D printed parts library. Not a category: a part still has one (what it
- * is for), and the library filters by it. A folder is a part when its README
- * says `kind: part`.
+ * The Project Library: every published project, printed parts and builds
+ * alike, at /projects/. A folder whose README says `kind: part` is a 3D printed
+ * part, whose page opens with the part sheet; the library files everything by
+ * its category.
  */
-export const PARTS = {
-	id: 'parts',
-	label: '3D Parts Library',
-	blurb: 'Mounts, holders and fixes, ready to print. Every part in a 3D viewer with its print settings and files.',
+export const LIBRARY = {
+	id: 'library',
+	label: 'Project Library',
+	blurb: 'Everything I have built, from printed parts to ESPHome devices, each with its files.',
 	icon: `<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>`,
-};
-
-/**
- * The projects section: builds with electronics and firmware, in their
- * categories. A section of the site, beside the parts library, the apps and
- * the software.
- */
-export const PROJECTS = {
-	id: 'projects',
-	label: 'Projects',
-	blurb: 'Builds with electronics and firmware, each with its write-up and files.',
-	icon: `<path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>`,
 };
 
 /** The add-ons. Not a project category, but it sits beside them in the nav. */
@@ -304,9 +293,9 @@ function readHeadings(file) {
  * Every project folder, as `{ slug, kind, title, summary, category, tags,
  * status, guide, draft, files, render }`.
  *
- * `kind` is `part` for a 3D printed part, which the site files in the parts
- * library at `/parts/<folder>/`, and `project` for everything else, at
- * `/projects/<folder>/`. It is a line in the README like the category, so
+ * `kind` is `part` for a 3D printed part, whose page opens with the part
+ * sheet, and `project` for everything else. Both are at `/projects/<folder>/`
+ * and in the Project Library. It is a line in the README like the category, so
  * moving something between the two is a one-line edit that moves no file.
  *
  * `guide` is true when the folder has an `index.md(x)`, which is the only thing
@@ -349,8 +338,11 @@ export function readProjects() {
 		projects.push({
 			slug,
 			kind: meta.kind || 'project',
-			// The STL the parts library draws, when the largest one is not it.
+			// The STL the library draws, when the largest one is not it.
 			render: meta.render || '',
+			// The picture the library card leads with, when the guide's first
+			// picture is not the right one (a path inside the folder).
+			hero: meta.hero || '',
 			title: guide?.title || fallback.title || slug,
 			summary: guide?.description || fallback.summary || '',
 			category: meta.category,
@@ -383,9 +375,9 @@ export function groupByCategory(projects) {
 /** `project` for builds, `part` for 3D printed parts in the parts library. */
 export const KINDS = ['project', 'part'];
 
-/** A folder's page on the site, whatever its kind. */
+/** A folder's page on the site: every kind lives at /projects/<folder>/. */
 export function pagePath(project) {
-	return `/${project.kind === 'part' ? 'parts' : 'projects'}/${project.slug}/`;
+	return `/projects/${project.slug}/`;
 }
 
 /** The folder on GitHub: where the files are, whether or not there is a page. */

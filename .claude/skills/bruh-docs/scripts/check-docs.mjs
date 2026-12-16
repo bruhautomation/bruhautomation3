@@ -33,18 +33,10 @@ const CWD = process.cwd();
 // site/content.config.ts; if that changes, this does.
 const IS_SITE = existsSync('site/content.config.ts');
 const PAGE_PATTERNS = [
-	// A folder whose README says `kind: part` is published under /parts/.
-	[/^projects\/([^/]+)\/index\.mdx?$/, (m) => `${isPart(m[1]) ? 'parts' : 'projects'}/${m[1]}`],
+	[/^projects\/([^/]+)\/index\.mdx?$/, (m) => `projects/${m[1]}`],
 	[/^apps\/((?:[^/]+\/)*)([^_/][^/]*)\.mdx?$/, (m) => m[1] + m[2]],
 	[/^site\/content\/docs\/((?:[^/]+\/)*)([^_/][^/]*)\.mdx?$/, (m) => m[1] + m[2]],
 ];
-
-function isPart(slug) {
-	const readme = join('projects', slug, 'README.md');
-	if (!existsSync(readme)) return false;
-	const head = readFileSync(readme, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-	return /^kind:\s*part\s*$/m.test(head);
-}
 
 const FILLER = [
 	'simply', 'obviously', 'of course', 'as you can see', 'please note', 'note that',

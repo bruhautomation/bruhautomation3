@@ -2,6 +2,7 @@
 category: home-automation
 tags: [esphome, home-assistant, 3d-print]
 status: complete
+hero: images/candle-lit.webp
 ---
 
 # Smart Candle

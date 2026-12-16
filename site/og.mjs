@@ -18,6 +18,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import { APP_LIST, APPS, CATEGORIES, readProjects } from './catalog.mjs';
+import { projectPhoto } from './photo.mjs';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -45,51 +46,20 @@ export function ogName(id) {
 	return id === '' ? 'index' : id;
 }
 
-/**
- * A project's photo: the first picture its guide shows, which is the one the
- * author chose to lead with, or else the first file in its `images/` folder.
- */
-function projectPhoto(slug) {
-	const dir = join(root, 'projects', slug);
-	const isPhoto = (file) => /\.(jpe?g|png|webp)$/i.test(file);
-	for (const name of ['index.mdx', 'index.md']) {
-		const guide = join(dir, name);
-		if (!existsSync(guide)) continue;
-		const source = readFileSync(guide, 'utf8');
-		// A guide shows a picture either as markdown or as an imported file
-		// handed to a component. Whichever appears first in the body wins.
-		const imports = [...source.matchAll(/^import\s+(\w+)\s+from\s+'\.\/(images\/[^']+)';?$/gm)];
-		const body = source.slice(imports.length ? imports.at(-1).index + imports.at(-1)[0].length : 0);
-		const shown = [
-			...[...body.matchAll(/\]\(\.\/(images\/[^)\s]+)\)/g)].map((m) => ({ at: m.index, file: m[1] })),
-			...imports
-				.map(([, ident, file]) => ({ at: body.search(new RegExp(`[={]\\s*${ident}\\b`)), file }))
-				.filter((use) => use.at >= 0),
-		]
-			.filter((use) => isPhoto(use.file) && existsSync(join(dir, use.file)))
-			.sort((x, y) => x.at - y.at)[0];
-		if (shown) return join(dir, shown.file);
-	}
-	const images = join(dir, 'images');
-	if (!existsSync(images)) return null;
-	const first = readdirSync(images)
-		.filter(isPhoto)
-		.sort()[0];
-	return first ? join(images, first) : null;
-}
-
 /** Which part of the site a page belongs to, and the picture that goes with it. */
 function context(id) {
 	const [first, second] = id.split('/');
-	if (first === 'parts' && projects.has(second)) {
-		// A part with no photo yet still has a picture: its render.
-		const render = join(root, 'projects', second, 'render', 'hero.webp');
-		return { eyebrow: '3D Parts Library', photo: projectPhoto(second) ?? (existsSync(render) ? render : null) };
-	}
-	if (first === 'parts') return { eyebrow: '3D Parts Library' };
 	if (first === 'projects' && projects.has(second)) {
 		const project = projects.get(second);
-		return { eyebrow: categoryLabel.get(project.category) ?? 'Projects', photo: projectPhoto(second) };
+		// A part with no photo yet still has a picture: its render.
+		const render = join(root, 'projects', second, 'render', 'hero.webp');
+		return {
+			eyebrow: `Project Library · ${categoryLabel.get(project.category) ?? ''}`.replace(/ · $/, ''),
+			photo: projectPhoto(second) ?? (existsSync(render) ? render : null),
+		};
+	}
+	if (first === 'projects' && !second) {
+		return { eyebrow: 'Project Library' };
 	}
 	if (apps.has(first)) {
 		const app = apps.get(first);

@@ -1,8 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 // Where the words live. Three roots, one collection:
 //
@@ -29,17 +27,6 @@ import { join } from 'node:path';
 // Only `projects/*/index.md(x)` is a page. A project folder's README.md is for
 // people reading the repo on GitHub and is never published — which is what
 // lets a project keep both without one of them turning into a stray URL.
-// A folder whose README says `kind: part` is a 3D printed part, published in
-// the parts library at /parts/<slug>/ rather than /projects/<slug>/ (see
-// site/catalog.mjs). The folder stays where it is: only the URL follows the
-// kind, so filing something as a part or a project is a one-line edit.
-function isPart(slug: string) {
-	const readme = join(process.cwd(), 'projects', slug, 'README.md');
-	if (!existsSync(readme)) return false;
-	const head = readFileSync(readme, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-	return /^kind:\s*part\s*$/m.test(head);
-}
-
 const projectsLoader = glob({
 	base: '.',
 	pattern: [
@@ -50,7 +37,6 @@ const projectsLoader = glob({
 	generateId: ({ entry }) =>
 		entry
 			.replace(/\.(md|mdx)$/, '')
-			.replace(/^projects\/([^/]+)\//, (all, slug) => (isPart(slug) ? `parts/${slug}/` : all))
 			.replace(/^apps\//, '')
 			.replace(/^site\/content\/docs\//, '')
 			.replace(/(^|\/)index$/, '$1')

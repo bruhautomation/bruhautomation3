@@ -17,16 +17,19 @@ import { join } from 'node:path';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { APP_LIST, CATEGORIES, readProjects } from '../catalog.mjs';
 import { formatSize, stlSize } from '../stl.mjs';
+import { projectPhoto } from '../photo.mjs';
+import { relative } from 'node:path';
 
 const stills = import.meta.glob<string>('../../projects/*/render/hero.webp', { eager: true, query: '?url', import: 'default' });
 const spins = import.meta.glob<string>('../../projects/*/render/spin.webp', { eager: true, query: '?url', import: 'default' });
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/images/*.{jpg,jpeg,png,webp}', { eager: true });
 
 // What the live site builds: drafts are pages on Vercel Preview and in local
 // dev only, the same signal Starlight uses.
 const showDrafts = import.meta.env.MODE !== 'production';
 const folders = readProjects();
 const built = (p) => p.guide && (showDrafts || !p.draft);
-const projectCount = folders.filter((p) => p.kind === 'project' && (built(p) || p.files)).length;
+const libraryCount = folders.filter((p) => p.guide && !p.draft).length;
 
 function mainSize(p) {
 	const dir = join(process.cwd(), 'projects', p.slug, 'models');
@@ -37,7 +40,7 @@ function mainSize(p) {
 }
 
 const parts = folders
-	.filter((p) => p.kind === 'part' && built(p) && !p.draft)
+	.filter((p) => p.kind === 'part' && p.guide && !p.draft)
 	.sort((a, b) => a.title.localeCompare(b.title))
 	.map((p) => ({
 		slug: p.slug,
@@ -47,6 +50,23 @@ const parts = folders
 		spin: spins[`../../projects/${p.slug}/render/spin.webp`],
 		size: mainSize(p),
 	}));
+
+// The shelf: everything in the library, each by its photo, or its render when
+// it has no photo yet.
+const shelf = folders
+	.filter((p) => p.guide && !p.draft)
+	.sort((a, b) => a.title.localeCompare(b.title))
+	.map((p) => {
+		const photo = projectPhoto(p.slug);
+		const meta = photo ? photos[`../../${relative(process.cwd(), photo).split('\\').join('/')}`]?.default : undefined;
+		return {
+			slug: p.slug,
+			title: p.title,
+			category: CATEGORIES.find((c) => c.id === p.category)?.label ?? '',
+			photo: meta,
+			still: meta ? undefined : stills[`../../projects/${p.slug}/render/hero.webp`],
+		};
+	});
 
 // The parts that read best turning, first; then the rest that have a strip.
 const FAVOURITES = ['couch-cupholder', 'childproof-doorknob', 'honda-cupholder', 'pi-camera-mount', 'vinyl-mounting-block'];
@@ -177,6 +197,14 @@ const benchParts = [
 			.wrap {
 				width: min(1180px, 100% - 2.5rem);
 				margin-inline: auto;
+			}
+			.sr-only {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip: rect(0 0 0 0);
+				white-space: nowrap;
 			}
 			.skip-link {
 				position: absolute;
@@ -490,15 +518,20 @@ const benchParts = [
 				.doors {
 					grid-template-columns: repeat(6, minmax(0, 1fr));
 				}
-				.door--apps {
+				.door--library {
 					grid-column: span 4;
 				}
-				.door--parts {
+				.door--apps {
 					grid-column: span 2;
 				}
-				.door--projects,
 				.door--software {
-					grid-column: span 3;
+					grid-column: span 6;
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+					align-items: end;
+				}
+				.door--software .text {
+					align-self: start;
 				}
 			}
 			.door {
@@ -585,7 +618,7 @@ const benchParts = [
 			}
 			.door--apps .art img {
 				height: auto;
-				aspect-ratio: 16 / 9;
+				aspect-ratio: 4 / 3;
 				object-fit: cover;
 				object-position: 0 0;
 				border: 1px solid var(--line);
@@ -603,40 +636,53 @@ const benchParts = [
 				height: 34px;
 				border-radius: 9px;
 			}
-			/* Parts: three renders on the bench colour. */
-			.door--parts .art {
+			/* Library: the candle beside two printed parts on the bench colour. */
+			.door--library .art {
 				display: grid;
-				grid-template-columns: 1fr 1fr;
-				gap: 0;
-				padding: 0.5rem 0.75rem 0.75rem;
-				background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
-			}
-			.door--parts .art img {
-				width: 100%;
-				height: auto;
-				aspect-ratio: 4 / 3;
-				object-fit: contain;
-			}
-			.door--parts .art img:first-child {
-				grid-column: span 2;
-			}
-			.door--projects .art,
-			.door--software .art {
+				grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+				gap: 0.75rem;
 				padding: 0 1.5rem;
 			}
-			.door--projects .art video,
+			.door--library .art video {
+				width: 100%;
+				height: 100%;
+				aspect-ratio: 4 / 3;
+				object-fit: cover;
+				object-position: 50% 12%;
+				border: 1px solid var(--line);
+				border-bottom: 0;
+				border-radius: 12px 12px 0 0;
+			}
+			.door--library .renders {
+				display: grid;
+				grid-template-rows: 1fr 1fr;
+				border: 1px solid var(--line);
+				border-bottom: 0;
+				border-radius: 12px 12px 0 0;
+				background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%);
+			}
+			.door--library .renders img {
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
+			}
+			.door--software .art {
+				padding: 1.5rem 1.5rem 0 0;
+			}
 			.door--software .art img {
 				width: 100%;
 				height: auto;
 				border: 1px solid var(--line);
 				border-bottom: 0;
 				border-radius: 12px 12px 0 0;
-				aspect-ratio: 16 / 9;
+				aspect-ratio: 3 / 1;
 				object-fit: cover;
 				object-position: 50% 0;
 			}
-			.door--projects .art video {
-				object-position: 50% 12%;
+			@media (max-width: 899px) {
+				.door--software .art {
+					padding: 0 1.5rem;
+				}
 			}
 
 			/* ── The shelf ── */
@@ -665,6 +711,9 @@ const benchParts = [
 				width: 100%;
 				height: 100%;
 				object-fit: contain;
+			}
+			.shelf .pic--photo img {
+				object-fit: cover;
 				transition: transform 0.4s var(--ease);
 			}
 			.shelf .name {
@@ -767,9 +816,8 @@ const benchParts = [
 					<img class="logo-for-light" src={logoDark.src} alt="BRUH Automation" width="120" height="34" />
 				</a>
 				<nav aria-label="Sections">
-					<a href="/projects/">Projects</a>
-					<a href="/parts/">3D Parts</a>
-					<a href="/apps/" class="nav-optional">HA Apps</a>
+					<a href="/projects/">Project Library</a>
+					<a href="/brain/" class="nav-optional">HA Apps</a>
 					<a href="/acapella-studio/" class="nav-optional">Software</a>
 					<div class="theme-toggle" id="theme-toggle">
 					<button
@@ -839,20 +887,20 @@ const benchParts = [
 			<section class="hero">
 				<div class="wrap">
 					<div>
-						<h1>I build things for my house, my shop and my lab.</h1>
+						<h1>Home Automation for Everyone</h1>
 						<p class="lede">
-							Smart home devices, Home Assistant apps and parts you can print, each with the
-							files to build it yourself. Open source, from the firmware to the CAD.
+							Home Assistant apps, smart home builds and parts you can print, each with the
+							files to make it yourself. Free and open source.
 						</p>
 						<div class="actions">
-							<a href="/parts/" class="btn btn-primary">Browse the 3D Parts Library</a>
+							<a href="/projects/" class="btn btn-primary">Browse the Project Library</a>
 							<a href="/apps/" class="btn">Home Assistant apps</a>
 						</div>
 					</div>
 					{benchParts.length > 0 && (
 						<a
 							class="bench"
-							href={`/parts/${benchParts[0].slug}/`}
+							href={`/projects/${benchParts[0].slug}/`}
 							data-bench={JSON.stringify(benchParts.map((p) => ({ slug: p.slug, title: p.title, size: p.size, spin: p.spin })))}
 						>
 							<div class="still">
@@ -871,11 +919,27 @@ const benchParts = [
 
 			<section class="block" aria-labelledby="doors-heading">
 				<div class="wrap">
-					<div class="head">
-						<h2 id="doors-heading">What I make</h2>
-						<p>All of it free to use, with the source in the open.</p>
-					</div>
+					<h2 id="doors-heading" class="sr-only">What's here</h2>
 					<div class="doors">
+						<article class="door door--library">
+							<div class="text">
+								<p class="count">{libraryCount} projects, from printed parts to ESPHome builds</p>
+								<h3><a class="door-link" href="/projects/">Project Library</a></h3>
+								<p>
+									Mounts and fixes you can print today, devices for the house, and the odd bad idea,
+									like a candle Home Assistant lights with an arc. Each with its files.
+								</p>
+							</div>
+							<div class="art">
+								{candleVideo && (
+									<video src={candleVideo} poster={candlePoster.src} muted loop playsinline preload="none" aria-label="The smart candle's arc lighter igniting the wick" data-hover-play></video>
+								)}
+								<div class="renders" aria-hidden="true">
+									{benchParts.slice(0, 2).map((p) => p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />)}
+								</div>
+							</div>
+						</article>
+
 						<article class="door door--apps">
 							<div class="text">
 								<p class="count">{APP_LIST.length} apps for Home Assistant</p>
@@ -889,35 +953,8 @@ const benchParts = [
 								</div>
 							</div>
 							<div class="art">
-								<Image src={brainHero} alt="brAIn's Home tab: the Morph dashboard with a plain-language summary of the house and rooms of live controls" widths={[600, 900, 1200]} sizes="(min-width: 900px) 760px, 100vw" loading="lazy" />
+								<Image src={brainHero} alt="brAIn's Home tab: the Morph dashboard with a plain-language summary of the house and rooms of live controls" widths={[400, 600, 900]} sizes="(min-width: 900px) 380px, 100vw" loading="lazy" />
 							</div>
-						</article>
-
-						<article class="door door--parts">
-							<div class="text">
-								<p class="count">{parts.length} parts to print</p>
-								<h3><a class="door-link" href="/parts/">3D Parts Library</a></h3>
-								<p>Mounts, holders and fixes. Every part in a 3D viewer with its size, print settings and files.</p>
-							</div>
-							<div class="art" aria-hidden="true">
-								{benchParts.slice(0, 3).map((p) => p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />)}
-							</div>
-						</article>
-
-						<article class="door door--projects">
-							<div class="text">
-								<p class="count">{projectCount} builds</p>
-								<h3><a class="door-link" href="/projects/">Projects</a></h3>
-								<p>
-									Builds with electronics and firmware: ESPHome devices for the house, lab
-									automation, and the odd bad idea, like a candle Home Assistant lights with an arc.
-								</p>
-							</div>
-							{candleVideo && (
-								<div class="art">
-									<video src={candleVideo} poster={candlePoster.src} muted loop playsinline preload="none" aria-label="The smart candle's arc lighter igniting the wick" data-hover-play></video>
-								</div>
-							)}
 						</article>
 
 						<article class="door door--software">
@@ -939,17 +976,23 @@ const benchParts = [
 				</div>
 			</section>
 
-			{parts.length > 0 && (
+			{shelf.length > 0 && (
 				<section class="block" aria-labelledby="shelf-heading">
 					<div class="wrap">
 						<div class="head">
-							<h2 id="shelf-heading">From the parts library</h2>
-							<a class="more" href="/parts/">All {parts.length} parts →</a>
+							<h2 id="shelf-heading">From the Project Library</h2>
+							<a class="more" href="/projects/">The whole library →</a>
 						</div>
 						<div class="shelf">
-							{parts.map((p) => (
-								<a href={`/parts/${p.slug}/`}>
-									<div class="pic">{p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />}</div>
+							{shelf.map((p) => (
+								<a href={`/projects/${p.slug}/`}>
+									<div class:list={['pic', { 'pic--photo': p.photo }]}>
+										{p.photo ? (
+											<Image src={p.photo} alt="" widths={[300, 500]} sizes="220px" loading="lazy" />
+										) : (
+											p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />
+										)}
+									</div>
 									<p class="name">
 										{p.title}
 										<span>{p.category}</span>
@@ -966,15 +1009,15 @@ const benchParts = [
 					<div class="who">
 						<Image src={headshot} alt="Ben, who makes BRUH Automation" width={264} height={264} loading="lazy" />
 						<div>
-							<h2 id="who-heading">Made by Ben</h2>
+							<h2 id="who-heading">Yo, Ben here.</h2>
 							<p>
-								BRUH Automation is my workshop notebook. I build these for my own house, garage and
-								lab, then post them with everything you need to make one: the print files, the CAD,
-								the firmware and the write-up. Videos are on YouTube, and every file is on GitHub.
+								I used to make YouTube videos about smart homes. The videos stopped, the tinkering
+								didn't. These days I build things in my spare time and put them out free and open
+								source, with the files to make them yourself.
 							</p>
 							<div class="actions">
-								<a class="btn" href="https://www.youtube.com/@BRUHAutomation1" rel="noopener">YouTube</a>
 								<a class="btn" href="https://github.com/bruhautomation" rel="noopener">GitHub</a>
+								<a class="btn" href="https://www.youtube.com/@BRUHAutomation1" rel="noopener">YouTube</a>
 							</div>
 						</div>
 					</div>
@@ -986,8 +1029,7 @@ const benchParts = [
 			<div class="wrap">
 				<span>&copy; 2015–2026 BRUH Automation · Open source</span>
 				<nav aria-label="Footer">
-					<a href="/projects/">Projects</a>
-					<a href="/parts/">3D Parts Library</a>
+					<a href="/projects/">Project Library</a>
 					<a href="/apps/">Home Assistant Apps</a>
 					<a href="/acapella-studio/">Software</a>
 					<a href="/changelog/">Changelog</a>
@@ -1014,7 +1056,7 @@ const benchParts = [
 					var next = new Image();
 					next.onload = function () {
 						strip.src = p.spin;
-						bench.href = '/parts/' + p.slug + '/';
+						bench.href = '/projects/' + p.slug + '/';
 						title.textContent = p.title;
 						size.textContent = p.size;
 						still.alt = 'A 3D render of the ' + p.title;

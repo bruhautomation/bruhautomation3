@@ -1,15 +1,17 @@
 ---
 /**
  * Starlight's page title, plus the part sheet on every 3D printed part's page
- * (`/parts/<slug>/`): the model, its size, the print settings and the files,
+ * (a folder whose README says `kind: part`): the model, its size, the print settings and the files,
  * before the write-up. Doing it here rather than in each page keeps every part
  * page the same shape, and a new part gets its sheet by being a part.
  */
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import PartSheet from './PartSheet.astro';
+import { readProjects } from '../catalog.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
-const partSlug = entry.id.match(/^parts\/([^/]+)$/)?.[1];
+const slug = entry.id.match(/^projects\/([^/]+)$/)?.[1];
+const partSlug = slug && readProjects().find((p) => p.slug === slug)?.kind === 'part' ? slug : null;
 ---
 
 <Default />

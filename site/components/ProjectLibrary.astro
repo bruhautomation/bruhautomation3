@@ -1,28 +1,33 @@
 ---
 /**
- * The 3D printed parts library: every part as its model first, filterable by
- * what it is for and searchable by name.
+ * The Project Library: every published project, printed parts and builds
+ * alike, as a picture first, filterable by what it is for and searchable.
  *
- * Each card shows the part's render (site/scripts/build-part-renders.mjs) and,
- * on hover or keyboard focus, plays its turntable strip. The strip is fetched
- * only then, so the page costs one small still per part until someone shows
- * interest, and with reduced motion it never plays at all. Filtering and search
- * are a few lines of script over cards that are all in the HTML, so with
- * scripts off every part is still listed and linked.
+ * A card leads with the project's photo (the README's `hero:`, else the first
+ * picture its write-up shows), and a part with no photo leads with its render
+ * (site/scripts/build-part-renders.mjs), which turns on hover or keyboard
+ * focus. The turntable strip is fetched only then and never with reduced
+ * motion. Under the grid, builds whose write-up is not done but whose files
+ * are real are listed by their GitHub folders. Filtering and search are a few
+ * lines of script over cards that are all in the HTML, so with scripts off
+ * everything is still listed and linked.
  */
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { CATEGORIES, readProjects } from '../catalog.mjs';
+import { CATEGORIES, TAGS, folderUrl, readProjects } from '../catalog.mjs';
+import { projectPhoto } from '../photo.mjs';
 import { stlSize, formatSize } from '../stl.mjs';
 
 const production = import.meta.env.MODE === 'production';
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/images/*.{jpg,jpeg,png,webp}', { eager: true });
 const heroes = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/render/hero.webp', { eager: true });
 const spins = import.meta.glob<string>('../../projects/*/render/spin.webp', { eager: true, query: '?url', import: 'default' });
-const catalog = new Map(readProjects().map((p) => [p.slug, p]));
+const folders = readProjects();
+const catalog = new Map(folders.map((p) => [p.slug, p]));
 
-const entries = await getCollection('docs', (e) => e.id.startsWith('parts/') && !(production && e.data.draft));
+const entries = await getCollection('docs', (e) => /^projects\/[^/]+$/.test(e.id) && !(production && e.data.draft));
 
 function mainModel(slug: string, render: string) {
 	const dir = join(process.cwd(), 'projects', slug, 'models');
@@ -32,29 +37,41 @@ function mainModel(slug: string, render: string) {
 	return name ? { path: join(dir, name), count: stls.length } : null;
 }
 
-const parts = entries
+const items = entries
 	.map((e) => {
-		const slug = e.id.replace(/^parts\//, '');
+		const slug = e.id.replace(/^projects\//, '');
 		const meta = catalog.get(slug);
-		const model = mainModel(slug, meta?.render ?? '');
+		const part = meta?.kind === 'part';
+		const model = part ? mainModel(slug, meta?.render ?? '') : null;
+		const photoPath = projectPhoto(slug);
+		const photo = photoPath ? photos[`../../${relative(process.cwd(), photoPath).split('\\').join('/')}`]?.default : undefined;
+		const material = e.data.print?.material?.split(/[,;(]/)[0].replace(/ or .*/, '').trim();
 		return {
 			slug,
 			title: e.data.title,
 			description: e.data.description ?? '',
 			category: meta?.category ?? '',
-			material: e.data.print?.material ?? '',
-			size: model ? formatSize(stlSize(model.path)) : '',
-			files: model?.count ?? 0,
+			kind: part ? 'Printed part' : 'Build',
+			meta: part
+				? [material, model && formatSize(stlSize(model.path)), model && model.count > 1 && `${model.count} files`]
+				: (meta?.tags ?? []).filter((t) => t !== 'home-assistant').map((t) => TAGS[t] ?? t),
 			draft: e.data.draft === true,
-			hero: heroes[`../../projects/${slug}/render/hero.webp`]?.default,
-			spin: spins[`../../projects/${slug}/render/spin.webp`],
+			photo,
+			render: photo ? undefined : heroes[`../../projects/${slug}/render/hero.webp`]?.default,
+			spin: photo ? undefined : spins[`../../projects/${slug}/render/spin.webp`],
 		};
 	})
-	// Published parts first; on previews and in dev the hidden ones follow,
-	// marked, so the library reads as it will on the live site.
+	// Published first; on previews and in dev the hidden ones follow, marked,
+	// so the library reads as it will on the live site.
 	.sort((a, b) => Number(a.draft) - Number(b.draft) || a.title.localeCompare(b.title));
 
-const types = CATEGORIES.map((c) => ({ ...c, count: parts.filter((p) => p.category === c.id).length })).filter((c) => c.count > 0);
+// Builds whose write-up is not done (hidden on the live site) but whose files
+// are real: listed under the grid by their GitHub folders.
+const fileOnly = folders
+	.filter((p) => p.kind === 'project' && p.files && !(p.guide && (!production || !p.draft)))
+	.sort((a, b) => a.title.localeCompare(b.title));
+
+const types = CATEGORIES.map((c) => ({ ...c, count: items.filter((p) => p.category === c.id).length })).filter((c) => c.count > 0);
 const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 ---
 
@@ -62,7 +79,7 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 	<div class="parts__bar">
 		<div class="parts__types" role="group" aria-label="Show parts for">
 			<button type="button" class="parts__chip" data-type="" aria-pressed="true">
-				All <span>{parts.length}</span>
+				All <span>{items.length}</span>
 			</button>
 			{types.map((t) => (
 				<button type="button" class="parts__chip" data-type={t.id} aria-pressed="false">
@@ -71,22 +88,24 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 			))}
 		</div>
 		<label class="parts__search">
-			<span class="sr-only">Search the parts</span>
-			<input type="search" placeholder="Search parts" data-search autocomplete="off" />
+			<span class="sr-only">Search the library</span>
+			<input type="search" placeholder="Search the library" data-search autocomplete="off" />
 		</label>
 	</div>
 
-	<p class="parts__count" data-count aria-live="polite">{parts.length} parts</p>
+	<p class="parts__count" data-count aria-live="polite">{items.length} projects</p>
 
 	<ul class="parts__grid">
-		{parts.map((p) => (
-			<li class="part-card" data-type={p.category} data-text={`${p.title} ${p.description} ${p.material}`.toLowerCase()}>
-				<a href={`/parts/${p.slug}/`}>
-					<div class="part-card__stage">
-						{p.hero ? (
-							<Image src={p.hero} alt="" width={600} height={450} loading="lazy" class="part-card__still" />
+		{items.map((p) => (
+			<li class="part-card" data-type={p.category} data-text={`${p.title} ${p.description} ${p.meta.filter(Boolean).join(' ')}`.toLowerCase()}>
+				<a href={`/projects/${p.slug}/`}>
+					<div class:list={['part-card__stage', { 'part-card__stage--photo': p.photo }]}>
+						{p.photo ? (
+							<Image src={p.photo} alt="" widths={[400, 600, 900]} sizes="(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 100vw" loading="lazy" class="part-card__still part-card__photo" />
+						) : p.render ? (
+							<Image src={p.render} alt="" width={600} height={450} loading="lazy" class="part-card__still" />
 						) : (
-							<span class="part-card__none">No model yet</span>
+							<span class="part-card__none">No picture yet</span>
 						)}
 						{p.spin && (
 							<div class="part-card__spin" aria-hidden="true">
@@ -99,19 +118,33 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 					<div class="part-card__body">
 						<h2>{p.title}</h2>
 						<p>{p.description}</p>
-						<p class="part-card__meta">
-							{[p.material && p.material.split(/[,;(]/)[0].replace(/ or .*/, '').trim(), p.size, p.files > 1 && `${p.files} files`]
-								.filter(Boolean)
-								.join(' · ')}
-						</p>
+						<p class="part-card__meta">{[p.kind, ...p.meta].filter(Boolean).join(' · ')}</p>
 					</div>
 				</a>
 			</li>
 		))}
 	</ul>
 	<p class="parts__empty" data-empty hidden>
-		Nothing matches. <button type="button" data-clear>Show every part</button>
+		Nothing matches. <button type="button" data-clear>Show everything</button>
 	</p>
+
+	{fileOnly.length > 0 && (
+		<section class="files" aria-labelledby="source-files">
+			<h2 id="source-files">More builds, files only</h2>
+			<p>These have working files on GitHub, ESPHome configs, firmware and print files, but no finished write-up yet.</p>
+			<ul>
+				{fileOnly.map((p) => (
+					<li>
+						<a href={folderUrl(p)} rel="noopener">
+							<strong>{p.title}</strong>
+							<span>{p.summary}</span>
+							<em>{p.tags.filter((t) => t !== 'home-assistant').map((t) => TAGS[t] ?? t).join(' · ')}</em>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
 </div>
 
 <script>
@@ -132,7 +165,7 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 				if (ok) shown++;
 			}
 			for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.type === type));
-			count.textContent = `${shown} ${shown === 1 ? 'part' : 'parts'}`;
+			count.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`;
 			empty.hidden = shown > 0;
 		};
 		const choose = (t: string, push = true) => {
@@ -268,6 +301,9 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		object-fit: contain;
 		transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
+	.part-card__stage--photo :global(img.part-card__photo) {
+		object-fit: cover;
+	}
 	.part-card__spin {
 		position: absolute;
 		inset: 0;
@@ -338,7 +374,70 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		text-decoration: underline;
 		cursor: pointer;
 	}
+	.files {
+		margin-top: 3rem;
+	}
+	.files h2 {
+		margin: 0;
+		font-size: var(--sl-text-h4);
+		color: var(--sl-color-white);
+	}
+	.files > p {
+		margin: 0.3rem 0 1rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.files ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.85rem;
+		overflow: hidden;
+	}
+	.files li + li {
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.files a {
+		display: grid;
+		grid-template-columns: minmax(9rem, 13rem) 1fr auto;
+		gap: 0.25rem 1rem;
+		align-items: baseline;
+		padding: 0.6rem 1rem;
+		color: inherit;
+		text-decoration: none;
+		font-size: var(--sl-text-sm);
+	}
+	.files strong {
+		color: var(--sl-color-white);
+	}
+	.files span {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--sl-color-gray-2);
+	}
+	.files em {
+		font-style: normal;
+		font-size: var(--sl-text-xs);
+		white-space: nowrap;
+		color: var(--sl-color-gray-3);
+	}
+	@media (max-width: 44rem) {
+		.files a {
+			grid-template-columns: 1fr;
+		}
+		.files span {
+			white-space: normal;
+		}
+	}
 	@media (hover: hover) {
+		.files a:hover {
+			background: var(--sl-color-gray-6);
+		}
+		.files a:hover strong {
+			color: var(--sl-color-text-accent);
+		}
 		.part-card a:hover {
 			border-color: var(--sl-color-gray-4);
 		}
