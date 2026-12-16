@@ -2,6 +2,7 @@
 category: lab-science
 tags: [3d-print]
 status: complete
+kind: part
 ---
 
 # Microscope Dock

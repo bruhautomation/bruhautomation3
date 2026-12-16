@@ -1,0 +1,215 @@
+---
+/**
+ * The top of a 3D printed part's page: the model you can spin, beside what you
+ * need before you slice it — what it is for, how big it is, the settings, and
+ * the files. Everything below it on the page is the write-up.
+ *
+ * Rendered by the PageTitle override for every page under /parts/, so each
+ * part page has the same sheet without any page having to include it. The
+ * facts come from the part's own folder and frontmatter at build time: the
+ * size is measured from the STL, the settings are the page's `print:` block,
+ * the downloads are whatever is in `models/` and `cad/`.
+ */
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import StlViewer from './StlViewer.astro';
+import { CATEGORIES, folderUrl, readProjects } from '../catalog.mjs';
+import { stlSize, formatSize } from '../stl.mjs';
+
+interface Props {
+	slug: string;
+	description?: string;
+	print?: { material: string; layer: string; infill: string; walls?: string; supports: string };
+}
+
+const { slug, description, print } = Astro.props;
+const part = readProjects().find((p) => p.slug === slug);
+if (!part) throw new Error(`<PartSheet>: no projects/${slug}/ folder.`);
+const category = CATEGORIES.find((c) => c.id === part.category);
+const dir = join(process.cwd(), 'projects', slug);
+
+const list = (sub: string, exts: string[]) =>
+	existsSync(join(dir, sub))
+		? readdirSync(join(dir, sub))
+				.filter((n) => exts.some((e) => n.toLowerCase().endsWith(e)))
+				.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+				.map((name) => ({ name, sub, size: statSync(join(dir, sub, name)).size }))
+		: [];
+
+const models = list('models', ['.stl']);
+const previews = list('preview', ['.stl']).filter((p) => !models.some((m) => m.name === p.name));
+const cad = list('cad', ['.step', '.stp', '.f3d']);
+
+// The viewer opens on the part the library card shows: the README's `render:`
+// file, else the largest STL, which is the part rather than a clip or insert.
+const main =
+	(part.render && [...models, ...previews].find((m) => m.name === part.render)) ||
+	[...(models.length ? models : previews)].sort((a, b) => b.size - a.size)[0];
+const ordered = main ? [main, ...[...models, ...previews].filter((m) => m !== main)] : [];
+const viewable = ordered.map((m) => ({
+	name: m.name.replace(/\.stl$/i, '') + (m.sub === 'preview' ? ' (from CAD)' : ''),
+	src: `/models/${slug}/${m.sub === 'preview' ? 'preview/' : ''}${m.name}`,
+}));
+const size = main ? formatSize(stlSize(join(dir, main.sub, main.name))) : '';
+const step = cad.find((c) => /\.(step|stp)$/i.test(c.name));
+const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const REPO = 'https://github.com/bruhautomation/bruhautomation3';
+
+const specs = [
+	['Size', size + (ordered.length > 1 ? ', main part' : '')],
+	['Material', print?.material],
+	['Layer height', print?.layer],
+	['Infill', print?.infill],
+	['Walls', print?.walls],
+	['Supports', print?.supports],
+	['Parts', ordered.length > 1 ? `${models.length || ordered.length} files` : ''],
+].filter(([, v]) => v);
+---
+
+<div class="part-sheet">
+	<a class="part-sheet__back" href="/parts/">← All 3D printed parts</a>
+	<div class="part-sheet__grid">
+		<div class="part-sheet__model">
+			{viewable.length > 0 && <StlViewer models={viewable} height="420px" />}
+		</div>
+		<div class="part-sheet__facts">
+			{category && (
+				<a class="part-sheet__type" href={`/parts/#${category.id}`}>{category.label}</a>
+			)}
+			{description && <p class="part-sheet__lede">{description}</p>}
+			<dl class="part-sheet__specs">
+				{specs.map(([k, v]) => (
+					<div>
+						<dt>{k}</dt>
+						<dd>{v}</dd>
+					</div>
+				))}
+			</dl>
+			<div class="part-sheet__actions">
+				{models.length === 1 && (
+					<a class="part-btn part-btn--primary" href={`/models/${slug}/${models[0].name}`} download>
+						Download STL <span>{kb(models[0].size)}</span>
+					</a>
+				)}
+				{models.length > 1 && (
+					<a class="part-btn part-btn--primary" href="#the-parts">
+						Download the {models.length} STL files
+					</a>
+				)}
+				{step && (
+					<a class="part-btn" href={`${REPO}/raw/main/projects/${slug}/cad/${step.name}`}>
+						STEP for CAD <span>{kb(step.size)}</span>
+					</a>
+				)}
+				<a class="part-btn" href={folderUrl(part)}>All files on GitHub</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.part-sheet {
+		margin-block: 1rem 2.25rem;
+	}
+	.part-sheet__back {
+		display: inline-block;
+		margin-block-end: 0.85rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.part-sheet__back:hover {
+		color: var(--sl-color-text-accent);
+	}
+	/* Model on top, the facts under it: the docs column is too narrow for the
+	   two side by side, and the model is the thing people came to see. */
+	.part-sheet__grid {
+		display: grid;
+		gap: 1.1rem;
+	}
+	.part-sheet__model :global(.stl-viewer),
+	.part-sheet__model :global(.stl-wrap) {
+		margin: 0;
+	}
+	.part-sheet__type {
+		display: inline-block;
+		padding: 0.15rem 0.6rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.part-sheet__type:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-text-accent);
+	}
+	.part-sheet__lede {
+		margin-block: 0.75rem 1rem;
+		font-size: var(--sl-text-lg);
+		line-height: 1.5;
+		color: var(--sl-color-white);
+	}
+	.part-sheet__specs {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+		gap: 1px;
+		margin: 0 0 1.1rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.6rem;
+		overflow: hidden;
+		background: var(--sl-color-gray-5);
+	}
+	.part-sheet__specs div {
+		padding: 0.55rem 0.75rem;
+		background: var(--sl-color-bg);
+	}
+	.part-sheet__specs dt {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.part-sheet__specs dd {
+		margin: 0.1rem 0 0;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.part-sheet__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.part-btn {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		padding: 0.5rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.part-btn span {
+		font-weight: 400;
+		color: var(--sl-color-gray-3);
+	}
+	.part-btn--primary {
+		border-color: transparent;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+	.part-btn--primary span {
+		color: inherit;
+		opacity: 0.75;
+	}
+	@media (hover: hover) {
+		.part-btn:hover {
+			border-color: var(--sl-color-accent);
+		}
+		.part-btn--primary:hover {
+			background: var(--sl-color-accent-high);
+		}
+	}
+</style>

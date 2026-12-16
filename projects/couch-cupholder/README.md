@@ -2,6 +2,7 @@
 category: around-the-house
 tags: [3d-print]
 status: complete
+kind: part
 ---
 
 # Couch Cupholder

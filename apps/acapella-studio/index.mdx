@@ -2,125 +2,154 @@
 title: Acapella Studio
 description: A free, open-source recording app for a cappella singers on Windows and Mac. Import a score or sing a melody, learn your part with live pitch feedback, record and comp takes, tune to the written note, mix and export. GPLv3.
 template: splash
-hero:
-  tagline: Be the whole choir. A recording app built for one job, making an a cappella song one voice and one section at a time. It knows what every part is supposed to sing, so it can coach you while you learn, tune you to the written note and keep track of what's left to record. Free and open source.
-  actions:
-    - text: Download for Windows
-      link: https://github.com/bruhautomation/acapella-studio/releases/latest
-      icon: download
-    - text: Download for Mac
-      link: https://github.com/bruhautomation/acapella-studio/releases/latest
-      icon: download
-    - text: Quick Start
-      link: /acapella-studio/quickstart/
-      icon: right-arrow
-      variant: secondary
-    - text: User Guide
-      link: /acapella-studio/guide/
-      icon: open-book
-      variant: minimal
-    - text: GitHub
-      link: https://github.com/bruhautomation/acapella-studio
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/acapella/Hero.astro';
+import Section from '../../site/components/acapella/Section.astro';
+import Split from '../../site/components/acapella/Split.astro';
+import Shot from '../../site/components/acapella/Shot.astro';
+import Practice from '../../site/components/acapella/Practice.astro';
+import Form from '../../site/components/acapella/Form.astro';
+import Trust from '../../site/components/acapella/Trust.astro';
+import overview from './images/overview.webp';
+import pitchEditor from './images/pitch-editor.webp';
+import mixer from './images/mixer.webp';
 
-You bring the arrangement: a score, sheet music, a song from the built-in library, or just a
-melody you sing. Acapella Studio splits it into parts, and from then on it knows what every
-voice should be singing. Tuning aims at the written note rather than the nearest one, Practice
-mode shows you live whether you're on pitch, and every take you sing is kept until you decide.
+export const DOWNLOAD = 'https://github.com/bruhautomation/acapella-studio/releases/latest';
 
-![The Acapella Studio window: transport controls across the top, stacked vocal tracks with waveforms in the middle, and the Notes piano roll underneath](./images/overview.webp)
+<Hero />
 
-Never used a recording program before? Good. These docs assume you haven't. Start with the
-[Quick Start](/acapella-studio/quickstart/), then dip into the [User Guide](/acapella-studio/guide/)
-as you need it.
+<Section id="it-knows-the-part" kicker="The idea it is built on" title="It knows what every part should sing.">
+  <Split>
+    <Fragment slot="words">
+      <p>You bring the arrangement: a score, sheet music, a piece from the built-in song library, or a melody you sing. Acapella Studio splits it into parts, and from then on it knows the written notes of every voice. The rest follows from that.</p>
+      <ul>
+        <li><strong>Practice</strong> draws your voice over your part as you sing: green in tune, amber close, red off. Nothing is recorded.</li>
+        <li>When you stop, you get a score, and the notes you missed are outlined in red.</li>
+        <li><strong>Tuning aims at the written note</strong>, not the nearest one, and keeps your vibrato.</li>
+        <li>Sections (Intro, Verse, Chorus) are found for you from the score's marks or from what repeats.</li>
+      </ul>
+      <a class="ac-more" href="/acapella-studio/guide/#practice-mode">How Practice judges a note</a>
+    </Fragment>
+    <Practice />
+  </Split>
+</Section>
 
-## What you can do
+<Section id="how-a-song-gets-made" kicker="One section, one part at a time" title="From a score to a finished song." lead="This is the whole job, in the order you do it. Each step is a few keys, and every take you sing is kept until you decide.">
+  <Form steps={[
+    {
+      label: 'Song in', color: 'violet', title: 'Get the song in',
+      points: [
+        'Import a <strong>MIDI score</strong> or <strong>sheet music</strong>. MusicXML converts exactly; PDFs from MuseScore or LilyPond are read note for note, lyrics included.',
+        'Or open a piece from <strong>File › Song library…</strong>: out-of-copyright music, already split into parts with its words.',
+      ],
+      href: '/acapella-studio/guide/#getting-a-song-in', link: 'Getting a song in',
+    },
+    {
+      label: 'Learn', color: 'teal', title: 'Learn your part',
+      points: [
+        '<strong>Guide</strong> plays the written parts as tones. Solo yours, or leave them all on to tune into the chord.',
+        '<strong>Practice</strong> (<kbd>Alt+P</kbd>) shows live whether you are on pitch, then scores the pass.',
+      ],
+      href: '/acapella-studio/guide/#learning-a-part', link: 'Learning a part',
+    },
+    {
+      label: 'Record', color: 'gold', title: 'Record and comp',
+      points: [
+        'Select a section and press <kbd>R</kbd>: a two-bar count-in, then you sing.',
+        'Drag across the best bit of any take. It is stitched into one performance with crossfades at the joins.',
+        '<strong>Punch-in</strong> re-records one bad line while the song plays around it.',
+      ],
+      href: '/acapella-studio/guide/#recording', link: 'Recording',
+    },
+    {
+      label: 'Tune', color: 'rose', title: 'Tune to the written note',
+      points: [
+        '<kbd>Ctrl+T</kbd> tunes every voice in the section towards its written notes.',
+        'In the <strong>Pitch</strong> editor, drag a note up or down and it lands exactly there.',
+      ],
+      href: '/acapella-studio/guide/#tuning-with-the-pitch-editor', link: 'Tuning with the Pitch editor',
+    },
+    {
+      label: 'Mix', color: 'blue', title: 'Mix and share',
+      points: [
+        'One mixer strip per voice, and the choral parts share a <strong>Choir</strong> bus so they blend.',
+        'Export the whole song, one section or one file per track, as WAV, FLAC or MP3. Guide tones are never in it.',
+      ],
+      href: '/acapella-studio/guide/#mixing', link: 'Mixing',
+    },
+  ]} />
+</Section>
 
-### Get a song in
+<Section kicker="The real window" title="Every part, every take, on one screen." center>
+  <Shot src={overview} label="Acapella Studio" alt="The Acapella Studio window: transport controls across the top with Practice, Punch, a 2 bar count-in and the section Intro; stacked vocal tracks below, the Lead with four rated takes and a punch-in, then Lead double, High harmony and Mid harmony as waveforms; and the Notes piano roll underneath with the Lead's written notes and lyrics" caption="The demo song: a lead with its takes, a double and the harmonies, over the Lead's written part." />
+</Section>
 
-| You | Acapella Studio |
-|---|---|
-| Open **File → Song library…** | 28 free, out-of-copyright pieces (chorales, carols, spirituals, madrigals, folk songs), already split into parts with their words. |
-| Import a **MIDI score** or **sheet music** | Each voice becomes a track. MusicXML converts exactly; PDFs exported from MuseScore or LilyPond are read note for note, lyrics included. |
-| Sing a melody into **Arrange my melody…** | A wizard writes the other parts in one of twelve styles, from modern pop and barbershop to gospel and madrigal. *Experimental.* |
-| Do nothing | Sections (Intro, Verse, Chorus, Bridge) are found for you from the score's marks or from what repeats. |
+<Section kicker="Tune and mix" title="It sounds like you, in tune.">
+  <Split flip>
+    <Fragment slot="words">
+      <h3>Pulled to the written note</h3>
+      <p>The Pitch editor draws what you sang as blobs inside the boxes of what was written. Correction moves the line you sang and leaves the singing of it alone: your vibrato is taken out, the line is tuned, and the vibrato goes back on at the strength you choose.</p>
+      <a class="ac-more" href="/acapella-studio/guide/#auto-tune">Auto-tune presets</a>
+    </Fragment>
+    <Shot src={pitchEditor} label="Pitch editor" alt="The Pitch editor: teal blobs for the sung notes sit inside amber target boxes for the written ones, with the Pitch tools drawer on the right offering Merge, Quantize and Auto-tune presets Off, Gentle, Standard, Tight and Hard" />
+  </Split>
+  <Split>
+    <Fragment slot="words">
+      <h3>A mix that starts in the right place</h3>
+      <p>Every voice arrives with a starting chain of effects. Beside the built-in EQ, compressor, de-esser, reverb and delay, any VST3 plug-in you own works on voices and instrument tracks, and <strong>Free plug-ins…</strong> installs good open-source ones for you.</p>
+      <a class="ac-more" href="/acapella-studio/guide/#mixing">Mixing</a>
+    </Fragment>
+    <Shot src={mixer} label="Mixer" alt="The Mixer: one strip per voice, Lead, Lead double, High, Mid and Low harmony, Bass, Vocal percussion and Keys, then Hall and Echo returns and the Master, with a Loudness panel on the right" />
+  </Split>
+</Section>
 
-### Learn your part before you record it
+<Section id="writing-help" kicker="Help writing, labelled honestly" title="Some tools guess. It tells you which." lead="Acapella Studio can harmonise a few bars, arrange a melody you sing, turn beatboxing into drums and sing parts in a copy of your voice. Each one says how far to trust it, in the app and here.">
+  <Trust items={[
+    { name: 'Sheet music import', rating: 'Dependable', level: 3, text: 'MusicXML is exact. PDFs from notation software are read note for note.', href: '/acapella-studio/ai-tools/#sheet-music-import-' },
+    { name: 'Co-writer', rating: 'Good first draft', level: 2, text: 'Harmony, a next phrase, a bass line or an ending, as ghost notes you can play first.', href: '/acapella-studio/ai-tools/#co-writer-' },
+    { name: 'Beat Box conversion', rating: 'Good first draft', level: 2, text: 'Your beatboxing becomes a drum pattern built from your own sounds.', href: '/acapella-studio/ai-tools/#beat-box-conversion-' },
+    { name: 'Arrange my melody', rating: 'Experimental', level: 1, text: 'Sing a melody, pick one of twelve styles, from modern pop and barbershop to gospel and madrigal, and it writes the other parts.', href: '/acapella-studio/ai-tools/#arrange-my-melody-' },
+    { name: 'AI voices', rating: 'Experimental', level: 1, text: 'Hear the written parts sung in a copy of your own voice.', href: '/acapella-studio/ai-tools/#ai-voices-' },
+    { name: 'Import from a recording', rating: 'Rough draft', level: 1, text: 'Separates an a cappella recording into singers and writes down each part, as a draft to fix by ear.', href: '/acapella-studio/ai-tools/#import-from-a-recording-' },
+  ]} />
+  <p class="ac-note">The harmonies and arrangements come from the app's own music-theory engine, on your computer, with no account. Claude is optional and never writes notes itself. <a href="/acapella-studio/ai-tools/">Writing & AI Tools</a></p>
+</Section>
 
-| You | Acapella Studio |
-|---|---|
-| Turn on **Guide** | The written parts play as simple tones. Solo yours, or leave them all on to tune into the chord. |
-| Press **Practice** (<kbd>Alt+P</kbd>) and sing | A ball tracks your voice over the written notes: green in tune, amber close, red off. Nothing is recorded. |
-| Stop | You get a score, with the notes you missed outlined in red. **Sing again** goes round. |
+<Section id="who-its-for" kicker="Before you download" title="Who it is for, and what it costs.">
+  <dl class="ac-terms not-content">
+    <div class="ac-c-gold">
+      <dt>For one singer</dt>
+      <dd>Making a whole a cappella song alone, one voice and one section at a time.</dd>
+      <dd>No recording experience needed: <kbd>F1</kbd> opens hands-on lessons, a quick tour runs the first time it starts, and these docs assume you have never used a recording program.</dd>
+    </div>
+    <div class="ac-c-teal">
+      <dt>Free</dt>
+      <dd>Free and open source under the <a href={'https://github.com/bruhautomation/acapella-studio/blob/main/LICENSE'}>GNU GPL v3</a>. The source, the issue tracker and every release are on <a href={'https://github.com/bruhautomation/acapella-studio'}>GitHub</a>.</dd>
+      <dd>It updates itself from there: <strong>Help › Check for updates…</strong></dd>
+    </div>
+    <div class="ac-c-rose">
+      <dt>What you need</dt>
+      <dd>A 64-bit Windows 10 or 11 PC, or a Mac with Apple silicon (M1 or later) on macOS 11 or newer. A microphone, and headphones so the backing stays out of your takes.</dd>
+      <dd>Optional: the separate AI engine for reading notes from audio and AI voices, and a Claude subscription or Anthropic API key for the Claude buttons.</dd>
+    </div>
+  </dl>
+</Section>
 
-### Record, comp and tune
-
-| You | Acapella Studio |
-|---|---|
-| Click a section and press <kbd>R</kbd> | A two-bar count-in, then you sing. Every take is kept. |
-| Drag across the best bit of any take | It's stitched into one performance, with smooth crossfades at the joins. |
-| Wrap two markers around one bad line | **Punch-in** re-records just those bars while the song plays around them. |
-| Press <kbd>Ctrl+T</kbd> | Every voice in the section is tuned towards the written notes, keeping your vibrato. |
-
-![The Pitch editor: teal blobs for sung notes sit inside amber target boxes, with the Pitch tools drawer on the right showing Auto-tune presets](./images/pitch-editor.webp)
-
-### Mix and share
-
-| You | Acapella Studio |
-|---|---|
-| Open **Mixer** | One strip per voice, already given a sensible starting chain of effects. Choral parts share a Choir bus so they blend. |
-| Add VST3 plug-ins | Any you own work on voices and instrument tracks, beside the built-in EQ, compressor, de-esser, reverb, delay and more. |
-| **File → Export** | The whole song, one section or one file per part, as WAV, FLAC or MP3. Guide tones are never included. |
-
-### Get help writing (honestly labelled)
-
-Acapella Studio can suggest harmonies, turn your beatboxing into drums, sing parts in a copy
-of your voice, and read notes from a recording. Some of these are dependable and some are
-rough, and the docs say which. See [Writing & AI Tools](/acapella-studio/ai-tools/).
-
-## What you need
-
-| | |
-|---|---|
-| **Computer** | A 64-bit Windows 10 or 11 PC, or a Mac with Apple silicon (M1 or later). [Download it from GitHub Releases](https://github.com/bruhautomation/acapella-studio/releases/latest). The Mac version is new, so [tell us](https://github.com/bruhautomation/acapella-studio/issues) if anything is odd. |
-| **Microphone** | A USB mic or an audio interface with a mic. |
-| **Headphones** | Strongly recommended. Through speakers, the backing track leaks into your recording. |
-| **Optional: AI engine** | Reading notes from audio, *Arrange my melody* and AI voices use a separate download of about 12 GB that runs best on a graphics card. Everything else works without it. |
-| **Optional: Claude** | The *Ask Claude* buttons and *Talk to Claude* need a Claude subscription or an Anthropic API key. Claude never writes notes itself. |
-
-<Aside type="note" title="Free software">
-Acapella Studio is free and open source under the
-[GNU General Public License v3](https://github.com/bruhautomation/acapella-studio/blob/main/LICENSE).
-Copyright © 2026 BRUH Automation. The source, the issue tracker and every release are on
-[GitHub](https://github.com/bruhautomation/acapella-studio). It updates itself from GitHub
-Releases: **Help → Check for updates…**
-</Aside>
-
-## Read next
-
-<CardGrid>
-	<LinkCard
-		title="Quick Start"
-		description="Install it, set up your mic, and record your first section in about fifteen minutes."
-		href="/acapella-studio/quickstart/"
-	/>
-	<LinkCard
-		title="User Guide"
-		description="Every part of the app in plain words, for people who have never used a recording program."
-		href="/acapella-studio/guide/"
-	/>
-	<LinkCard
-		title="Writing & AI Tools"
-		description="The Co-writer, Arrange my melody, AI voices, Beat Box and Claude, with an honest note on how far to trust each."
-		href="/acapella-studio/ai-tools/"
-	/>
-	<LinkCard
-		title="Shortcuts & Troubleshooting"
-		description="The keys worth learning, where your files live, and fixes for clicks, lag and silent record buttons."
-		href="/acapella-studio/reference/"
-	/>
-</CardGrid>
+<section class="ac-cta not-content" id="download" data-ac-reveal>
+  <h2>Sing every part. Keep the best one.</h2>
+  <p>Download the installer for your computer from the newest release. It isn't code-signed yet, so Windows and macOS each ask once before opening it; the Quick Start shows the click. The Mac version is new: <a href={'https://github.com/bruhautomation/acapella-studio/issues'}>tell us</a> if anything is odd.</p>
+  <div class="ac-actions">
+    <a class="ac-btn ac-btn--primary" href={DOWNLOAD}>Download for Windows</a>
+    <a class="ac-btn ac-btn--primary" href={DOWNLOAD}>Download for Mac</a>
+    <a class="ac-btn" href="/acapella-studio/quickstart/">Quick Start</a>
+  </div>
+  <ul class="ac-links">
+    <li><a class="ac-more" href="/acapella-studio/guide/">User Guide</a></li>
+    <li><a class="ac-more" href="/acapella-studio/ai-tools/">Writing & AI Tools</a></li>
+    <li><a class="ac-more" href="/acapella-studio/reference/">Shortcuts & Troubleshooting</a></li>
+    <li><a class="ac-more" href="/acapella-studio/changelog/">Changelog</a></li>
+    <li><a class="ac-more" href={'https://github.com/bruhautomation/acapella-studio'}>GitHub</a></li>
+  </ul>
+</section>

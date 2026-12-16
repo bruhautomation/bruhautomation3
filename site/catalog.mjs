@@ -158,6 +158,18 @@ export const APP_LIST = [
 	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
+/**
+ * The 3D printed parts library. Not a category: a part still has one (what it
+ * is for), and the library filters by it. A folder is a part when its README
+ * says `kind: part`.
+ */
+export const PARTS = {
+	id: 'parts',
+	label: '3D Printed Parts',
+	blurb: 'Mounts, holders and fixes, ready to print. Every part in a 3D viewer with its print settings and files.',
+	icon: `<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>`,
+};
+
 /** The add-ons. Not a project category, but it sits beside them in the nav. */
 export const APPS = {
 	id: 'apps',
@@ -277,8 +289,13 @@ function readHeadings(file) {
 }
 
 /**
- * Every project folder, as `{ slug, title, summary, category, tags, status,
- * guide, draft }`.
+ * Every project folder, as `{ slug, kind, title, summary, category, tags,
+ * status, guide, draft, files, render }`.
+ *
+ * `kind` is `part` for a 3D printed part, which the site files in the parts
+ * library at `/parts/<folder>/`, and `project` for everything else, at
+ * `/projects/<folder>/`. It is a line in the README like the category, so
+ * moving something between the two is a one-line edit that moves no file.
  *
  * `guide` is true when the folder has an `index.md(x)`, which is the only thing
  * that makes it a page on the site; the rest are source files people find
@@ -313,18 +330,25 @@ export function readProjects() {
 		const guide = guideFile ? readFrontmatter(guideFile) : null;
 		const fallback = readHeadings(readme);
 
+		if (meta.kind && !KINDS.includes(meta.kind)) {
+			throw new Error(`projects/${slug}/README.md has kind: ${meta.kind}; it must be one of ${KINDS.join(', ')}.`);
+		}
+
 		projects.push({
 			slug,
+			kind: meta.kind || 'project',
+			// The STL the parts library draws, when the largest one is not it.
+			render: meta.render || '',
 			title: guide?.title || fallback.title || slug,
 			summary: guide?.description || fallback.summary || '',
 			category: meta.category,
 			tags: Array.isArray(meta.tags) ? meta.tags : [],
 			status: meta.status || 'complete',
 			guide: Boolean(guideFile),
+			// Hidden on the live site, shown on Vercel previews and in local dev.
+			// A page is either ready and published, or not ready and hidden;
+			// there is no published-but-unfinished middle any more.
 			draft: guide?.draft === true,
-			// Published, with the write-up still to come. Distinct from `draft`,
-			// which is hidden: a pending project is one someone can use today.
-			pending: guide?.pending === true,
 			files: hasBuildableFiles(join(PROJECTS_DIR, slug)),
 		});
 	}
@@ -344,11 +368,22 @@ export function groupByCategory(projects) {
 	})).filter((group) => group.projects.length > 0);
 }
 
-/** Where a project is read: its guide if it has one, its folder on GitHub if not. */
+/** `project` for builds, `part` for 3D printed parts in the parts library. */
+export const KINDS = ['project', 'part'];
+
+/** A folder's page on the site, whatever its kind. */
+export function pagePath(project) {
+	return `/${project.kind === 'part' ? 'parts' : 'projects'}/${project.slug}/`;
+}
+
+/** The folder on GitHub: where the files are, whether or not there is a page. */
+export function folderUrl(project) {
+	return `${REPO_URL}/tree/main/projects/${project.slug}`;
+}
+
+/** Where a project is read: its page if it has a published one, its folder if not. */
 export function projectHref(project) {
-	return project.guide
-		? `/projects/${project.slug}/`
-		: `${REPO_URL}/tree/main/projects/${project.slug}`;
+	return project.guide && !project.draft ? pagePath(project) : folderUrl(project);
 }
 
 export const REPO_URL = 'https://github.com/bruhautomation/bruhautomation3';

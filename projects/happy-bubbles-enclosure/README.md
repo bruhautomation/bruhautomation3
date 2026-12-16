@@ -2,6 +2,7 @@
 category: mounts-enclosures
 tags: [3d-print]
 status: complete
+kind: part
 ---
 
 # Happy Bubbles Enclosure

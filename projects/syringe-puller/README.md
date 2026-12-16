@@ -2,6 +2,7 @@
 category: lab-science
 tags: [3d-print]
 status: prototype
+kind: part
 ---
 
 # 10mL Syringe Puller

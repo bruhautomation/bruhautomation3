@@ -18,6 +18,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Code } from 'astro-expressive-code/components';
 import StlViewer from './StlViewer.astro';
+import { readProjects } from '../catalog.mjs';
 
 interface Props {
 	/** The project folder name, e.g. "tablet-wall-mount". */
@@ -37,6 +38,10 @@ if (!existsSync(projectDir)) {
 }
 
 const folderUrl = `${REPO}/tree/main/projects/${slug}`;
+
+// A 3D printed part's page already opens with the model in a viewer (the part
+// sheet under the title), so down here it lists the files without a second one.
+const isPart = readProjects().find((p) => p.slug === slug)?.kind === 'part';
 const blobUrl = (path: string) => `${REPO}/blob/main/projects/${slug}/${path}`;
 const rawUrl = (path: string) => `${REPO}/raw/main/projects/${slug}/${path}`;
 
@@ -187,7 +192,7 @@ const configsToRender = configs.map((config) => ({ ...config, open: config.lines
 		viewable.length > 0 && (
 			<>
 				<h3 id="the-parts">{models.length > 0 ? 'Printable parts' : 'The parts'}</h3>
-				<StlViewer models={viewable} />
+				{!isPart && <StlViewer models={viewable} />}
 				{models.length > 0 && (
 					<ul class="file-list">
 						{shownModels.map((model) => (

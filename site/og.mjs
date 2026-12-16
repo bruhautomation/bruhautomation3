@@ -81,6 +81,12 @@ function projectPhoto(slug) {
 /** Which part of the site a page belongs to, and the picture that goes with it. */
 function context(id) {
 	const [first, second] = id.split('/');
+	if (first === 'parts' && projects.has(second)) {
+		// A part with no photo yet still has a picture: its render.
+		const render = join(root, 'projects', second, 'render', 'hero.webp');
+		return { eyebrow: '3D Printed Parts', photo: projectPhoto(second) ?? (existsSync(render) ? render : null) };
+	}
+	if (first === 'parts') return { eyebrow: '3D Printed Parts' };
 	if (first === 'projects' && projects.has(second)) {
 		const project = projects.get(second);
 		return { eyebrow: categoryLabel.get(project.category) ?? 'Projects', photo: projectPhoto(second) };
