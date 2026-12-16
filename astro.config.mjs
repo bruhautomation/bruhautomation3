@@ -3,18 +3,19 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import vercel from '@astrojs/vercel';
-import { APPS, OTHER_PROJECTS, groupByCategory, iconMaskUrl, readProjects } from './site/catalog.mjs';
+import { APPS, OTHER_PROJECTS, PARTS, groupByCategory, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
 // live site) and VISIBLE on every Vercel Preview deployment and in local dev.
 // Page visibility is enforced by Starlight via the Astro build mode
 // (site/scripts/build.mjs maps the deploy env to `--mode`); this flag only
-// mirrors that decision for the dev-only "Write Up Pending" sidebar group below,
+// mirrors that decision for the dev-only "Hidden drafts" sidebar group below,
 // so the nav matches the pages that were actually built. The build wrapper
 // exports SHOW_DRAFTS during builds; force it manually with
 // SHOW_DRAFTS=true|false. To take a draft live, set `draft: false` — it moves
-// into its category group on its own.
+// into its category group, or into the parts library, on its own. There is no
+// published-but-unfinished state: a page is ready and live, or hidden.
 const showDrafts =
 	process.env.SHOW_DRAFTS != null
 		? process.env.SHOW_DRAFTS === 'true'
@@ -25,30 +26,32 @@ const showDrafts =
 // adding a folder and nothing else, and re-filing one is a one-line edit
 // inside that folder. See site/catalog.mjs.
 const allProjects = readProjects().filter((p) => p.guide);
-const publishedGroups = groupByCategory(allProjects.filter((p) => !p.draft));
+const publishedGroups = groupByCategory(allProjects.filter((p) => p.kind === 'project' && !p.draft));
 const projectGroups = publishedGroups.map((group) => ({
 	label: group.label,
 	collapsed: true,
-	// A pending project stays in its own category rather than being herded into
-	// a list of its own: it is a magnetic hook whether or not the write-up is
-	// finished, and someone browsing Around the House is looking for the hook.
-	//
-	// It is marked with an attribute rather than a Starlight badge. A badge is a
-	// pill with a word in it, and fifty-six of them down a sidebar is a wall of
-	// yellow that reads as a warning about the site rather than a note about a
-	// page. The attribute lets the stylesheet hide these rows until someone asks
-	// for them (site/components/PendingToggle.astro) and mark them quietly when
-	// they do — see `--- Pending write-ups ---` in site/styles/custom.css.
-	items: group.projects.map((p) => ({
-		label: p.title,
-		slug: `projects/${p.slug}`,
-		...(p.pending && { attrs: { 'data-pending': 'true' } }),
-	})),
+	items: group.projects.map((p) => ({ label: p.title, slug: `projects/${p.slug}` })),
 }));
+
+// 3D printed parts: one group, the library first and then each part A–Z. The
+// library page is where they are browsed by what they are for; the list here
+// is for getting back to one you have already seen.
+const publishedParts = allProjects
+	.filter((p) => p.kind === 'part' && !p.draft)
+	.sort((a, b) => a.title.localeCompare(b.title));
+const partsGroup = {
+	label: PARTS.label,
+	collapsed: true,
+	items: [
+		{ label: 'All parts', slug: 'parts' },
+		...publishedParts.map((p) => ({ label: p.title, slug: `parts/${p.slug}` })),
+	],
+};
+
 const draftProjects = allProjects
 	.filter((p) => p.draft)
 	.sort((a, b) => a.title.localeCompare(b.title))
-	.map((p) => ({ label: p.title, slug: `projects/${p.slug}` }));
+	.map((p) => ({ label: p.title, slug: pagePath(p).replace(/^\/|\/$/g, '') }));
 
 // Sidebar group icons.
 //
@@ -68,6 +71,7 @@ const draftProjects = allProjects
 const sidebarIcons = [
 	null,
 	...publishedGroups.map((g) => g.icon),
+	PARTS.icon,
 	APPS.icon,
 	OTHER_PROJECTS.icon,
 ];
@@ -219,41 +223,57 @@ for (const page of powerToolsPages) {
 // people saved still works. These are in the wild — in YouTube descriptions,
 // in the GitHub READMEs, in bookmarks — so every one of them keeps working.
 const retiredProjectUrls = {
-	'/smart-home-projects/bruh-playhouse/': '/projects/playhouse/',
-	'/smart-home-projects/hype-button/': '/projects/hype-button/',
-	'/smart-home-projects/irrigation-system/': '/projects/irrigation-system/',
-	'/smart-home-projects/smart-candlet/': '/projects/smart-candle/',
-	'/home-projects/beautiful-childproof-doorknob/': '/projects/childproof-doorknob/',
-	'/home-projects/tablet-wall-mount/': '/projects/tablet-wall-mount/',
-	'/home-projects/led-light-for-lawnmower/': '/projects/lawnmower-led-light/',
-	'/home-projects/3d-prints/couch-cupholder/': '/projects/couch-cupholder/',
-	'/lab-projects/50ml-tube-mixer/': '/projects/50ml-tube-mixer/',
-	'/lab-projects/96-well-plate-inverter/': '/projects/96-well-plate-inverter/',
-	'/lab-projects/cellcube-bioreactor-controller/': '/projects/cellcube-bioreactor-controller/',
-	'/lab-projects/peristaltic-dosing-pump/': '/projects/peristaltic-dosing-pump/',
-	'/lab-projects/3d-prints/10ml-syringe-puller/': '/projects/syringe-puller/',
-	'/lab-projects/3d-prints/15ml-tube-megarack/': '/projects/15ml-tube-megarack/',
-	'/lab-projects/3d-prints/bsc-bottle-holder/': '/projects/bsc-bottle-holder/',
-	'/lab-projects/3d-prints/lab-tape-dispenser-clip/': '/projects/tape-dispenser-clip/',
-	'/lab-projects/3d-prints/tube-rack-for-cedex-bioht/': '/projects/cedex-tube-rack/',
-	'/lab-projects/3d-prints/uv-flashlight/': '/projects/uv-flashlight/',
-	// The two "3D prints" index pages were link lists of the pages either side
-	// of them. The project list is generated from the projects themselves now,
-	// so it can never fall behind the way a hand-written list did.
-	'/home-projects/3d-prints/overview/': '/project-list/',
-	'/lab-projects/3d-prints/overview/': '/project-list/',
+	'/smart-home-projects/bruh-playhouse/': 'playhouse',
+	'/smart-home-projects/hype-button/': 'hype-button',
+	'/smart-home-projects/irrigation-system/': 'irrigation-system',
+	'/smart-home-projects/smart-candlet/': 'smart-candle',
+	'/home-projects/beautiful-childproof-doorknob/': 'childproof-doorknob',
+	'/home-projects/tablet-wall-mount/': 'tablet-wall-mount',
+	'/home-projects/led-light-for-lawnmower/': 'lawnmower-led-light',
+	'/home-projects/3d-prints/couch-cupholder/': 'couch-cupholder',
+	'/lab-projects/50ml-tube-mixer/': '50ml-tube-mixer',
+	'/lab-projects/96-well-plate-inverter/': '96-well-plate-inverter',
+	'/lab-projects/cellcube-bioreactor-controller/': 'cellcube-bioreactor-controller',
+	'/lab-projects/peristaltic-dosing-pump/': 'peristaltic-dosing-pump',
+	'/lab-projects/3d-prints/10ml-syringe-puller/': 'syringe-puller',
+	'/lab-projects/3d-prints/15ml-tube-megarack/': '15ml-tube-megarack',
+	'/lab-projects/3d-prints/bsc-bottle-holder/': 'bsc-bottle-holder',
+	'/lab-projects/3d-prints/lab-tape-dispenser-clip/': 'tape-dispenser-clip',
+	'/lab-projects/3d-prints/tube-rack-for-cedex-bioht/': 'cedex-tube-rack',
+	'/lab-projects/3d-prints/uv-flashlight/': 'uv-flashlight',
 };
 
-// A redirect to a page this build didn't produce lands people on the 404 by way
-// of a stop they didn't need. The old URLs of pages that are still drafts were
-// never live either, so on production they simply stay 404 — and the redirect
-// switches itself on with the page the day the draft ships.
-const draftSlugs = new Set(draftProjects.map((p) => p.slug.replace(/^projects\//, '')));
-const liveProjectUrls = Object.fromEntries(
-	Object.entries(retiredProjectUrls).filter(
-		([, to]) => showDrafts || !draftSlugs.has(to.replace(/^\/projects\/|\/$/g, ''))
-	)
-);
+// Where a folder's URL lands in this build. A page that is built is the
+// answer; a hidden one lands on the index that lists it (the parts library,
+// or the project list, which links a hidden project's files) rather than a
+// 404, because every one of these was a live page at some point. When a
+// hidden page is finished and its `draft:` comes off, its URL starts landing
+// on it again by itself.
+const bySlug = new Map(readProjects().map((p) => [p.slug, p]));
+const isBuilt = (p) => p.guide && (showDrafts || !p.draft);
+function landing(slug) {
+	const p = bySlug.get(slug);
+	if (!p) return '/projects/';
+	if (isBuilt(p)) return pagePath(p);
+	return p.kind === 'part' ? '/parts/' : '/projects/';
+}
+
+const projectRedirects = {
+	// The project list moved to /projects/ when the parts got a library.
+	'/project-list/': '/projects/',
+	// The two old "3D prints" index pages were link lists of printed parts.
+	'/home-projects/3d-prints/overview/': '/parts/',
+	'/lab-projects/3d-prints/overview/': '/parts/',
+	...Object.fromEntries(Object.entries(retiredProjectUrls).map(([from, slug]) => [from, landing(slug)])),
+};
+// Every /projects/<folder>/ that has no page in this build: a part (its page is
+// under /parts/ now) and, on the live site, a hidden project. Those addresses
+// were all live pages until the parts library and the end of drafted pages.
+for (const p of bySlug.values()) {
+	if (p.kind === 'part' || !isBuilt(p)) {
+		projectRedirects[`/projects/${p.slug}/`] = landing(p.slug);
+	}
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -273,7 +293,7 @@ export default defineConfig({
 	// On the `apps` stage the project URLs have nothing to land on, so they are
 	// dropped rather than pointed at a missing page, and the root goes to the
 	// add-on docs — the reason the site is up at that stage.
-	redirects: { ...retiredAppUrls, ...liveProjectUrls },
+	redirects: { ...retiredAppUrls, ...projectRedirects },
 	integrations: [
 		starlight({
 			plugins: [starlightImageZoom()],
@@ -288,16 +308,9 @@ export default defineConfig({
 				// docs site" page does not deserve the same weight as the
 				// projects people come here for.
 				SocialIcons: './site/components/SocialIcons.astro',
-				// Starlight's sidebar with the drafted-write-ups switch on top of
-				// it. The switch has to render exactly once, and this is the only
-				// slot that is on screen at every width — the header's right group
-				// is `display: none` below 50rem, and the mobile menu footer is a
-				// second copy of the same component.
-				Sidebar: './site/components/Sidebar.astro',
-				// Renders the "still a draft" notice on a project whose files
-				// are published ahead of its prose, and still passes a page's own
-				// `banner:` through.
-				Banner: './site/components/Banner.astro',
+				// The title, plus the part sheet (model, size, print settings,
+				// downloads) on every 3D printed part's page.
+				PageTitle: './site/components/PageTitle.astro',
 				// The default footer, plus a "something missing or wrong?" line
 				// on brAIn's pages that leads to Getting help.
 				Footer: './site/components/Footer.astro',
@@ -328,15 +341,6 @@ export default defineConfig({
 				// own choosing; this is a deliberate one instead of a guess. It
 				// is drawn square, because iOS rounds it again on the way in.
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
-				// Set the pending-rows class before first paint. Read in `head`
-				// rather than by the toggle's own script, which runs after the
-				// sidebar has already been laid out without them.
-				{
-					tag: 'script',
-					content:
-						"try{if(localStorage.getItem('bruh:show-pending')==='true')" +
-						"document.documentElement.classList.add('show-pending')}catch(e){}",
-				},
 				// Vercel Web Analytics. This is the same script the
 				// `@vercel/analytics` package loads at runtime and nothing else —
 				// on a static multi-page site there is no client router to hook,
@@ -445,7 +449,8 @@ export default defineConfig({
 					label: 'Welcome',
 					items: [
 						{ label: 'Home', link: '/' },
-						{ label: 'Projects', slug: 'project-list' },
+						{ label: 'Projects', slug: 'projects' },
+						{ label: '3D Printed Parts', slug: 'parts' },
 						{ label: 'Smart Home Fundamentals', slug: 'smart-home-fundamentals' },
 					],
 				},
@@ -454,6 +459,7 @@ export default defineConfig({
 				// themselves, so a new project folder is a new sidebar entry and
 				// a category with nothing published in it does not appear at all.
 				...projectGroups,
+				partsGroup,
 				{
 					label: APPS.label,
 					collapsed: true,
@@ -630,7 +636,7 @@ export default defineConfig({
 				...(showDrafts && draftProjects.length > 0
 					? [
 							{
-								label: '🚧 Write Up Pending',
+								label: 'Hidden drafts',
 								badge: { text: 'Dev only', variant: 'caution' },
 								items: draftProjects,
 							},

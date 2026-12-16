@@ -22,8 +22,14 @@ content collection reads three roots (`site/content.config.ts`):
 - App sidebars are written out in `astro.config.mjs`; a new app page needs an entry there.
   A new app also needs an entry in `APP_LIST` in `site/catalog.mjs`.
 - `draft: true` hides a page on production and shows it on preview deploys and in dev.
-  `pending: true` is different: the page is published, with a banner saying the write-up is
-  not finished.
+  There is no published-but-unfinished state: a page is ready and live, or it is a draft.
+  A hidden project's URL redirects to the list that links its files, and comes back by
+  itself when the draft is published.
+- A folder whose README says `kind: part` is a 3D printed part: its page is at
+  `/parts/<folder>/`, it is in the parts library at `/parts/`, and its page opens with the
+  part sheet (model, size, print settings from the page's `print:` frontmatter, downloads).
+  After adding or changing a part's STL, run `node site/scripts/build-part-renders.mjs
+  <folder>` and commit the `render/` pictures it writes.
 - Imports in a page are relative to the page: `../../site/components/…` from
   `apps/<app>/x.mdx`, one more `../` for each folder deeper.
 

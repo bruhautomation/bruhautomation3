@@ -1,6 +1,8 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 // Where the words live. Three roots, one collection:
 //
@@ -27,6 +29,17 @@ import { docsSchema } from '@astrojs/starlight/schema';
 // Only `projects/*/index.md(x)` is a page. A project folder's README.md is for
 // people reading the repo on GitHub and is never published — which is what
 // lets a project keep both without one of them turning into a stray URL.
+// A folder whose README says `kind: part` is a 3D printed part, published in
+// the parts library at /parts/<slug>/ rather than /projects/<slug>/ (see
+// site/catalog.mjs). The folder stays where it is: only the URL follows the
+// kind, so filing something as a part or a project is a one-line edit.
+function isPart(slug: string) {
+	const readme = join(process.cwd(), 'projects', slug, 'README.md');
+	if (!existsSync(readme)) return false;
+	const head = readFileSync(readme, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+	return /^kind:\s*part\s*$/m.test(head);
+}
+
 const projectsLoader = glob({
 	base: '.',
 	pattern: [
@@ -37,6 +50,7 @@ const projectsLoader = glob({
 	generateId: ({ entry }) =>
 		entry
 			.replace(/\.(md|mdx)$/, '')
+			.replace(/^projects\/([^/]+)\//, (all, slug) => (isPart(slug) ? `parts/${slug}/` : all))
 			.replace(/^apps\//, '')
 			.replace(/^site\/content\/docs\//, '')
 			.replace(/(^|\/)index$/, '$1')
@@ -55,20 +69,24 @@ const projectsLoader = glob({
 // project's README.md, next to the files they describe, and are read by
 // site/catalog.mjs. One fact, one place: the sidebar, the project list and the
 // landing page all read that, and a guide page never has to agree with it.
-// `pending: true` means the files are in the repo and the write-up is not
-// finished. Everything the reader sees calls that a *drafted* write-up; the flag
-// keeps the older name so that the class, the storage key and the frontmatter on
-// four dozen pages do not all have to move at once. It is emphatically not
-// `draft:` — a `draft:` page is hidden, and these are deliberately published. The point is that someone looking for a part can find it, print it
-// and read the config today, and knows before they start that the prose around
-// it is still coming. The flag drives three things: the banner at the top of the
-// page (site/components/Banner.astro), the badge beside it in the sidebar, and
-// how it is listed on the project list — all read from this one field.
+// `print:` is a 3D printed part's print settings, as the part's page and the
+// parts library show them. Strings, because the honest answer is often
+// "PETG, never PLA" or "0.2 mm (rail key 0.16 mm)" rather than one number.
 export const collections = {
 	docs: defineCollection({
 		loader: projectsLoader,
 		schema: docsSchema({
-			extend: z.object({ pending: z.boolean().default(false) }),
+			extend: z.object({
+				print: z
+					.object({
+						material: z.string(),
+						layer: z.string(),
+						infill: z.string(),
+						walls: z.string().optional(),
+						supports: z.string(),
+					})
+					.optional(),
+			}),
 		}),
 	}),
 };

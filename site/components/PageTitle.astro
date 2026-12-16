@@ -1,0 +1,16 @@
+---
+/**
+ * Starlight's page title, plus the part sheet on every 3D printed part's page
+ * (`/parts/<slug>/`): the model, its size, the print settings and the files,
+ * before the write-up. Doing it here rather than in each page keeps every part
+ * page the same shape, and a new part gets its sheet by being a part.
+ */
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import PartSheet from './PartSheet.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const partSlug = entry.id.match(/^parts\/([^/]+)$/)?.[1];
+---
+
+<Default />
+{partSlug && <PartSheet slug={partSlug} description={entry.data.description} print={entry.data.print} />}

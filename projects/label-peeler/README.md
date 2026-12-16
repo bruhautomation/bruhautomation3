@@ -2,6 +2,7 @@
 category: workshop-garage
 tags: [3d-print]
 status: complete
+kind: part
 ---
 
 # Label Peeler

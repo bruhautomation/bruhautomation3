@@ -1,0 +1,379 @@
+---
+/**
+ * The 3D printed parts library: every part as its model first, filterable by
+ * what it is for and searchable by name.
+ *
+ * Each card shows the part's render (site/scripts/build-part-renders.mjs) and,
+ * on hover or keyboard focus, plays its turntable strip. The strip is fetched
+ * only then, so the page costs one small still per part until someone shows
+ * interest, and with reduced motion it never plays at all. Filtering and search
+ * are a few lines of script over cards that are all in the HTML, so with
+ * scripts off every part is still listed and linked.
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { join } from 'node:path';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { CATEGORIES, readProjects } from '../catalog.mjs';
+import { stlSize, formatSize } from '../stl.mjs';
+
+const production = import.meta.env.MODE === 'production';
+const heroes = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/render/hero.webp', { eager: true });
+const spins = import.meta.glob<string>('../../projects/*/render/spin.webp', { eager: true, query: '?url', import: 'default' });
+const catalog = new Map(readProjects().map((p) => [p.slug, p]));
+
+const entries = await getCollection('docs', (e) => e.id.startsWith('parts/') && !(production && e.data.draft));
+
+function mainModel(slug: string, render: string) {
+	const dir = join(process.cwd(), 'projects', slug, 'models');
+	if (!existsSync(dir)) return null;
+	const stls = readdirSync(dir).filter((n) => n.toLowerCase().endsWith('.stl'));
+	const name = (render && stls.includes(render) && render) || stls.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0];
+	return name ? { path: join(dir, name), count: stls.length } : null;
+}
+
+const parts = entries
+	.map((e) => {
+		const slug = e.id.replace(/^parts\//, '');
+		const meta = catalog.get(slug);
+		const model = mainModel(slug, meta?.render ?? '');
+		return {
+			slug,
+			title: e.data.title,
+			description: e.data.description ?? '',
+			category: meta?.category ?? '',
+			material: e.data.print?.material ?? '',
+			size: model ? formatSize(stlSize(model.path)) : '',
+			files: model?.count ?? 0,
+			draft: e.data.draft === true,
+			hero: heroes[`../../projects/${slug}/render/hero.webp`]?.default,
+			spin: spins[`../../projects/${slug}/render/spin.webp`],
+		};
+	})
+	// Published parts first; on previews and in dev the hidden ones follow,
+	// marked, so the library reads as it will on the live site.
+	.sort((a, b) => Number(a.draft) - Number(b.draft) || a.title.localeCompare(b.title));
+
+const types = CATEGORIES.map((c) => ({ ...c, count: parts.filter((p) => p.category === c.id).length })).filter((c) => c.count > 0);
+const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
+---
+
+<div class="parts not-content" data-parts>
+	<div class="parts__bar">
+		<div class="parts__types" role="group" aria-label="Show parts for">
+			<button type="button" class="parts__chip" data-type="" aria-pressed="true">
+				All <span>{parts.length}</span>
+			</button>
+			{types.map((t) => (
+				<button type="button" class="parts__chip" data-type={t.id} aria-pressed="false">
+					{t.label} <span>{t.count}</span>
+				</button>
+			))}
+		</div>
+		<label class="parts__search">
+			<span class="sr-only">Search the parts</span>
+			<input type="search" placeholder="Search parts" data-search autocomplete="off" />
+		</label>
+	</div>
+
+	<p class="parts__count" data-count aria-live="polite">{parts.length} parts</p>
+
+	<ul class="parts__grid">
+		{parts.map((p) => (
+			<li class="part-card" data-type={p.category} data-text={`${p.title} ${p.description} ${p.material}`.toLowerCase()}>
+				<a href={`/parts/${p.slug}/`}>
+					<div class="part-card__stage">
+						{p.hero ? (
+							<Image src={p.hero} alt="" width={600} height={450} loading="lazy" class="part-card__still" />
+						) : (
+							<span class="part-card__none">No model yet</span>
+						)}
+						{p.spin && (
+							<div class="part-card__spin" aria-hidden="true">
+								<img data-spin={p.spin} alt="" />
+							</div>
+						)}
+						<span class="part-card__type">{label(p.category)}</span>
+						{p.draft && <span class="part-card__draft">Hidden on the live site</span>}
+					</div>
+					<div class="part-card__body">
+						<h2>{p.title}</h2>
+						<p>{p.description}</p>
+						<p class="part-card__meta">
+							{[p.material && p.material.split(/[,;(]/)[0].replace(/ or .*/, '').trim(), p.size, p.files > 1 && `${p.files} files`]
+								.filter(Boolean)
+								.join(' · ')}
+						</p>
+					</div>
+				</a>
+			</li>
+		))}
+	</ul>
+	<p class="parts__empty" data-empty hidden>
+		Nothing matches. <button type="button" data-clear>Show every part</button>
+	</p>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-parts]')) {
+		const chips = [...root.querySelectorAll<HTMLButtonElement>('.parts__chip')];
+		const cards = [...root.querySelectorAll<HTMLElement>('.part-card')];
+		const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+		const count = root.querySelector<HTMLElement>('[data-count]')!;
+		const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+		let type = '';
+
+		const apply = () => {
+			const q = search.value.trim().toLowerCase();
+			let shown = 0;
+			for (const card of cards) {
+				const ok = (!type || card.dataset.type === type) && (!q || card.dataset.text!.includes(q));
+				card.hidden = !ok;
+				if (ok) shown++;
+			}
+			for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.type === type));
+			count.textContent = `${shown} ${shown === 1 ? 'part' : 'parts'}`;
+			empty.hidden = shown > 0;
+		};
+		const choose = (t: string, push = true) => {
+			type = chips.some((c) => c.dataset.type === t) ? t : '';
+			if (push) history.replaceState(null, '', type ? `#${type}` : location.pathname);
+			apply();
+		};
+		for (const chip of chips) chip.addEventListener('click', () => choose(chip.dataset.type ?? ''));
+		search.addEventListener('input', apply);
+		root.querySelector('[data-clear]')?.addEventListener('click', () => {
+			search.value = '';
+			choose('');
+		});
+		choose(decodeURIComponent(location.hash.slice(1)), false);
+
+		// The turntable: fetched the first time a card is hovered or focused.
+		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (!calm) {
+			const wake = (card: HTMLElement) => {
+				const img = card.querySelector<HTMLImageElement>('img[data-spin]');
+				if (!img || img.src) return;
+				img.addEventListener('load', () => card.classList.add('is-spinnable'), { once: true });
+				img.src = img.dataset.spin!;
+			};
+			for (const card of cards) {
+				card.addEventListener('pointerenter', () => wake(card));
+				card.addEventListener('focusin', () => wake(card));
+			}
+		}
+	}
+</script>
+
+<style>
+	.parts {
+		--parts-gap: 1.1rem;
+	}
+	.parts__bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.parts__types {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.parts__chip {
+		display: inline-flex;
+		gap: 0.4rem;
+		align-items: baseline;
+		padding: 0.4rem 0.85rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+	.parts__chip span {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.parts__chip[aria-pressed='true'] {
+		border-color: var(--sl-color-accent);
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-white);
+	}
+	.parts__search input {
+		width: min(16rem, 70vw);
+		padding: 0.45rem 0.8rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-white);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+	}
+	.parts__count {
+		margin: 0.9rem 0 0.6rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.parts__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+		gap: var(--parts-gap);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.part-card {
+		margin: 0;
+	}
+	.part-card[hidden] {
+		display: none;
+	}
+	.part-card a {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow: hidden;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.85rem;
+		background: var(--sl-color-gray-6);
+		color: inherit;
+		text-decoration: none;
+	}
+	.part-card a:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.part-card__stage {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		background:
+			radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--sl-color-accent) 14%, transparent), transparent 70%),
+			var(--sl-color-black);
+	}
+	:global(:root[data-theme='light']) .part-card__stage {
+		background:
+			radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--sl-color-accent) 10%, transparent), transparent 70%),
+			var(--sl-color-gray-7, #f6f7f9);
+	}
+	.part-card__stage :global(img.part-card__still) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.part-card__spin {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.part-card__spin img {
+		display: block;
+		width: 2400%;
+		max-width: none;
+		height: 100%;
+	}
+	.part-card__none {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.part-card__type,
+	.part-card__draft {
+		position: absolute;
+		top: 0.6rem;
+		left: 0.6rem;
+		padding: 0.1rem 0.55rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--sl-color-bg) 80%, transparent);
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+	}
+	.part-card__draft {
+		left: auto;
+		right: 0.6rem;
+		color: var(--sl-color-orange-high, orange);
+	}
+	.part-card__body {
+		padding: 0.85rem 1rem 1rem;
+	}
+	.part-card__body h2 {
+		margin: 0;
+		font-size: var(--sl-text-lg);
+		line-height: 1.25;
+		color: var(--sl-color-white);
+	}
+	.part-card__body p {
+		display: -webkit-box;
+		margin: 0.35rem 0 0;
+		overflow: hidden;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		font-size: var(--sl-text-sm);
+		line-height: 1.45;
+		color: var(--sl-color-gray-2);
+	}
+	.part-card__body p.part-card__meta {
+		display: block;
+		margin-top: 0.55rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.parts__empty button {
+		border: 0;
+		background: none;
+		color: var(--sl-color-text-accent);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	@media (hover: hover) {
+		.part-card a:hover {
+			border-color: var(--sl-color-gray-4);
+		}
+		.part-card a:hover :global(img.part-card__still) {
+			transform: scale(1.04);
+		}
+		.part-card.is-spinnable a:hover :global(img.part-card__still) {
+			opacity: 0;
+		}
+		.part-card.is-spinnable a:hover .part-card__spin {
+			opacity: 1;
+		}
+		.part-card.is-spinnable a:hover .part-card__spin img {
+			animation: part-spin 3.6s steps(24) infinite;
+		}
+	}
+	.part-card.is-spinnable a:focus-visible :global(img.part-card__still) {
+		opacity: 0;
+	}
+	.part-card.is-spinnable a:focus-visible .part-card__spin {
+		opacity: 1;
+	}
+	.part-card.is-spinnable a:focus-visible .part-card__spin img {
+		animation: part-spin 3.6s steps(24) infinite;
+	}
+	@keyframes part-spin {
+		to {
+			transform: translateX(-100%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.part-card__spin {
+			display: none;
+		}
+		.part-card a:hover :global(img.part-card__still) {
+			transform: none;
+		}
+	}
+</style>

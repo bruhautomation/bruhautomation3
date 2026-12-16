@@ -96,7 +96,7 @@ quick. Cross-page animation has two routes:
   given their own `view-transition-name` so they hold still.
 - **Astro's client router.** Starlight does not support it officially. It turns the site
   into a single-page app, and scripts that run once per page load (the theme toggle, the
-  sidebar's saved state, Pagefind, the pending switch, the 3D viewer, Motion) each need
+  sidebar's saved state, Pagefind, the 3D viewer, Motion) each need
   reworking. Do not add it for a fade.
 
 Either way, test: back and forward, a link to an anchor, the sidebar keeping its scroll

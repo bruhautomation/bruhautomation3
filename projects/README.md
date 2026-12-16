@@ -73,10 +73,25 @@ encryption key. [`ESPHOME.md`](ESPHOME.md) is an index of every device config.
 
 ## The projects
 
-Only some projects have a written guide; the rest are files and notes you can
-use today. The live list at
-[bruhautomation.com/project-list](https://bruhautomation.com/project-list/) is
-generated from these folders and is always current.
+A folder is one of two kinds, set by a line in its README:
+
+- **A project** (the default): a build with electronics or firmware, at
+  `/projects/<folder>/`, listed at
+  [bruhautomation.com/projects](https://bruhautomation.com/projects/).
+- **A 3D printed part** (`kind: part`): something you print and use, at
+  `/parts/<folder>/`, in the parts library at
+  [bruhautomation.com/parts](https://bruhautomation.com/parts/). A part's page
+  opens with its model, size, print settings (the page's `print:` frontmatter)
+  and downloads. Its pictures in `render/` come from
+  `node site/scripts/build-part-renders.mjs <folder>`: run it after adding or
+  changing an STL, and commit what it writes. `render: <file>.stl` in the README
+  picks which model is drawn when the largest one is not it.
+
+A page is either finished and published, or it carries `draft: true` and is
+hidden on the live site (it still shows on Vercel previews and in local dev).
+A hidden project with files is still listed on the projects page, linking to
+its folder here. The lists below are this repository's view and include every
+folder.
 
 ## Home Automation  — Connected devices built with ESPHome and Home Assistant.
 
@@ -111,7 +126,7 @@ generated from these folders and is always current.
 | [Happy Bubbles Enclosure](happy-bubbles-enclosure/) | Enclosure for Happy Bubbles BLE presence beacons. |  |
 | [Pi Camera Mount](pi-camera-mount/) | Mount and pipe clamp for Raspberry Pi camera modules. |  |
 | [Shelly Case](shelly-case/) | Protective enclosure for Shelly relays. |  |
-| [Tablet Wall Mount](tablet-wall-mount/) | A flush, magnetic, universal tablet wall mount built around a standard keystone jack plate. | [Guide](https://bruhautomation.com/projects/tablet-wall-mount/) |
+| [Tablet Wall Mount](tablet-wall-mount/) | A flush, magnetic, universal tablet wall mount built around a standard keystone jack plate. | [Guide](https://bruhautomation.com/parts/tablet-wall-mount/) |
 | [UniFi Camera Mount](unifi-camera-mount/) | Bracket for Ubiquiti UniFi security cameras. |  |
 | [Vinyl Mounting Block](vinyl-mounting-block/) | Mounting block for fixing hardware to vinyl siding. |  |
 
@@ -119,8 +134,8 @@ generated from these folders and is always current.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [Childproof Doorknob](childproof-doorknob/) | A low-profile, 3D printed child-proof cover for Schlage Bowery doorknobs. | [Guide](https://bruhautomation.com/projects/childproof-doorknob/) |
-| [Couch Cupholder](couch-cupholder/) | A 3D printed cupholder that slips over the arm of a couch, with swappable inserts for different cup sizes. | [Guide](https://bruhautomation.com/projects/couch-cupholder/) |
+| [Childproof Doorknob](childproof-doorknob/) | A low-profile, 3D printed child-proof cover for Schlage Bowery doorknobs. | [Guide](https://bruhautomation.com/parts/childproof-doorknob/) |
+| [Couch Cupholder](couch-cupholder/) | A 3D printed cupholder that slips over the arm of a couch, with swappable inserts for different cup sizes. | [Guide](https://bruhautomation.com/parts/couch-cupholder/) |
 | [Kitchen Chair Footrest](kitchen-chair-footrest/) | Footrest that clamps onto kitchen chair legs. |  |
 | [Peltier Bottle Warmer](peltier-bottle-warmer/) | Peltier-driven baby bottle warmer. Prototype photo only — no build files yet. |  |
 | [Village Lights](village-lights/) | Decorative village scene with controllable lighting. |  |
@@ -140,14 +155,14 @@ generated from these folders and is always current.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [10mL Syringe Puller](syringe-puller/) | A 3D printed jig for consistent syringe plunger pulling. | [Guide](https://bruhautomation.com/projects/syringe-puller/) |
+| [10mL Syringe Puller](syringe-puller/) | A 3D printed jig for consistent syringe plunger pulling. | [Guide](https://bruhautomation.com/parts/syringe-puller/) |
 | [15mL Tube Megarack](15ml-tube-megarack/) | An oversized 3D printed rack for holding large quantities of 15mL tubes. |  |
 | [50mL Tube Mixer](50ml-tube-mixer/) | A motorized mixer for 50mL conical tubes — 3D printed, adjustable speed. |  |
 | [96-Well Plate Inverter](96-well-plate-inverter/) | A mechanical device for inverting 96-well plates without spilling. |  |
-| [BSC Bottle Holder](bsc-bottle-holder/) | A 3D printed bottle holder for organizing reagents inside a biosafety cabinet. | [Guide](https://bruhautomation.com/projects/bsc-bottle-holder/) |
+| [BSC Bottle Holder](bsc-bottle-holder/) | A 3D printed bottle holder for organizing reagents inside a biosafety cabinet. | [Guide](https://bruhautomation.com/parts/bsc-bottle-holder/) |
 | [Cellcube Bioreactor Controller](cellcube-bioreactor-controller/) | A custom controller for automating Cellcube bioreactors with real-time monitoring and process control. |  |
 | [Centrifuge Shaker Mount](centrifuge-shaker-mount/) | Orbital shaker adapter for 225mL centrifuge bottles. |  |
-| [Lab Tape Dispenser Clip](tape-dispenser-clip/) | A magnetic or adhesive bench-mounted clip for lab tape dispensers. | [Guide](https://bruhautomation.com/projects/tape-dispenser-clip/) |
+| [Lab Tape Dispenser Clip](tape-dispenser-clip/) | A magnetic or adhesive bench-mounted clip for lab tape dispensers. | [Guide](https://bruhautomation.com/parts/tape-dispenser-clip/) |
 | [Microscope Dock](microscope-dock/) | Microscope mounting dock and accessories. |  |
 | [Peristaltic Dosing Pump](peristaltic-dosing-pump/) | A custom peristaltic pump for precise, automated reagent dosing. |  |
 | [Pipette Controller](pipette-controller/) | Motorised electronic pipette system. |  |

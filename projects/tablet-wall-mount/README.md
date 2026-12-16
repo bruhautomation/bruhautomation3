@@ -2,6 +2,8 @@
 category: mounts-enclosures
 tags: [3d-print, home-assistant]
 status: complete
+kind: part
+render: keystone_plate_1_gang.stl
 ---
 
 # Tablet Wall Mount
