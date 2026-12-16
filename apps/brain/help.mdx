@@ -28,13 +28,15 @@ import Try from '../../site/components/brain/Try.astro';
 
 ![The Run all tests box in ⚙ › Diagnostics: "Check that everything works; uses a little of your plan", a Test brAIn button, and a note that it makes about five Claude runs and one test helper it removes again](./images/hood-run-all-tests.webp)
 
-The result has one row per test, each with its reason in plain words.
+The result opens with a count such as **6 of 6 passed · 2 skipped**, then one row per test
+with its reason in plain words. The terminal prints the same states as `ok`, `failed` and
+`skipped`.
 
 | State | Meaning |
 | --- | --- |
-| `ok` | The round trip completed and the answer was right. |
-| `failed` | It did not. The line names the switch or log to look at. |
-| `skipped` | brAIn did not look, and says why: an earlier test it depends on failed, or that part is switched off. |
+| **Passed** | The round trip completed and the answer was right. |
+| **Failed** | It did not. The line names the switch or log to look at. |
+| **Skipped** | brAIn did not look, and says why: an earlier test it depends on failed, or that part is switched off. |
 
 The full test creates a test fact, a test finding and a test helper, removes all three and
 checks they are gone. Its Claude turns show in the usage pill and never appear in your Chats
@@ -48,9 +50,9 @@ list. Neither test runs on a timer.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| **The app will not install or start** | Almost always an architecture mismatch. Images exist for `amd64` and `aarch64` only. Look at the app's **Log** tab to confirm. |
-| **brAIn does not show in Devices & services** | You skipped the Home Assistant restart after the first start. Restart Home Assistant, or add **brAIn** in **Devices & services** by hand. |
-| **A banner says Home Assistant needs a restart** | The app was updated with a newer integration than Home Assistant has loaded. Restart Home Assistant. |
+| **The app will not install or start** | Almost always an architecture mismatch. Images exist for `amd64` and `aarch64` only. Look at the app's **Log** tab (**Settings › Apps › brAIn › Log**) to confirm. |
+| **brAIn does not show in Devices & services** | You skipped the Home Assistant restart after the first start. Restart Home Assistant, or select **Add integration** in **Devices & services** and search for **brAIn**. |
+| **A repair says brAIn: Restart required** | The app was updated with integration code Home Assistant has not loaded yet. Select the repair to restart Home Assistant. |
 | **The sidebar shows two brAIn entries** | The dashboard's shell has not loaded in this browser yet. Reload the page. The second entry goes away by itself once it has. |
 | **Needs you is empty right after install** | The house checks first run two minutes after the app starts. Give it a moment, then reload. |
 
@@ -62,9 +64,9 @@ list. Neither test runs on a timer.
 | Symptom | Cause and fix |
 | --- | --- |
 | **Sign-in fails** | Check that the host can reach Anthropic. Then select **⚙ › Account › Sign in again**, which opens the sign-in screen. |
-| **The usage pill shows `~` and the usage sensors are unavailable** | The usage figures need the account sign-in, not a pasted token or `ha login`. Select **⚙ › Account › Sign in again › Sign in to your Claude account**. |
-| **Signed in that way, and the usage sensors are still unavailable** | Read the **Usage tracker** sensor's state. `no_oauth_token` means sign in with the account (an API key does not count). `http_429` means the tracker is waiting out a rate limit, and `next_attempt_at` says until when. |
-| **The terminal asks for a second login** | One credential is shared with the command line in both directions. If it does not take, run `brain doctor`. Its auth check names the file it found and the one it expected. |
+| **The usage pill shows `~` and the usage sensors are unavailable** | The usage figures need the account sign-in, not a pasted token, an API key or `ha login`. Select **⚙ › Account › Sign in again › Sign in to your Claude account**. |
+| **Signed in that way, and the usage sensors are still unavailable** | Read the **Usage tracker** sensor. **Not signed in** means sign in with the account. **Sign-in cannot read usage** means the token in use came from a paste or `ha login`. **Usage endpoint rate-limited** means the tracker is waiting, and its `next_attempt_at` attribute says until when. **Waiting for sign-in to renew** is normal and clears by itself. |
+| **The terminal asks for a second login** | One credential is shared with the command line in both directions. If it does not take, run `brain doctor`. Its **Claude login & usage sensors** section says which sign-in it found. |
 | **Findings say Not looked at yet** | Claude is signed out or the allowance is used up. Checks, alarms, notifications, undo and every `brain.*` action that does not ask Claude keep working. [Reflexes and thoughts →](/brain/safety/#reflexes-and-thoughts) |
 
 </details>
@@ -77,12 +79,12 @@ list. Neither test runs on a timer.
 | **"It can't see my entities"** | Confirm `enable_ha_mcp_server` is on. Then run `brain doctor`. It names any tool that fails. |
 | **A voice assistant ignores most of the house** | By design. The default agent reaches only what you expose to Assist. [Voice →](/brain/voice/) |
 | **A voice agent answers for the wrong room** | Run `brain doctor`. Its **Assist area map** check confirms the room map is built. |
-| **It refuses to touch a lock, alarm or garage door** | The entity is in `protected_entities`. Protected entities are never changed without you, whatever the permission level. [Protected entities →](/brain/safety/#protected-entities) |
+| **It refuses to touch a lock, alarm or garage door** | The entity is in `protected_entities`. brAIn never changes a protected entity without you, unless **⚙ › Permissions** is set to **No limits**. [Protected entities →](/brain/safety/#protected-entities) |
 | **A `brain.*` action is refused as unauthorized** | Actions that change Home Assistant itself need an administrator. Run them from an automation, or as an administrator. |
-| **It will not use a camera or a calendar on its own** | None are allowed at first. Select the ones it may use in **⚙ › Cameras & calendars**. |
+| **It will not use a camera or a calendar on its own** | None are allowed at first. Tick the ones it may use in **⚙ › Sources**. |
 | **A feature described here is missing from the panel** | One of the four switches in **⚙ › Features** is probably off: the dashboard, Personality and both loops can be off. [The four switches →](/brain/safety/#the-four-switches) |
 | **Claude says it cannot write `automations.yaml`** | Run `brain own /config/automations.yaml` in the terminal. The startup log says how many files changed hands. |
-| **New findings never reach your phone** | `findings_notify_service` is unset, which is the default. Or the finding is below `findings_notify_min_severity`, which defaults to `critical`. Set it to `serious` to hear about dying batteries too. Needs you, Repairs and the `brain_case` event carry everything either way. [Notifications →](/brain/watch/#notifications) |
+| **New findings never reach your phone** | No notify action was chosen: pick one on the first onboarding screen or set `findings_notify_service`, which is empty by default. Or the finding is below **⚙ › Notifications › What may notify you**, which starts at **Urgent only**. Choose **Serious problems too** to hear about dying batteries. Needs you, Repairs and the `brain_case` event carry everything either way. [Notifications →](/brain/watch/#notifications) |
 
 </details>
 
@@ -95,7 +97,7 @@ list. Neither test runs on a timer.
 | **Turn on for a while did nothing** | The thing was already on, so there was nothing to put back. |
 | **Gone quiet never fires** | The entity reports more often than the time you set. Or it is unavailable and **Include unavailable** is off. |
 | **Step did nothing on a light** | The light is off. Steps never turn a light or fan on. |
-| **`brain.install_updates` installed nothing** | `dry_run` is on by default, so the action lists what it would install. Set `dry_run` to `false`. |
+| **`brain.install_updates` installed nothing** | **Preview** (`dry_run`) is on by default, so the action lists what it would install. Turn it off. |
 
 [Every action, trigger and condition →](/brain/reference/actions/)
 
@@ -107,10 +109,10 @@ list. Neither test runs on a timer.
 | Symptom | Cause and fix |
 | --- | --- |
 | **A change you did not want** | Open **Insights › History › Changes brAIn made**. It lists every change, who asked for it, and an **Undo** where one is possible. |
-| **A card you answered by mistake** | Select **Undo** in the toast, which stays for a few minutes. After that, select **Restore** in **Insights › History**. |
+| **A card you answered by mistake** | Select **Undo** in the toast, which stays for about eight seconds. After that, select **Restore** in **Insights › History**. |
 | **It keeps raising something you did on purpose** | Select **Ignore** and say why. brAIn keeps your reason and stops raising it. |
 | **It acts without asking, and you want it to ask** | Select **⚙ › Permissions › Ask first**. [Permissions →](/brain/safety/#permissions) |
-| **A notification at the wrong time** | Set quiet hours. Leak, smoke, CO and gas alarms ignore them, on purpose. [Notifications →](/brain/watch/#notifications) |
+| **A notification at the wrong time** | Change the quiet hours: `notify_quiet_start` and `notify_quiet_end`, 22 to 7 by default. Urgent alarms such as a leak or smoke come through anyway, on purpose. [Notifications →](/brain/watch/#notifications) |
 
 </details>
 
@@ -130,12 +132,14 @@ list. Neither test runs on a timer.
 
 <Steps>
 
-1. **Reproduce it with more detail**, if you can. Set `log_level: debug` first, then read
-   **Settings › Add-ons › brAIn › Log**.
+1. **Reproduce it with more detail**, if you can. Set `log_level` to `debug` in
+   **Settings › Apps › brAIn › Configuration** first, then read the app's **Log** tab.
 
-2. **Write the report.** **⚙ › Diagnostics › Report a problem**, or `brain report` in the
-   terminal, writes one redacted text file under `/share/brain/reports/`. It holds the
-   diagnostics, the result of `brain doctor` and the tail of the app's log.
+2. **Write the report.** Select **Share** under **⚙ › Diagnostics › Report a problem**, or
+   run `brain report` in the terminal. Either writes one redacted text file under
+   `/share/brain/reports/`, and **Share** also copies it. It holds what happened, the full
+   diagnostics and the last 80 lines of the app's log. Credentials are removed; entity names
+   stay in, unless you run `brain report --no-names`.
 
 3. **Open an issue** on
    [BRUH-HA-Apps](https://github.com/bruhautomation/BRUH-HA-Apps/issues) and attach the file.
