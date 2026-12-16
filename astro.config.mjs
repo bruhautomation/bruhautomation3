@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import vercel from '@astrojs/vercel';
-import { APPS, OTHER_PROJECTS, PARTS, groupByCategory, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
+import { APPS, OTHER_PROJECTS, PARTS, PROJECTS, groupByCategory, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -27,24 +27,34 @@ const showDrafts =
 // inside that folder. See site/catalog.mjs.
 const allProjects = readProjects().filter((p) => p.guide);
 const publishedGroups = groupByCategory(allProjects.filter((p) => p.kind === 'project' && !p.draft));
-const projectGroups = publishedGroups.map((group) => ({
-	label: group.label,
-	collapsed: true,
-	items: group.projects.map((p) => ({ label: p.title, slug: `projects/${p.slug}` })),
-}));
 
-// 3D printed parts: one group, the library first and then each part A–Z. The
-// library page is where they are browsed by what they are for; the list here
-// is for getting back to one you have already seen.
-const publishedParts = allProjects
-	.filter((p) => p.kind === 'part' && !p.draft)
-	.sort((a, b) => a.title.localeCompare(b.title));
+// Four sections, each with its categories inside it. The projects list and the
+// parts library are the front doors; the category groups under them are for
+// moving between neighbours once you are in. A category with nothing
+// published in it does not appear.
+const projectsGroup = {
+	label: PROJECTS.label,
+	items: [
+		{ label: 'All projects', slug: 'projects' },
+		...publishedGroups.map((group) => ({
+			label: group.label,
+			collapsed: true,
+			items: group.projects.map((p) => ({ label: p.title, slug: `projects/${p.slug}` })),
+		})),
+	],
+};
+
+const partGroups = groupByCategory(allProjects.filter((p) => p.kind === 'part' && !p.draft));
 const partsGroup = {
 	label: PARTS.label,
 	collapsed: true,
 	items: [
-		{ label: 'All parts', slug: 'parts' },
-		...publishedParts.map((p) => ({ label: p.title, slug: `parts/${p.slug}` })),
+		{ label: 'Browse the library', slug: 'parts' },
+		...partGroups.map((group) => ({
+			label: group.label,
+			collapsed: true,
+			items: group.projects.map((p) => ({ label: p.title, slug: `parts/${p.slug}` })),
+		})),
 	],
 };
 
@@ -64,17 +74,11 @@ const draftProjects = allProjects
 // Apps icon off the end, where it silently rendered as nothing.
 //
 // So the rules are generated here. `sidebarIcons` is the running order of the
-// top-level groups — Welcome first with no icon, then the categories that have
-// something published, then HA Apps, then Other Projects — and the nth-child index
-// falls out of it. The dev-only drafts group is last and iconless, so it needs
-// no entry; anything added *between* these does, or the glyphs slide again.
-const sidebarIcons = [
-	null,
-	...publishedGroups.map((g) => g.icon),
-	PARTS.icon,
-	APPS.icon,
-	OTHER_PROJECTS.icon,
-];
+// four top-level sections (Projects, the 3D Parts Library, Home Assistant Apps
+// and Software), and the nth-child index falls out of it. The dev-only drafts
+// group is last and iconless, so it needs no entry; a section added between
+// these does, or the glyphs slide again.
+const sidebarIcons = [PROJECTS.icon, PARTS.icon, APPS.icon, OTHER_PROJECTS.icon];
 const sidebarIconCss = sidebarIcons
 	.map((icon, i) =>
 		icon
@@ -261,6 +265,9 @@ function landing(slug) {
 const projectRedirects = {
 	// The project list moved to /projects/ when the parts got a library.
 	'/project-list/': '/projects/',
+	// Smart Home Fundamentals was an essay that dated fast and fit none of the
+	// four sections; its address goes home.
+	'/smart-home-fundamentals/': '/',
 	// The two old "3D prints" index pages were link lists of printed parts.
 	'/home-projects/3d-prints/overview/': '/parts/',
 	'/lab-projects/3d-prints/overview/': '/parts/',
@@ -445,26 +452,14 @@ export default defineConfig({
 				},
 			],
 			sidebar: [
-				{
-					label: 'Welcome',
-					items: [
-						{ label: 'Home', link: '/' },
-						{ label: 'Projects', slug: 'projects' },
-						{ label: '3D Printed Parts', slug: 'parts' },
-						{ label: 'Smart Home Fundamentals', slug: 'smart-home-fundamentals' },
-					],
-				},
-				// Home Automation, Mounts & Enclosures, Around the House,
-				// Workshop & Garage, Lab & Science — generated from the projects
-				// themselves, so a new project folder is a new sidebar entry and
-				// a category with nothing published in it does not appear at all.
-				...projectGroups,
+				// Four sections. The logo goes home; there is no Welcome group.
+				projectsGroup,
 				partsGroup,
 				{
 					label: APPS.label,
 					collapsed: true,
 					items: [
-						{ label: 'All HA Apps', slug: 'apps' },
+						{ label: 'All apps', slug: 'apps' },
 						{
 							label: 'brAIn',
 							items: [

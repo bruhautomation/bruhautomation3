@@ -165,15 +165,27 @@ export const APP_LIST = [
  */
 export const PARTS = {
 	id: 'parts',
-	label: '3D Printed Parts',
+	label: '3D Parts Library',
 	blurb: 'Mounts, holders and fixes, ready to print. Every part in a 3D viewer with its print settings and files.',
 	icon: `<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>`,
+};
+
+/**
+ * The projects section: builds with electronics and firmware, in their
+ * categories. A section of the site, beside the parts library, the apps and
+ * the software.
+ */
+export const PROJECTS = {
+	id: 'projects',
+	label: 'Projects',
+	blurb: 'Builds with electronics and firmware, each with its write-up and files.',
+	icon: `<path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>`,
 };
 
 /** The add-ons. Not a project category, but it sits beside them in the nav. */
 export const APPS = {
 	id: 'apps',
-	label: 'HA Apps',
+	label: 'Home Assistant Apps',
 	blurb: `${APP_LIST.length} Home Assistant apps — brAIn, Morph, BRight, BRUH Print, Minecraft, Bambu Studio and more.`,
 	icon: `<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
 };
@@ -191,8 +203,8 @@ export const APPS = {
  */
 export const OTHER_PROJECTS = {
 	id: 'other-projects',
-	label: 'Other Projects',
-	blurb: "Other projects I've worked on.",
+	label: 'Software',
+	blurb: 'Desktop and web apps: Acapella Studio, Endless and Pray His Promises.',
 	// An arrow leaving a box: most of what is under this heading goes off-site.
 	icon: `<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/>`,
 };
