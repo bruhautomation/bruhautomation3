@@ -1,48 +1,59 @@
 ---
-// Custom landing page — standalone, outside Starlight's content collection.
+// The landing page. Standalone, outside Starlight. It is four sections (the
+// Home Assistant apps, the projects, the 3D parts library and the software),
+// and every picture on it is the work itself: a part from the library turning
+// on the bench, brAIn's dashboard, the candle, the Acapella Studio window.
+// Counts and parts come from the project folders (site/catalog.mjs), so the
+// page is the repo, not figures anyone has to remember to bump.
+import { Image } from 'astro:assets';
 import logoLight from '../assets/bruh-logo-light.svg';
 import logoDark from '../assets/bruh-logo-dark.svg';
-import { APPS, APP_LIST, PARTS, groupByCategory, readProjects } from '../catalog.mjs';
 import brainHero from '../assets/images/apps/brain-hero.webp';
+import headshot from '../assets/images/ben-headshot.jpg';
+import acapella from '../../apps/acapella-studio/images/overview.webp';
+import candleVideo from '../../projects/smart-candle/images/candle-arc-ignition.webm?url';
+import candlePoster from '../../projects/smart-candle/images/candle-lit.webp';
+import { join } from 'node:path';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { APP_LIST, CATEGORIES, readProjects } from '../catalog.mjs';
+import { formatSize, stlSize } from '../stl.mjs';
 
-// Counts come from the project folders, so the numbers on the front page are
-// the repo, not a figure anyone has to remember to bump. A page counts only
-// when it is built: drafts are pages on Vercel Preview and local dev and
-// nothing on the live site, which is the same signal Starlight uses.
+const stills = import.meta.glob<string>('../../projects/*/render/hero.webp', { eager: true, query: '?url', import: 'default' });
+const spins = import.meta.glob<string>('../../projects/*/render/spin.webp', { eager: true, query: '?url', import: 'default' });
+
+// What the live site builds: drafts are pages on Vercel Preview and in local
+// dev only, the same signal Starlight uses.
 const showDrafts = import.meta.env.MODE !== 'production';
 const folders = readProjects();
 const built = (p) => p.guide && (showDrafts || !p.draft);
-const projects = folders.filter((p) => p.kind === 'project' && (built(p) || p.files));
-const parts = folders.filter((p) => p.kind === 'part' && built(p));
-const groups = groupByCategory(projects);
-const stats = [
-	{ number: projects.length, label: 'Open Source<br />Projects' },
-	{ number: parts.length, label: 'Printable<br />Parts' },
-	{ number: projects.filter((p) => p.tags.includes('esphome')).length, label: 'ESPHome<br />Devices' },
-	{ number: APP_LIST.length, label: 'HA<br />Apps' },
-];
+const projectCount = folders.filter((p) => p.kind === 'project' && (built(p) || p.files)).length;
 
-// One card per category, in catalog order, each landing on its own section of
-// the project list. The glyphs come from the catalog, which is also where the
-// sidebar gets them — one icon per category, defined once.
-// brAIn gets the wide card with a picture; every other app is a tile.
-const [featuredApp, ...otherApps] = APP_LIST;
+function mainSize(p) {
+	const dir = join(process.cwd(), 'projects', p.slug, 'models');
+	if (!existsSync(dir)) return '';
+	const stls = readdirSync(dir).filter((n) => n.toLowerCase().endsWith('.stl'));
+	const name = (p.render && stls.includes(p.render) && p.render) || stls.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0];
+	return name ? formatSize(stlSize(join(dir, name))) : '';
+}
 
-const cards = [...groups, PARTS, APPS].map((group) => ({
-	// The parts and the apps have pages of their own; a category lands on its
-	// section of the project list, or its files when nothing in it is written up.
-	href:
-		group.id === APPS.id
-			? '/apps/'
-			: group.id === PARTS.id
-				? '/parts/'
-				: group.projects.some(built)
-					? `/projects/#${group.id}`
-					: `/projects/#files-${group.id}`,
-	title: group.label,
-	blurb: group.blurb,
-	icon: group.icon,
-}));
+const parts = folders
+	.filter((p) => p.kind === 'part' && built(p) && !p.draft)
+	.sort((a, b) => a.title.localeCompare(b.title))
+	.map((p) => ({
+		slug: p.slug,
+		title: p.title,
+		category: CATEGORIES.find((c) => c.id === p.category)?.label ?? '',
+		still: stills[`../../projects/${p.slug}/render/hero.webp`],
+		spin: spins[`../../projects/${p.slug}/render/spin.webp`],
+		size: mainSize(p),
+	}));
+
+// The parts that read best turning, first; then the rest that have a strip.
+const FAVOURITES = ['couch-cupholder', 'childproof-doorknob', 'honda-cupholder', 'pi-camera-mount', 'vinyl-mounting-block'];
+const benchParts = [
+	...FAVOURITES.map((slug) => parts.find((p) => p.slug === slug)),
+	...parts.filter((p) => !FAVOURITES.includes(p.slug)),
+].filter((p) => p && p.spin && p.still);
 ---
 
 <!doctype html>
@@ -53,7 +64,7 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 		<title>BRUH Automation — Home Automation for Everyone</title>
 		<meta
 			name="description"
-			content="Smart home gear, 3D prints, workshop fixes, and lab tools — everything I build, with the files to build it yourself. Print files, CAD sources, ESPHome configs, and honest build guides."
+			content="Smart home devices, Home Assistant apps and 3D printable parts, each with the files to build it yourself: print files, CAD, firmware and write-ups."
 		/>
 		<link rel="canonical" href="https://www.bruhautomation.com/" />
 		<meta property="og:type" content="website" />
@@ -62,7 +73,7 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 		<meta property="og:url" content="https://www.bruhautomation.com/" />
 		<meta
 			property="og:description"
-			content="Smart home gear, 3D prints, workshop fixes, and lab tools — everything I build, with the files to build it yourself. Print files, CAD sources, ESPHome configs, and honest build guides."
+			content="Smart home devices, Home Assistant apps and 3D printable parts, each with the files to build it yourself: print files, CAD, firmware and write-ups."
 		/>
 		<meta property="og:image" content="https://www.bruhautomation.com/og/home.jpg" />
 		<meta property="og:image:width" content="1200" />
@@ -72,7 +83,7 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 		<meta name="twitter:title" content="BRUH Automation — Home Automation for Everyone" />
 		<meta
 			name="twitter:description"
-			content="Smart home gear, 3D prints, workshop fixes, and lab tools — everything I build, with the files to build it yourself. Print files, CAD sources, ESPHome configs, and honest build guides."
+			content="Smart home devices, Home Assistant apps and 3D printable parts, each with the files to build it yourself: print files, CAD, firmware and write-ups."
 		/>
 		<meta name="twitter:image" content="https://www.bruhautomation.com/og/home.jpg" />
 		<meta name="theme-color" content="#1e90ff" />
@@ -106,8 +117,7 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 			})();
 		</script>
 
-		<style>
-			/* ── Reset ── */
+		<style is:global>
 			*,
 			*::before,
 			*::after {
@@ -115,39 +125,40 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 				padding: 0;
 				box-sizing: border-box;
 			}
-
-			/* ── Tokens ── */
 			:root {
 				--bg: #0b0d14;
-				--bg-card: rgba(255, 255, 255, 0.04);
-				--bg-card-solid: #14161e;
-				--border: rgba(255, 255, 255, 0.08);
-				--text: #e4e4e7;
-				--text-muted: #9b9ba8;
+				--panel: #12151f;
+				--panel-2: #171b27;
+				--line: rgba(255, 255, 255, 0.08);
+				--line-strong: rgba(255, 255, 255, 0.16);
+				--text: #e8e9ee;
+				--muted: #9ea2b1;
+				--faint: #6f7484;
 				--accent: #1e90ff;
-				--accent-glow: rgba(30, 144, 255, 0.15);
-				--radius: 14px;
-				--font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-					'Helvetica Neue', Arial, sans-serif;
+				--accent-ink: #0b0d14;
+				--glow: rgba(30, 144, 255, 0.18);
+				--radius: 18px;
+				--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+				--font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 			}
 			[data-theme='light'] {
-				--bg: #fafafa;
-				--bg-card: rgba(0, 0, 0, 0.03);
-				--bg-card-solid: #f0f0f2;
-				--border: rgba(0, 0, 0, 0.08);
-				--text: #18181b;
-				--text-muted: #71717a;
-				/* Darker accent on the near-white background so link/button text
-				   clears WCAG AA (4.5:1); the brand #1e90ff only passes on dark. */
+				--bg: #f7f8fa;
+				--panel: #ffffff;
+				--panel-2: #f0f2f6;
+				--line: rgba(15, 20, 35, 0.09);
+				--line-strong: rgba(15, 20, 35, 0.18);
+				--text: #12151c;
+				--muted: #5b6070;
+				--faint: #808595;
 				--accent: #0969da;
-				--accent-glow: rgba(30, 144, 255, 0.08);
+				--accent-ink: #ffffff;
+				--glow: rgba(30, 144, 255, 0.12);
 			}
-
 			html {
 				background: var(--bg);
 				color: var(--text);
 				font-family: var(--font);
-				scroll-behavior: smooth;
+				-webkit-font-smoothing: antialiased;
 			}
 			body {
 				min-height: 100vh;
@@ -158,6 +169,15 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 				color: inherit;
 				text-decoration: none;
 			}
+			img,
+			video {
+				display: block;
+				max-width: 100%;
+			}
+			.wrap {
+				width: min(1180px, 100% - 2.5rem);
+				margin-inline: auto;
+			}
 			.skip-link {
 				position: absolute;
 				top: -100px;
@@ -166,91 +186,110 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 				padding: 0.6rem 1rem;
 				border-radius: 8px;
 				background: var(--accent);
-				color: #fff;
-				font-size: 0.9rem;
+				color: var(--accent-ink);
 				font-weight: 600;
-				transition: top 0.15s;
 			}
 			.skip-link:focus {
 				top: 1rem;
 			}
+			:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+				border-radius: 6px;
+			}
 
-			/* ── Nav ── */
-			nav {
+			/* ── Top bar ── */
+			.top {
 				position: sticky;
 				top: 0;
-				z-index: 100;
+				z-index: 50;
+				border-bottom: 1px solid transparent;
+				background: color-mix(in srgb, var(--bg) 82%, transparent);
+				backdrop-filter: saturate(140%) blur(12px);
+			}
+			.top .wrap {
 				display: flex;
 				align-items: center;
-				justify-content: flex-end;
-				max-width: 1100px;
-				width: 100%;
-				margin: 0 auto;
-				padding: 1rem 1.5rem;
-				backdrop-filter: blur(12px);
-				-webkit-backdrop-filter: blur(12px);
+				gap: 1.5rem;
+				height: 64px;
 			}
-			.nav-right {
+			.brand img {
+				height: 34px;
+				width: auto;
+			}
+			.brand .logo-for-light {
+				display: none;
+			}
+			[data-theme='light'] .brand .logo-for-light {
+				display: block;
+			}
+			[data-theme='light'] .brand .logo-for-dark {
+				display: none;
+			}
+			.top nav {
 				display: flex;
+				gap: 1.4rem;
+				margin-left: auto;
 				align-items: center;
-				gap: 1.75rem;
+				font-size: 0.92rem;
+				color: var(--muted);
 			}
-			.nav-link {
-				font-size: 0.9rem;
-				font-weight: 500;
-				color: var(--text-muted);
-				transition: color 0.2s;
-			}
-			.nav-link:hover {
+			.top nav a:hover {
 				color: var(--text);
 			}
-
-			/* ── Theme toggle ── */
+			.top nav a {
+				white-space: nowrap;
+			}
+			@media (max-width: 760px) {
+				.top nav .nav-optional {
+					display: none;
+				}
+				.top nav {
+					gap: 1rem;
+				}
+				.bench .open {
+					display: none;
+				}
+			}
+			@media (max-width: 380px) {
+				.brand img {
+					height: 28px;
+				}
+			}
+			/* ── Theme toggle (same control as the docs) ── */
 			.theme-toggle {
 				position: relative;
-				display: inline-flex;
-				align-items: center;
-				background: var(--bg-card);
-				border: 1px solid var(--border);
-				border-radius: 9999px;
+				display: flex;
+				gap: 0;
 				padding: 3px;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: var(--panel);
 			}
 			.theme-toggle button {
 				position: relative;
 				z-index: 1;
-				display: flex;
-				align-items: center;
-				justify-content: center;
+				display: grid;
+				place-items: center;
 				width: 30px;
-				height: 30px;
-				border: none;
-				border-radius: 50%;
-				background: transparent;
-				color: var(--text-muted);
+				height: 26px;
+				border: 0;
+				background: none;
+				color: var(--faint);
 				cursor: pointer;
-				transition: color 0.2s;
-				font-family: var(--font);
-			}
-			.theme-toggle button:hover {
-				color: var(--text);
 			}
 			.theme-toggle button[aria-pressed='true'] {
-				color: #fff;
-			}
-			.auto-label {
-				font-size: 14px;
-				font-weight: 700;
-				line-height: 1;
+				color: var(--accent-ink);
 			}
 			.toggle-pill {
 				position: absolute;
 				top: 3px;
 				left: 3px;
 				width: 30px;
-				height: 30px;
-				border-radius: 50%;
+				height: 26px;
+				border-radius: 999px;
 				background: var(--accent);
-				transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+				transition: transform 0.3s var(--ease);
 			}
 			.toggle-pill[data-pos='1'] {
 				transform: translateX(30px);
@@ -262,413 +301,458 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 			/* ── Hero ── */
 			.hero {
 				position: relative;
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				text-align: center;
-				padding: 4rem 1.5rem 4rem;
-				min-height: 85vh;
-				justify-content: center;
-				overflow: visible;
+				padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 5vw, 4rem);
+				overflow: hidden;
 			}
 			.hero::before {
 				content: '';
 				position: absolute;
-				top: 50%;
-				left: 50%;
-				transform: translate(-50%, -50%);
-				width: min(800px, 120vw);
-				height: 600px;
-				background: radial-gradient(
-					ellipse,
-					var(--accent-glow),
-					transparent 70%
-				);
+				inset: -20% -10% auto auto;
+				width: 60vw;
+				height: 60vw;
+				background: radial-gradient(closest-side, var(--glow), transparent 72%);
 				pointer-events: none;
 			}
-			.hero-logo {
+			.hero .wrap {
 				position: relative;
-				width: min(380px, 75vw);
-				height: auto;
-				margin-bottom: 2rem;
+				display: grid;
+				gap: 2.5rem;
+				align-items: center;
+			}
+			@media (min-width: 900px) {
+				.hero .wrap {
+					grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+				}
 			}
 			.hero h1 {
-				position: relative;
-				font-size: clamp(2.2rem, 5.5vw, 3.5rem);
-				font-weight: 700;
-				line-height: 1.2;
-				letter-spacing: -0.03em;
-				max-width: 16ch;
-				padding-bottom: 0.1em;
-				color: var(--text);
-				background: linear-gradient(
-					135deg,
-					var(--text) 0%,
-					var(--accent) 100%
-				);
-				-webkit-background-clip: text;
-				-webkit-text-fill-color: transparent;
-				background-clip: text;
+				font-size: clamp(2.4rem, 5.4vw, 4.3rem);
+				line-height: 1.02;
+				letter-spacing: -0.035em;
+				font-weight: 750;
 			}
-			.hero-tagline {
-				position: relative;
+			.hero .lede {
 				margin-top: 1.25rem;
-				font-size: clamp(1rem, 2vw, 1.15rem);
-				line-height: 1.6;
-				color: var(--text-muted);
-				max-width: 48ch;
+				max-width: 34rem;
+				font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+				line-height: 1.55;
+				color: var(--muted);
 			}
-			.hero-actions {
-				position: relative;
+			.actions {
 				display: flex;
-				gap: 0.75rem;
-				margin-top: 2.5rem;
 				flex-wrap: wrap;
-				justify-content: center;
+				gap: 0.7rem;
+				margin-top: 2rem;
 			}
 			.btn {
 				display: inline-flex;
 				align-items: center;
 				gap: 0.5rem;
-				padding: 0.75rem 1.5rem;
-				border-radius: 9999px;
-				font-size: 0.95rem;
+				padding: 0.8rem 1.25rem;
+				border: 1px solid var(--line-strong);
+				border-radius: 12px;
 				font-weight: 600;
-				transition:
-					background 0.2s,
-					transform 0.15s;
-			}
-			.btn:hover {
-				transform: translateY(-1px);
+				font-size: 0.97rem;
+				transition: border-color 0.2s, background 0.2s;
 			}
 			.btn-primary {
+				border-color: transparent;
 				background: var(--accent);
-				color: #fff;
+				color: var(--accent-ink);
 			}
-			.btn-primary:hover {
-				background: #3a9fff;
-			}
-			.btn-outline {
-				background: transparent;
-				color: var(--text);
-				border: 1px solid var(--border);
-			}
-			.btn-outline:hover {
-				border-color: var(--accent);
-				color: var(--accent);
+			@media (hover: hover) {
+				.btn:hover {
+					border-color: var(--accent);
+				}
+				.btn-primary:hover {
+					background: color-mix(in srgb, var(--accent) 86%, white);
+				}
 			}
 
-			/* ── Stats ── */
-			.stats {
-				display: grid;
-				grid-template-columns: repeat(4, 1fr);
-				gap: 1rem;
-				max-width: 800px;
+			/* The turntable: a real part from the library, turning. */
+			.bench {
+				position: relative;
+				display: block;
+				aspect-ratio: 4 / 3;
+				border: 1px solid var(--line);
+				border-radius: calc(var(--radius) + 6px);
+				background:
+					radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%),
+					var(--panel);
+				overflow: hidden;
+			}
+			.bench::after {
+				content: '';
+				position: absolute;
+				left: 18%;
+				right: 18%;
+				bottom: 12%;
+				height: 10%;
+				border-radius: 50%;
+				background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), transparent);
+				pointer-events: none;
+			}
+			[data-theme='light'] .bench::after {
+				background: radial-gradient(closest-side, rgba(20, 30, 60, 0.14), transparent);
+			}
+			.bench .still,
+			.bench .spin {
+				position: absolute;
+				inset: 4% 6% 10%;
+				z-index: 1;
+			}
+			.bench .still img {
 				width: 100%;
-				margin: 0 auto;
-				padding: 0 1.5rem 4rem;
+				height: 100%;
+				object-fit: contain;
 			}
-			.stat {
-				background: var(--bg-card);
-				border: 1px solid var(--border);
-				border-radius: var(--radius);
-				padding: 1.5rem 1rem;
-				text-align: center;
-				transition:
-					border-color 0.2s,
-					box-shadow 0.2s;
+			.bench .spin {
+				overflow: hidden;
+				opacity: 0;
+				transition: opacity 0.6s var(--ease);
 			}
-			.stat:hover {
-				border-color: var(--accent);
-				box-shadow: 0 0 24px var(--accent-glow);
+			.bench .spin.is-on {
+				opacity: 1;
 			}
-			.stat-number {
-				font-size: 2rem;
-				font-weight: 700;
-				color: var(--accent);
-				line-height: 1;
+			.bench .spin img {
+				width: 2400%;
+				max-width: none;
+				height: 100%;
+				animation: turn 4.8s steps(24) infinite;
 			}
-			.stat-label {
-				margin-top: 0.5rem;
+			.bench.is-paused .spin img {
+				animation-play-state: paused;
+			}
+			@keyframes turn {
+				to {
+					transform: translateX(-100%);
+				}
+			}
+			.bench .tag {
+				position: absolute;
+				left: 1rem;
+				bottom: 0.9rem;
+				z-index: 2;
+				display: flex;
+				gap: 0.6rem;
+				align-items: baseline;
 				font-size: 0.85rem;
-				color: var(--text-muted);
-				line-height: 1.3;
 			}
-
-			/* ── Categories ── */
-			.categories {
-				max-width: 1000px;
-				width: 100%;
-				margin: 0 auto;
-				/* The catch-up note carries the bottom padding now, so the cards
-				   stop short of it rather than leaving a gap twice over. */
-				padding: 0 1.5rem 2rem;
-				display: grid;
-				/* Six cards — five categories and the apps — so three across
-				   fills two even rows rather than leaving a short one. */
-				grid-template-columns: repeat(3, 1fr);
-				gap: 1.25rem;
+			.bench .tag strong {
+				font-weight: 650;
 			}
-			.cat-card {
-				background: var(--bg-card);
-				border: 1px solid var(--border);
-				border-radius: var(--radius);
-				padding: 2rem 1.5rem;
-				display: flex;
-				flex-direction: column;
-				gap: 0.75rem;
-				transition:
-					border-color 0.2s,
-					box-shadow 0.2s,
-					transform 0.2s;
+			.bench .tag span {
+				color: var(--faint);
 			}
-			.cat-card:hover {
-				border-color: var(--accent);
-				box-shadow: 0 4px 24px var(--accent-glow);
-				transform: translateY(-2px);
-			}
-			.cat-icon {
-				width: 40px;
-				height: 40px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				border-radius: 10px;
-				background: var(--accent-glow);
+			.bench .open {
+				position: absolute;
+				right: 1rem;
+				bottom: 0.85rem;
+				z-index: 2;
+				font-size: 0.85rem;
 				color: var(--accent);
 			}
-			.cat-card h3 {
-				font-size: 1.1rem;
-				font-weight: 600;
+
+			/* ── Sections ── */
+			section.block {
+				padding-block: clamp(2.5rem, 6vw, 4.5rem);
 			}
-			.cat-card p {
-				font-size: 0.9rem;
-				color: var(--text-muted);
+			.head {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem 2rem;
+				align-items: end;
+				justify-content: space-between;
+				margin-bottom: 1.6rem;
+			}
+			.head h2 {
+				font-size: clamp(1.6rem, 3vw, 2.3rem);
+				letter-spacing: -0.025em;
+				line-height: 1.1;
+			}
+			.head p {
+				max-width: 36rem;
+				color: var(--muted);
 				line-height: 1.5;
 			}
-			.cat-link {
-				margin-top: auto;
-				font-size: 0.85rem;
+			.more {
+				color: var(--accent);
 				font-weight: 600;
-				color: var(--accent);
-				display: inline-flex;
-				align-items: center;
-				gap: 0.35rem;
-			}
-			.cat-link svg {
-				transition: transform 0.15s;
-			}
-			.cat-card:hover .cat-link svg {
-				transform: translateX(2px);
+				font-size: 0.95rem;
+				white-space: nowrap;
 			}
 
-			/* ── Footer ── */
-			footer {
-				margin-top: auto;
-				padding: 2rem 1.5rem;
-				text-align: center;
-				font-size: 0.8rem;
-				color: var(--text-muted);
-				border-top: 1px solid var(--border);
+			/* ── The four doors ── */
+			.doors {
+				display: grid;
+				gap: 1rem;
 			}
-			footer a {
-				color: var(--accent);
+			@media (min-width: 900px) {
+				.doors {
+					grid-template-columns: repeat(6, minmax(0, 1fr));
+				}
+				.door--apps {
+					grid-column: span 4;
+				}
+				.door--parts {
+					grid-column: span 2;
+				}
+				.door--projects,
+				.door--software {
+					grid-column: span 3;
+				}
 			}
-			footer a:hover {
-				text-decoration: underline;
+			.door {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+				border: 1px solid var(--line);
+				border-radius: var(--radius);
+				background: var(--panel);
+				transition: border-color 0.25s;
 			}
-
-			/* ── Logo theme switching ── */
-			.logo-for-dark {
-				display: block;
+			.door-link::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+				z-index: 1;
 			}
-			.logo-for-light {
-				display: none;
+			.door .text {
+				padding: 1.4rem 1.5rem 1.2rem;
 			}
-			[data-theme='light'] .logo-for-dark {
-				display: none;
+			.door .count {
+				font-size: 0.85rem;
+				color: var(--faint);
 			}
-			[data-theme='light'] .logo-for-light {
-				display: block;
-			}
-
-			/* ── Apps ── */
-			.apps {
-				max-width: 1100px;
-				width: 100%;
-				margin: 0 auto;
-				padding: 1rem 1.5rem 3.5rem;
-			}
-			.section-head {
-				text-align: center;
-				margin-bottom: 2rem;
-			}
-			.eyebrow {
-				font-size: 0.8rem;
-				font-weight: 700;
-				letter-spacing: 0.12em;
-				text-transform: uppercase;
-				color: var(--accent);
-				margin-bottom: 0.5rem;
-			}
-			.section-head h2 {
-				font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-				font-weight: 700;
+			.door h3 {
+				margin-top: 0.35rem;
+				font-size: 1.4rem;
 				letter-spacing: -0.02em;
 			}
-			.section-sub {
-				margin: 0.75rem auto 0;
-				max-width: 38rem;
-				color: var(--text-muted);
-				line-height: 1.6;
+			.door p {
+				margin-top: 0.5rem;
+				color: var(--muted);
+				line-height: 1.5;
+				font-size: 0.98rem;
 			}
-			.app-featured {
-				display: grid;
-				grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-				gap: 2rem;
-				align-items: center;
-				background: linear-gradient(135deg, var(--accent-glow), transparent 60%), var(--bg-card);
-				border: 1px solid var(--border);
-				border-radius: var(--radius);
-				padding: 2rem;
-				margin-bottom: 1.25rem;
-				transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+			.door .go {
+				display: inline-block;
+				margin-top: 0.9rem;
+				color: var(--accent);
+				font-weight: 600;
+				font-size: 0.93rem;
 			}
-			.app-featured:hover,
-			.app-tile:hover {
-				border-color: var(--accent);
-				box-shadow: 0 4px 24px var(--accent-glow);
-				transform: translateY(-2px);
+			.door .art {
+				position: relative;
+				margin-top: auto;
+				overflow: hidden;
 			}
-			.app-featured-text {
+			.door .art img,
+			.door .art video {
+				width: 100%;
+				transition: transform 0.5s var(--ease);
+			}
+			@media (hover: hover) {
+				.door:hover {
+					border-color: var(--line-strong);
+				}
+				.door:hover .art img,
+				.door:hover .art video {
+					transform: scale(1.025);
+				}
+			}
+			.door .sub {
+				position: relative;
+				z-index: 2;
 				display: flex;
-				flex-direction: column;
-				gap: 1rem;
+				flex-wrap: wrap;
+				gap: 0.4rem 1rem;
+				margin-top: 0.9rem;
+				font-size: 0.9rem;
 			}
-			.app-featured-text > p {
-				color: var(--text-muted);
-				line-height: 1.6;
+			.door .sub a {
+				color: var(--muted);
+				text-decoration: underline;
+				text-decoration-color: var(--line-strong);
+				text-underline-offset: 3px;
 			}
-			.app-featured h3 {
-				font-size: 1.6rem;
-				font-weight: 700;
+			.door .sub a:hover {
+				color: var(--text);
 			}
-			.app-featured-shot img {
-				display: block;
+			/* Apps: the brAIn screenshot leaning out of the corner, icons above it. */
+			.door--apps .art {
+				padding: 0 0 0 1.5rem;
+			}
+			.door--apps .art img {
+				height: auto;
+				aspect-ratio: 16 / 9;
+				object-fit: cover;
+				object-position: 0 0;
+				border: 1px solid var(--line);
+				border-bottom: 0;
+				border-right: 0;
+				border-radius: 12px 0 0 0;
+			}
+			.icons {
+				display: flex;
+				gap: 0.45rem;
+				margin-top: 1rem;
+			}
+			.icons img {
+				width: 34px;
+				height: 34px;
+				border-radius: 9px;
+			}
+			/* Parts: three renders on the bench colour. */
+			.door--parts .art {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 0;
+				padding: 0.5rem 0.75rem 0.75rem;
+				background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+			}
+			.door--parts .art img {
 				width: 100%;
 				height: auto;
-				border-radius: 10px;
-				border: 1px solid var(--border);
-				box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+				aspect-ratio: 4 / 3;
+				object-fit: contain;
 			}
-			.app-title-row {
-				display: flex;
-				align-items: center;
-				gap: 0.85rem;
+			.door--parts .art img:first-child {
+				grid-column: span 2;
 			}
-			.app-title-row img {
-				border-radius: 12px;
-				flex-shrink: 0;
+			.door--projects .art,
+			.door--software .art {
+				padding: 0 1.5rem;
 			}
-			.app-tagline {
-				font-size: 0.9rem;
-				color: var(--accent);
-				font-weight: 600;
-				margin-top: 0.15rem;
+			.door--projects .art video,
+			.door--software .art img {
+				width: 100%;
+				height: auto;
+				border: 1px solid var(--line);
+				border-bottom: 0;
+				border-radius: 12px 12px 0 0;
+				aspect-ratio: 16 / 9;
+				object-fit: cover;
+				object-position: 50% 0;
 			}
-			.app-tags {
-				list-style: none;
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.4rem;
-			}
-			.app-tags li {
-				font-size: 0.75rem;
-				font-weight: 600;
-				padding: 0.2rem 0.6rem;
-				border-radius: 999px;
-				border: 1px solid var(--border);
-				color: var(--text-muted);
-			}
-			.app-grid {
-				display: grid;
-				grid-template-columns: repeat(4, 1fr);
-				gap: 1.25rem;
-			}
-			.app-tile {
-				background: var(--bg-card);
-				border: 1px solid var(--border);
-				border-radius: var(--radius);
-				padding: 1.35rem;
-				display: flex;
-				flex-direction: column;
-				gap: 0.85rem;
-				transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
-			}
-			.app-tile h3 {
-				font-size: 1.02rem;
-				font-weight: 650;
-				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				gap: 0.4rem;
-			}
-			.app-tile > p {
-				font-size: 0.88rem;
-				color: var(--text-muted);
-				line-height: 1.5;
-			}
-			.app-badge {
-				font-size: 0.65rem;
-				font-weight: 700;
-				letter-spacing: 0.04em;
-				text-transform: uppercase;
-				padding: 0.1rem 0.45rem;
-				border-radius: 999px;
-				background: rgba(245, 158, 11, 0.15);
-				color: #d97706;
-			}
-			.apps-more {
-				text-align: center;
-				margin-top: 1.5rem;
-				font-size: 0.95rem;
-			}
-			.apps-more a {
-				color: var(--accent);
-				font-weight: 600;
-			}
-			.apps-more a:hover {
-				text-decoration: underline;
+			.door--projects .art video {
+				object-position: 50% 12%;
 			}
 
-			/* ── Responsive ── */
-			@media (max-width: 900px) {
-				.app-featured {
-					grid-template-columns: 1fr;
+			/* ── The shelf ── */
+			.shelf {
+				display: grid;
+				grid-auto-flow: column;
+				grid-auto-columns: minmax(200px, 1fr);
+				gap: 0.9rem;
+				overflow-x: auto;
+				padding-bottom: 0.75rem;
+				scroll-snap-type: x mandatory;
+				scrollbar-width: thin;
+			}
+			.shelf a {
+				scroll-snap-align: start;
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				background: var(--panel);
+				overflow: hidden;
+			}
+			.shelf .pic {
+				aspect-ratio: 4 / 3;
+				background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+			}
+			.shelf .pic img {
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
+				transition: transform 0.4s var(--ease);
+			}
+			.shelf .name {
+				padding: 0.7rem 0.9rem 0.85rem;
+				font-size: 0.93rem;
+				font-weight: 600;
+			}
+			.shelf .name span {
+				display: block;
+				margin-top: 0.15rem;
+				font-weight: 400;
+				font-size: 0.8rem;
+				color: var(--faint);
+			}
+			@media (hover: hover) {
+				.shelf a:hover {
+					border-color: var(--line-strong);
 				}
-				.app-grid {
-					grid-template-columns: repeat(2, 1fr);
-				}
-				.categories {
-					grid-template-columns: repeat(2, 1fr);
+				.shelf a:hover .pic img {
+					transform: scale(1.05);
 				}
 			}
-			@media (max-width: 640px) {
-				.stats {
-					grid-template-columns: repeat(2, 1fr);
+
+			/* ── Who ── */
+			.who {
+				display: grid;
+				gap: 1.75rem;
+				align-items: center;
+				padding: clamp(1.5rem, 4vw, 2.5rem);
+				border: 1px solid var(--line);
+				border-radius: calc(var(--radius) + 4px);
+				background: var(--panel);
+			}
+			@media (min-width: 720px) {
+				.who {
+					grid-template-columns: auto 1fr;
 				}
-				.categories {
-					grid-template-columns: 1fr;
+			}
+			.who img {
+				width: 132px;
+				height: 132px;
+				border-radius: 50%;
+				object-fit: cover;
+			}
+			.who h2 {
+				font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+				letter-spacing: -0.02em;
+			}
+			.who p {
+				margin-top: 0.6rem;
+				max-width: 46rem;
+				color: var(--muted);
+				line-height: 1.6;
+			}
+			.who .actions {
+				margin-top: 1.2rem;
+			}
+
+			footer {
+				margin-top: auto;
+				padding: 2rem 0 2.5rem;
+				border-top: 1px solid var(--line);
+				color: var(--faint);
+				font-size: 0.88rem;
+			}
+			footer .wrap {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.75rem 1.5rem;
+				justify-content: space-between;
+			}
+			footer nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.25rem;
+			}
+			footer a:hover {
+				color: var(--text);
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.bench .spin {
+					display: none;
 				}
-				.app-grid {
-					grid-template-columns: 1fr;
-				}
-				.app-featured {
-					padding: 1.35rem;
-				}
-				.hero {
-					padding: 3rem 1.25rem 3rem;
-					min-height: auto;
+				*,
+				*::before,
+				*::after {
+					transition: none !important;
 				}
 			}
 		</style>
@@ -676,19 +760,18 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 
 	<body>
 		<a href="#main" class="skip-link">Skip to content</a>
-		<!-- Nav — no logo here since the hero has it -->
-		<nav>
-			<div class="nav-right">
-				<a href="/apps/" class="nav-link">HA Apps</a>
-					<a href="/projects/" class="nav-link">Projects</a>
-				<a href="/parts/" class="nav-link">3D Parts</a>
-				<a
-					href="https://www.youtube.com/@BRUHAutomation1"
-					class="nav-link"
-					target="_blank"
-					rel="noopener">YouTube</a
-				>
-				<div class="theme-toggle" id="theme-toggle">
+		<header class="top">
+			<div class="wrap">
+				<a href="/" class="brand" aria-label="BRUH Automation, home">
+					<img class="logo-for-dark" src={logoLight.src} alt="BRUH Automation" width="120" height="34" />
+					<img class="logo-for-light" src={logoDark.src} alt="BRUH Automation" width="120" height="34" />
+				</a>
+				<nav aria-label="Sections">
+					<a href="/projects/">Projects</a>
+					<a href="/parts/">3D Parts</a>
+					<a href="/apps/" class="nav-optional">HA Apps</a>
+					<a href="/acapella-studio/" class="nav-optional">Software</a>
+					<div class="theme-toggle" id="theme-toggle">
 					<button
 						data-value="light"
 						aria-label="Light theme"
@@ -748,165 +831,231 @@ const cards = [...groups, PARTS, APPS].map((group) => ({
 					</button>
 					<div class="toggle-pill" id="toggle-pill"></div>
 				</div>
+				</nav>
 			</div>
-		</nav>
+		</header>
 
 		<main id="main" tabindex="-1">
-			<!-- Hero -->
 			<section class="hero">
-				<!-- Center content -->
-				<img
-					class="hero-logo logo-for-dark"
-					src={logoLight.src}
-					alt="BRUH Automation"
-				/>
-				<img
-					class="hero-logo logo-for-light"
-					src={logoDark.src}
-					alt="BRUH Automation"
-				/>
-				<h1>Home Automation for Everyone</h1>
-				<p class="hero-tagline">
-					Smart home gear, 3D prints, workshop fixes, and lab tools —
-					everything I build, with the files to build it yourself.
-				</p>
-				<div class="hero-actions">
-					<a href="/projects/" class="btn btn-primary">
-						Browse Projects
-						<svg aria-hidden="true" focusable="false"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.5"
-						>
-							<line x1="5" y1="12" x2="19" y2="12"></line>
-							<polyline points="12 5 19 12 12 19"></polyline>
-						</svg>
-					</a>
-					<a href="/apps/" class="btn btn-outline">Explore the HA Apps</a>
-					<a
-						href="https://www.youtube.com/@BRUHAutomation1"
-						class="btn btn-outline"
-						target="_blank"
-						rel="noopener"
-					>
-						<svg aria-hidden="true" focusable="false"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="currentColor"
-						>
-							<path
-								d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-							></path>
-						</svg>
-						YouTube
-					</a>
-				</div>
-			</section>
-
-			<!-- Stats -->
-			<section class="stats">
-				{
-					stats.map((s) => (
-						<div class="stat">
-							<div class="stat-number">{s.number}</div>
-							<div class="stat-label" set:html={s.label} />
+				<div class="wrap">
+					<div>
+						<h1>I build things for my house, my shop and my lab.</h1>
+						<p class="lede">
+							Smart home devices, Home Assistant apps and parts you can print, each with the
+							files to build it yourself. Open source, from the firmware to the CAD.
+						</p>
+						<div class="actions">
+							<a href="/parts/" class="btn btn-primary">Browse the 3D Parts Library</a>
+							<a href="/apps/" class="btn">Home Assistant apps</a>
 						</div>
-					))
-				}
-			</section>
-
-			<!-- Apps -->
-			<section class="apps" aria-labelledby="apps-heading">
-				<div class="section-head">
-					<p class="eyebrow">Home Assistant Apps</p>
-					<h2 id="apps-heading">Software for the house, too</h2>
-					<p class="section-sub">
-						{APP_LIST.length} open-source apps for Home Assistant, from one repository. brAIn is
-						the mind; the rest give it hands.
-					</p>
-				</div>
-				<a href={featuredApp.href} class="app-featured">
-					<div class="app-featured-text">
-						<div class="app-title-row">
-							<img src={featuredApp.icon} alt="" width="56" height="56" loading="lazy" />
-							<div>
-								<h3>{featuredApp.name}</h3>
-								<p class="app-tagline">{featuredApp.tagline}</p>
-							</div>
-						</div>
-						<p>{featuredApp.blurb}</p>
-						<ul class="app-tags">{featuredApp.tags.map((t) => <li>{t}</li>)}</ul>
-						<span class="cat-link">
-							Meet brAIn <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-						</span>
 					</div>
-					<div class="app-featured-shot">
-						<img
-							src={brainHero.src}
-							width={brainHero.width}
-							height={brainHero.height}
-							alt="brAIn's Home tab: the Morph dashboard with a plain-language summary of the house, a Coming up timeline, scenes and rooms of live controls"
-							loading="lazy"
-						/>
-					</div>
-				</a>
-				<div class="app-grid">
-					{
-						otherApps.map((app) => (
-							<a href={app.href} class="app-tile">
-								<div class="app-title-row">
-									<img src={app.icon} alt="" width="44" height="44" loading="lazy" />
-									<div>
-										<h3>
-											{app.name}
-											{app.experimental && <span class="app-badge">Experimental</span>}
-										</h3>
-										<p class="app-tagline">{app.tagline}</p>
-									</div>
-								</div>
-								<p>{app.blurb}</p>
-							</a>
-						))
-					}
-				</div>
-				<p class="apps-more">
-					<a href="/apps/">Compare every app, what each needs and how they work together →</a>
-				</p>
-			</section>
-
-			<!-- Categories -->
-			<section class="categories">
-				{
-					cards.map((card) => (
-						<a href={card.href} class="cat-card">
-							<div class="cat-icon">
-								<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={card.icon} />
+					{benchParts.length > 0 && (
+						<a
+							class="bench"
+							href={`/parts/${benchParts[0].slug}/`}
+							data-bench={JSON.stringify(benchParts.map((p) => ({ slug: p.slug, title: p.title, size: p.size, spin: p.spin })))}
+						>
+							<div class="still">
+								<img src={benchParts[0].still} alt={`A 3D render of the ${benchParts[0].title}`} width="1200" height="900" fetchpriority="high" />
 							</div>
-							<h3>{card.title}</h3>
-							<p>{card.blurb}</p>
-							<span class="cat-link">
-								Explore <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
-							</span>
+							<div class="spin" aria-hidden="true"><img alt="" /></div>
+							<p class="tag">
+								<strong data-bench-title>{benchParts[0].title}</strong>
+								<span data-bench-size>{benchParts[0].size}</span>
+							</p>
+							<span class="open">Open the part →</span>
 						</a>
-					))
-				}
+					)}
+				</div>
 			</section>
 
+			<section class="block" aria-labelledby="doors-heading">
+				<div class="wrap">
+					<div class="head">
+						<h2 id="doors-heading">What I make</h2>
+						<p>All of it free to use, with the source in the open.</p>
+					</div>
+					<div class="doors">
+						<article class="door door--apps">
+							<div class="text">
+								<p class="count">{APP_LIST.length} apps for Home Assistant</p>
+								<h3><a class="door-link" href="/apps/">Home Assistant Apps</a></h3>
+								<p>
+									Add-ons from one repository. Start with brAIn: Claude with the run of your
+									house, a dashboard that knows what matters, and one memory that learns your home.
+								</p>
+								<div class="icons" aria-hidden="true">
+									{APP_LIST.map((a) => <img src={a.icon} alt="" width="34" height="34" loading="lazy" />)}
+								</div>
+							</div>
+							<div class="art">
+								<Image src={brainHero} alt="brAIn's Home tab: the Morph dashboard with a plain-language summary of the house and rooms of live controls" widths={[600, 900, 1200]} sizes="(min-width: 900px) 760px, 100vw" loading="lazy" />
+							</div>
+						</article>
+
+						<article class="door door--parts">
+							<div class="text">
+								<p class="count">{parts.length} parts to print</p>
+								<h3><a class="door-link" href="/parts/">3D Parts Library</a></h3>
+								<p>Mounts, holders and fixes. Every part in a 3D viewer with its size, print settings and files.</p>
+							</div>
+							<div class="art" aria-hidden="true">
+								{benchParts.slice(0, 3).map((p) => p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />)}
+							</div>
+						</article>
+
+						<article class="door door--projects">
+							<div class="text">
+								<p class="count">{projectCount} builds</p>
+								<h3><a class="door-link" href="/projects/">Projects</a></h3>
+								<p>
+									Builds with electronics and firmware: ESPHome devices for the house, lab
+									automation, and the odd bad idea, like a candle Home Assistant lights with an arc.
+								</p>
+							</div>
+							{candleVideo && (
+								<div class="art">
+									<video src={candleVideo} poster={candlePoster.src} muted loop playsinline preload="none" aria-label="The smart candle's arc lighter igniting the wick" data-hover-play></video>
+								</div>
+							)}
+						</article>
+
+						<article class="door door--software">
+							<div class="text">
+								<p class="count">Desktop and web</p>
+								<h3><a class="door-link" href="/acapella-studio/">Software</a></h3>
+								<p>Acapella Studio, a free recording app for a cappella singers on Windows and Mac, and two web apps.</p>
+								<p class="sub">
+									<a href="/acapella-studio/">Acapella Studio</a>
+									<a href="https://endless-devotional.vercel.app/">Endless</a>
+									<a href="https://prayhispromises.com/">Pray His Promises</a>
+								</p>
+							</div>
+							<div class="art">
+								<Image src={acapella} alt="The Acapella Studio window with stacked vocal tracks and the notes piano roll" widths={[600, 900]} sizes="(min-width: 900px) 560px, 100vw" loading="lazy" />
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			{parts.length > 0 && (
+				<section class="block" aria-labelledby="shelf-heading">
+					<div class="wrap">
+						<div class="head">
+							<h2 id="shelf-heading">From the parts library</h2>
+							<a class="more" href="/parts/">All {parts.length} parts →</a>
+						</div>
+						<div class="shelf">
+							{parts.map((p) => (
+								<a href={`/parts/${p.slug}/`}>
+									<div class="pic">{p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />}</div>
+									<p class="name">
+										{p.title}
+										<span>{p.category}</span>
+									</p>
+								</a>
+							))}
+						</div>
+					</div>
+				</section>
+			)}
+
+			<section class="block" aria-labelledby="who-heading">
+				<div class="wrap">
+					<div class="who">
+						<Image src={headshot} alt="Ben, who makes BRUH Automation" width={264} height={264} loading="lazy" />
+						<div>
+							<h2 id="who-heading">Made by Ben</h2>
+							<p>
+								BRUH Automation is my workshop notebook. I build these for my own house, garage and
+								lab, then post them with everything you need to make one: the print files, the CAD,
+								the firmware and the write-up. Videos are on YouTube, and every file is on GitHub.
+							</p>
+							<div class="actions">
+								<a class="btn" href="https://www.youtube.com/@BRUHAutomation1" rel="noopener">YouTube</a>
+								<a class="btn" href="https://github.com/bruhautomation" rel="noopener">GitHub</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
 		</main>
 
 		<footer>
-			&copy; 2015–2026 BRUH Automation &middot; Open Source &middot;
-			<a
-				href="https://github.com/bruhautomation"
-				target="_blank"
-				rel="noopener">GitHub</a
-			>
+			<div class="wrap">
+				<span>&copy; 2015–2026 BRUH Automation · Open source</span>
+				<nav aria-label="Footer">
+					<a href="/projects/">Projects</a>
+					<a href="/parts/">3D Parts Library</a>
+					<a href="/apps/">Home Assistant Apps</a>
+					<a href="/acapella-studio/">Software</a>
+					<a href="/changelog/">Changelog</a>
+				</nav>
+			</div>
 		</footer>
 
+		<script is:inline>
+			// The bench: one part at a time from the library, turning twice, then the
+			// next. The still is in the HTML, so with scripts off, reduced motion, or a
+			// strip that fails to load, the page shows a part and nothing moves.
+			(function () {
+				var bench = document.querySelector('[data-bench]');
+				if (!bench || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				var parts = JSON.parse(bench.dataset.bench);
+				var spin = bench.querySelector('.spin');
+				var strip = spin.querySelector('img');
+				var still = bench.querySelector('.still img');
+				var title = bench.querySelector('[data-bench-title]');
+				var size = bench.querySelector('[data-bench-size]');
+				var i = 0, timer = 0, visible = true;
+				function show(n) {
+					var p = parts[n];
+					var next = new Image();
+					next.onload = function () {
+						strip.src = p.spin;
+						bench.href = '/parts/' + p.slug + '/';
+						title.textContent = p.title;
+						size.textContent = p.size;
+						still.alt = 'A 3D render of the ' + p.title;
+						spin.classList.add('is-on');
+						still.style.opacity = '0';
+					};
+					next.src = p.spin;
+				}
+				function cycle() {
+					clearTimeout(timer);
+					if (!visible || document.hidden || parts.length < 2) return;
+					timer = setTimeout(function () {
+						spin.classList.remove('is-on');
+						setTimeout(function () {
+							i = (i + 1) % parts.length;
+							show(i);
+							cycle();
+						}, 600);
+					}, 9600);
+				}
+				new IntersectionObserver(function (entries) {
+					visible = entries[0].isIntersecting;
+					bench.classList.toggle('is-paused', !visible);
+					if (visible) cycle(); else clearTimeout(timer);
+				}).observe(bench);
+				document.addEventListener('visibilitychange', function () {
+					bench.classList.toggle('is-paused', document.hidden);
+					if (!document.hidden) cycle();
+				});
+				show(0);
+				cycle();
+			})();
+
+			// The candle plays while the pointer is over its card, never on its own.
+			document.querySelectorAll('[data-hover-play]').forEach(function (v) {
+				if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				var card = v.closest('.door');
+				card.addEventListener('pointerenter', function () { v.play().catch(function () {}); });
+				card.addEventListener('pointerleave', function () { v.pause(); });
+			});
+		</script>
 		<script is:inline>
 			// Theme toggle logic for the landing page
 			(function () {

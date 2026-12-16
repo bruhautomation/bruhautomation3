@@ -84,9 +84,9 @@ function context(id) {
 	if (first === 'parts' && projects.has(second)) {
 		// A part with no photo yet still has a picture: its render.
 		const render = join(root, 'projects', second, 'render', 'hero.webp');
-		return { eyebrow: '3D Printed Parts', photo: projectPhoto(second) ?? (existsSync(render) ? render : null) };
+		return { eyebrow: '3D Parts Library', photo: projectPhoto(second) ?? (existsSync(render) ? render : null) };
 	}
-	if (first === 'parts') return { eyebrow: '3D Printed Parts' };
+	if (first === 'parts') return { eyebrow: '3D Parts Library' };
 	if (first === 'projects' && projects.has(second)) {
 		const project = projects.get(second);
 		return { eyebrow: categoryLabel.get(project.category) ?? 'Projects', photo: projectPhoto(second) };

@@ -1,79 +1,14 @@
 ---
 title: Projects
-description: BRUH Automation projects with build guides, plus the source files for builds whose write-up is not done yet. Smart home devices, household builds and lab equipment.
+description: Builds with electronics and firmware, by category. Smart home devices, household builds and lab equipment, with write-ups and source files.
+tableOfContents: false
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import { REPO_URL, TAGS, folderUrl, groupByCategory, readProjects } from '../../catalog.mjs';
+import ProjectsHub from '../../components/ProjectsHub.astro';
 
-{/* Generated from the project folders. A project with a finished write-up is a
-    page; one whose write-up is not done is hidden on the live site (draft: true)
-    and listed below by its files, which are real and usable today. 3D printed
-    parts have their own library at /parts/. */}
+Builds with electronics, firmware and a write-up, sorted by what they are for. Things you
+only need to print are in the [3D Parts Library](/parts/), and the Home Assistant apps have
+[their own section](/apps/). Every project's files live in its folder on
+[GitHub](https://github.com/bruhautomation/bruhautomation3/tree/main/projects).
 
-export const showDrafts = import.meta.env.MODE !== 'production';
-export const projects = readProjects().filter((p) => p.kind === 'project');
-export const published = projects.filter((p) => p.guide && (showDrafts || !p.draft));
-export const filesOnly = projects.filter((p) => p.files && !(p.guide && (showDrafts || !p.draft)));
-export const groups = groupByCategory(published);
-export const fileGroups = groupByCategory(filesOnly);
-
-Builds with electronics, firmware and a write-up. Every project lives in its own folder in
-the <a href={`${REPO_URL}/tree/main/projects`}>GitHub repo</a>: the guide, the photos, the
-print files, the CAD and the firmware.
-
-<CardGrid>
-  <LinkCard title="3D Printed Parts" href="/parts/" description="Mounts, holders and fixes you can print today, each with a 3D viewer, print settings and the files." />
-</CardGrid>
-
-{groups.map((group) => (
-	<section>
-		<h2 id={group.id}>{group.label}</h2>
-		<p>{group.blurb}</p>
-		<CardGrid>
-			{group.projects.map((p) => (
-				<LinkCard title={p.title} href={`/projects/${p.slug}/`} description={p.summary} />
-			))}
-		</CardGrid>
-	</section>
-))}
-
-{fileGroups.length > 0 && (
-	<section>
-		<h2 id="source-files">Source files</h2>
-		<p>
-			These have working files on GitHub, ESPHome configs, firmware and print files, but no
-			finished write-up yet. They are listed here so the files can be found from the site.
-		</p>
-		{fileGroups.map((group) => (
-			<>
-				<h3 id={`files-${group.id}`}>{group.label}</h3>
-				<ul class="source-files">
-					{group.projects.map((p) => (
-						<li>
-							<a href={folderUrl(p)}>{p.title}</a>
-							<span>{p.tags.map((t) => TAGS[t] ?? t).join(' · ')}</span>
-						</li>
-					))}
-				</ul>
-			</>
-		))}
-	</section>
-)}
-
-## HA Apps
-
-Home Assistant add-ons, installed from the
-[add-on repository](https://github.com/bruhautomation/BRUH-HA-Apps).
-
-<CardGrid>
-  <LinkCard title="All HA Apps" href="/apps/" description="brAIn, BRight, BRUH Print, BRUH Minecraft, BRUH Bambu Studio and more" />
-</CardGrid>
-
-## Other Projects
-
-<CardGrid>
-  <LinkCard title="Acapella Studio" href="/acapella-studio/" description="A free, open-source desktop recording app for a cappella singers" />
-  <LinkCard title="Endless" href="https://endless-devotional.vercel.app/" description="A family devotional app pairing scientific wonders with Scripture" />
-  <LinkCard title="Pray His Promises" href="https://prayhispromises.com/" description="Every promise God makes in Scripture, browsable by topic" />
-</CardGrid>
+<ProjectsHub />
