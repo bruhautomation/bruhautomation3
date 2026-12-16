@@ -19,7 +19,7 @@ bruhautomation3/
 ├── projects/                # one folder per project
 │   └── tablet-wall-mount/
 │       ├── README.md        # what it is, what's in the folder, its category
-│       ├── index.mdx        # the build guide → /parts/tablet-wall-mount/
+│       ├── index.mdx        # the build guide → /projects/tablet-wall-mount/
 │       ├── images/          # photos the guide uses
 │       ├── models/          # print-ready STL (the site's 3D viewer loads these)
 │       ├── cad/             # Fusion 360 sources and STEP exports
@@ -38,12 +38,11 @@ bruhautomation3/
     └── styles/  assets/  public/  scripts/
 ```
 
-Add a project by adding a folder. The sidebar, the project list, the 3D printed
-parts library and the landing page counts are all read from `projects/`, so
-there is no index to update by hand. A folder whose README says `kind: part` is
-a printable part and lives in the library at `/parts/`; everything else is a
-project at `/projects/`. See [`projects/README.md`](projects/README.md) for the
-conventions.
+Add a project by adding a folder. The Project Library and the landing page are
+read from `projects/`, so there is no index to update by hand. Every project is
+at `/projects/<folder>/`; a folder whose README says `kind: part` is a 3D
+printed part, whose page opens with its model, print settings and files. See
+[`projects/README.md`](projects/README.md) for the conventions.
 
 ## Categories
 

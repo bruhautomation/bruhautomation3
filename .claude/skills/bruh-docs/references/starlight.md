@@ -25,9 +25,10 @@ content collection reads three roots (`site/content.config.ts`):
   There is no published-but-unfinished state: a page is ready and live, or it is a draft.
   A hidden project's URL redirects to the list that links its files, and comes back by
   itself when the draft is published.
-- A folder whose README says `kind: part` is a 3D printed part: its page is at
-  `/parts/<folder>/`, it is in the parts library at `/parts/`, and its page opens with the
-  part sheet (model, size, print settings from the page's `print:` frontmatter, downloads).
+- Every project, printed parts included, is at `/projects/<folder>/` and in the Project
+  Library at `/projects/`. A folder whose README says `kind: part` is a 3D printed part, and
+  its page opens with the part sheet (model, size, print settings from the page's `print:`
+  frontmatter, downloads). `hero: images/<file>` in the README picks the library card's photo.
   After adding or changing a part's STL, run `node site/scripts/build-part-renders.mjs
   <folder>` and commit the `render/` pictures it writes.
 - Imports in a page are relative to the page: `../../site/components/…` from

@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import vercel from '@astrojs/vercel';
-import { APPS, OTHER_PROJECTS, PARTS, PROJECTS, groupByCategory, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
+import { APPS, LIBRARY, OTHER_PROJECTS, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -26,37 +26,10 @@ const showDrafts =
 // adding a folder and nothing else, and re-filing one is a one-line edit
 // inside that folder. See site/catalog.mjs.
 const allProjects = readProjects().filter((p) => p.guide);
-const publishedGroups = groupByCategory(allProjects.filter((p) => p.kind === 'project' && !p.draft));
-
-// Four sections, each with its categories inside it. The projects list and the
-// parts library are the front doors; the category groups under them are for
-// moving between neighbours once you are in. A category with nothing
-// published in it does not appear.
-const projectsGroup = {
-	label: PROJECTS.label,
-	items: [
-		{ label: 'All projects', slug: 'projects' },
-		...publishedGroups.map((group) => ({
-			label: group.label,
-			collapsed: true,
-			items: group.projects.map((p) => ({ label: p.title, slug: `projects/${p.slug}` })),
-		})),
-	],
-};
-
-const partGroups = groupByCategory(allProjects.filter((p) => p.kind === 'part' && !p.draft));
-const partsGroup = {
-	label: PARTS.label,
-	collapsed: true,
-	items: [
-		{ label: 'Browse the library', slug: 'parts' },
-		...partGroups.map((group) => ({
-			label: group.label,
-			collapsed: true,
-			items: group.projects.map((p) => ({ label: p.title, slug: `parts/${p.slug}` })),
-		})),
-	],
-};
+// Three sections. The Project Library is one link: the library page is where
+// projects and printed parts are browsed and filtered by category, so the
+// sidebar does not repeat it as a list.
+const libraryLink = { label: LIBRARY.label, slug: 'projects' };
 
 const draftProjects = allProjects
 	.filter((p) => p.draft)
@@ -74,15 +47,17 @@ const draftProjects = allProjects
 // Apps icon off the end, where it silently rendered as nothing.
 //
 // So the rules are generated here. `sidebarIcons` is the running order of the
-// four top-level sections (Projects, the 3D Parts Library, Home Assistant Apps
-// and Software), and the nth-child index falls out of it. The dev-only drafts
+// three top-level sections (the Project Library, Home Assistant Apps and
+// Software), and the nth-child index falls out of it. The dev-only drafts
 // group is last and iconless, so it needs no entry; a section added between
 // these does, or the glyphs slide again.
-const sidebarIcons = [PROJECTS.icon, PARTS.icon, APPS.icon, OTHER_PROJECTS.icon];
+// The Project Library is a link, not a group, so its icon sits on the link.
+const sidebarIcons = [LIBRARY.icon, APPS.icon, OTHER_PROJECTS.icon];
 const sidebarIconCss = sidebarIcons
 	.map((icon, i) =>
 		icon
-			? `.top-level > li:nth-child(${i + 1}) > details > summary > .group-label > .large::before {
+			? `.top-level > li:nth-child(${i + 1}) > details > summary > .group-label > .large::before,
+.top-level > li:nth-child(${i + 1}) > a > span::before {
 	content: '';
 	display: inline-block;
 	width: 1.1em;
@@ -92,6 +67,8 @@ const sidebarIconCss = sidebarIcons
 	opacity: 0.6;
 	-webkit-mask: ${iconMaskUrl(icon)} center / contain no-repeat;
 	mask: ${iconMaskUrl(icon)} center / contain no-repeat;
+	margin-inline-end: 0.5em;
+	vertical-align: -0.15em;
 }`
 			: ''
 	)
@@ -248,8 +225,8 @@ const retiredProjectUrls = {
 };
 
 // Where a folder's URL lands in this build. A page that is built is the
-// answer; a hidden one lands on the index that lists it (the parts library,
-// or the project list, which links a hidden project's files) rather than a
+// answer; a hidden one lands on the Project Library, which lists a hidden
+// project's files, rather than a
 // 404, because every one of these was a live page at some point. When a
 // hidden page is finished and its `draft:` comes off, its URL starts landing
 // on it again by itself.
@@ -259,7 +236,7 @@ function landing(slug) {
 	const p = bySlug.get(slug);
 	if (!p) return '/projects/';
 	if (isBuilt(p)) return pagePath(p);
-	return p.kind === 'part' ? '/parts/' : '/projects/';
+	return '/projects/';
 }
 
 const projectRedirects = {
@@ -269,17 +246,18 @@ const projectRedirects = {
 	// four sections; its address goes home.
 	'/smart-home-fundamentals/': '/',
 	// The two old "3D prints" index pages were link lists of printed parts.
-	'/home-projects/3d-prints/overview/': '/parts/',
-	'/lab-projects/3d-prints/overview/': '/parts/',
+	'/home-projects/3d-prints/overview/': '/projects/',
+	'/lab-projects/3d-prints/overview/': '/projects/',
+	// The 3D parts library lived at /parts/ for a day before it became the
+	// Project Library at /projects/; its addresses go there.
+	'/parts/': '/projects/',
 	...Object.fromEntries(Object.entries(retiredProjectUrls).map(([from, slug]) => [from, landing(slug)])),
 };
-// Every /projects/<folder>/ that has no page in this build: a part (its page is
-// under /parts/ now) and, on the live site, a hidden project. Those addresses
-// were all live pages until the parts library and the end of drafted pages.
+// Every part's /parts/<folder>/ from its day there, and on the live site every
+// hidden page's /projects/<folder>/, which were live until drafted pages ended.
 for (const p of bySlug.values()) {
-	if (p.kind === 'part' || !isBuilt(p)) {
-		projectRedirects[`/projects/${p.slug}/`] = landing(p.slug);
-	}
+	if (p.kind === 'part') projectRedirects[`/parts/${p.slug}/`] = landing(p.slug);
+	if (!isBuilt(p)) projectRedirects[`/projects/${p.slug}/`] = landing(p.slug);
 }
 
 // https://astro.build/config
@@ -452,9 +430,8 @@ export default defineConfig({
 				},
 			],
 			sidebar: [
-				// Four sections. The logo goes home; there is no Welcome group.
-				projectsGroup,
-				partsGroup,
+				// Three sections. The logo goes home.
+				libraryLink,
 				{
 					label: APPS.label,
 					collapsed: true,
