@@ -1,85 +1,103 @@
 ---
 title: BRight Quick Start
-description: Install BRight, test your speaker, map your lights, measure the speaker's delay, analyse your music and watch the first show.
+description: Install BRight, test your speaker, put your lights on the map, measure the speaker's delay, analyse your music and play the first show.
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkButton } from '@astrojs/starlight/components';
 
-Go from install to a room following a song in about twenty minutes, plus the time your library
-takes to analyse the first time.
+Go from install to a room following a song, plus the time your library takes to analyse the
+first time.
 
 ## Install
 
+Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
+**Settings › Add-ons** wherever this page says **Settings › Apps**.
+
 <Steps>
 
-1. **Add the repository.** In Home Assistant open **Settings → Add-ons → Add-on Store → ⋮ →
-   Repositories** and add:
+1. **Add the repository.** Select the button, and Home Assistant offers to add the BRUH app
+   repository.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or do it by hand: open **Settings › Apps › Install app**, then **⋮ › Repositories**, and
+   paste:
 
    ```text title="Repository URL"
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-2. **Install BRight and start it.** It downloads a prebuilt image. The panel appears in your
+2. **Install BRight and start it.** It pulls a prebuilt image. The panel appears in your
    sidebar as **BRight**.
 
-3. **Accept the integration.** Under **Settings → Devices & Services**, accept the discovered
-   **BRight**. This adds the `bright.*` services and the show-status sensor. Restart Home
-   Assistant only if the app's log asks for it.
+3. **Restart Home Assistant once:** **Settings › System › Restart**. On first start the app's
+   log says *Deployed bright integration … restart Home Assistant to load it*. An update only
+   needs a restart when that line asks for one.
+
+4. **Accept the integration.** Under **Settings › Devices & services**, add the discovered
+   **BRight**. This adds the [`bright.*` services](/bright/reference/#services) and the
+   show-status sensor.
 
 </Steps>
+
+BRight opens on **Party**. On a phone, the first three tabs show and **5 more ▾** opens the
+rest.
 
 ## Your first show
 
 <Steps>
 
-1. **Test the speaker.** On **Calibrate**, pick a speaker and press **Test playback**. BRight
+1. **Test the speaker.** On **Calibrate**, pick a speaker and select **Test playback**. BRight
    sends a click track and names the step that broke if you hear nothing.
 
    On a Chromecast, Google or Nest speaker the usual cause is an *Internal URL* of
    `http://homeassistant.local:8123`. See [When nothing plays](/bright/reference/#when-nothing-plays).
 
-2. **Find the bulbs.** On **Lab**, press **Discover bulbs**, then **Probe all unprobed**. Each
-   bulb reports how quickly it answers ("Fast, 8 ms, no loss"). For party lights or lasers on smart
-   plugs, pick one under **Aux lights** and press **Measure latency**.
+2. **Find the bulbs.** On **Lab**, select **Discover bulbs**, then **Probe all unprobed**. Each
+   bulb reports how quickly it answers, such as *Fast, 8 ms, no loss*. For party lights or lasers
+   on smart plugs, select **Load switches & lights**, pick one under **Aux lights** and select
+   **Measure latency**.
 
    ![The Lab tab: Discover bulbs and Probe all unprobed, the line All 8 checked, all fast, and a list of bulbs each reading Fast with its milliseconds and no loss, one with its menu open showing Find speed limit and Beat-pulse demo](./images/lab.webp)
 
-3. **Map the lights.** On **Light Map**, drag each light to roughly where it sits in the room.
-   Give each a **role** (`candle`, `downlight`, `lamp`, `strip`, `party` or `laser`) and,
-   optionally, a **zone** such as a room name. Add switch-driven lights with
-   **Add a switch light…**. See [Light Map, Lab & Calibration](/bright/light-map/).
+3. **Map the lights.** On **Light Map**, under **Add lights**, tick the found bulbs (they are
+   grouped by their Home Assistant room), choose a role and select **Add to the map**. Drag each
+   light to roughly where it sits, and give lights a zone, such as a room name, on their row
+   under **Every light**. Add switch-driven lights with **Add a switch light…**. See
+   [Light Map, Lab & Calibration](/bright/light-map/#place-lights-on-the-map).
 
 4. **Measure the speaker.** Open the panel **on your phone**, in the room with the speaker. On
-   **Calibrate**, press **Play clicks & listen**. BRight plays a 13-second click track and works
-   out the delay through the microphone.
+   **Calibrate**, select **Play clicks & listen**. BRight plays a 13-second click track and works
+   out the delay through the microphone. A show will not start on a speaker with no
+   calibration.
 
    | If | Do this instead |
    | --- | --- |
    | The browser refuses the microphone (plain HTTP) | **Play clicks & tap** |
-   | You are in a hurry | **Or type the delay in**: 0 for a wired speaker, about 2000 ms for AirPlay |
+   | The speaker will not play the clicks | **Or type the delay in**: 0 for a wired speaker, about 2000 ms for AirPlay |
 
-5. **Analyse the music.** On **Library**, press **Browse media**, tick the folders to scan, then
-   press **Analyze new tracks**. Each track is analysed once.
+5. **Analyse the music.** Your `music_folder` (default `/media/music`) is scanned already. To
+   add another folder, on **Library** select **Browse media**, then **Scan this** beside it.
+   Select **Analyze new tracks**. Each track is analysed once.
 
-6. **Play a show.** On **Shows**, pick the speaker and press **Build show** beside a song, then
-   **▶ Play**. Tap the song's name to open its show: your room, the song, and every effect as a
-   row you can edit.
+6. **Play a show.** On **Shows**, select **Build show** beside a song, then **▶ Play**. Select
+   the song's name to open its show: your room, the song, and every effect as a row you can edit.
 
    ![The Shows tab: a speaker picker, five songs with Play or Build show, one song's menu open showing Rebuild show, Ask Claude to write it and Test beats and drops, and the mood box with Check Claude](./images/shows.webp)
 
-7. **Throw a party.** On **Party**, tick the songs (or none, for everything), pick the speaker and
-   press **🎉 Play**. Press **Save as a set** to start it later by name.
+7. **Throw a party.** On **Party**, tick the songs (or none, for every song), pick the speaker
+   and select **🎉 Play**. **Save as a set** keeps it to start later by name.
 
 </Steps>
 
-## Check the sync once
+## Check it worked
 
-- **Run Test mode.** In **Lab → Test mode — beats & drops**, pick an analysed track and a
-  calibrated speaker, tick a bulb you can see, and press **Start**. The bulb pulses on the beat
+- **Run Test mode.** In **Lab › 🧪 Test mode — beats & drops**, pick an analysed track and a
+  calibrated speaker, tick a bulb you can see, and select **Start**. The bulb pulses on the beat
   and flashes on every drop. If it is off the beat, nudge the calibration. If it flashes on
   nothing, analyse the song again.
-- **Trim by ear.** While a show or party plays, **−25ms** and **+25ms** shift the lights. On the
-  Party tab, **🎤 Sync by ear** measures the shift from the room and **Keep this trim** saves it
+- **Trim by ear.** While a show or party plays, **−25ms** and **+25ms** shift the lights. On
+  **Party**, **🎤 Sync by ear** measures the shift from the room and **Keep this trim** saves it
   for that speaker.
 
 <Aside type="tip">
