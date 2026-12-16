@@ -85,7 +85,7 @@ id and name. To print the part, either:
 
 **Restart Home Assistant once** after installing the app. The **Printers** tab and **Settings ›
 Home Assistant** show a banner with a **Restart Home Assistant** button. After the restart the
-integration sets itself up under **Settings → Devices & services → BRUH Bambu Studio**, with a
+integration sets itself up under **Settings › Devices & services › BRUH Bambu Studio**, with a
 device per printer.
 
 An update asks for another restart only when the integration's code changed. A change to the
@@ -110,14 +110,16 @@ Each printer is a device named after the printer. With a printer called *Worksho
 
 ### Failure detection entities
 
-With [print failure detection](/bruh-bambu-studio/failure-detection/) on, the device also has:
+Every printer's device also has these for [print failure detection](/bruh-bambu-studio/failure-detection/).
+**Print problem** and **Camera covered** are unavailable while detection is off. **Plate clear**
+works with detection off, and is unavailable only while *Notice when the plate is cleared* is off.
 
 | Entity | What it is |
 |---|---|
-| `sensor.workshop_x1c_failure_detection` | `off`, `idle`, `watching`, `looking`, `basic`, `warning`, `failure`, `covered`, `dark`, `frozen` or `no_camera`, with the last look, the next one and any open alert as attributes |
+| `sensor.workshop_x1c_failure_detection` | `off`, `idle`, `watching`, `looking`, `unsure` (*Could not check*), `basic`, `warning`, `failure`, `covered`, `dark`, `frozen` or `no_camera`, with the last look, the next one, any open alert and, after a blind look, what to do (`blind_advice`) as attributes |
 | `binary_sensor.workshop_x1c_print_problem` | On while an alert is open; `level` says `warning` or `failure` |
-| `binary_sensor.workshop_x1c_plate_clear` | The plate has been seen clear after a finish (works with detection off too) |
-| `binary_sensor.workshop_x1c_camera_covered` | The lens is covered |
+| `binary_sensor.workshop_x1c_plate_clear` | The plate has been seen clear after a finish |
+| `binary_sensor.workshop_x1c_camera_covered` | The lens is covered or the chamber is dark |
 | `camera.workshop_x1c_last_print_check` | The frame brAIn last judged |
 
 <Aside type="note">
@@ -137,7 +139,7 @@ device page; the ones above are examples.
 
 | Service | What it does |
 |---|---|
-| `bruh_bambu.print_file` | Print a file from `/share/bambu`, sliced first if needed. `slot` / `material` / `colour` choose the filament for a bare model; `plate`, `use_ams`, `ams_mapping`, `timelapse`, `bed_leveling`, `flow_cali`, `vibration_cali`, `layer_inspect`, `plate_type`, `speed`, `copies` and `settings` are the [print options](/bruh-bambu-studio/printing/#print-options) |
+| `bruh_bambu.print_file` | Print a file from `/share/bambu`, sliced first if needed. `slot` / `material` / `colour` choose the filament for a bare model; `plate`, `use_ams`, `ams_mapping`, `timelapse`, `bed_leveling`, `flow_cali`, `vibration_cali`, `layer_inspect`, `plate_type`, `speed`, `copies` and `settings` are the [print options](/bruh-bambu-studio/printing/#print-options). For a bare model, `machine`, `process` and `filaments` name Bambu Studio profiles instead of letting it choose |
 | `bruh_bambu.slice_file` | Slice a project or model (`plate`, `machine`, `process`, `filaments`, `arrange`, `orient`) |
 | `bruh_bambu.pause_print` | Pause the current print |
 | `bruh_bambu.resume_print` | Resume it |
@@ -230,4 +232,4 @@ show_detection: false
 |---|---|
 | Always | The printer's name and state, the camera, the progress with the time left and the finish time, the temperatures, and **Pause** / **Resume** |
 | Failure detection | One line with its state. During an alert, what brAIn saw with **Ignore** and **Pause print**, or **Resume** and **Stop** |
-| Behind **⋯** | **Stop** (press twice), the speed, the chamber light, **Refresh**, **Reconnect** and the AMS trays |
+| Behind **⋯** | **Stop** (select it twice), the speed, the chamber light, **Refresh**, **Reconnect** and the AMS trays |
