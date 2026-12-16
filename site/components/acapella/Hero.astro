@@ -1,0 +1,83 @@
+---
+// The top of Acapella Studio's overview: what it is, the download, and the
+// picture that says it fastest: one singer's takes stacking up, track by
+// track, into a choir. Each track starts as its written part and the take
+// replaces it, as the guide tones hand over to your voice in the app.
+//
+// The early script below marks <html> before the stack is drawn, so the empty
+// lanes are never flashed full first. If the main script (Motion.astro) has
+// not run within four seconds, the mark comes off and everything shows.
+import './acapella.css';
+import { TRACKS, SECTIONS, W, H, track } from './tracks.mjs';
+const DOWNLOAD = 'https://github.com/bruhautomation/acapella-studio/releases/latest';
+const lanes = TRACKS.map(track);
+---
+
+<script is:inline>
+	(() => {
+		const html = document.documentElement;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		html.classList.add('ac-motion');
+		setTimeout(() => html.classList.contains('ac-ready') || html.classList.remove('ac-motion'), 4000);
+	})();
+</script>
+
+<section class="ac-hero not-content ac-landing">
+	<div class="ac-hero__words">
+		<p class="ac-eyebrow">Acapella Studio · Windows and Mac</p>
+		<h1>Be the whole <span class="ac-ink">choir.</span></h1>
+		<p class="ac-hero__sub">
+			A free recording app built for one job: making an a cappella song one voice at a time.
+			It knows what every part is supposed to sing, so it can coach you while you learn, tune
+			you to the written note and keep every take until you decide.
+		</p>
+		<div class="ac-actions">
+			<a class="ac-btn ac-btn--primary" href={DOWNLOAD}>Download for Windows</a>
+			<a class="ac-btn ac-btn--primary" href={DOWNLOAD}>Download for Mac</a>
+			<a class="ac-btn" href="/acapella-studio/quickstart/">Quick Start</a>
+		</div>
+		<ul class="ac-facts">
+			<li>Free and open source (GPLv3)</li>
+			<li>Windows 10 and 11, Apple-silicon Macs</li>
+			<li>Made for people who have never recorded</li>
+		</ul>
+	</div>
+
+	<figure class="ac-stack" data-ac-stack>
+		<div class="ac-stack__bar">
+			<span class="ac-stack__rec" aria-hidden="true"></span>
+			<span>One singer</span>
+			<span class="ac-stack__count"><b data-ac-count>{lanes.length}</b> of {lanes.length} parts sung</span>
+			<button class="ac-stack__again" type="button" data-ac-again>Play again</button>
+		</div>
+		<div class="ac-stack__ruler" aria-hidden="true">
+			{SECTIONS.map((s) => (
+				<span style={`--from:${s.from};--to:${s.to}`}>{s.name}</span>
+			))}
+		</div>
+		<ol class="ac-stack__lanes">
+			{lanes.map((l, i) => (
+				<li class={`ac-lane ac-c-${l.color}`} style={`--i:${i}`}>
+					<span class="ac-lane__name">{l.name}</span>
+					<span class="ac-lane__track" aria-hidden="true">
+						<svg class="ac-lane__written" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+							{l.written.map((n) => <rect x={n.x} y={n.y} width={n.w} height="4" rx="1.5" />)}
+						</svg>
+						<span class="ac-lane__wipe">
+							<span class="ac-lane__take">
+								<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+									<rect class="ac-lane__clip" x={l.clipX} y="1" width={l.clipW} height={H - 2} rx="3" />
+									<path d={l.wave} />
+								</svg>
+							</span>
+						</span>
+					</span>
+				</li>
+			))}
+		</ol>
+		<figcaption class="ac-sr">
+			An illustration: six tracks, Lead, High harmony, Mid harmony, Low harmony, Bass and Vocal
+			percussion, each showing its written notes and then the take one singer recorded over them.
+		</figcaption>
+	</figure>
+</section>

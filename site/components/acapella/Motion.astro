@@ -1,0 +1,127 @@
+---
+// The one script behind Acapella Studio's overview: the hero's tracks filling
+// one at a time, the Practice pass, and the few things that fade in as they
+// are scrolled to. Loaded by the footer on /acapella-studio/ only.
+//
+// Nothing is hidden unless `ac-motion` is on <html> (set by the hero's early
+// script, never with reduced motion), and that mark comes off by itself if
+// this script never runs. Only transforms and opacity change.
+---
+
+<script>
+	const root = document.documentElement;
+	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+	// ── The stack: six parts, sung one after another ────────────────────
+	const LANE_MS = 900; // matches --ac-lane in acapella.css
+	const START_MS = 500;
+
+	function stack(box: HTMLElement) {
+		const count = box.querySelector<HTMLElement>('[data-ac-count]');
+		const lanes = box.querySelectorAll('.ac-lane').length;
+		let run = 0;
+		async function play() {
+			const me = ++run;
+			box.classList.remove('is-on');
+			void box.offsetWidth; // restart the transitions from the empty state
+			box.classList.add('is-on');
+			if (count) count.textContent = '0';
+			await wait(START_MS);
+			for (let i = 1; i <= lanes; i++) {
+				await wait(LANE_MS);
+				if (me !== run) return;
+				if (count) count.textContent = String(i);
+			}
+		}
+		box.querySelector('[data-ac-again]')?.addEventListener('click', play);
+		play();
+	}
+
+	// ── Practice: a pass sung over the written notes ────────────────────
+	function practice(fig: HTMLElement) {
+		const notes = JSON.parse(fig.querySelector('[data-ac-notes]')?.textContent || '[]');
+		const ball = fig.querySelector<SVGGElement>('[data-ac-ball]')!;
+		const parts = (sel: string) => [...fig.querySelectorAll<Element>(sel)];
+		const noteEls = parts('.ac-prac__note');
+		const reads = parts('.ac-prac__read');
+		let run = 0;
+		const BEAT = 520;
+
+		async function play() {
+			const me = ++run;
+			const alive = () => me === run;
+			fig.classList.add('is-running');
+			fig.classList.remove('is-done');
+			for (const el of [...noteEls, ...reads]) el.classList.remove('is-on', 'is-now');
+			ball.style.transition = 'none';
+			ball.style.transform = `translate(${notes[0].x - 30}px, ${notes[0].y}px)`;
+			ball.dataset.s = notes[0].s;
+			await wait(500);
+			for (let i = 0; i < notes.length; i++) {
+				if (!alive()) return;
+				while (document.hidden) await wait(400);
+				const n = notes[i];
+				const ms = n.beats * BEAT;
+				ball.dataset.s = n.s;
+				ball.style.transition = `transform ${ms}ms linear`;
+				ball.style.transform = `translate(${n.x}px, ${n.y}px)`;
+				noteEls[i].classList.add('is-on');
+				reads.forEach((r, k) => r.classList.toggle('is-now', k === i));
+				await wait(ms);
+			}
+			if (!alive()) return;
+			await wait(300);
+			reads.forEach((r) => r.classList.remove('is-now'));
+			fig.classList.add('is-done');
+			fig.classList.remove('is-running');
+		}
+
+		fig.querySelector('[data-ac-again-prac]')?.addEventListener('click', () => {
+			if (calm) return;
+			play();
+		});
+		if (calm) return;
+		// Hidden only now, below the fold, so it never flashes finished first.
+		fig.classList.add('is-armed');
+		new IntersectionObserver(
+			(entries, io) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				io.disconnect();
+				play();
+			},
+			{ threshold: 0.5 }
+		).observe(fig);
+	}
+
+	// ── Fade in on scroll, once, and only what was below the fold ───────
+	function reveal() {
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					e.target.classList.add('is-in');
+					io.unobserve(e.target);
+				}
+			},
+			{ rootMargin: '0px 0px -8% 0px' }
+		);
+		document.querySelectorAll<HTMLElement>('[data-ac-reveal]').forEach((el) => {
+			if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('is-in', 'is-first');
+			else io.observe(el);
+		});
+	}
+
+	function start() {
+		if (calm) {
+			root.classList.remove('ac-motion');
+			return;
+		}
+		root.classList.add('ac-motion', 'ac-ready');
+		reveal();
+		document.querySelectorAll<HTMLElement>('[data-ac-stack]').forEach(stack);
+		document.querySelectorAll<HTMLElement>('[data-ac-prac]').forEach(practice);
+	}
+
+	start();
+</script>

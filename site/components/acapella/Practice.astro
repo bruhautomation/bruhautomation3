@@ -1,0 +1,53 @@
+---
+// One Practice pass, drawn as the app draws it: the written notes, the sung
+// line over them in green, amber or red, the meter's words, and the score at
+// the end. All of it is in the page; the script only decides when each part
+// appears, so with scripts off or reduced motion it shows the finished pass.
+import { practice, PRACTICE } from './tracks.mjs';
+const p = practice();
+const weak = p.notes.filter((n) => n.s === 'red');
+const last = p.notes[p.notes.length - 1];
+---
+
+<figure class="ac-prac not-content" data-ac-prac>
+	<div class="ac-prac__banner">
+		<b class="ac-prac__live">● PRACTISING</b>
+		<span>{PRACTICE.part}</span>
+		<span class="ac-prac__state">
+			<span class="ac-prac__playing">
+				<i class="ac-k ac-k--green">on pitch</i><i class="ac-k ac-k--amber">close</i><i class="ac-k ac-k--red">off</i>
+			</span>
+			<span class="ac-prac__done"><b>{p.score}% in tune</b> · weak notes outlined in red</span>
+		</span>
+	</div>
+	<div class="ac-prac__meter" aria-hidden="true">
+		{p.notes.map((n) => (
+			<span class={`ac-prac__read ac-s-${n.s}`} data-n={n.i}><b>{n.meter.head}</b> {n.meter.detail}</span>
+		))}
+	</div>
+	<svg class="ac-prac__roll" viewBox={`0 0 640 ${p.height}`} role="img" aria-label={`A Practice pass on the ${PRACTICE.part} part: eight written notes with the sung line drawn over them. Six are green, in tune; the fourth is amber, a little sharp; the sixth is red, too low, and is outlined in red at the end. Score: ${p.score}% in tune.`}>
+		{p.rows.map((y, k) => <rect class:list={['ac-prac__row', { 'is-alt': k % 2 }]} x="0" y={y} width="640" height={p.P.row} />)}
+		<rect class="ac-prac__keys" x="0" y={p.rows[0]} width="40" height={p.rows.length * p.P.row} rx="4" />
+		{p.notes.map((n) => (
+			<g class="ac-prac__note" data-n={n.i}>
+				<rect class="ac-prac__target" x={n.x + 2} y={n.y - 8} width={n.w - 4} height="16" rx="4" />
+				<rect class={`ac-prac__lit ac-s-${n.s}`} x={n.x + 2} y={n.y - 8} width={n.w - 4} height="16" rx="4" />
+				<text class="ac-prac__name" x={n.x + 4} y={n.y - 12}>{n.name}</text>
+				<path class={`ac-prac__sung ac-s-${n.s}`} d={n.d} />
+			</g>
+		))}
+		{weak.map((n) => (
+			<rect class="ac-prac__weak" x={n.x - 1} y={n.y - 11} width={n.w + 2} height="22" rx="6" />
+		))}
+		<g class="ac-prac__ball" style={`transform:translate(${last.end[0]}px,${last.end[1]}px)`} data-ac-ball>
+			<circle r="6" class="ac-s-green" />
+			<circle r="6" class="ac-s-amber" />
+			<circle r="6" class="ac-s-red" />
+		</g>
+	</svg>
+	<div class="ac-prac__foot">
+		<span>Normal ±40¢</span>
+		<button type="button" class="ac-prac__again" data-ac-again-prac>Sing again</button>
+	</div>
+	<script type="application/json" data-ac-notes set:html={JSON.stringify(p.notes.map((n) => ({ s: n.s, x: n.end[0], y: n.end[1], beats: n.beats })))} />
+</figure>
