@@ -15,8 +15,8 @@ account.
 <Steps>
 
 1. Put the device on the **same network** as Home Assistant.
-2. Open Minecraft → **Play** → **Friends**. The house server is listed under LAN games.
-3. If it is not listed, go to **Servers** → **Add Server**. Enter your Home Assistant machine's
+2. Open Minecraft › **Play** › **Friends**. The house server is listed under LAN games.
+3. If it is not listed, open **Servers** › **Add Server**. Enter your Home Assistant machine's
    IPv4 address and port **19132**. Use the raw address: iOS sometimes fails to resolve
    `homeassistant.local`.
 
@@ -37,7 +37,8 @@ brAIn matches names the way you say them, so *"teleport Sam to Alex"* finds `.Sa
 ## Let children join without Xbox accounts
 
 By default Bedrock players sign in with a Microsoft account, which Floodgate checks. To skip
-that, turn the world's `online-mode` **off** in the wizard or on the **Properties** tab.
+that, pick **LAN / family / kids without Xbox accounts** in the wizard, or turn the world's
+`online-mode` **off** on the **Properties** tab.
 
 The app then sets Geyser's sign-in mode to offline, removes Floodgate, and turns off Bedrock
 login validation and secure-profile enforcement. Java and Bedrock players both join without
@@ -49,7 +50,8 @@ server off the internet. A name also proves nothing, so brAIn's companion never 
 grown-up's **Can ask for anything** on an unchecked name.
 </Aside>
 
-To set the sign-in mode yourself, use `geyser_auth_type`:
+To set the sign-in mode yourself, use **How Bedrock players sign in** (`geyser_auth_type`) on
+the app's **Configuration** tab:
 
 | Value | Result |
 | --- | --- |
@@ -73,18 +75,19 @@ To set the sign-in mode yourself, use `geyser_auth_type`:
 | --- | --- |
 | Paper, Purpur, Folia | Yes. Geyser runs as a plugin |
 | Fabric | Yes. Geyser runs as a mod |
-| Vanilla, Forge | No. Set `enable_bedrock_support: false` to avoid the warning |
+| Vanilla, Forge | No. Turn **Bedrock cross-play** (`enable_bedrock_support`) off to avoid the warning |
 
 Geyser and Floodgate are listed under **Server software** on the Add-ons tab with their versions.
-To turn cross-play off, set `enable_bedrock_support: false` instead of removing them.
+They cannot be removed there: to turn cross-play off, turn **Bedrock cross-play** off on the
+**Configuration** tab.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| iOS hangs on "Connecting multiplayer server…" | Set `geyser_mtu: 1200`. Many home routers fragment UDP above about 1200 bytes during the handshake, and Bedrock does not recover. |
+| iOS hangs on "Connecting multiplayer server…" | Set **Bedrock packet size** (`geyser_mtu`) to `1200`. Many home routers fragment UDP above about 1200 bytes during the handshake, and Bedrock does not recover. |
 | Not in the Friends tab | Check the device is on the same subnet or VLAN. Guest networks, IoT VLANs and client isolation block discovery. Add the server by IPv4 and port 19132. |
 | "Please log into Xbox" / "You are not permitted to join" | The world needs `online-mode=false` for players without accounts (home network only). |
-| "You are already connected to this server" | A previous connection hung. The ghost-session kicker (`auto_kick_ghost_sessions`) clears it. You can also kick the old session from **Players**. |
+| "You are already connected to this server" | A previous connection hung. **Clear stuck sessions** (`auto_kick_ghost_sessions`, on by default) kicks the old session. You can also select **More › Kick** beside the name on **Players**. |
 | "Slow down, you're connecting too fast!" | Set the world's `connection-throttle` to `0` on the **Properties** tab. This is safe on a home network. |
-| A client a version ahead or behind cannot join | Keep `install_viaversion` and `install_viabackwards` on (the default). |
+| A client a version ahead or behind cannot join | Keep **ViaVersion** and **ViaBackwards** on, on the app's **Configuration** tab (the default). |

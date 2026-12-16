@@ -1,11 +1,12 @@
 ---
 title: Quick Start
-description: Install BRUH Minecraft, finish the first-run wizard, and connect from Java or Bedrock in about five minutes.
+description: Install BRUH Minecraft, finish the first-run wizard, add the Home Assistant integration, and join from Java or Bedrock in about ten minutes.
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkButton } from '@astrojs/starlight/components';
 
-Install the app, accept the EULA, and join your own Minecraft server in about five minutes.
+Install the app, accept the EULA, and join your own Minecraft server. It takes about ten
+minutes, most of it the first download of the server.
 
 ## What you need
 
@@ -13,52 +14,73 @@ Install the app, accept the EULA, and join your own Minecraft server in about fi
 | --- | --- |
 | **Home Assistant** | OS or Supervised, 2023.6.0 or newer |
 | **Machine** | 64-bit (`aarch64` or `amd64`): a Raspberry Pi 4 or 5, a mini PC, any 64-bit server. Java is bundled |
-| **Memory** | About 2 GB free beyond Home Assistant, 4 GB or more with plugins. The app warns at start when its memory setting would leave the host less than about 2 GB |
+| **Memory** | About 2 GB free beyond Home Assistant, more with plugins. The app warns at start when its memory setting would leave the host less than 2 GB |
 
 ## Install and join
 
+Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
+**Settings › Add-ons** wherever this page says **Settings › Apps**.
+
 <Steps>
 
-1. **Add the repository.** Go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and
-   paste:
+1. **Add the repository.** Select the button, and Home Assistant offers to add the BRUH app
+   repository.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or open **Settings › Apps › Install app**, then **⋮ › Repositories**, and paste:
 
    ```text title="Repository URL"
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-2. **Install and start.** Find **BRUH Minecraft** in the store, click **Install**, then **Start**.
-   Open **BRUH Minecraft** from the sidebar.
+2. **Install and start.** Find **BRUH Minecraft** in the app store, select **Install**, then
+   **Start**. Then select **Open Web UI**, or **BRUH Minecraft** in the sidebar. The panel opens
+   on the **Welcome to BRUH Minecraft** wizard.
 
-3. **Finish the wizard.** Accept the [Minecraft EULA](https://www.minecraft.net/eula), which
-   Mojang requires. Then choose online or offline mode, the server software (Paper is the
-   default) and your first world's settings. The app restarts into the panel.
+3. **Finish the wizard.** It asks, in order: accept the
+   [Minecraft EULA](https://www.minecraft.net/eula), which Mojang requires; the server software
+   (Paper is recommended); who is joining (an internet server that checks Microsoft accounts,
+   or a home server for children without them) and whether Bedrock devices may join; the first
+   world; players and access; memory; plugins; and backups. Each answer can be changed later.
 
    ![The first-run wizard: Welcome to BRUH Minecraft, step 1 of 14, Accept the Minecraft EULA with a checkbox, and Back and Next](./images/panel-wizard.webp)
 
-4. **Accept the integration.** Under **Settings → Devices & Services**, click **Configure** on
-   the discovered **BRUH Minecraft** integration. This adds the sensors, buttons, services and
+   The counter says 14 steps, but there are nine. After **9. Review & start**, select **Next →**
+   past the empty pages until **Start the server** appears, then select it. The app restarts,
+   downloads the server and opens the panel. The panel is unreachable for about 30 seconds.
+
+4. **Restart Home Assistant** once: **Settings › System › Restart**. This loads the
+   `bruh_minecraft` integration the app copied into your configuration folder.
+
+5. **Add the integration.** In **Settings › Devices & services**, **BRUH Minecraft** is under
+   **Discovered**. Select **Add**, then **Submit**. This adds the sensors, buttons, actions and
    game events.
 
-5. **Connect.**
+6. **Connect.**
 
    | Player | Address |
    | --- | --- |
    | Java (PC, Mac) | `<your-HA-host>:25565` |
-   | Bedrock (iPad, phone, console, Windows) | Open **Friends**. The server is listed on your network. Or add `<HA IPv4>:19132` by hand |
+   | Bedrock (iPad, phone, console, Windows) | **Play › Friends**: the server is listed under LAN games. Or add `<HA IPv4>:19132` by hand |
 
-6. **Make yourself an operator.** Join once. On the **Players** tab, choose **Op** from the menu
-   beside your name. Ops are kept per world.
+7. **Make yourself an operator.** Join once. On the **Players** tab, select **Make op** beside
+   your name and confirm. Operators are kept per world.
 
 </Steps>
 
+**Check it worked:** the panel's Dashboard reads **Online** with you in the player count, and
+**Settings › Devices & services** lists **BRUH Minecraft** as a configured integration.
+
 ![The Dashboard after setup: Status reads Online with Paper 1.21.4 and 2 of 10 players, Performance reads healthy with TPS 20, and Quick chat and Quick command boxes below](./images/panel-dashboard.webp)
 
-To skip the wizard, set `eula: true` on the app's **Configuration** tab. Set `memory_mb: 4096`
-there for more than about five players or any plugins.
+To skip the wizard, turn on **Accept the Minecraft EULA** (`eula`) on the app's
+**Configuration** tab and restart the app. The server then starts with the defaults.
 
 ## Let children join without Microsoft accounts
 
-Pick **offline mode** in the wizard, or set this on the **Properties** tab later:
+Pick **LAN / family / kids without Xbox accounts** in the wizard, or turn `online-mode` off on
+the **Properties** tab later:
 
 ```properties
 online-mode=false
@@ -78,27 +100,28 @@ trust a name, so a grown-up's **Can ask for anything** is not used.
 
 Forward these ports on your router to your Home Assistant machine.
 
-| Port | For |
-|------|-----|
-| `25565/tcp` + `25565/udp` | Minecraft Java |
-| `19132/udp` | Minecraft Bedrock |
-
 <Aside type="caution" title="Never forward 25575 or 8099">
 `25575` is RCON, which listens only on the machine itself. `8099` is the management panel, which
 refuses any request that did not arrive through Home Assistant.
 </Aside>
 
+| Port | For |
+|------|-----|
+| `25565/tcp` + `25565/udp` | Minecraft Java |
+| `19132/udp` | Minecraft Bedrock |
+
 ## Fix a first-install problem
 
 | Symptom | Fix |
 |---------|-----|
-| `EULA has NOT been accepted` | Finish the wizard, or set `eula: true`. |
-| `address already in use: 25565` | Another server is running. Stop it, or change the port mapping. |
+| `EULA not accepted yet` in the app's **Log** | The app is waiting for the wizard. Finish it, or turn on **Accept the Minecraft EULA**. |
+| `address already in use: bind: 0.0.0.0:25565` | Another Minecraft server on the machine is using the port. Stop it. The app uses the host's network, so its port cannot be remapped. |
+| BRUH Minecraft is not under **Discovered** | Restart Home Assistant once more. The app's log says when it has copied a new integration that needs a restart. |
 | Bedrock not in the Friends tab | Check the device is on the same subnet or VLAN as Home Assistant. Add the server by hand: `<HA IPv4>:19132`. |
-| iOS hangs on "Connecting…" | Set `geyser_mtu: 1200`. |
+| iOS hangs on "Connecting…" | Set **Bedrock packet size** (`geyser_mtu`) to `1200`. |
 | "Please log into Xbox" | Turn the world's `online-mode` off on the **Properties** tab (home network only). |
-| A plugin warning, server still starts | A bad URL in `plugins:`. The log names it. Fix or remove it. |
-| Panel does nothing when opened by IP | This is intended. Open it from the sidebar. |
+| A plugin warning, server still starts | A bad URL in **Plugin URLs** (`plugins`). The log names it. Fix or remove it. |
+| Panel does nothing when opened by IP | This is intended. Open it from Home Assistant. |
 
 More fixes: [Bedrock players](/bruh-minecraft/bedrock/#troubleshooting) and the
 [Reference](/bruh-minecraft/reference/#troubleshooting).
