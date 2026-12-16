@@ -1,84 +1,145 @@
 ---
 title: Quick Start
-description: Install BRUH Task Manager, see every app's CPU and memory in a minute, add its Home Assistant sensors, and turn on Level 2 (every process) only if you need it.
+description: Install BRUH Task Manager and see what every app is doing to your Home Assistant machine's CPU and memory in about a minute. Then add its sensors, and turn on the every-process view only if you need it.
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-In about a minute you have every app's CPU and memory in the sidebar. Sensors and the
-process view are optional.
+Install it, open it, and you can see which app (what Home Assistant used to call an add-on)
+is using your machine's CPU and memory. There is nothing to set up. The sensors and the
+every-process view further down are optional.
 
 ![The Apps tab on a phone: the meters in a two-by-two grid, then each app as three short rows — name and labels, CPU beside memory, and its buttons — with Studio Code Server at 89% and a red Stop button](./images/apps-phone.webp)
 
-## Before you start
+## What you need
 
-You need Home Assistant OS or Supervised, 2023.6 or newer, on a 64-bit machine (`amd64` or
-`aarch64`).
+| | |
+| --- | --- |
+| **Home Assistant** | OS or Supervised, 2023.6 or later. Container and Core installs have no apps, so it cannot run there. |
+| **Machine** | 64-bit, `amd64` or `aarch64`: a Raspberry Pi 4 or 5, an x86 mini PC. 32-bit boards are not supported. |
+| **An admin account** | Task Manager only appears in the sidebar for administrators. |
+
+BRUH Task Manager is experimental. It can restart and stop other apps, so read what a button
+says before you select it.
 
 ## Install
 
 <Steps>
 
-1. **Add the repository.** Go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and
-   add:
+1. **Add the repository.** Select the button, and Home Assistant offers to add the BRUH app
+   repository.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or do it by hand: open **Settings › Add-ons › Add-on Store**, then **⋮ › Repositories**,
+   and paste:
 
    ```text title="Repository URL"
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-2. **Install BRUH Task Manager** and press **Start**.
+2. **Install BRUH Task Manager.** Find it in the store, select **Install**, then **Start**.
+   It pulls a prebuilt image, so nothing is built on your machine.
 
-3. **Open Task Manager** in the sidebar. It is admin-only.
+3. **Open Task Manager** in the sidebar. If it is not there, turn on **Show in sidebar** on
+   the app's Info page.
 
 </Steps>
 
-The **Apps** tab lists every app, Home Assistant, the Supervisor and its plugins, busiest
-first. That is Level 1. There is nothing else to set.
+### Check it worked
+
+The **Apps** tab shows four meters across the top, then every app, Home Assistant, the
+Supervisor and its plugins, busiest first. The figures change every few seconds.
+
+| Meter | What it shows |
+| --- | --- |
+| **CPU** | The share of the whole machine's CPU in use |
+| **Memory** | The share of memory in use |
+| **Load** | The load average over the last minute, beside the number of CPUs. A load above the number of CPUs means work is queuing. |
+| **Up** | How long the machine has been running |
+
+From here you can
+[restart or stop an app](/bruh-task-manager/guide/#restart-stop-or-start-an-app) that is
+using too much.
+
+Task Manager has two levels. This is **Level 1**: one line for each app, read from Home
+Assistant's Supervisor. [Level 2](#see-every-process-optional) shows every process inside
+them, and is off until you turn it on.
 
 ## Add the sensors (optional)
 
+The sensors let an automation react to a busy machine, for example by telling you when one
+app has been using most of the CPU for ten minutes.
+
 <Steps>
 
-1. **Restart Home Assistant once**, so it loads the `bruh_task_manager` integration the app
-   deployed.
+1. **Restart Home Assistant once**: **Settings › System › Restart**. This loads the
+   `bruh_task_manager` integration the app installed.
 
-2. Go to **Settings → Devices & services**. **BRUH Task Manager** is under *Discovered*.
-   Press **Add**.
+2. **Accept the integration.** Open **Settings › Devices & services**. **BRUH Task Manager**
+   is under *Discovered*. Select **Add**.
 
 </Steps>
 
-A *BRUH Task Manager* device appears with **CPU**, **Memory used**, **Busiest app**,
-**Busiest app CPU** and **Runaway app**.
+A *BRUH Task Manager* device appears with five entities:
 
-## Turn on Level 2 (only when you need it)
+| Entity | What it tells you |
+| --- | --- |
+| **CPU** | The share of the whole machine's CPU in use, as a percentage |
+| **Memory used** | The share of memory in use, as a percentage |
+| **Busiest app** | The name of the app using the most CPU right now |
+| **Busiest app CPU** | That app's share of the CPU |
+| **Runaway app** | On when an app has stayed above 80% of the machine's CPU for 10 minutes. Both numbers can be changed on the **Settings** tab. |
 
-Level 2 shows every process on the machine. It needs Protection mode off on this app. Read
+Nothing is stopped when **Runaway app** turns on. What happens next is up to you or an
+automation: the guide has [one that restarts the app](/bruh-task-manager/guide/#restart-a-runaway-app).
+
+## See every process (optional)
+
+Level 2 opens the apps up and shows every process on the machine, grouped by the app it
+belongs to. Turn it on when an app is busy and you need to know which part of it.
+
+<Aside type="caution" title="Level 2 needs Protection mode off">
+Protection mode is Home Assistant's own switch on every app's Info page. Turning it off
+lets this app see every process and its command line, and end processes that belong to other
+apps. It still cannot read their passwords or tokens. Read
 [what turning Protection mode off does](/bruh-task-manager/guide/#what-turning-protection-mode-off-does)
-first. The Settings tab says the same before you change anything.
+before you start, and turn it back on when you are done.
+</Aside>
 
 <Steps>
 
-1. On the **Settings** tab, switch on **Show every process**.
+1. **Switch it on.** On the **Settings** tab, switch on **Show every process**.
 
-2. Press **Open the add-on's Info page** and turn **Protection mode** off. Only you can do
-   this. An app can't change its own Protection mode.
+2. **Turn Protection mode off.** Still on the **Settings** tab, select **Open the add-on's
+   Info page** and turn
+   **Protection mode** off. Only you can do this: an app cannot change its own Protection
+   mode.
 
-3. **Restart** the app. Protection mode takes effect when it starts.
+3. **Restart the app** from the same Info page. Protection mode takes effect when the app
+   starts.
 
-4. Go back to **Settings**. All three steps are ticked, and the **Processes** tab lists
-   every process, grouped by app.
+4. **Check it worked.** Go back to the **Settings** tab. It lists the three things you just
+   did (switched on, Protection mode off, restarted since), each with a green tick. The
+   **Processes** tab now lists every process, grouped by app.
+
+   If a tick is missing, that line names the step still to do. Most often the app was not
+   restarted after Protection mode was turned off.
 
 </Steps>
 
 ![The Settings tab with Level 2 on: Show every process switched on and three green ticks — switched on here, Protection mode turned off on the Info page, the add-on restarted since — then the explanation of what turning Protection mode off does, the End processes switch, the Never end these list, and the runaway settings](./images/settings.webp)
 
-<Aside type="tip" title="When you're done">
-Switch **Show every process** off and turn **Protection mode** back on. With Protection mode
-off and Level 2 switched off, the app reads nothing. It says so on the Settings tab and in
-its log.
-</Aside>
+### When you are done
+
+Switch **Show every process** off, then turn **Protection mode** back on from the Info page.
+Level 1 keeps working either way. If you leave Protection mode off with Level 2 switched
+off, the app does not read the process list, and says so on the **Settings** tab and in its
+log.
 
 ## Next
 
-[Guide & Reference](/bruh-task-manager/guide/) covers Restart and Stop, End process, the
-runaway rule, every option and sensor, and an automation that restarts a runaway app.
+<CardGrid>
+  <LinkCard title="Guide & Reference" href="/bruh-task-manager/guide/" description="Restart and Stop, End process, the runaway rule, every option and sensor." />
+  <LinkCard title="Restart a runaway app automatically" href="/bruh-task-manager/guide/#restart-a-runaway-app" description="An automation that acts on the Runaway app sensor." />
+</CardGrid>

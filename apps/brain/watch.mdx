@@ -37,7 +37,7 @@ brAIn runs 70 checks over your house every six hours, plus one pass around your 
 | Automatically | Every 6 hours (`checks_interval_hours`, 0 to 168), plus one pass around bedtime |
 | `brain check` | Runs every check now and prints what changed |
 | `brain check list` | Lists every check and when it last ran |
-| **Needs you › ⋯ › Recheck** | Runs the checks from the panel |
+| **Recheck** | Runs the checks from the panel: the ⋯ beside the *Watching* line on **Insights › Needs you** |
 
 What they look at, by area. Open one for every check in it, what it finds and how to fix it. The id is what `brain check list` prints.
 
@@ -108,8 +108,8 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | Check | What it finds | How to fix it |
 | --- | --- | --- |
 | `org.dashboard_dead_ref` | A dashboard card showing an entity that no longer exists | The card names the dashboard, tab and card. Point it at the replacement, or remove it. |
-| `reg.hardware_name` | An entity still named after its hardware, such as a hex string | Select **Fix it**. brAIn suggests a name for each, to tick through under **House › Upkeep**. |
-| `reg.no_area` | A device in no area | Select **Fix it**. brAIn suggests a room for each and says which automations a move changes. |
+| `reg.hardware_name` | An entity still named after its hardware, such as a hex string | Select **Go ahead**. brAIn suggests a name for each in your house's style, as one card to review. Nothing changes until you select **Apply**. |
+| `reg.no_area` | A device in no area | Select **Go ahead**. brAIn suggests a room for each, as one card to review, and says which automations a move changes. |
 | `reg.unused_helper` | A helper nothing uses | Delete the ones you have finished with. If one is used somewhere brAIn cannot read, say so and it stops asking. |
 | `reg.orphan_device` | A device with no entities | Open it under **Settings › Devices & services › Devices** and choose **Delete**, or remove it from the hub that added it. |
 
@@ -123,11 +123,11 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | `sys.backup_stale` | No backup, or none in the last week | Take one under **Settings › System › Backups**, then set an automatic backup. |
 | `sys.addon_down` | An app that should be running and is stopped or erroring | The card has **Start now** and **Leave stopped**. If it keeps crashing, its log says why. |
 | `addon.needed_stopped` | A stopped app that an integration needs | Start the app, or leave it stopped if you no longer use that integration. |
-| `sys.disk_space` | A disk that is nearly full | Delete old backups first. Then keep fewer days of recorder history. |
-| `sys.recorder_size` | A recorder database that has grown large | Keep fewer days of history or exclude the busiest entities, then run **Recorder: Purge** with repack on. |
+| `sys.disk_space` | A disk with under 2 GB or 8 % free | Delete old backups first. Then keep fewer days of recorder history. |
+| `sys.recorder_size` | A recorder database of 1 GB or more, or one that matters because the disk is nearly full | Keep fewer days of history or exclude the busiest entities, then run **Recorder: Purge** with repack on. |
 | `sys.history_incomplete` | Recorder history that stops before what the live states show | Filter **Settings › System › Logs** to recorder. A database error, a full disk or an interrupted write is the usual cause. |
 | `sys.entry_failed` | An integration that has failed to load for a day | The card gives the reason. |
-| `integ.log_flood` | An integration repeating the same error in the log | Ask brAIn in the chat to reload the integration. |
+| `integ.log_flood` | An integration logging the same error more than 100 times in a day | Ask brAIn in the chat to reload the integration. |
 | `integ.custom_unused` | A custom integration installed and never set up | Add it under **Settings › Devices & services**, or remove it and restart Home Assistant. |
 | `repairs.stale` | A Home Assistant repair left open for a week | Work through **Settings › System › Repairs**. Most need one press. |
 | `hacs.update_pending` | HACS updates that have waited two weeks | Read the release notes in HACS, update there and restart. |
@@ -194,7 +194,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | `climate.heat_loss` | A room that loses heat much faster than the rest of the house | Look at the gaps around its doors and windows, and for an opening left open. |
 | `climate.preheat` | A room still warming up when the house gets up | Move the room's heating schedule earlier by the time the card names. |
 | `climate.window` | A room losing heat faster than its insulation allows | Shut whatever is open: a window, an outside door, a roof light or a vent. |
-| `climate.freeze` | A room on course for the temperature pipes are at risk at | Check the heating is reaching the room and that nothing is open. |
+| `climate.freeze` | A room on course to fall below 5 °C (41 °F) within 12 hours | Check the heating is reaching the room and that nothing is open. |
 | `climate.frost_ahead` | A near-freezing night in the forecast, and what holds water outside | Shut off and drain outdoor taps and irrigation, and keep unheated spaces above freezing. The card lists only the steps that apply to your house. |
 
 </details>
@@ -264,7 +264,7 @@ Looks are cheap and frequent. Investigations are rationed per day under **⚙ �
 
 One look starts at most three investigations. The rest wait for the next look and are never dropped. A card already on Needs you is rewritten in place and never duplicated. A claim that cites something the run never read is refused whole. The investigation asks you only about what no sensor records: what you meant, what you prefer, something physical in the house.
 
-**Cameras, only to confirm.** When a leak, smoke, CO or gas sensor trips, or a door, window or lock is involved, the investigation may look through the cameras you ticked in **⚙ › Cameras & calendars**. The first look never sees a camera, the whole house gets at most 12 camera looks a day, and every prompt that may see a frame is told to describe the house and never a person.
+**Cameras, only to confirm.** When a leak, smoke, CO or gas sensor trips, or a door, window or lock is involved, the investigation may look through the cameras you ticked in **⚙ › Sources**. The first look never sees a camera, the whole house gets at most 12 camera looks a day, and every prompt that may see a frame is told to describe the house and never a person.
 
 **It learns from your answers.** Once a day brAIn compares each verdict with what you did next. Where the record is lopsided, it writes a short judgement into its facts, shown under **Memory › Knowledge**, where you can delete it. Judgements never make brAIn quieter about leaks, smoke, gas, freezing or your protected list, and never mention people. This stops when you switch the Learning loop off.
 
@@ -311,6 +311,7 @@ Behind **⋯** are **Ask** (talk it through in a new chat that already holds eve
 | **A plan waiting for you** | **Apply**, with **What could go wrong** on the face of the card. |
 | **A change brAIn made** | **Done** and **Undo**, with what Undo puts back written on the card. |
 | **A quick chore** (*shut the back door*) | **Done** first, with **Add to To Do** under **⋯**. |
+| **Updates brAIn has nothing to say about** | One Tidy-up naming each update. **Add to To Do**, **Snooze** and **Ignore** answer all of them at once. An update brAIn found a reason to wait on, or checked as safe, keeps its own card. |
 
 </details>
 
@@ -336,10 +337,10 @@ brAIn checks its own fixes. Three minutes after one, it runs the check that foun
 
 > *"That sensor always reads on, it's not stuck."*
 
-brAIn works out how far you meant it: this device, a whole room (it asks first), until a date or for good. **Ignore all like this** stops the rule that raised the card from raising anything. **Stop watching…** means no check looks at that device again.
+brAIn works out how far you meant it: this device, a whole room or the whole check (for those two it asks first), until a date or for good. A reason that says the thing is out of use for now (*"waiting on a part"*) is a snooze of 14 days, not a rule. **Ignore all like this** stops the rule that raised the card from raising anything. **Stop watching…** means no check looks at that device again.
 
-<Aside type="caution" title="What a correction never covers">
-A smoke, gas, carbon-monoxide or leak sensor, a lock, an alarm panel, anything on your protected list, or the freeze check.
+<Aside type="caution" title="What a wider correction never covers">
+A rule for a room or a whole check never reaches a smoke, gas, carbon-monoxide or leak sensor, a lock, an alarm panel or anything on your protected list. The freeze check, a tripped safety detector and a hot 3D-printer heater are never covered by one.
 </Aside>
 
 <details>
@@ -369,7 +370,7 @@ To Do is the work you have already decided to do. It sits under the queue.
 | Take it off the list | Open it and select **Delete**. brAIn may raise the problem again if it sees it. |
 | Put it off, or refuse it | **Snooze** and **Ignore** under its **⋯**. |
 
-To Do is also Home Assistant's **brAIn to-do** list (`todo.brain_system_to_do`), in the To-do panel and the companion app. Ticking an item there is **Done**. It needs Home Assistant 2023.11 or later.
+To Do is also Home Assistant's **brAIn to-do** list (`todo.brain_to_do`; an older install keeps `todo.brain_system_brain`), in the To-do panel and the companion app. Ticking an item there is **Done**. It needs Home Assistant 2023.11 or later.
 
 ### History
 
@@ -387,7 +388,7 @@ brAIn also records every time it decided not to tell you something, and why. Ask
 
 <Badge text="Reflex" variant="success" />
 
-One option turns notifications on: `findings_notify_service`, set to one of your `notify.*` services, usually your phone's `notify.mobile_app_…`. The first screen of setup asks for it. Without it nothing is lost: every card is still on Needs you and in Repairs, and safety alarms land in Home Assistant's own notifications.
+One option turns notifications on: `findings_notify_service`, set to one of your `notify.*` services, usually your phone's `notify.mobile_app_…`. Setup asks for it. Without it nothing is lost: every card is still on Needs you and in Repairs, and safety alarms land in Home Assistant's own notifications.
 
 ### Leaks, smoke, CO and gas never wait
 
@@ -407,28 +408,28 @@ What counts is the sensor's *Show as* setting in Home Assistant. brAIn asks befo
 | --- | --- |
 | **A tripped leak, smoke, CO or gas detector** | Sent the moment it trips, through quiet hours. |
 | **Critical and urgent**: a freeze, a hub that stopped answering | Pushed at once, even in quiet hours, then asked again after an hour, four hours and twelve hours. Any answer stops it. |
-| **At or above `findings_notify_min_severity`** (default `critical`) | Pushed once, and held through quiet hours unless its check says it cannot wait. |
+| **At or above your level** | Pushed once, and held through quiet hours unless its check says it cannot wait. |
 | **Everything else** | No message. It is on Needs you and in Repairs. |
 
-Set `findings_notify_min_severity` to `serious` to also hear once about a dying battery. brAIn does not push the same unchanged problem about the same device again within a week.
+Your level is **⚙ › Notifications › What may notify you**: **Urgent only** (the default), **Serious problems too**, **Smaller problems too** or **Everything brAIn finds**. Choose **Serious problems too** to also hear once about a dying battery. Until you choose one, the `findings_notify_min_severity` option decides (default `critical`, which is Urgent only). brAIn does not push the same unchanged problem about the same device again within a week.
 
-**Quiet hours** run from `notify_quiet_start` to `notify_quiet_end` (22 to 7 by default). Only urgent messages get through. Everything else is held and arrives as one message when the quiet ends, without anything you fixed or dismissed overnight. Set both hours to the same value to be notified at any hour.
+**Quiet hours** run from `notify_quiet_start` to `notify_quiet_end` (22 to 7 by default). Only urgent messages get through. Everything else is held, and anything you fixed or dismissed overnight is dropped. With the morning brief on, what was held arrives inside it, one *Held overnight:* line each. Otherwise it arrives as one message when the quiet ends. Set both hours to the same value to be notified at any hour.
 
 ### Say what deserves a notification
 
-**⚙ › Notifications › What deserves a notification** takes one sentence in your own words:
+Under the level, **Anything to add (optional)** takes one sentence in your own words:
 
 > *"Wake me for water, smoke, the freezer or the front door at night; batteries can wait for Saturday."*
 
-![⚙ › Notifications: "Right now: urgent alerts only.", the "What deserves a notification" box with the example "Wake me for water or smoke; batteries can wait until morning.", a note that leaks, smoke and other urgent critical alerts always come through, and the "Say urgent problems aloud" switch](./images/settings-notifications.webp)
+![⚙ › Notifications in an earlier layout, before the level picker: "Right now: urgent alerts only.", the sentence box (then called "What deserves a notification") with the example "Wake me for water or smoke; batteries can wait until morning.", a line saying leaks, smoke and other urgent critical alerts always come through, and the "Say urgent problems aloud" switch](./images/settings-notifications.webp)
 
 For a message in the middle tier, brAIn reads that sentence, the time and what it sent you in the last day. It sends the message now, holds it, puts it on the next morning's list, or leaves it on Needs you. It also writes the message, such as *"Garage freezer is 6° warmer than a month ago. Check the seal."* Your sentence cannot hold back anything escalating, and a critical card is never left off your phone.
 
-brAIn learns from your swipes. If at least 8 of 10 notifications about one device or one check were dismissed or swiped away, it asks on Needs you whether those should wait for the morning list. Nothing changes until you answer.
+brAIn learns from your swipes. Once a week it counts the notifications about each device and each check. Where at least 8 were sent and 80 % or more were dismissed or swiped away unanswered, it asks on Needs you whether those should wait for the morning. **Yes** adds a line under your sentence, with its own **Remove**. Nothing changes until you answer. (Android reports a swipe; an iPhone does not.)
 
 ### Answer from your phone
 
-With the Home Assistant companion app, a message about one card carries buttons: **Add to To Do**, **Snooze**, **Ignore**, **Dismiss** and **Reply**. What you type into Reply goes to brAIn with the card:
+When `findings_notify_service` is a companion-app service (`notify.mobile_app_…`), a message about one card carries that card's answers, such as **Add to To Do**, **Ignore** and **Snooze**, with **Dismiss** third and **Reply** last. Android shows the first three buttons. A message about several cards has no buttons. What you type into Reply goes to brAIn with the card:
 
 | You type | What happens |
 | --- | --- |
@@ -441,10 +442,10 @@ A reply that ends a card gets one line back with an **Undo** button that works f
 
 ### Repairs, voice and reports
 
-- **Repairs.** Every card that is a decision also appears under **Settings › System › Repairs** with the same answers, at most 25 entries, oldest first. Answering there is answering on Needs you.
+- **Repairs.** Every card that is a decision also appears under **Settings › System › Repairs** with the same answers. Urgent cards always get an entry. The rest fill up to 25 entries, oldest first. Answering there is answering on Needs you.
 - **Said aloud.** **⚙ › Notifications › Say urgent problems aloud** is off by default. When on, a serious, urgent problem is announced on the voice satellite in the room where motion was just seen. It never speaks to an empty house, during quiet hours, in words that name a person, or through a protected speaker.
-- **The morning brief** (`morning_brief`) is one short message a day at the hour your house starts moving, sent only when there is something to say.
-- **The weekly report** (`weekly_report`) is one message on `weekly_report_day`: what the house used, what was found and answered, what brAIn learned, and the one thing to do this week.
+- **The morning brief** (`morning_brief`) is one short message a day at the hour your house starts moving (`morning_brief_hour` until brAIn has measured it), sent only when there is something to say.
+- **The weekly report** (`weekly_report`) is a note in **Insights › Notes** on `weekly_report_day`, with a message saying it is there: what the house used, what was found and answered, what brAIn learned, and the one thing to do this week.
 
 The brief and the report are off by default, because each one sent costs a Claude run.
 

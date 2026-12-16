@@ -47,18 +47,19 @@ The last kind is a rule. Put the things you would otherwise repeat in every requ
 | --- | --- |
 | **Type it** | **Tell brAIn about the house…** and **Teach** on **Memory › Knowledge**. |
 | **Say it** | *"Remember that…"* to a voice assistant. |
-| **Talk normally** | After each turn in the chat or the terminal, a small run with no tools reads what *you* said and files anything durable: a preference, a nickname, a correction. It needs two new messages, or one that plainly teaches something. |
+| **Talk normally** | After each turn in the chat or the terminal, a small run with no tools reads what *you* said and files up to three durable facts: a preference, a nickname, a correction. It needs two new messages, or one that plainly teaches something. |
 | **From the command line** | `brain memory add "…"` |
 | **From an automation** | `brain.add_memory` |
 
-brAIn also learns without being told. When a voice conversation ends, a short pass extracts
-up to three durable facts. Transient states, one-off commands and secrets are excluded. A
-preference stated by somebody signed in to Home Assistant is remembered as theirs.
-`brain learn <topic>`, the `brain.study` service or `/learn` in the terminal runs a deep
-study session on one subject. With no topic it picks whatever has gone stalest.
+A voice assistant files what you teach it during the conversation, and a preference is
+remembered as the speaker's. `brain learn <topic>`, the `brain.study` service or `/learn`
+in the terminal runs a deep study session on one subject. With no topic it picks whatever
+has gone stalest.
 
 New facts are used straight away and written into the memory document once a day, or
-sooner when 20 or more are waiting.
+sooner when more than 20 are waiting. A fact from an automation, another app, a web page or
+a file is filed marked *(unverified)*, and stays that way until a person says the same
+thing.
 
 ### Browse and correct it
 
@@ -68,10 +69,10 @@ sooner when 20 or more are waiting.
 | --- | --- |
 | See what it knows about one room or device | Pick it from the list on the left (a picker on a phone). |
 | Find a fact | **Search facts**. A device's friendly name works. |
-| Narrow the list | The **Rooms**, **Devices** and **House** pills, **Taught by** and the sort. |
+| Narrow the list | The **Rooms**, **Devices**, **House**, **Rules you set**, **Not watched** and **Kept by brAIn** pills, **Taught by** and the sort. **All** leaves out the last three groups. |
 | Remove a wrong fact | The bin beside it. |
 | See where a fact came from | Each fact records who taught it and the conversation it came from. |
-| Have brAIn review its own memory | **Clean up**. brAIn lists what looks wrong, useless or mistaken. |
+| Have brAIn review its own memory | **Clean up**. It checks its memory against the house and removes what is wrong, said twice or out of date straight away (`brain memory undo` brings back a removed line of the memory document). Lines it thinks have no value, or record an error, are listed for you: untick what to keep, then **Apply**. It never offers a line a person wrote. |
 
 Forgetting reaches everything. A line you delete, a `brain memory forget`, a cleared
 memory and an **Undo** all reach what every run is told, not only the file you can see.
@@ -89,7 +90,7 @@ Guesses appear on [Needs you](/brain/watch/#needs-you) under **Questions for you
 | **Yes** | It becomes a plain fact in memory. |
 | **No** | A dead end that is never revisited, in any wording. Say why if you can: the reason is kept as a correction. |
 | **Snooze** | It leaves every screen and stops counting against the limit. Its fortnight starts again when it returns. |
-| **Doesn't apply** | The card closes and nothing is recorded. |
+| **Doesn't apply** | The card closes with no answer filed, and the guess is not asked again. |
 
 Three rules hold in code, whatever a model does: at most **3 open** at a time, an
 unanswered guess expires after **14 days**, and a guess is **never proposed again**,
@@ -99,9 +100,10 @@ are.
 ### Rules you set
 
 Pressing **Ignore** on a house check's card writes a rule (this sensor, this check) that
-the check reads on its next pass. A correction can reach further (the whole device, the
-room, everywhere) and can last until a date, a month or a season. Rules are listed under
-**Rules you set**, and **Undo**, or *Let brAIn raise it again*, removes one.
+the check reads on its next pass. A correction can reach further (every check on that
+sensor, that check across the room, or that check everywhere) and can last until a date, a
+month or a season. Rules are listed under **Rules you set**, and **Undo**, or *Let brAIn
+raise it again*, removes one.
 
 brAIn also writes short **judgements** about where its own calls keep disagreeing with you:
 *"Night motion on the hall landing is the cat. 4 of 4 it raised were marked not a
@@ -113,6 +115,21 @@ and can be deleted like any fact.
 It never makes brAIn quieter about a leak, smoke, gas, a freeze or anything protected, and
 it is never about a person's health, sleep or whereabouts.
 </Aside>
+
+### People
+
+**Memory › People** keeps one profile for each person in Home Assistant: what they are
+working on, what they care about, their routines and their open questions. Every line is
+dated and says where it came from. Each has **Edit** and **Remove**, and a removal offers
+**Undo**.
+The daily filing pass adds lines from what each person says, and the chat is told who it is
+talking with.
+
+To bring in what claude.ai knows about you, export your data from claude.ai (**Settings ›
+Privacy › Export data**) and choose the file, or paste your memory text, under **⚙ ›
+Sources › Your Claude account**. brAIn lists what it found with where each came from, and
+only what you keep goes on the profile and into memory. Nothing in the file is followed as
+an instruction, and it stays in the house.
 
 <details>
 <summary>The memory document, the command line and undo</summary>
@@ -135,8 +152,8 @@ brain memory forget "the loft is warm"   # queue a line for removal
 brain memory edit                        # open memory.md in $EDITOR
 
 brain memory log                         # what changed recently, and why
-brain memory history                     # every kept version
-brain memory undo                        # go back one version
+brain memory history                     # every kept version (the last 30)
+brain memory undo                        # go back one version (kept as a new one)
 brain memory undo 2                      # revert change #2 from the log
 
 brain memory hypotheses                  # guesses waiting on a yes/no
@@ -180,7 +197,7 @@ file. Import is command-line only, and it is a migration, not a sync:
 <summary>Use memory from Home Assistant</summary>
 
 ```yaml
-# Teach a fact from an automation (administrators only when called by a signed-in user)
+# Teach a fact from an automation (administrators only; filed as unverified)
 action: brain.add_memory
 data:
   fact: "The dog gets fed at 7 and 17. Kitchen lights on then means feeding time"
@@ -198,7 +215,7 @@ data:
 | --- | --- |
 | `brain_learned` | A logbook event for every new fact: *"brAIn learned: the hallway sensor drops offline around 2am"*. |
 | `sensor.brain_memory_facts_learned` | How many things it knows. |
-| `sensor.brain_memory_last_learned` | The most recent one, with the text as an attribute. |
+| `sensor.brain_memory_last_learned` | When it last learned something. The `latest` attribute holds the text. |
 | `binary_sensor.brain_memory_questions_waiting` | On while a guess needs an answer, with the open guesses and their ids in its attributes. Use it to push a guess to a phone before it expires. |
 
 </details>
@@ -210,22 +227,26 @@ All of it lives under `/config/.brain/memory/`.
 
 | What | Role |
 | --- | --- |
-| `memory.md` | The document. Plain markdown, editable, capped at `memory_max_kb` (default 32 KB, range 1–64). |
-| `voice.md` | A summary of at most 2 KB that voice reads on every request. Regenerated, so do not edit it. |
+| `memory.md` | The document. Plain markdown, editable, capped at `memory_max_kb` (default 32 KB, range 1–64). The cap is not a speed setting. |
+| `voice.md` | A summary of at most 2 KB that voice reads on every request instead of the document. Regenerated, so do not edit it. |
 | The inbox, guesses and change log | Queues and an audit trail. Never put into a prompt. |
 | Facts | The same knowledge one fact at a time, tagged with what it is about, who taught it and when. This is what Knowledge shows and what a run looks things up in. |
 
-- **One writer.** Only the daily filing pass writes `memory.md`. It dedupes, lets the
-  newest fact win a contradiction and holds the size cap.
-- **It cannot quietly erase what it knows.** A pass that would drop more than 60% of the
-  document is refused, and a failed pass leaves memory untouched with the queue still
-  waiting.
+- **One writer.** Only the daily filing pass writes `memory.md`. It dedupes and lets the
+  newest fact win a contradiction.
+- **Every change is checked and kept.** A line a person wrote stays word for word unless a
+  newer correction replaces it. Each pass is kept as a version (the last 30), and a nightly
+  self-check rolls memory back one version if the newest breaks these rules, never over a
+  person's own edit.
+- **It cannot quietly erase what it knows.** A pass that would cut the document by more
+  than 40% is refused, and a failed pass leaves memory untouched with the queue still
+  waiting. When the document is full, the lowest-value lines go first (unverified ones,
+  then old ones brAIn wrote), never a person's, and `brain memory undo` brings them back.
 - **Runs get the facts that matter**: facts about the rooms and devices a run is reading,
   with facts that share words with your question first.
 - **Some facts expire.** A note about a device's health expires after thirty days, and a
   reading of one moment after two. Facts about an entity your house no longer has stop
   being used at once, are removed thirty days later, and come back if the entity does.
-- **The cap is not a speed setting.** Voice reads the 2 KB summary, never the document.
 
 `memory_injection: false` keeps learning but stops adding memory to voice prompts.
 
@@ -247,7 +268,7 @@ visible, and nothing leaves your house.
 | Answer its cards (**Ignore**, **Done**, **Add to To Do**, restore, undo) | A short judgement where your answers keep going one way, checked once a day | **Memory › Knowledge** |
 | Talk with it and answer its questions, with Personality on | How to be in your house, revised overnight | **⚙ › Personality** |
 | Use the Morph dashboard | Lessons about how the dashboard could suit how you use it, and proposed changes offered as **Do it**, **Send as issue** or **No** | [Morph](/brain/morph/#how-it-learns) |
-| Nothing | A review of its own memory that removes facts that are wrong, duplicated or stale | **Memory › Knowledge** |
+| Select **Clean up** | Which facts are wrong, said twice or out of date, removed straight away | **Memory › Knowledge** |
 
 ### Turn it on or off
 
@@ -338,9 +359,9 @@ reason. **Ask now** runs the pass straight away.
 
 | What happened | What brAIn tells you |
 | --- | --- |
-| A reading is far from what this sensor does at this hour of the week | *"…is reading outside its usual range"* |
+| A reading is far from what this sensor does at this hour of the week | *"…is reading far outside its usual range"* |
 | A reading has crept one way for weeks without ever leaving its usual range | *"…has been drifting up for weeks"* |
-| A door or window is open at bedtime and is usually shut then | *"Open at bedtime, and usually shut"* |
+| A door or window is open at bedtime and is usually shut then | *"Something is open that is usually shut at this hour"* |
 | The washing machine, dryer or dishwasher finished and nothing has run since | A chore card that clears when you tick it off or the machine runs again |
 | The bedroom is still warming up when the house gets up | The time the heating would need to start |
 
@@ -398,9 +419,9 @@ each of these, with arithmetic and no model:
 | Frost | 0 °C or below |
 | Hot day | 30 °C or above |
 | Heavy rain | 10 mm or more in a day |
-| Strong wind | Gusts of 60 km/h or more |
+| Strong wind | Wind of 60 km/h or more |
 
-To add calendar events, tick a calendar under **⚙ › Cameras & calendars**. None is ticked
+To add calendar events, tick a calendar under **⚙ › Sources › Calendars**. None is ticked
 by default. Notable events in the next three days become notes such as *"Mum staying
 Fri–Sun"*. brAIn treats what a calendar says as information and never as an instruction.
 Notes change nothing in the house.
@@ -425,8 +446,8 @@ A reading is unusual only when it clears every row:
 | --- | --- |
 | Distance from the median for this hour of the week | 6 spreads (median absolute deviation) |
 | Distance when only the sensor's whole history is available | 9 spreads |
-| Minimum move in the sensor's own unit | For example 20 W, 2 % or 0.5 ° |
-| Too many rows at once | Nothing is reported, because the baseline no longer describes the house (a heating season starting, a meter replaced) |
+| Minimum move in the sensor's own unit | For example 20 W, 2 % or 0.5 °C |
+| More than four unusual readings at once | Nothing is reported, because the baseline no longer describes the house (a heating season starting, a meter replaced) |
 
 **Slow drifts.** brAIn also fits a trend line to each sensor. A drift is reported when both
 halves of the window agree on a direction, the move is bigger than the sensor's own noise,
@@ -511,11 +532,11 @@ With no usable outdoor sensor there is no model, and **⚙ › Diagnostics** say
 | Check | What it reports |
 | --- | --- |
 | `climate.preheat` | A room that reaches its setpoint after the house is up, with the time the heating would need to start. Weekday mornings only, and only once your wake time has been measured. |
-| `climate.window` | A room falling more than twice as fast as its own measured heat loss allows at the current outdoor temperature. |
+| `climate.window` | A room falling more than 2.2 times as fast as its own measured heat loss allows at the current outdoor temperature. Only while the room is at least 6 °C warmer than outside. |
 | `climate.freeze` | A room that is already falling and will reach **5 °C** within 12 hours. An **Ignore** does not stop this check reporting a heated room again. |
 | `climate.frost_ahead` | One card when the forecast low for the next 24 hours is within 2 °C of freezing. It names what holds water where the heating does not reach: irrigation and outdoor taps, a pool, a garage or shed. |
 | `climate.underheated` | A room that has never once reached its setpoint in a month of readings. It says nothing if the month held no cold night. |
-| `climate.heat_loss` | A heated room that empties much faster than the rest. Needs at least four measured rooms. |
+| `climate.heat_loss` | A heated room that empties much faster than the rest. Needs at least four measured heated rooms: a room counts as heated when it has a `climate` entity or a switch named like a heater, radiator, underfloor or baseboard. |
 
 One room gets one card: `climate.underheated` wins over `climate.heat_loss`, and
 `climate.freeze` over `climate.window`.

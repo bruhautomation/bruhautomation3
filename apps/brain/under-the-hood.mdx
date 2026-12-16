@@ -31,8 +31,8 @@ brAIn reaches Home Assistant three ways. You ask in plain words and brAIn picks 
 
 | | [CLI](/brain/reference/tools/#cli) (`brain`, `ha`) | [MCP tools](/brain/reference/tools/#mcp-tools) | [Power Tools](/brain/reference/actions/) (`brain.*` services) |
 |---|---|---|---|
-| **What it is** | Shell commands in the terminal | Claude's live API into Home Assistant, 120 tools | 102 Home Assistant services the integration registers |
-| **Who can call it** | You and Claude, in the terminal | Claude only: chat, terminal, voice, tasks, fixes | Claude, your automations and scripts, and admins in Developer Tools → Actions |
+| **What it is** | Shell commands in the terminal | Claude's live API into Home Assistant, 124 tools | 102 Home Assistant services the integration registers |
+| **Who can call it** | You and Claude, in the terminal | Claude only: chat, terminal, voice, tasks, fixes | Claude, your automations and scripts, and admins in **Developer tools › Actions** |
 | **What it touches** | Files and workflow: YAML, logs, memory, undo, packages | Live state: entities, devices, cameras, history, registries, dashboards | Admin state: areas, labels, helpers, users, dashboards, zones |
 | **Example** | `ha reload automations` | `control_light`, `get_camera_snapshot` | `brain.create_helper` |
 
@@ -71,7 +71,7 @@ Each check can only make the answer stricter. In order:
 | 5 | **The action gate** | In the chat, the terminal, an automation task or a fix, the action is checked against your own words and what it would reach. It never sees text brAIn read on the way, so a planted device name or calendar entry cannot argue it into anything. Your **house rules** apply here. If the gate cannot be reached you are asked, and an unattended run is refused. |
 | 6 | **A fix's contract** | A plan run (the **Go ahead** press) may make only the service calls and edit only the files its approved plan listed. Any other call is refused, and so is any shell command that does more than read (except `brain own` on the files the plan edits). |
 
-Every service call that gets through is recorded with each entity's state just before it, which face asked and which run it was. That record is what **Put them back** on a fix uses. The homeowner's version, with approval cards, cameras and undo, is on [Safety](/brain/safety/#permissions).
+Every service call that gets through is recorded with each entity's state just before it, which face asked and which run it was. That record is what **Restore** (**Put them back** on some cards) uses. The homeowner's version, with approval cards, cameras and undo, is on [Safety](/brain/safety/#permissions).
 
 Every Claude run the panel starts waits in one queue, three at a time by default. A safety alert goes first, then anything you pressed, then scheduled work. One seat is always kept free of scheduled work, so **Regenerate** or **Go ahead** never waits behind the overnight cards.
 
@@ -124,11 +124,11 @@ Three commands tell you whether brAIn works on your install. Run the free one fi
 | --- | --- | --- | --- |
 | **`brain doctor`** | Is everything connected? | Nothing. It never calls Claude | ⚙ › Diagnostics › **Right now** |
 | **`brain doctor --deep`** | Does each face work end to end, right now? | About **five Claude turns**, a few minutes | ⚙ › Diagnostics › **Run all tests** |
-| **`brain doctor --rehearse`** | Do the house checks and the analyst find a defect planted in this house? | **One analyst run** | ⚙ › Developer › **Rehearse the house checks** |
+| **`brain doctor --rehearse`** | Do the house checks and the analyst find a defect planted in this house? | **One analyst run** | ⚙ › Developer › **Rehearse spotting problems** |
 
 The two that spend never run on a timer. There is no option that schedules either.
 
-![The Run all tests box in ⚙ › Diagnostics: "Check that everything works; uses a little of your plan", a Test brAIn button, and a note that it makes about five Claude runs and one test helper it removes again](./images/hood-run-all-tests.webp)
+![The Run all tests box in ⚙ › Diagnostics: "Check that everything works; uses a little of your plan", a Test brAIn button, and How the test works open, saying it makes about five Claude runs and one test helper it removes again](./images/hood-run-all-tests.webp)
 
 ### The deep check
 
@@ -152,7 +152,7 @@ Or select **Test brAIn** under **Run all tests**. The header reads like "6 of 6 
 
 Each stage reports `ok`, `failed` (the line names the switch or log to look at) or `skipped` (brAIn did not look, and says why). Every stage is reported, not only the first failure, and the exit code is non-zero on any failure.
 
-A stage is skipped, not failed, when an earlier stage it depends on failed or its face is switched off. Assist skips with the Voice assistant option off, the automation task with Automation tasks off, and the fixer when `protected_entities` covers its test helper. The chat stage skips when it would have to close somebody's conversation to make room.
+A stage is skipped, not failed, when an earlier stage it depends on failed or its face is switched off. Assist skips with the Voice assistant option off, the automation task with Automation tasks off, and the fixer when `protected_entities` covers its test helper. The chat stage skips when you have set a limit on conversations kept running and it is reached, rather than close somebody's conversation.
 
 The deep check creates a test fact, a test finding and a test helper, removes all three and verifies each removal. Anything left behind fails the stage that left it. Its Claude turns show in the usage pill and never appear in your Chats list.
 
@@ -165,9 +165,9 @@ brain doctor --rehearse --json     # the whole object
 brain doctor --sweep               # remove anything a rehearsal left behind
 ```
 
-Or select **Run** under **Rehearse the house checks** in ⚙ › Developer, which shows the same list in a confirm dialog.
+Or select **Run** under **Rehearse spotting problems** in **⚙ › Developer**, which shows the same list in a confirm dialog.
 
-![⚙ › Developer: Rehearse the house checks with a Run button and "Costs one Claude run, about one insight card's worth", the Save a copy of each insight card run switch, and the Development loop section](./images/hood-developer.webp)
+![⚙ › Developer in an earlier release, when the rehearsal was headed Rehearse the house checks: a Run button and "Costs one Claude run, about one insight card's worth", the Save a copy of each insight card run switch, and the Development loop section](./images/hood-developer.webp)
 
 A rehearsal tests the [house checks](/brain/watch/#house-checks) against your install: your Home Assistant version, your integrations, your data. It plants three things, runs the checks and the analyst, scores both, and removes everything. Nothing is written before you answer the question, which lists exactly what would be created.
 
@@ -262,9 +262,8 @@ Your endings are the labels. They are recorded wherever you answer: the panel, a
 
 | The press | What it says about the report |
 | --- | --- |
-| **I've fixed it** | It was right |
-| **Got it**, after an automated fix | It was right |
-| **Add to To Do** | It was right |
+| **Done**, whether you fixed it or brAIn did | It was right |
+| **Add to To Do**, or **Yes** to a question | It was right |
 | **Ignore** | It was not |
 
 The list under the switch shows each run, how many findings it raised and how many endings are recorded. **View** shows the whole file exactly as it is on disk, **Export** copies that one file to `/share/brain/corpus/<run id>.json`, and **Delete** removes it.
@@ -373,9 +372,9 @@ Nothing here runs, connects anywhere or sends anything until you switch it on. I
 <Steps>
 
 1. **Create a private repository** on GitHub for the reports. brAIn refuses to send to a public one.
-2. **Create a fine-grained personal access token** (GitHub → Settings → Developer settings → Fine-grained tokens) with access to *only that repository* and **Issues: Read and write**. If you switch **Screens** on, add **Contents: Read and write**, because the pictures are files in that repository. Add nothing else.
+2. **Create a fine-grained personal access token** (GitHub **Settings › Developer settings › Fine-grained tokens**) with access to *only that repository* and **Issues: Read and write**. If you switch **Screens** on, add **Contents: Read and write**, because the pictures are files in that repository. Add nothing else.
 3. **Switch on Development loop** in ⚙ › Features.
-4. In **⚙ › Developer**, enter `owner/repo` and the token, select **Save**, then **Recheck**.
+4. In **⚙ › Developer**, enter `owner/repo` under **Private repository** and the token under **Fine-grained token**, select **Save**, then **Recheck**. The line under the buttons says whether the token reaches the repository.
 
 </Steps>
 
@@ -386,9 +385,9 @@ The token is kept in the add-on's secrets folder, which Home Assistant backups l
 | You do | What happens |
 | --- | --- |
 | Type a sentence in **What do you want to fix?** and select **Send** | One read-only Claude run works out the real problem and files one issue. If the run fails, your sentence is filed as typed |
-| Tell brAIn in the chat that a BRUH app is broken | It reads the app's status and log, fixes what can be fixed on the box, and files the rest |
+| Tell brAIn in the chat that a BRUH app is broken | It reads the app's status and log and files a report. The fix ships as an update, never as a patch to the running app |
 | Select **Run** on a stream | That stream runs now |
-| Select **View**, **Send** or **Delete** on a waiting report | See exactly the text and pictures that would be sent, send it, or never report it |
+| Select **View**, **Send**, **Delete** or **Archive** on a waiting report | See exactly the text and pictures that would be sent, send it, never report it, or set it aside |
 | Switch on **Report everything without asking** | Autopilot: every stream on, nothing waits for **Send**, and at least 8 Claude runs a day. Switching it off restores your own switches |
 | Switch apps on under **Apps brAIn looks at** | The Walkthrough uses those apps. brAIn and Morph start on; the rest start off, and autopilot leaves them as you set them. **Look now** looks once |
 | Read **Did the fixes hold?** | How many fixes held on this house, how many came back, and how many wait for an update |
@@ -440,13 +439,15 @@ Even with aliases, a fault list describes the shape of a home. That is why brAIn
 <details>
 <summary>The sixteen streams</summary>
 
-Each kind of evidence is a stream with its own switch, schedule and **Run** button.
+{/* Streams, defaults and schedules: read from BRUH-HA-Apps brain/panel/devloop/__init__.py STREAMS. */}
+
+Each kind of evidence is a stream with its own switch, schedule and **Run** button. **What do you want to fix?** is a seventeenth, run only when you send something.
 
 | Stream | What it files | On at first | Costs |
 | --- | --- | --- | --- |
 | **Faults** | The fault list from ⚙ › Diagnostics: a service that stopped, a run that keeps failing | Yes, hourly | Nothing |
 | **Scorecard** | How right each house check was on this release. One issue per release | Yes, daily | Nothing |
-| **Wrongs** | A check you ignored at least 3 times and at least half the time, with your reasons | Yes, daily | Nothing |
+| **Wrongs** | A check you answered **Ignore** at least 3 times and at least half the time, with your reasons | Yes, daily | Nothing |
 | **Canary** | How this house runs for 24 hours after it installs a release, so a fix that broke something can be reverted. Never waits for **Send** | Yes, hourly | Nothing |
 | **Morph** | Problems the Morph dashboard found in its own code. Needs the Morph dashboard on | Yes, hourly | Nothing |
 | **Other BRUH add-ons** | Read from outside through the Supervisor: an add-on stopped although set to start at boot, each distinct error in its log, and what Home Assistant logged about its integration | Yes, hourly | Nothing |

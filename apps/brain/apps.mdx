@@ -1,6 +1,6 @@
 ---
 title: Other apps & devices
-description: Ask brAIn to design and print a part, start a cook, fill a grocery cart, print labels, run a light show, play Minecraft, flash an ESPHome device or run Music Assistant. What you can ask, and what a voice agent may do.
+description: Ask brAIn to design and print a part, start a cook, fill a grocery cart, print labels, run a light show or a Twinkly look, play Minecraft, flash an ESPHome device or run Music Assistant. What you can ask, and what a voice agent may do.
 ---
 
 import { Aside, Badge, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -23,9 +23,10 @@ import Demo from '../../site/components/brain/Demo.astro';
 | --- | --- | --- |
 | [BRUH Bambu Studio](#bruh-bambu-studio) | *"Design a 40 mm knob for a 6 mm D-shaft and print two."* | Design, print a file, pause, resume |
 | [BRUH Cooking](#bruh-cooking) | *"Start the Joule at 57 for two hours."* | Start and stop a cook |
-| [BRUH Browser](#bruh-browser) | *"Add my usual order plus oat milk to the cart."* | Start a cart errand, never buy |
-| [GardenRX](#gardenrx) | *"Log two pounds of tomatoes."* | Log a harvest, a spray, a note |
+| [BRUH Browser](#bruh-browser) | *"Add my usual order plus oat milk to the cart."* | Start a cart errand and answer its questions, never buy |
+| [GardenRX](#gardenrx) | *"Log two pounds of tomatoes."* | Log a harvest, a spray, a note; read the harvest |
 | [BRight](#bright) | *"Start the Friday party on the den speaker."* | Start and stop shows |
+| [BRUH Twinkly](#bruh-twinkly) | *"Make a slow warm twinkle for the tree."* | Everything but deleting a look |
 | [BRUH Print](#bruh-print) | *"Print three freezer-bag labels for bolognese."* | Print up to 10 labels |
 | [BRUH Minecraft](#bruh-minecraft) | *"Teleport Alex to Sam and make it day."* | Play, not administer |
 | [BRUH Task Manager](#bruh-task-manager) | *"Which app is using the most memory?"* | Read its sensors |
@@ -36,8 +37,9 @@ import Demo from '../../site/components/brain/Demo.astro';
 
 - **Tools appear only where the app is.** A house without BRUH Bambu Studio is offered no `bambu_*` tool, on any channel.
 - **The app decides.** Each tool calls the app's own Home Assistant services, and the app says no when it should. BRUH Browser has no integration, so brAIn calls its API with a token the app writes.
-- **The usual checks apply.** An agent's **Blocked services** list applies, so you can take `bruh_minecraft.teleport` away from the kitchen speaker. [Protected entities](/brain/safety/#protected-entities) are refused. A speaker or scene named to a voice agent has to be one that agent can see.
-- **Voice may use, and may not administer.** Each section says what an agent at the default **Voice assistant** level can do. The rest needs **Whole house** or **Full admin**, or the chat. [Voice →](/brain/voice/)
+- **The usual checks apply.** An agent's [Blocked services](/brain/voice/#what-every-agent-is-held-to) list applies, and [protected entities](/brain/safety/#protected-entities) are refused. A speaker or scene named to a voice agent has to be one that agent can see.
+- **Voice may use, and may not administer.** Each section says what an agent at the default **Voice assistant** level can do. The rest needs **Whole house** or **Full admin**, or the chat. [Voice →](/brain/voice/#your-other-bruh-apps-by-voice)
+- **Ask how they are.** *"Is BRUH Print all right?"* reads each installed app's version, whether it is running, whether an update waits, the errors in its log and whether its integration is set up (`bruh_addon_status`). Not on a voice-level agent.
 - **Faults are reported.** With the [development loop](/brain/under-the-hood/#development-loop) on, each app's stopped service, log errors and integration errors are reported under the app's name.
 
 ## BRUH Bambu Studio
@@ -71,7 +73,7 @@ Ask: *"Start the Joule at 57 for two hours"*, *"preheat the oven to 200 on air f
 
 A sous vide must be in water, and the oven waits for Start on its own panel. brAIn tells you both. A start over a running cook is refused.
 
-**Voice** may start and stop a cook and say the food is in or out. The appliances themselves are the last check.
+**Voice** may start and stop a cook and say the food is in or out. The appliances themselves are the last check: the oven waits for Start on its panel, and stop always works.
 
 <details>
 <summary>Tools</summary>
@@ -87,13 +89,13 @@ A sous vide must be in water, and the oven waits for Start on its own panel. brA
 
 A real Chrome with Claude in Chrome, signed in to your shops, for errands such as a grocery cart. BRUH Browser needs brAIn and runs on amd64 only. [BRUH Browser →](/bruh-browser/)
 
-Ask: *"Add my usual order plus oat milk to the cart."* An errand never buys: it builds the cart and stops on the review page.
+Ask: *"Add my usual order plus oat milk to the cart."* An errand never buys: it builds the cart and stops on the review page. *"Also add bananas"* carries on a finished errand in the same tab. When an errand stops for you (a sign-in, a CAPTCHA), your phone gets a notification with a picture of the browser's screen.
 
 <Aside type="caution" title="A purchase is always a second step you approve">
-`browser_purchase` is always asked in the chat and the terminal, whether **Let brAIn act without asking** is on or off. It is refused anywhere nobody can be asked. The items and the total must match the cart as it stands, the cart must be under 30 minutes old, and it is bought once.
+`browser_purchase` is always asked in the chat and the terminal, at every permission level, **No limits** included. It is refused anywhere nobody can be asked. The items and the total must match the cart as it stands, the cart must be under 30 minutes old, and it is bought once.
 </Aside>
 
-**Voice** may start a cart errand and read how it went. It may never buy or stop one.
+**Voice** may start a cart errand, answer its questions and read how it went. It may never buy or stop one.
 
 <details>
 <summary>Tools</summary>
@@ -114,7 +116,7 @@ The spray decision engine for an orchard and garden. [GardenRX →](/gardenrx/)
 
 Ask: *"Log two pounds of tomatoes"*, *"how many apples did we get this year?"*. Each pass of the house checks turns the season's harvest into facts brAIn can recall, so the second question works in any conversation.
 
-**Voice** may log a harvest, a spray and a note. Queueing a spray, changing inventory and adding a crop need a wider agent.
+**Voice** may log a harvest, a spray and a note, and read what was picked. Queueing a spray, changing inventory and adding a crop need a wider agent.
 
 <details>
 <summary>Tools</summary>
@@ -150,6 +152,27 @@ Ask: *"Start the Friday party on the den speaker"*, *"stop the lights and put th
 
 </details>
 
+## BRUH Twinkly
+
+Calm looks for Twinkly trees and lights, written into the lights' own memory.
+
+Ask: *"Put the warm twinkle on the tree"*, *"dim the tree to 30"*, *"make a slow warm twinkle"*. A look you describe shows on the lights within a second without being saved; brAIn says what you are seeing, adjusts it, and saves it only when you keep it.
+
+When the lights' memory is full and you have not let BRUH Twinkly manage it, brAIn tells you rather than clearing it.
+
+**Voice** may do all of it except delete a look, which is typed.
+
+<details>
+<summary>Tools</summary>
+
+| Tool | What it does |
+| --- | --- |
+| `twinkly_status` | Each set of lights: online, on, brightness and the look playing; every look, built-in or your own. Read-only. |
+| `twinkly_control` | Play a look by name (part of a name is enough), turn the lights on or off, set brightness 0 to 100. |
+| `twinkly_design` | Make, preview, change, save or delete a look, the same as BRUH Twinkly's Create tab. A preview holds 10 to 900 seconds, 120 by default. |
+
+</details>
+
 ## BRUH Print
 
 DYMO LabelWriter labels. [BRUH Print →](/bruh-print/)
@@ -178,7 +201,7 @@ Names are matched the way you say them. Case, spaces and a Bedrock player's `.` 
 
 brAIn can also play in the world as a companion, under the name you gave it in ⚙ › Personality. Set it up in **⚙ › Minecraft**.
 
-**Voice** may play: teleport, game modes, items, time, weather and chat. Op, ban, kick, the whitelist, console commands, backups, restarts, stopping the server and installing add-ons need a wider agent.
+**Voice** may play: teleport, game modes, items, time, weather and chat, and read who is on and the world. Op, ban, kick, the whitelist, skins, console commands, backups, restarts, stopping the server and installing add-ons need a wider agent.
 
 <details>
 <summary>Tools</summary>
@@ -188,11 +211,11 @@ brAIn can also play in the world as a companion, under the name you gave it in �
 | `minecraft_status` | Who is online, the world, version and TPS, where each player is, the time and weather, and the recent feed. |
 | `minecraft_teleport` | Move a player to another player or to coordinates. |
 | `minecraft_player` | Game mode or give an item; op, kick, ban and the whitelist. |
-| `minecraft_world` | Time, weather and a message to everyone; the companion's building and talking. |
+| `minecraft_world` | Time, weather and a message to everyone; a player's skin; the companion's looking, building and talking. |
 | `minecraft_command` | Any console command. |
 | `minecraft_server` | Back up, restart or stop the server. |
 | `minecraft_addons` | Search, install and remove Modrinth plugins, data packs and mods. |
-| `minecraft_job` | A companion job's progress. |
+| `minecraft_job` | A companion job's progress, used by the companion's own runs. |
 
 </details>
 
@@ -236,7 +259,7 @@ brAIn edits files in `/config/esphome` directly. To validate, compile, install a
 
 2. **Create a long-lived access token** as a Home Assistant administrator: your profile › **Security** › **Long-lived access tokens**.
 
-3. **Paste it into `esphome_ha_token`** on brAIn's Configuration tab and restart brAIn.
+3. **Paste it into Home Assistant token for ESPHome** (`esphome_ha_token`) on brAIn's Configuration tab and restart brAIn.
 
 4. **Ask** *"what ESPHome devices do I have?"* in the chat. If brAIn cannot reach the dashboard, the answer names the setting that is missing.
 
@@ -334,8 +357,8 @@ Two options cover the rest:
 
 | Option | When you need it |
 | --- | --- |
-| `music_assistant_token` | To add, change or remove **providers**, or change **server settings**. Create a long-lived token in Music Assistant → Settings → your profile → Tokens. Without it, brAIn tells you when it is refused. The token is in Home Assistant backups like every option, so use one you can revoke. |
-| `music_assistant_url` | For a Music Assistant server Home Assistant is not connected to, such as `http://192.168.1.20:8095`. Set a token with it. |
+| **Music Assistant admin token** (`music_assistant_token`) | To add, change or remove **providers**, or change **server settings**. Create a long-lived token in **Music Assistant › Settings ›** your profile **› Tokens**. Without it, brAIn tells you when it is refused. The token is in Home Assistant backups like every option, so use one you can revoke. |
+| **Music Assistant address** (`music_assistant_url`) | For a Music Assistant server Home Assistant is not connected to, such as `http://192.168.1.20:8095`. Set a token with it. |
 
 ### Who may use Music Assistant
 
@@ -343,7 +366,7 @@ Two options cover the rest:
 | --- | --- |
 | The chat and the terminal | Everything. |
 | Scheduled, unattended runs (cards, the Resident) | The overview, the search and read-only queries. Nothing that changes a player, the library or a setting. |
-| Voice | None of these tools. Voice plays music through Home Assistant's own `music_assistant.play_media`, on the media players you have [exposed to voice](/brain/voice/). |
+| Voice | None of these tools. Voice plays music through Home Assistant's own `music_assistant.play_media`, on the media players you have [exposed to voice](/brain/voice/#what-it-sees). |
 
 **Protected entities apply.** A player that is a Home Assistant entity on your `protected_entities` list is not played, changed or removed, and the refusal names it.
 

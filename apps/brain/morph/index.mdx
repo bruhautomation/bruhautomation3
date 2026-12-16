@@ -30,8 +30,9 @@ import Tile from '../../../site/components/brain/Tile.astro';
 
 <Aside type="caution" title="Experimental">
 Morph is still being developed. Keep your usual dashboards beside it. It writes only its own
-folder (`/config/morph`), and it changes Home Assistant itself only when you ask for that in
-words.
+folder (`/config/morph`). A Tell changes Home Assistant itself only when you ask, or when the
+change you asked for cannot work without it, and every such change is listed and can be
+undone.
 </Aside>
 
 ## Quick start
@@ -58,13 +59,13 @@ Tell and the learning loop need it.
 4. **Tap** a light card to toggle it, **slide** along it to set the brightness, and **hold**
    it to open it in place. Tap outside to fold it back.
 
-5. Make a first change. Press the pencil (**Edit**), hold a card, say *"Make this the full
-   width of the room and call it Counter."* and select **Just do it**. Then **Keep** or
-   **Undo**.
+5. Make a first change. Select the pencil (**Edit**), hold a card, type *"Make this the full
+   width of the room and call it Counter."* and select **Just do it**. When brAIn answers,
+   the card has changed and the box offers **Keep** and **Undo**.
 
 </Steps>
 
-![The Tell box open under the Kitchen's Countertop card in Edit, dark theme: "Tell Juniper" (the assistant's name in this house), a picture of the card labelled "How it looks now", the request "Make this the full width of the room and call it Counter.", and Cancel, Just do it and Send for versions](./images/morph-tell-box-dark.webp)
+![An earlier version of the Tell box, open under the Kitchen's Countertop card in Edit, dark theme: "Tell Juniper" (the assistant's name in this house), a picture of the card labelled "How it looks now", the request "Make this the full width of the room and call it Counter.", and Cancel, Just do it and Send for versions](./images/morph-tell-box-dark.webp)
 
 <details>
 <summary>Upgrading from the Morph app</summary>
@@ -74,12 +75,12 @@ Update brAIn and restart Home Assistant once when it asks. brAIn does the rest:
 - It **stops the old Morph app and sets it not to start at boot**, removes the old `morph`
   integration, and says so in a notification.
 - It never uninstalls the app, because that deletes the app's data. Do that yourself from
-  Settings › Add-ons when you are happy.
+  **Settings › Apps** when you are happy.
 - The Morph dashboard switch is already on.
 - Everything in `/config/morph` comes with you: the dashboard and its whole history, your
   card code in `cards/`, your changes to Morph's own code, and the lessons in `LEARNED.md`.
 - Morph's own settings (theme, hold time, the learning schedule and model) start from their
-  defaults. Set them again in ⚙ › Dashboard.
+  defaults. Set them again in **⚙ › Dashboard**.
 
 </details>
 
@@ -156,7 +157,7 @@ Type into *Ask or tell the house…* under the verdict. brAIn decides what the w
 
 | You type | What happens |
 | --- | --- |
-| A question: *"what's using the most power right now?"* | The answer appears under the line, and the page lifts what it names. Answer again to carry on. It is one conversation, also in brAIn's **Ask** tab. |
+| A question: *"what's using the most power right now?"* | The answer appears under the line, with a link to what it names. Ask again to carry on: it is one conversation, also in brAIn's **Ask** tab. |
 | Something to remember, or a rule: *"remember the sump pump is in the laundry"*, *"tell me when the dryer is done"* | Done, and said in a line. |
 | A change to the dashboard: *"put the porch light in Entry"* | Made as a [Tell](#tell-brain), with Undo. |
 
@@ -227,8 +228,9 @@ card.
 <details>
 <summary>Host any Lovelace card, and show a group only when it matters</summary>
 
-Any card you already use can sit in a room. In Edit, **Add card** offers **Lovelace card**.
-Paste the card's YAML or JSON. In `dashboard.yaml`:
+Any card you already use can sit in a room. In Edit, select **Add card** in the room, paste
+the card's YAML or JSON under *Or any Lovelace card*, and select **Add Lovelace card**. In
+`dashboard.yaml`:
 
 ```yaml
 - title: Kitchen
@@ -265,9 +267,9 @@ groups:
 
 ### Sleeping rooms, and away
 
-| Setting | What it does |
+| What | What it does |
 | --- | --- |
-| **Asleep rooms** | A room whose sleeper is asleep is dimmed. A sleep sensor that reads *In bed* / *Up* decides that over every other sign. |
+| **A room asleep** | A room whose sleeper is asleep is dimmed. A sleep sensor that reads *In bed* / *Up* decides that over every other sign. |
 | `sleep_guard: true` on a room | Anything the page would do to that room while it is asleep (a light, the fan, a scene, a slide) is held, and the room's header asks before sending it. Useful for a child's room. |
 | `night_dim: true` | Dims the page at night. It is off by default. |
 | **Away** | With everybody away, the page says so. |
@@ -291,12 +293,13 @@ brAIn's cases (what it wants you to know or decide) and its To Do list are in
 a Home Assistant dashboard, the [Morph · brAIn's cases card](#brains-cases-and-ask-as-cards)
 shows cases in the room they are about.
 
-Changes to the dashboard appear on their own, on every open screen. Two things need you:
+Changes to the dashboard appear on their own, on every open screen. Three things need you:
 
 | A bar at the top says | Why | Do |
 | --- | --- | --- |
 | **Reload** | Morph's code changed: an update, or brAIn changed your copy of it. | Select **Reload**. |
-| **Restart Home Assistant** | brAIn was updated but Home Assistant still runs the older integration. | Restart Home Assistant once. |
+| **Restart Home Assistant to load its update** | brAIn was updated but Home Assistant still runs the older integration. | Restart Home Assistant once. |
+| brAIn's page is not answering | brAIn is stopped or restarting, so its tabs cannot load around Morph. | Select **Try again**, or **Open brAIn** to see the add-on's own page. |
 
 ## Tell brAIn
 
@@ -305,22 +308,21 @@ brAIn looks at what you are looking at, makes the change, and gives you **Keep**
 
 <Steps>
 
-1. **Open the Tell box.** Press the pencil (**Edit**) and hold the card. Outside Edit,
-   right-click the card, tap it with two fingers, or point at it and select **T**.
+1. **Open the Tell box.** Select the pencil (**Edit**) and hold the card. Outside Edit,
+   right-click the card, tap it with two fingers, or point at it and press **T**.
 
-2. **Check the picture.** Morph takes a picture of what you hold and shows it in the box.
-   brAIn reads it first, so *"this is cut off"* means what is on your screen.
+2. **Say what should change.** Morph takes a picture of what you held, and brAIn reads it
+   first, so *"this is cut off"* means what is on your screen.
 
-3. **Say what should change.**
-
-4. **Choose how.** **Send for versions** asks for versions to pick from. **Just do it** makes
-   one change straight away.
+3. **Choose how.** **Just do it** makes one change straight away. **Show variants** asks for
+   several to [pick from](#pick-from-variants); with nothing typed, it asks for brAIn's own
+   ideas.
 
 </Steps>
 
-The same works for a room's title, a floor or the whole dashboard. There the box has one
-**Send** button, which makes the change. You do not need Edit at all: type a change into the
-Ask line and brAIn makes it as a Tell.
+The same works for a room's title, a floor or the whole dashboard. There the box shows the
+picture brAIn will get and has one **Send** button, which makes the change. You do not need
+Edit at all: type a change into the Ask line and brAIn makes it as a Tell.
 
 ### Things to tell it
 
@@ -331,32 +333,36 @@ Ask line and brAIn makes it as a Tell.
 
 | Kind | Examples |
 | --- | --- |
-| **Layout** | *"Put the porch light in Entry."* *"Move the Office above the Kitchen."* *"Make the thermostat the full width of the room."* |
+| **Layout** | *"Put the porch light in Entry."* *"Move the Office above the Kitchen."* *"Add a switch in the header for the porch light."* |
 | **Looks** | *"The kitchen header is too tall."* *"Make the cards rounder."* *"Use teal for the Office."* |
 | **New cards** | *"Add a card with the washer and dryer and how long they have left."* *"Show the driveway camera in Garage."* |
-| **Morph itself** | *"Add a switch in the header for the porch light."* *"The Coming up strip should start at 6 AM."* These change your copy of [Morph's own code](#changing-morph-itself). |
+| **Morph itself** | *"The Coming up strip should start at 6 AM."* This changes your copy of [Morph's own code](#changing-morph-itself). |
 
-### Pick from versions
+### Pick from variants
 
-**Send for versions** gets two or three versions of the card. Each has a short name and one
-line saying what is different. Morph draws them in the card's place with your house's real
-states. Nothing changes while you choose.
+**Show variants** gets two or three variants of the card. Each has a letter, a short name and
+one line saying what is different, and Morph draws it in the card's place with your house's
+real states. Nothing changes until you promote one.
 
-![Three versions of a temperature card offered in its place, dark theme: the request "Make this simpler", the chips Current, A "Kitchen only", B "Inside" and C "Average", the line "B · Inside — Just the rooms people live in, one chart", arrows to step, and Use this, More like this, Change… and Discard](./images/morph-tell-versions-dark.webp)
+![An earlier version of the variants box: three versions of a temperature card offered in its place, dark theme, with the request "Make this simpler", the chips Current, A "Kitchen only", B "Inside" and C "Average", the line "B · Inside — Just the rooms people live in, one chart", arrows to step, and Use this, More like this, Change… and Discard](./images/morph-tell-versions-dark.webp)
 
 | Control | What it does |
 | --- | --- |
-| **Current · A · B · C** | Shows that version. The arrows, the arrow keys and a sideways swipe step too. |
-| **Use this** | Makes the shown version the card, as one change you can Undo. |
-| **More like this** | Asks for variations on the shown version. |
-| **Change…** | Revises that one version. |
-| **Discard** | Leaves the card as it was. |
+| **A · B · C…** | Shows that variant. *in use* marks the card as it is now. The arrows, the arrow keys and a sideways swipe step too. |
+| **Promote** | Makes the shown variant the card, as one change. **Undo** appears beside it. |
+| **More like this** | Adds variants built on the shown one. |
+| **Mark what's wrong** | Tap the part of the card that is wrong (a row, the chart, a button, the title) and say what is wrong with it. brAIn adds two or three variants that change that part. |
+| **Edit** | Opens the shown variant's YAML to change it by hand. |
+| **Remove** | Moves the shown variant to **Removed**, where **Put back** returns it. |
+| The words box | Words typed here add variants of the shown one. |
+| **Close** | Closes the box. A round brAIn is still working on carries on. |
 
-A version that needs something new in Home Assistant, such as a template sensor, says so. It
-is made only if you pick that version. If the card changed after the versions were made,
-**Use this** becomes **Use it anyway** and **New versions**. The Tell box also lists the
-card's **earlier versions**, the last five it replaced: tap one to see it in place, and
-**Use this** puts it back.
+Every variant is kept on the card, up to 26, across rounds and reloads; past that, the oldest
+move to Removed. brAIn remembers the card's earlier rounds, listed as the card's thread. A
+variant may carry its own code as a [card type](#card-types): promoting it changes every copy
+of that type. A variant that needs something new in Home Assistant, such as a template
+sensor, says so, and it is made only when you promote that variant. If the card changed after
+the variants were made, **Promote** becomes **Promote it anyway**.
 
 ### Read the result
 
@@ -372,7 +378,7 @@ line for each place the request could reach:
 | Line | What it reports |
 | --- | --- |
 | **Dashboard** | What is different on screen, read back from the file. |
-| **Home Assistant** | Any change to the house itself. Only when you asked for one. |
+| **Home Assistant** | Any change made in Home Assistant, such as a template sensor the card reads. |
 | **Morph's code** | Shown when Morph's own code changed. |
 | **brAIn's memory** | Facts about the house it queued along the way. |
 | **GitHub** | *Nothing sent*, unless you say yes to an issue. |
@@ -380,7 +386,7 @@ line for each place the request could reach:
 | Button | What it does |
 | --- | --- |
 | **Keep** | Done. |
-| **Undo** | Reverts exactly that commit. If you asked for a change in Home Assistant, it asks brAIn to put that back too. |
+| **Undo** | Reverts exactly that commit. If brAIn changed Home Assistant too, it asks brAIn to put that back. |
 | **Tell it more** | Keeps the conversation, takes a new picture, and asks what should be different. |
 
 <details>
@@ -391,11 +397,8 @@ brAIn left `dashboard.yaml` unreadable, it says *Not applied*, Morph keeps showi
 version that read, and **Undo** puts the file back. **Refresh** reloads a screen that has not
 caught up.
 
-Some choices come back as buttons. The commonest: a card that works out a number from other
-sensors has no history, because Home Assistant only records entities. brAIn builds the card
-and asks whether to **Calculate it in the card** or **Make a Home Assistant sensor**, so the
-number is recorded. The button that changes Home Assistant says so. Pressing one sends it as
-your next request.
+When the choice is yours, brAIn answers with two or three buttons instead of guessing. A
+button that would change Home Assistant says so. Selecting one sends it as your next request.
 
 </details>
 
@@ -406,11 +409,11 @@ your next request.
 | The dashboard, `/config/morph/dashboard.yaml` | At once. |
 | Morph's card code, `/config/morph/cards/` | At once. |
 | [Morph itself](#changing-morph-itself): header, layout, built-in cards, styles | At once, in your copy. |
-| **Home Assistant itself**: entity ids, names, areas, automations, scripts, helpers | **Only when you ask for it in words**: *"change the entity ID"*, *"rename the device"*, *"make an automation that…"*. |
+| **Home Assistant itself**: template sensors, automations, scripts, helpers, entity ids and names | When you ask for it (*"rename the device"*, *"make an automation that…"*), or when the change cannot work without it: a template sensor a card reads, a script a button runs. Anything the request does not need is left alone. |
 
 *"Call this card Counter"* renames the card. *"Rename the device to Kitchen counter"* renames
-it in Home Assistant. When a request would need a house change you did not ask for, brAIn
-does the dashboard part and lists the rest under **Left for you**.
+it in Home Assistant. Each Home Assistant change is listed in the result, and **Undo** asks
+brAIn to put it back. What brAIn could not do itself is listed under **Left for you**.
 
 brAIn's [protected entities](/brain/safety/#protected-entities), its action gate and its edit
 snapshots (`brain undo`) still apply. What brAIn learns about the house along the way goes
@@ -418,7 +421,7 @@ into brAIn's memory, not Morph's lessons.
 
 ### Edit by hand
 
-Press the pencil (**Edit**) at the right of the page's first line. **Done** and **YAML**
+Select the pencil (**Edit**) at the right of the page's first line. **Done** and **YAML**
 appear in the header.
 
 ![Morph in Edit mode, dark theme: YAML and Done in brAIn's header, a hint line reading "hold anything to tell Nova what to change · drag a section by its title · tap a card to rename, resize or remove it", the Ask line now reading "Tell Nova how to change this dashboard", and each room with a drag handle and its own Edit](./images/morph-edit-dark.webp)
@@ -426,7 +429,7 @@ appear in the header.
 | Do | To |
 | --- | --- |
 | **Tap a section** | Rename it, recolour it, move it to another floor (or a new one), widen it, add a group, hide it or remove it. |
-| **Tap a card** | Rename it, resize it, move it, edit its JSON, or remove it. |
+| **Tap a card** | Rename it, resize it, move it, edit its JSON, or remove it. A switch can also go in its room's title row as a button (**In the title row**). |
 | **Drag a section** | Reorder it, or move it between floors. |
 | **Add card** (in each section) | Pick from the entities in that room, then any entity, then **Lovelace card** to paste any card's YAML or JSON. |
 | **YAML** (in the header) | Open the dashboard as YAML. |
@@ -444,6 +447,9 @@ Edit, brAIn's in a Tell, the learning loop's, and a hand edit to the files.
 - **Edit the files by hand** if you like. Morph commits your edit as *Edited outside Morph*.
 - **A broken file never blanks the page.** If `dashboard.yaml` stops parsing, the panel keeps
   showing the last version that did, with the parser's message and line above it.
+- **A renamed entity is followed.** When you change an entity id in Home Assistant while
+  brAIn is running, Morph changes it in `dashboard.yaml` and in `cards/` as one commit, which
+  History can undo.
 
 ### Changing Morph itself
 
@@ -472,9 +478,10 @@ paused and Morph's own runs. A note offers:
 Where the update rewrote the same code your change was in, brAIn asks how to bring them
 together, with a button for each way.
 
-Morph records a fault when a card fails to draw, a layout overlaps at rest, or it cannot read
-an answer from brAIn. A request that needs Morph's code changed is recorded only when you
-select **Open an issue** or **Send as issue**. brAIn being slow or signed out is not recorded.
+Morph records a fault when a card fails to draw, a layout overlaps at rest, its service hits
+an error, or it cannot read an answer from brAIn. A request that needs Morph's code changed
+is recorded only when you select **Open an issue** or **Send as issue**. brAIn being slow or
+signed out is not recorded.
 
 Nothing leaves your house unless brAIn's **Development loop** switch (⚙ › Features) is on.
 With it on, brAIn files each fault once in your private reports repository, redacted.
@@ -483,11 +490,10 @@ With it on, brAIn files each fault once in your private reports repository, reda
 
 ## On Home Assistant dashboards
 
-Morph also works on any Home Assistant dashboard. The dashboard stays Home Assistant's own:
-every built-in card, every HACS card, the visual editor and your themes work as before.
-There is nothing to add to your resources: the brAIn integration loads it on every Home
-Assistant page. If Morph's layer fails to load, the dashboard is still a working Home
-Assistant dashboard.
+Morph also works on any Home Assistant dashboard, which stays Home Assistant's own: built-in
+and HACS cards, the visual editor and your themes work as before. The brAIn integration loads
+Morph on every Home Assistant page, so there is nothing to add to your resources, and if it
+fails to load the dashboard still works.
 
 | Morph adds | What you get |
 | --- | --- |
@@ -506,11 +512,10 @@ under [The cards](#the-cards).
 
 ![Ten Morph cards in a two-column grid: a Bar light at 40%, a Kitchen Cans light group, a Living Room Fan at Medium, a Garage Door with Open door, an unlocked Front Door with Lock, a Porch lights switch, an Evening button, a docked vacuum with Start, a Downstairs thermostat cooling to 72° with mode chips, and an Attic Temperature reading](./images/morph-ha-cards-light.webp)
 
-Everything is in the visual editor, so nothing has to be typed as YAML.
-
 | Field | What it sets |
 | --- | --- |
-| Entity (or entities), name, icon | What the card shows. |
+| **Entity** (or **Entities**), **Name**, **Icon** | What the card shows. |
+| **Buttons (scripts, scenes or buttons, up to four)** | On a thermostat, its buttons. |
 | **Room**, **Colour** | Its room and colour. |
 | **Interactions** | Home Assistant's own tap, hold and double-tap actions. Left empty, Morph's own tap and hold. |
 | **Card shown when it is opened** | Any Lovelace card, shown under the card while it is open. |
@@ -589,10 +594,10 @@ brAIn does not look after yet, it offers **Let brAIn change it**. After that it 
 
 | Menu item | What it does |
 | --- | --- |
-| **Tell brAIn about a card…** | Tap the card you mean (the tap never presses the card), say what should change, and watch it change. brAIn gets a picture of the card and its YAML. It may also make the Home Assistant changes the request needs: a helper, a template sensor, a script. **Keep** and **Undo** work as in [Morph's Tell](#tell-brain). |
+| **Tell brAIn about a card…** | Tap the card you mean (the tap never presses the card), say what should change, select **Send**, and watch it change. brAIn gets a picture of the card and its YAML. It may also make the Home Assistant changes the request needs: a helper, a template sensor, a script. The answer offers **Keep**, **Undo** and **Change something else**. |
 | **Tell brAIn about this dashboard…** | Tabs, layout, theme, behaviour. |
 | **History and undo** | Every change to this dashboard, including ones made in Home Assistant's own editor, with **Restore** on each. |
-| **Morph on this tab** | Switches on the [room rail](#the-room-rail-and-themes) for this tab. |
+| **Morph on this tab (rail, lift, fold)…** | Switches the [room rail](#the-room-rail-and-themes) on or off for this tab. |
 | **Stop letting brAIn change this dashboard** | Leaves it exactly as it is. |
 
 A Tell's save appears on every open screen in the house at once, with no reload.
@@ -643,7 +648,7 @@ as **Morph · ‹its name›**, with an editor for what each copy sets: which th
 script.
 
 - **Change the type and every copy on every dashboard changes at once.**
-- When you tell brAIn about a copy, it asks whether you mean **just this one** or **every
+- When you tell brAIn about a copy, it asks whether you mean **Just this one** or **Every
   copy**.
 
 A type is a file in `/config/morph/types/`, and its card is `custom:morph-type-<slug>`.
@@ -701,8 +706,8 @@ the value as text. A variable nobody set leaves its key out.
 
 ### The room rail and themes
 
-On any **sections** tab, press the brAIn button › **Morph on this tab**. On a phone or
-tablet, swipe the strip at the right edge left and slide from room to room. Each section is a
+On any **sections** tab, select the brAIn button › **Morph on this tab (rail, lift, fold)…** ›
+**Room rail**. On a phone or tablet, swipe the strip at the right edge left and slide from room to room. Each section is a
 stop, coloured by its state. Home Assistant still lays out, edits and sizes the tab. Nothing
 reorders or folds, and the rail is off in edit mode. In YAML it is one key on the view:
 
@@ -736,25 +741,22 @@ theme change is a commit, so Undo puts it back. Any other theme dresses Morph's 
 ### Bring your Morph dashboard over
 
 While you still have a Morph dashboard in brAIn's first tab, the brAIn button offers **Bring
-over your Morph dashboard…**. It makes a new Home Assistant dashboard, **Home**, in the
-sidebar:
+over your Morph dashboard…**. It asks three things first:
 
-- each floor becomes a sections tab with the room rail on;
-- each room becomes a section, and a switch from its title row goes on its heading;
-- every card becomes its Morph card at the width you had set, hosted Lovelace cards stay as
-  they were, and brAIn's cases go in the room they are about.
-
-It tells you what could not come along. Coming up and the verdict line stay with the Morph
-tab. The Morph tab itself is left as it was.
-
-### Four ways to use it
-
-| You want | Do this |
+| Choice | Options |
 | --- | --- |
-| **One card changed on the family's Overview** | Let brAIn change the dashboard, tap the hallway's tile card and say *"make this a Morph light card that opens the hallway's motion history"*. The rest is untouched. |
-| **One thermostat card in five rooms** | Have brAIn build *Thermostat with buttons* as a card type and add a copy per room. Later ask for the humidity under the temperature, choose **every copy**, and all five change. |
-| **A wall tablet** | Use a sections view with `morph: {rail: true}` and the **Morph Medium** theme. Add a **Morph · brAIn's cases** card to the Kitchen section for cases about the kitchen. |
-| **A HACS card that is almost right** | Ask brAIn to match its corners to the rest. It uses card-mod, so the next HACS update lands cleanly. |
+| **Tabs** | **One per floor** or **One per room** |
+| **Room rail at the right edge of a phone** | **On** or **Off** |
+| **Keep it in step** | **Keep in step**: whenever the Morph dashboard changes, this one is written again to match, and an edit made in Home Assistant lasts until then. **Copy once**: a one-off copy. |
+
+**Bring it over** makes a new Home Assistant dashboard in the sidebar, named after your Morph
+dashboard (**Home** unless you renamed it). Each room becomes a section with its icon, a
+switch from its title row goes on its heading, every card becomes its Morph card at the width
+you had set, hosted Lovelace cards stay as they were, and a room with an area gets a
+**Morph · brAIn's cases** card for it. It lists what did not come along
+exactly. Coming up and the verdict line stay with the Morph tab, which is left as it was. A
+dashboard kept in step offers **Stop keeping it in step with the Morph dashboard** in the
+brAIn button's menu.
 
 ## How it learns
 
@@ -766,52 +768,53 @@ house and the loop runs on your own brAIn. It is part of brAIn's **Learning loop
 | Step | What happens |
 | --- | --- |
 | **1. Morph logs use** | What you open, toggle and slide, when, and what you ask brAIn for. |
-| **2. A learning pass runs** | **Daily** by default (set it in ⚙ › Dashboard). Morph asks brAIn how the dashboard could fit that use better. The pass is read-only: it can look at the house and change nothing. |
-| **3. You get suggestions** | Filed as brAIn's cases, where you answer everything else. |
+| **2. A learning pass runs** | **Daily** by default (set it in **⚙ › Dashboard**). Morph asks brAIn how the dashboard could fit that use better. The pass is read-only: it can look at the house and change nothing. |
+| **3. You get suggestions** | At most five a pass. You answer each one (below). |
 | **4. Lessons are revised** | Kept in `/config/morph/LEARNED.md`. Every Tell and every pass reads them. |
 
 The loop is about the dashboard only. It suggests no automations or renames. Learning the
 house is [brAIn's own job](/brain/memory/#learning). A pass that fails (brAIn stopped, signed
-out, out of time) is tried again on the next schedule. **Learn now** in ⚙ › Dashboard runs
+out, out of time) is tried again on the next schedule. **Learn now** in **⚙ › Dashboard** runs
 one straight away.
+
+### What it will and will not suggest
+
+How often a card is pressed is never a reason on its own. A lock or a status card is read at a
+glance, so a low tap count says nothing.
+
+- **A move or a restyle** is suggested only when it follows one of Morph's layout rules or
+  something you asked brAIn for by hand, and the suggestion quotes which.
+- **A removal** is suggested only for a card that is dead: every entity it shows is gone from
+  Home Assistant, or has been unavailable for 30 days. It says how long, for example *"… has
+  been unavailable for 40 days, since Oct 14, though Home Assistant still has it."*
+- **A card that holds a control** (a light, a switch, a lock, a thermostat) is never suggested
+  for removal while its entity exists, including controls inside hosted cards.
+- **New choices on a device** (a light's new effects, a select's new options) get one
+  suggestion to add them to the card that lists the old ones.
+- **Your own cards** in `/config/morph/cards/` are measured at phone width as you use them.
+  A name cut off with "…", a button under 44 pixels, a diagram label too small to read or an
+  entity that no longer exists comes back as one suggestion to fix that card's file.
 
 ### Answer a suggestion
 
-Answer in words or with the buttons.
+| Suggestion | Where | Answers |
+| --- | --- | --- |
+| **A layout change** (a move or a restyle) | On the dashboard itself, as *Morph suggests a layout change*, for administrators | **Do it** makes it as an ordinary [Tell](#tell-brain), with Keep and Undo. **Not now** hides it for now. **No** asks *Why not?* (optional), then **Don't suggest it again**. |
+| **Anything else** | brAIn's [Needs you](/brain/watch/#needs-you), as a question | **Yes** makes it as a Tell. **No**, with a reason if you like, means it is not suggested again. You can also answer in words. |
 
-| Answer | What happens |
-| --- | --- |
-| **Yes** | brAIn makes the change as an ordinary [Tell](#tell-brain), with Keep and Undo. |
-| **Dismiss** | Hides it for now. |
-| **No** (with a reason, if you like) | It is never suggested again. |
+A No is kept against that card, however the suggestion is worded next time, and a No to a
+move is kept for every section the move would change. A reason you give is read as evidence
+for the next pass. **⚙ › Dashboard › Kept as they are** lists every No and every change you
+put back, with **Forget** on each.
 
-A suggestion never removes a card that holds a control (a light, a switch, a lock), even one
-rarely tapped. A No to a reorder is remembered for every section that move would change,
-however it is worded next time.
-
-- **The evening office.** Alex opens the Office every evening and adjusts the desk lamp, but
-  the Office is the last room on the page. A pass suggests moving it up. Alex says yes, and
-  brAIn makes the move as a Tell.
-- **A no with a reason.** A pass suggests dropping the Yard's weather card because nobody
-  opens it. Sam answers No: *"I glance at it every morning, I just don't tap it."* The
-  suggestion never comes back.
-
-<details>
-<summary>Two other kinds of suggestion</summary>
-
-| Suggestion | Answers |
-| --- | --- |
-| **Fix the card code …**, when a file in `/config/morph/cards/` will not load | Yes fixes it with a Tell. |
-| A change to Morph's own code | **Do it** (brAIn changes your copy of Morph, then asks whether to open an issue), **Send as issue** (only report it), or **No**. |
-
-Nothing is sent until you select **Send** or **Open an issue**, and only while brAIn's
-**Development loop** switch is on.
-
-</details>
+A pass may also find something wrong in Morph's own code. That becomes a report, never a
+change: while brAIn's **Development loop** switch is on it is filed, redacted, in your private
+reports repository; with the switch off nothing leaves the house.
 
 ### The lessons
 
-Edit the lessons in **⚙ › Dashboard** or in `/config/morph/LEARNED.md`. Each line ends with
+Edit the lessons in **⚙ › Dashboard** (then **Save lessons**) or in
+`/config/morph/LEARNED.md`. Each line ends with
 who wrote it: **(you)**, **(tell)** for brAIn during a Tell, or **(learned)** for a learning
 pass.
 
@@ -826,8 +829,8 @@ pass.
 - A pass adds a lesson only with two pieces of evidence or a reason you typed.
 - A reason you give for a No is read as evidence. It is not written down as a rule.
 
-**⚙ › Dashboard** also shows a scorecard: how many suggestions were made, done and declined,
-and how many of brAIn's changes were kept or undone.
+**⚙ › Dashboard** also shows a scorecard: how many suggestions were done and declined, how
+many of brAIn's changes were kept, and how many lessons there are.
 
 ## Settings
 
@@ -837,7 +840,7 @@ Features**. Each takes effect at once, with no restart.
 | Switch | What it does for Morph | Default |
 | --- | --- | --- |
 | **Morph dashboard** | The first tab, and Morph's service inside brAIn. Off, the service does nothing. | Off on a fresh install; on if you upgraded from the Morph app. |
-| **Learning loop** | Morph's usage log, learning passes and lessons (with the rest of brAIn's learning). | On |
+| **Learning loop (self-improvement)** | Morph's usage log, learning passes and lessons (with the rest of brAIn's learning). | On |
 | **Development loop** | Lets Morph's faults and the issues you choose to open reach brAIn's private reports repository. Nothing leaves the house without it. | Off |
 | **Personality** | The name you gave brAIn appears in Morph too (*"hold anything to tell Nova what to change"*). | On when a personality is set |
 
@@ -848,16 +851,16 @@ dashboard is on.
 
 | Part | Setting | Choices |
 | --- | --- | --- |
-| **Changes** | Model for changes: the model a Tell uses | brAIn's default, Sonnet, Opus, Haiku |
+| **Changes** | Model for changes: the model a Tell uses | **brAIn's default**, Sonnet, Opus, Haiku |
 | | How long a hold takes | Quick, **Normal**, Slow |
 | **Appearance** | Theme | **Follow Home Assistant**, Dark, Medium, Light |
 | | Reduce motion: things move straight to where they belong | Off |
 | **Header tabs** | Each of brAIn's four tabs: its name and its icon (the first is **Morph UI** with a dashboard icon unless you change it) | |
 | **Learning loop** | How often | Twice a day, **Daily**, Every 3 days, Weekly |
-| | Which model | brAIn's default, Haiku, Sonnet, Opus |
-| | **Learn now**, the scorecard, and the lessons (`LEARNED.md`) to read and edit | |
-| **Changes to the dashboard's own code** | Every change this house made to Morph's code, in use or paused, with **Remove my change** (and **Update** / **Update all** for a paused one) | |
-| **History** | Every change with who made it (You, brAIn, Learning, Outside), and **Undo** or **Restore** for each | |
+| | Model for learning | **brAIn's default**, Haiku, Sonnet, Opus |
+| | **Learn now**, the scorecard, the lessons (`LEARNED.md`) with **Save lessons**, and **Kept as they are** with **Forget** | |
+| **Changes to the dashboard's own code** | Every change this house made to Morph's code, in use or paused, with **Remove my change**. A paused one is updated from the note on the dashboard. | |
+| **History** | Every change with who made it (You, brAIn, Learning, Outside, Morph), and **Undo** or **Restore** for each | |
 | **Rebuild** | **Rebuild from the house**, itself a commit you can undo | |
 
 ### The files
@@ -1006,10 +1009,9 @@ them.
 | Symptom | Fix |
 | --- | --- |
 | A hand edit to `dashboard.yaml` does not show | The file has a YAML error. The panel keeps showing the last good version, with the parser's message and line above it. Fix the file, or **Undo** the last change in ⚙ › Dashboard › History. |
-| A bar at the top says to reload, or to restart Home Assistant | Morph's code on screen is older than what Home Assistant would serve. Reload. If brAIn was updated but Home Assistant still runs the older integration, restart Home Assistant once. |
-| A note says one of my changes is paused | An update changed a module your copy of Morph's code builds on. Select **Update** to merge your change into the new version (one change you can undo), or **Not now** to keep Morph's own running. |
+| A note says one of my changes is paused | An update changed a module your copy of Morph's code builds on. See [Changing Morph itself](#changing-morph-itself). |
 | Tell does nothing | Check that brAIn is signed in, that you are a Home Assistant administrator, and that brAIn's **Automation tasks** option (`enable_automation_integration`) is on. |
-| The brAIn button is not on my dashboard | It shows for administrators only. A YAML-mode dashboard cannot be changed by brAIn, because Home Assistant cannot save it. |
+| The brAIn button is missing, or says it cannot change a dashboard | It shows for administrators only, and cannot change a [dashboard kept in YAML files](#let-brain-change-a-dashboard). |
 
 <CardGrid>
   <LinkCard title="Things to ask" description="More prompts for Ask, voice and the dashboard." href="/brain/examples/" />
