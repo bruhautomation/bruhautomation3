@@ -52,14 +52,14 @@ tab, such as `edcc-082wh`.
 
 | Entity | State | Attributes worth knowing |
 | --- | --- | --- |
-| `sensor.bruh_print_printer` | Model name | `two_rolls`, `dots_across`, `serial`, `text_prints_on`, `templates` |
-| `sensor.bruh_print_left_roll` | Estimated labels left | `stock_name`, `size`, `loaded`. Unknown while counting is off. |
-| `sensor.bruh_print_right_roll` | Estimated labels left | Unavailable on a one-roll printer |
+| `sensor.bruh_print_printer` | Model name, or `add-on stopped` | `two_rolls`, `dots_across`, `serial`, `text_prints_on`, `templates` |
+| `sensor.bruh_print_left_roll` | Estimated labels remaining | `stock`, `stock_name`, `size`, `loaded`, `low`. Unknown while the roll is not counted. |
+| `sensor.bruh_print_right_roll` | Estimated labels remaining | The same. Unavailable on a one-roll printer. |
 | `sensor.bruh_print_last_label` | What came out last | `entry_id`, which you can pass to `reprint` |
 | `sensor.bruh_print_printed_today` | Count | |
 | `binary_sensor.bruh_print_problem` | `on` means trouble | `reason` says what, in words |
 
-When the app stops, the entities stay available and report it, so `reason` is still readable.
+When the app stops, the entities stay available and report it in `reason`.
 
 ```yaml
 automation:
@@ -124,9 +124,9 @@ The printer needs its own power supply and a USB cable that carries data.
 | Symptom | What to do |
 | --- | --- |
 | *"No DYMO printer is on the USB bus."* | Check, in order: the printer's power, a charge-only cable, an unpowered hub. There is no setting to change. |
-| *"…is connected but this add-on may not open it."* or *"…is claimed by something else"* | Restart the app. If it persists, another app such as CUPS or a print server has claimed the printer. Two drivers cannot share one LabelWriter. |
-| It says it printed and nothing came out | **Printer → Settings → If nothing comes out**. Try the next mode and press **Print a check label**. Please report which mode worked. |
-| Nothing prints and there is no error | Check that the roll is seated and the lid is closed, then press **Check paper and lid** |
+| *"…is connected but this add-on may not open it."* or *"…is claimed by something else on this machine."* | Another app, usually CUPS or a print server, holds the printer. Stop it or unbind the printer there. Two drivers cannot share one LabelWriter. |
+| It says it printed and nothing came out | **Printer › Settings › If nothing comes out**. Try the next mode and select **Print a check label**. Please report which mode worked. |
+| Nothing prints and there is no error | Check that the roll is seated and the lid is closed, then select **Check paper and lid** (under **Paper check and connection info** on the printer's card) |
 | **Check paper and lid** says it cannot ask | The printer's USB connection is one-way. Printing is unaffected. **Show connection info** shows what it exposes. |
 | **Check paper and lid** got no answer | Normal. A LabelWriter in the middle of a feed, or with older firmware, does not reply. |
 | A refusal naming two stocks | The label is for a stock that is not in that roll. Load it and record it on the Printer tab, or pick a loaded label. |
@@ -135,12 +135,12 @@ The printer needs its own power supply and a USB cable that carries data.
 
 | Symptom | What to do |
 | --- | --- |
-| The whole label is rotated, with text off the edge | The stock's two measurements are swapped. **Rename or resize → These are the wrong way round**. |
+| The whole label is rotated, with text off the edge | The stock's two measurements are swapped. **Rename or resize › These are the wrong way round**. |
 | The label is the right shape and the words run the wrong way | **Text direction** on the stock's row |
 | Everything prints too far down or to one side, by the same amount every time | [Line up this roll](/bruh-print/rolls/#lining-up-a-roll) |
 | The label is blank, or half of it is | **Print a check label**. A complete frame means the artwork is outside the printable area, often because the stock is wrong. A missing side means the roll needs lining up. |
 | The words sit too close to the edge | Raise the blank border under **Rename or resize** for that stock |
-| Print is too light, or labels smudge or curl | **Printer → Settings → Darkness** |
+| Print is too light, or labels smudge or curl | **Printer › Settings › Darkness** |
 
 ### The dashboard card
 

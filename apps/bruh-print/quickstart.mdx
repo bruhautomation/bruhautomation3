@@ -3,35 +3,53 @@ title: BRUH Print Quick Start
 description: Install BRUH Print, plug in a DYMO LabelWriter, say which labels are loaded, line up the roll once, and print your first label.
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkButton } from '@astrojs/starlight/components';
 
-From a boxed LabelWriter to a printed label in about ten minutes.
+From a boxed LabelWriter to a printed label in about ten minutes. You need a supported
+LabelWriter and a Home Assistant machine with the app store: see
+[What you need](/bruh-print/#what-you-need).
 
 ## Install
 
+Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
+**Settings › Add-ons** wherever this page says **Settings › Apps**.
+
 <Steps>
 
-1. **Plug the printer in.** Connect its power supply and a USB data cable to your Home Assistant
-   machine.
+1. **Plug the printer in.** Connect its power supply and a USB cable that carries data to your
+   Home Assistant machine.
 
-2. **Add the repository.** In Home Assistant open **Settings → Add-ons → Add-on Store → ⋮ →
-   Repositories** and add:
+2. **Add the repository.** Select the button, and Home Assistant offers to add the BRUH app
+   repository.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or do it by hand: open **Settings › Apps › Install app**, then **⋮ › Repositories**, and
+   paste:
 
    ```text title="Repository URL"
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-3. **Install BRUH Print and start it.** There is no USB setting to turn on. The first lines of the
-   app's **Log** say what it found:
+3. **Install BRUH Print and start it.** There is no USB setting to turn on. The app's **Log**
+   tab says what it found:
 
    ```text
    INFO: USB printers: LabelWriter 450 Twin Turbo (…)
    ```
 
-4. **Accept the discovered integration** under **Settings → Devices & Services**. That adds the
+   If it says *No DYMO printer on the USB bus* instead, see the caution below.
+
+4. **Restart Home Assistant once:** **Settings › System › Restart**. The app has copied the
+   `bruh_print` integration into your configuration folder, and its log says *restart Home
+   Assistant to load it*. The restart also lets Home Assistant serve the dashboard card.
+
+5. **Add the integration.** After the restart, **BRUH Print** is under **Discovered** in
+   **Settings › Devices & services**. Select **Add**, then **Submit**. That adds the
    `bruh_print.*` services, the sensors and the dashboard card.
 
-5. **Open BRUH Print from the sidebar.** The **Printer** tab shows your LabelWriter.
+6. **Open BRUH Print from the sidebar** and select the **Printer** tab. Your LabelWriter is
+   the first card, with its status line, such as *Idle*.
 
 </Steps>
 
@@ -47,20 +65,22 @@ app is holding the printer.
 
 <Steps>
 
-1. **Say what is loaded.** On the **Printer** tab, under **What is loaded**, pick the label in each
-   roll. The common DYMO part numbers are in the list. For anything else, open **Label stock → Add
-   a stock** and enter two measurements.
+1. **Say what is loaded.** On the **Printer** tab, under **What is loaded**, pick the label in
+   each roll. The common DYMO part numbers are in the list. For anything else, open **Label
+   stock › Add a stock** and enter the two measurements.
 
-2. **Line up the roll.** Press **Line up this roll**, then **Print**. One label comes out with a
-   numbered grid. Type in where the label's four edges fall on it and press **Apply**. See
+2. **Line up the roll.** Under the roll, open **Check label and lining up** and select **Line
+   up this roll**, then **Print**. One label comes out with a numbered grid. Type in where the
+   label's four edges fall on it and select **Apply**. See
    [Lining up a roll](/bruh-print/rolls/#lining-up-a-roll).
 
-3. **Print a check label.** A complete frame around the edge means the roll is lined up.
+3. **Print a check label.** The dialog offers **Print a check label** once you apply. A complete
+   frame around the edge means the roll is lined up.
 
-4. **Check the text direction.** Under **Label stock**, each row has a **Text direction** picker.
-   Change it once if text runs the wrong way on that label.
+4. **Check the text direction.** Under **Label stock**, each row has a **Text direction**
+   picker. Change it once if text runs the wrong way on that label.
 
-5. **Print.** On the **Quick** tab, type something, look at the preview, press **Print**.
+5. **Print.** On the **Quick** tab, type something, look at the preview, and select **Print**.
 
 </Steps>
 
@@ -68,7 +88,7 @@ app is holding the printer.
 
 ## Add the dashboard card
 
-Edit a dashboard, press **Add card**, and search for **BRUH Print**. You get a text box and a
+Edit a dashboard, select **Add card**, and search for **BRUH Print**. You get a text box and a
 **Print** button that work from any phone. See [Dashboard Card](/bruh-print/card/).
 
 <Aside title="Custom element doesn't exist">
@@ -79,11 +99,12 @@ Restart Home Assistant once. BRUH Print raises a repair that says so, and the re
 
 | What you see | What to do |
 | --- | --- |
-| It says it printed and nothing came out | **Printer → Settings → If nothing comes out**. Pick the next mode and press **Print a check label**. Try *Standard*, then *Compact*, then *Bare minimum*. |
+| It says it printed and nothing came out | **Printer › Settings › If nothing comes out**. Pick the next mode and select **Print a check label**. Try *Standard*, then *Compact*, then *Bare minimum*. |
 | **Check paper and lid** says the printer did not answer | Nothing. A LabelWriter in the middle of a feed does not reply. |
-| **Check paper and lid** says it cannot ask | Nothing. This printer's USB connection is one-way, and it still prints. **Show connection info** shows what it exposes. |
+| **Check paper and lid** says it cannot be asked | Nothing. This printer's USB connection is one-way, and it still prints. **Show connection info** shows what it exposes. |
 
-More in [Troubleshooting](/bruh-print/reference/#troubleshooting).
+Both buttons are on the printer's card, under **Paper check and connection info**. More in
+[Troubleshooting](/bruh-print/reference/#troubleshooting).
 
 ## Next
 
