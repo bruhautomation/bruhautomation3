@@ -3,8 +3,8 @@ title: Reference
 description: Every BRUH Minecraft option with its default, the ports, where settings live, the panel tabs, offline behaviour, security, files and troubleshooting.
 ---
 
-Look up any option, port, path or fix. Set options under **Settings → Add-ons → BRUH Minecraft →
-Configuration**. Entities, events and services are on
+Look up any option, port, path or fix. Set options under **Settings › Apps › BRUH Minecraft ›
+Configuration** (**Settings › Add-ons** before Home Assistant 2026.2). Entities, events and services are on
 [Home Assistant Integration](/bruh-minecraft/home-assistant/).
 
 ## Configuration options
@@ -20,7 +20,7 @@ Configuration**. Entities, events and services are on
 | Option | Default | What it does |
 |--------|---------|--------------|
 | `server_type` | `paper` | `paper`, `purpur`, `folia`, `vanilla`, `fabric` or `forge`. Paper is recommended; BRUH Sight needs Paper or Purpur. |
-| `minecraft_version` | `LATEST` | `LATEST`, `SNAPSHOT`, or pinned (`1.21.4`, `26.2`). For Paper and Folia, `LATEST` means the newest version with a **stable** build. A **new** world starts there; an existing world keeps its version (and gets newer builds of it) until you press **Upgrade this world** on the Add-ons tab. |
+| `minecraft_version` | `LATEST` | `LATEST`, `SNAPSHOT`, or pinned (`1.21.4`, `26.2`). For Paper and Folia, `LATEST` means the newest version with a **stable** build. On Paper, Purpur and Folia a **new** world starts on the newest version; an existing world keeps its version (and gets newer builds of it) until you select **Upgrade this world** on the Add-ons tab. |
 | `auto_update_server` | `true` | Re-resolve the server jar on every start. A failed check logs a warning and starts the installed server. |
 | `active_world` | `default` | Which world is live (1–32 of `A–Z a–z 0–9 _ -`). Usually set by **Switch** on the Worlds tab. |
 
@@ -46,9 +46,9 @@ Configuration**. Entities, events and services are on
 |--------|---------|-------|
 | `auto_backup` | `true` | Back the world up on a schedule. |
 | `backup_interval_minutes` | `60` | 5–1440. |
-| `backup_keep_count` | `48` | 1–500; older backups are pruned. |
+| `backup_keep_count` | `48` | 1–500. Archives past this number are deleted. Git snapshots past it are thinned, but snapshots taken during or around play, by hand, or before a restore are kept. |
 | `backup_use_git` | `true` | `true` = git snapshots storing only changes; `false` = `.tar.gz` archives. |
-| `auto_restart_on_crash` | `true` | Restart the server when it exits unexpectedly, including when the system kills it for memory. The wait grows from 10 seconds to 5 minutes, and it gives up after 10 restarts in an hour. |
+| `auto_restart_on_crash` | `true` | Restart the server when it exits unexpectedly, including when the system kills it for memory. The wait grows from 10 seconds to 5 minutes, and it gives up after 10 restarts in an hour. Off, the header's **Restart** also leaves the server stopped. |
 | `auto_restart_schedule` | `""` | Reserved; currently has no effect. Schedule restarts with an automation on `bruh_minecraft.restart_server`. |
 
 ### Connection handling
@@ -76,8 +76,9 @@ See [Bedrock Players](/bruh-minecraft/bedrock/).
 Besides the [Add-on browser](/bruh-minecraft/addons/), you can tick popular plugins or list your own
 URLs. Only `paper`, `purpur` and `folia` load plugins.
 
-**One-click plugins.** A ticked plugin is fetched from Modrinth at every start: the newest release
-build **for your server's Minecraft version**, or skipped with a warning when there is none.
+**One-click plugins.** A ticked plugin is fetched from Modrinth at every start: the newest build
+**for your server's Minecraft version** (a release build when there is one), or skipped with a
+warning when there is none.
 
 - Dependencies switch on with them. `install_essentialsx_chat` brings `install_essentialsx`, and
   `install_viabackwards` brings `install_viaversion`.
@@ -123,9 +124,9 @@ form and a copy button.
 
 | Option | Default | Notes |
 |--------|---------|-------|
-| `rcon_password` | auto-generated | RCON listens only on `127.0.0.1:25575`. Leave it blank. |
+| `rcon_password` | `""` | The password for RCON on port 25575, which the panel and the integration use. Leave it blank and the app generates one and keeps it in `/data/panel/rcon.secret`. |
 | `enable_ha_integration` | `true` | Deploy the `bruh_minecraft` integration and its bridge. |
-| `announce_ha_events` | `true` | Announce Home Assistant-triggered events (restarts, backups) in chat. |
+| `announce_ha_events` | `true` | Reserved; currently has no effect. |
 | `log_level` | `info` | `trace` to `fatal`; the app's own log, not the server's. |
 
 ## Ports
@@ -149,8 +150,10 @@ own address. The management panel (8099) answers only through Home Assistant.
 | Add-ons | The **Add-ons** tab (`.bruh-addons.json`) | Per world |
 
 Each world's `server.properties` starts with defaults on first boot, then it is yours. Difficulty,
-game mode and whitelist apply live, and the rest on the next restart. The app enforces only the
-RCON, query and port keys, and in offline mode keeps secure-profile enforcement off.
+game mode and whitelist apply live, and the rest on the next restart. The app rewrites its own keys
+at every start (the port, RCON, query, status and a few stability keys such as `max-tick-time`),
+keeps `enforce-whitelist` equal to `white-list`, and in offline mode keeps
+`enforce-secure-profile` off.
 
 Experimental features (Mojang's *feature packs*) go in `initial-enabled-packs`, comma-separated,
 keeping `vanilla`. They affect only **newly generated** worlds, so create a fresh world with the pack
@@ -162,7 +165,7 @@ enabled.
 |-----|--------------|
 | **Dashboard** | Status, players online, uptime, memory, TPS with a healthy/degraded/struggling badge, **Tune for my hardware**, quick chat and a quick command, and brAIn's **Companion** card. A banner warns when the server log cannot be heard |
 | **Console** | The live, colour-coded server log, and a command box (no leading slash needed) |
-| **Players** | Everyone who has joined or is listed, Online/Offline, with a menu of the changes that fit each one; op, ban and kick ask first |
+| **Players** | Whether the whitelist is on, with one button to change it. Everyone who has joined or is listed, online or when last on, with **Whitelist** and **Make op** buttons and a **More** menu for **Kick** and **Ban…**. Op, kick and ban ask first |
 | **Properties** | The active world's `server.properties` |
 | **Add-ons** | Everything in the world and whether it needs a restart, server software and updates, and the Modrinth browser. See [Add-on Browser](/bruh-minecraft/addons/) |
 | **Backups** | Snapshots and archives by day, with Restore. See [Worlds & Backups](/bruh-minecraft/worlds/) |
@@ -171,9 +174,9 @@ enabled.
 | Header control | What it does |
 |----------------|--------------|
 | **Backup** | Backs the active world up now |
-| **Restart** | Restarts the server only, in about 15 seconds |
-| **Stop** | Stops the server. It stays stopped until started |
-| **Update** | Shown only when a newer server build is waiting |
+| **Restart** | Restarts the Minecraft server only, not the app, so it cannot switch worlds |
+| **Stop** | Stops the server. It stays down until you start the app again |
+| **Update** | Shown only when something newer is waiting. **Update Paper** (or your server type) downloads the newer build, loaded at the next restart; **Minecraft x.y** opens **Upgrade this world** on the Add-ons tab |
 | Version · changelog | Opens the release notes. It reads *"Updated since you last looked"* after an update |
 
 On a phone the header buttons fold into a **Server** menu.
@@ -206,8 +209,9 @@ needs internet.
 |------|----------|
 | `/config/minecraft/` | Link to the active world |
 | `/config/minecraft-worlds/<world>/` | Full server root per world |
-| `/config/minecraft-backups/` | Git snapshots or archives |
+| `/config/minecraft-backups/<world>/` | Git snapshots or archives, per world |
 | `/config/resource-packs/` | Uploaded resource packs |
+| `/config/www/minecraft/` | Pictures of the companion's finished builds |
 | `/config/.bruh_minecraft/` | The Home Assistant bridge |
 | `/config/custom_components/bruh_minecraft/` | The integration |
 | `/data/server-cache/` | Cached jars |
@@ -220,7 +224,7 @@ needs internet.
 | Symptom | Fix |
 |---------|-----|
 | `EULA has NOT been accepted` | Finish the wizard, or `eula: true`. |
-| `address already in use: 25565` | Stop the other server, or remap the port. |
+| `address already in use: 25565` | Stop whatever else listens on 25565 (another server, or a second copy of this app). The app uses host networking and always sets `server-port=25565`, so the port cannot be remapped. |
 | Out-of-memory crashes | Raise `memory_mb`, and check the host has room (the app warns). |
 | A plugin warning, then it continues | A bad URL in `plugins:`. Fix or remove it. |
 | A one-click plugin did not appear | No Modrinth build exists for your Minecraft version; the log names it. |
@@ -230,8 +234,8 @@ needs internet.
 
 | Symptom | Fix |
 |---------|-----|
-| Cannot connect from the internet | Forward `25565/tcp` + `25565/udp` (and `19132/udp` for Bedrock). Never forward `8099`. |
-| Panel does nothing when opened by IP | This is intended. Open it from the sidebar. Refusals are in the app log. |
+| Cannot connect from the internet | Forward `25565/tcp` + `25565/udp` (and `19132/udp` for Bedrock). Never forward `8099` or `25575`. |
+| Opening the panel by IP shows `forbidden: open this panel from Home Assistant` | This is intended. Open it from the sidebar. Each refusal is in the app log. |
 | "Please log into Xbox" | The world's `online-mode=false` on **Properties** (home network only). |
 | iOS hangs on "Connecting…" | `geyser_mtu: 1200`. |
 | "You are already connected" | The ghost-session kicker clears it; or kick from **Players**. |
