@@ -32,8 +32,10 @@ no connection at all, and they keep working when you are signed out.
 
 **Can it break my house?** It can change your real configuration, so back up first. It asks
 before every change unless you tell it not to. It keeps a list of everything it changed, with
-an undo. It never acts on [protected entities](#protected-entities), and it refuses some
-things at every permission level. Nothing on a schedule acts on your house.
+an undo. It never acts on [protected entities](#protected-entities) unless you choose
+[*No limits*](#three-levels). On a schedule it acts only where you let it: overnight
+self-healing (off by default) and, with **Act** chosen, one suggestion a night from its own
+list.
 
 **Will it ever be wrong?** Yes, sometimes. A check can flag something you did on purpose, and
 Claude can misread a cause. Select **Ignore** on a card and say why: brAIn stops raising it
@@ -48,15 +50,16 @@ default. See [the four switches](#the-four-switches).
 
 **Can it see my cameras?** Not until you tick one. See [Cameras](#cameras).
 
-**Is my Claude sign-in safe in a backup?** Your Claude credential lives in the app's own
-storage and stays out of Home Assistant backups on purpose. Your memory, findings, settings
-and dashboard live in your configuration folder, so an update never loses them.
+**Is my Claude sign-in safe in a backup?** Your Claude credential stays out of Home
+Assistant backups on purpose, and so do your chat transcripts and the record of what was sent
+to your phone. Your memory, dashboard, findings and settings are kept through an update and
+are in your backups.
 
 **Is it finished?** No. brAIn is experimental and changes often. Read the
 [changelog](/brain/changelog/) before you update.
 
-**What do I need to run it?** Home Assistant OS or Supervised on a 64-bit host, about 1 GB of
-free memory, and an Anthropic account. [Get started →](/brain/quickstart/#install)
+**What do I need to run it?** Home Assistant OS or Supervised on a 64-bit host, some spare
+memory, and an Anthropic account. [What you need →](/brain/quickstart/#what-you-need)
 
 **How do I get rid of it?** Uninstall the app, delete the integration, and restart. What
 brAIn wrote for you stays, because it is yours: automations, scripts, scenes, helpers,
@@ -81,12 +84,10 @@ your Claude subscription or API key.
 | <Badge text="Thought" variant="tip" /> | A Claude run. It reads, reasons and writes. | Yes | No |
 | <Badge text="Reflex + thought" variant="note" /> | Code finds or does the work and Claude explains it. Or Claude writes something once, and code runs it forever after. | Only for the thinking half | The reflex half does |
 
-About four in ten of brAIn's features are pure reflex, a third are both, and a quarter are
-pure thought. brAIn runs Claude for exactly 47 named jobs, each with its own model and its
-own budget, and you can see and change every one in **⚙ › Models**.
-
-Anything Claude writes for you once, like an automation or a set of scenes, then runs as
-plain Home Assistant forever.
+Of the features listed below, about four in ten are pure reflex, four in ten are both, and
+one in five is pure thought. brAIn runs Claude for 47 named jobs, each with its own model and
+effort. **⚙ › Model & usage › How hard brAIn thinks** moves every job up or down, and a model
+you choose there overrides them all.
 
 ### When Claude is not there
 
@@ -94,13 +95,13 @@ Signed out, or your allowance has run out for the week? brAIn does not go quiet.
 
 | Still works | Waits until Claude is back |
 | --- | --- |
-| Every house check, and Needs you fills up. A finding nobody has looked at says **Not looked at yet** after 15 minutes, and is announced anyway after an hour. | Looking into findings, plans and **Apply**. |
+| Every house check, and Needs you fills up. A finding no look has reached is shown, marked **Unchecked**, after 15 minutes. | Looking into findings, plans and **Apply**. |
 | Leak, smoke, CO and gas alarms, and the repeats. | New and refreshed insight cards. Existing cards keep their live numbers. |
 | Notifications, in plainer words. | The morning brief and the weekly report. |
 | Every measurement, the timeline and the climate model. | The chat, the terminal's Claude, and voice. |
 | Safety rules, house rules you already have, and undo. | New house rules, rules in a sentence, Tell brAIn. |
 | Every automation, playbook and scene brAIn wrote for you. | Folding new facts into memory. They wait in the inbox. |
-| The dashboard, and every `brain.*` action except the ones that ask Claude. | `brain.ask`, `brain.send_prompt` and `brain.run_task`. |
+| The dashboard, and every `brain.*` action except the ones that ask Claude. | The actions that ask Claude, such as `brain.ask` and `brain.run_task`. |
 
 When your allowance is low, scheduled thinking waits first and what you press still runs.
 Food storage, water and security findings are still filed and announced by rule while a look
@@ -126,7 +127,8 @@ is held for spend.
 | Safety rules: protected entities, the tripwire, camera policy, voice limits | <Badge text="Reflex" variant="success" /> | Checked on every action, on every channel, before anything runs. | Nothing. A model cannot talk its way past them. |
 | [House rules](#house-rules) | <Badge text="Reflex + thought" variant="note" /> | Every rule is checked in code on every action. | Turns your sentence into a rule, once. |
 | [Undo](#undo) and **Put back** | <Badge text="Reflex" variant="success" /> | Snapshots before every change, and restores them. | Nothing. |
-| [Actions for your automations](/brain/automate/#new-actions) | <Badge text="Reflex" variant="success" /> | Over a hundred `brain.*` actions you can call from any automation or script. | Claude uses the same actions when you ask it to. |
+| [Actions for your automations](/brain/automate/#new-actions) | <Badge text="Reflex" variant="success" /> | Over a hundred `brain.*` actions, two triggers and three conditions for any automation or script. | Claude uses the same actions when you ask it to. |
+| brAIn's own list, one item a night | <Badge text="Reflex" variant="success" /> | Takes the oldest suggestion composed from your own record, checks it against the protected list, the tripwire and your house rules, and applies it only while **Act** or *No limits* is chosen. Runs only with the Learning loop on. | Nothing. |
 | Looking into a problem before you see it | <Badge text="Thought" variant="tip" /> | Queues, ranks and caps what is worth a look. Safety findings never wait for it. | Decides ignore, watch, investigate or act, and writes why. |
 | **Fix it** and **Apply** ([Needs you](/brain/watch/#needs-you)) | <Badge text="Reflex + thought" variant="note" /> | Checks every step of the plan against your safety rules, carries out the typed steps, keeps **Undo**. | Works out the plan. |
 | [Insight cards](/brain/ask/#insight-cards) | <Badge text="Reflex + thought" variant="note" /> | Recomputes every number on a card from history, even after a failed run. | Writes the card, its answer and its chart. |
@@ -165,26 +167,26 @@ brAIn made** and select **Undo**: the old names come back.
 | --- | --- |
 | **Reading is never asked about.** | States, history, logs and your YAML are free to look at. |
 | **Changing something asks first.** | In the chat and the terminal, unless you pick another [level](#three-levels). |
-| **Nothing on a schedule acts on your house.** | Cards, the morning brief, the weekly report and study sessions only read. What acts needs a press ([Plan and Apply](#plan-shows-the-change-first), accepting a suggestion) or is off by default (overnight self-healing). |
-| **Some lines are never crossed.** | Your [protected entities](#protected-entities), the [tripwire](#the-tripwire) and your [house rules](#house-rules). |
-| **A purchase always asks.** | BRUH Browser's `browser_purchase` asks at every level short of *No limits*, with the switch on or off. Where nobody can be asked, it is refused. The items and total must be the cart as it stands. |
+| **A schedule acts only where you let it.** | Cards, the morning brief, the weekly report and study sessions only read. What acts needs a press ([Plan and Apply](#plan-shows-the-change-first), accepting a suggestion), or is something you switched on: overnight self-healing, and one item a night from brAIn's own list while **Act** is chosen. |
+| **Some lines are never crossed.** | Your [protected entities](#protected-entities), the [tripwire](#the-tripwire) and your [house rules](#house-rules), at every level except *No limits*. |
+| **A purchase always asks.** | BRUH Browser's `browser_purchase` asks at every level, *No limits* included. Where nobody can be asked, it is refused. The items and total must be the cart as it stands. |
 | **What it changed can be put back.** | See [Undo](#undo). |
 
 ### Three levels
 
 Choose one in **⚙ › Permissions › What brAIn may do without asking**.
 
-![⚙ › Permissions: "brAIn asks you first whenever it wants to change something in your house", the three levels Ask first, Act and No limits, a note that the off-limits list blocks brAIn's usual ways of changing the house but not every way, and the Talk it through in chat switch](./images/settings-permissions.webp)
+![⚙ › Permissions: "brAIn asks you first whenever it wants to change something in your house", the three levels Ask first, Act and No limits, a line saying the off-limits list blocks brAIn's usual ways of changing the house but not every way, and the Talk it through in chat switch](./images/settings-permissions.webp)
 
 | Level | What it means |
 | --- | --- |
 | **Ask first** (default) | brAIn asks before it changes anything: a light, an automation, a setting or a file. |
-| **Act** | brAIn makes changes on its own in the chat and the terminal. It keeps to your house rules and protected entities. This is the **Let brAIn act without asking** switch. |
-| **No limits** | brAIn makes any change on its own, everywhere. House rules and the protected list do not stop it. A plan is applied the moment it is written, and a change you asked for is accepted at once instead of waiting as a draft. |
+| **Act** | brAIn makes changes on its own wherever you type to it. It keeps to your house rules and protected entities. This is the **Let brAIn act without asking** switch. |
+| **No limits** | brAIn makes any change on its own, everywhere. House rules, the protected list and the tripwire do not stop it. A plan is applied the moment it is written, and a change you asked for is accepted at once instead of waiting as a draft. |
 
-You confirm *No limits* once, in words. Stepping back down is never asked about. Edit
-snapshots stay, so `brain undo` still reverses a file. The rest of this page describes
-*Ask first* and *Act*.
+Choosing *No limits* asks you to confirm once. Stepping back down is never asked about. Edit
+snapshots stay, so `brain undo` still reverses a file, and a purchase still asks. The rest of
+this page describes *Ask first* and *Act*.
 
 **Talk it through in chat**, under the levels, sends anything that would become a draft to
 approve (something to do later, a change to an automation, new scenes) to the conversation,
@@ -207,10 +209,9 @@ An unanswered card declines itself after ten minutes. In the classic terminal yo
 Code's own prompt. If a conversation is waiting on a card while you look at another, its row
 says **Needs your OK** and a toast offers a button to go there.
 
-**Ask** on a Needs you card opens a new conversation about it. Claude can read anything
-there, and changing Home Assistant (a service call or a file edit) still shows a card, even
-with the switch on. When you agree what to change, Claude can offer it as a button. Pressing
-it plans exactly that change, read-only, and puts the plan on the card for you to **Apply**.
+**Ask** on a Needs you card opens a conversation about it. Changing Home Assistant there
+still shows a card, even with the switch on. When you agree what to change, Claude can offer
+it as a button that plans exactly that change and puts the plan on the card to **Apply**.
 
 ### Plan shows the change first
 
@@ -223,10 +224,9 @@ The steps are written by the code that will carry them out, so what you approve 
 runs. A change to an automation shows the exact lines that change in `automations.yaml`, and
 how often the old and new versions would have run over the last week.
 
-- **Apply** carries out exactly those steps. brAIn's panel makes most of them itself, with
-  no model and no shell. It stops at the first step that fails and puts back the edits
-  already made.
-- **Snooze** or **Ignore** leaves the plan on the card. Reading it again costs nothing.
+**Apply** carries out exactly those steps. brAIn's panel makes most of them itself, with no
+model and no shell. It stops at the first step that fails and puts back the edits already
+made. **Snooze** or **Ignore** leaves the plan on the card.
 
 After a fix, brAIn looks again after a day, a week and a month. A problem that comes back
 reopens its card. "Could not check" is shown as that, never as success.
@@ -249,8 +249,8 @@ They are the same switch.
 
 | | |
 | --- | --- |
-| **Reaches** | The classic terminal, the chat, and in those two the [action gate](#the-action-gate)'s model check. |
-| **Never reaches** | Voice, insight cards, automation tasks, study sessions or an Apply run. |
+| **Reaches** | The classic terminal, the chat, and everywhere else you type to brAIn: a reply under a notification or a card, and Morph's **Tell brAIn** and **Ask**. There it skips the [action gate](#the-action-gate)'s model check, and a rule you type as a sentence is written at once instead of becoming a draft. It also lets brAIn apply one item a night from its own list. |
+| **Never reaches** | Voice, insight cards, the brief, study sessions, an automation's task nobody typed, or an Apply run. |
 | **Takes effect** | With no restart. A new terminal session and the chat's next message pick it up. A chat in the middle of an answer finishes under the old setting. |
 | **If it cannot be read** | brAIn asks. A garbled setting counts as "ask". |
 
@@ -315,8 +315,8 @@ under their own narrower limits.
 
 ### Voice agents
 
-Set each agent's reach in **Settings → Devices & services → brAIn → the agent → Configure →
-What this agent can reach**.
+Set each agent's reach in **Settings › Devices & services › brAIn**: select **Configure** on
+the agent, then **What this agent can reach**.
 
 | Level | Sees | Can use |
 | --- | --- | --- |
@@ -441,10 +441,12 @@ protected_entities:
   - alarm_control_panel.*
 ```
 
-One entity id per line, or a whole domain. The list holds for the terminal, the chat, Apply,
-voice, automation tasks, overnight self-healing, and anything brAIn writes into
+Set it as **Protected entities** on the app's **Configuration** tab: one entity id per line,
+or a whole domain. The list holds for the terminal, the chat, Apply, voice, automation tasks,
+overnight self-healing, brAIn's nightly list, and anything brAIn writes into
 `automations.yaml` or `scenes.yaml`. It is enforced in code, where every Home Assistant call
-brAIn makes passes through.
+brAIn makes passes through. Only *No limits* sets it aside. ⚙ › Permissions calls it your
+off-limits list.
 
 <details>
 <summary>Indirect routes are refused too</summary>
@@ -469,14 +471,16 @@ relies on Claude keeping the rule it was told, which is one reason
 
 ## Cameras
 
-brAIn looks through a camera on its own only if you tick it in **⚙ › Cameras & calendars**.
-None are ticked to begin with. The same section chooses which calendars brAIn may read.
+brAIn looks through a camera without you at the keyboard only if you tick it under
+**⚙ › Sources › Cameras**. None are ticked to begin with. The same page chooses which
+calendars brAIn may read.
 
 | Rule | Detail |
 | --- | --- |
+| **Who may look** | A voice assistant you ask, an automation that runs a camera check, and brAIn itself, only to confirm. All of them use ticked cameras only. |
 | **The house, not the people** | Every prompt that may see a frame is told to describe the house and never a person. |
 | **A dozen looks a day** | Counted across the house. The list shows how many are used. If brAIn cannot count, it does not look. |
-| **Only to confirm** | brAIn looks to confirm a tripped leak, smoke, CO or gas sensor, or a door, window or lock, using a ticked camera in the same room. |
+| **Only to confirm** | On its own, brAIn looks to confirm a tripped leak, smoke, CO or gas sensor, or a door, window or lock, using a ticked camera in the same room, or any ticked camera if none is in that room. |
 | **Robot vacuum maps** | Published as cameras, and left out unless one is already ticked. |
 | **Your own questions** | A camera you ask about in the chat or the terminal is you looking. It is not held to the list. |
 
@@ -485,7 +489,7 @@ None are ticked to begin with. The same section chooses which calendars brAIn ma
 **⚙ › Features** has four switches that decide how much brAIn does. Each takes effect at once,
 with no restart. Only the Development loop sends anything out of your house.
 
-![⚙ › Features: the Morph dashboard, Personality, Learning loop (self-improvement) and Development loop switches, each with a line about what it does, "Learned 3 things this week" under the learning loop, and a note that only the development loop sends anything out of this house](./images/settings-features.webp)
+![⚙ › Features: the Morph dashboard, Personality, Learning loop (self-improvement) and Development loop switches, each with a line about what it does, "Learned 3 things this week" under the learning loop, and a line saying only the development loop sends anything out of this house](./images/settings-features.webp)
 
 | Switch | What you get | Where its work goes | On a new install |
 | --- | --- | --- | --- |
@@ -508,9 +512,10 @@ you wrote is kept and nothing reads it.
 **Learning loop.** One switch covers everything brAIn learns on its own: the memory it files
 from what you say in a conversation or to voice, the nightly lessons from how its reports
 ended, the assistant growing its own way of being in your house, Morph's lessons and changes
-to its own dashboard code, and memory clean-up. A line under the switch says what learning
-wrote in the last seven days. Switched off, brAIn still does what you ask and learns nothing
-on its own. What it already learned is kept. [Learning →](/brain/memory/#learning)
+to its own dashboard code, memory clean-up, and working its own list one item a night. A line
+under the switch says what learning wrote in the last seven days, and says so when nothing
+has been learned for two weeks. Switched off, brAIn still does what you ask and learns
+nothing on its own. What it already learned is kept. [Learning →](/brain/memory/#learning)
 
 **Development loop.** brAIn reports its own faults, redacted, as issues in a **private**
 GitHub repository you own. A scheduled cloud routine can then fix brAIn's code and ship an
@@ -518,11 +523,8 @@ update. Set the repository, the token, what it sends and its daily limits in
 **⚙ › Developer**. It refuses to send to a public repository.
 [Development loop →](/brain/under-the-hood/#development-loop)
 
-<Aside type="note" title="Two loops, and your home's facts are neither">
-**Learning** is brAIn changing itself on this house, with nothing leaving it.
-**Development** is brAIn reporting back to the repository its code comes from. What brAIn
-knows about your home (facts, the memory document) is under **Memory › Knowledge**.
-</Aside>
+Neither loop is what brAIn knows about your home: facts and the memory document are under
+**Memory › Knowledge**.
 
 <details>
 <summary>The `learning` option, and upgrading from 3.x</summary>
@@ -531,9 +533,9 @@ The add-on option `learning` only sets where the Learning loop switch starts. Af
 start, only the switch decides. The memory consolidator and the study watcher follow a change
 at the next restart of the app.
 
-Upgrading from 3.x, the switches start matching what you had: Morph on if the Morph app was
-installed, Personality on if one was set, the Learning loop on, and the Development loop as
-it was. brAIn stops the old Morph app and sets it not to start at boot. It never uninstalls
+Upgrading from 3.x, the switches start matching what you had: Morph on if you had a Morph
+dashboard, Personality on if one was set, the Learning loop as your `learning` option had it,
+and the Development loop as it was. brAIn stops the old Morph app and sets it not to start at boot. It never uninstalls
 it.
 
 </details>
@@ -546,17 +548,17 @@ integration by Franck Nijhof. brAIn uses a little of its code (credited in the
 [app's README](https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/brain#credits)), and
 the two work side by side.
 
-A toolbox gives Home Assistant **more tools**. brAIn gives it **someone to use them**:
-Claude, living inside your house, with a memory of it, watching it, and asking before it
-changes anything.
+A toolbox gives Home Assistant **more tools**. brAIn gives it **someone to use them**: Claude,
+with a memory of your house, watching it and asking before it changes anything.
 
-Checked against Spook 6 (released 13 December 2026) and brAIn 5.5.117, on 15 December 2026.
+Spook's figures are from its documentation, its release notes and the lists in its source
+for Spook 6, read on 15 December 2026. brAIn's are from brAIn 5.5.138.
 
 | | Spook | brAIn |
 | --- | --- | --- |
 | What it is | A custom integration from the community store | An app, with its own integration |
 | Needs an AI account | No. AI is optional and brings your own | For thoughts, yes. Reflexes need none |
-| Actions for automations | About 290 | 102 administration actions, plus snooze, step, cycle, repairs, updates and polling |
+| Actions for automations | About 290 | 114: 92 for administration, 10 for snooze, step, cycle, repairs, updates and polling, and 12 that talk to brAIn itself |
 | Triggers and conditions | 24 triggers, 9 conditions | 2 triggers, 3 conditions |
 | Finds what is broken | 120+ checks, as repairs, with a score from 0 to 100 | 70 house checks, each with a fix where one is safe, then a look by Claude at what it means in your house |
 | Checks the other lacks | Templates, attributes, states, icons, dashboard references beyond entities, helper sources, empty areas, unused labels | Automations that never fire, fight each other or flicker; frozen or implausible sensors; drift from normal; weak Zigbee, Z-Wave and Bluetooth links; freeze risk and windows left open |
@@ -568,7 +570,7 @@ Checked against Spook 6 (released 13 December 2026) and brAIn 5.5.117, on 15 Dec
 | Safety alarms that never wait | No | Leak, smoke, CO and gas, repeated until someone answers |
 | Dashboard | Cards for your dashboards, 40+ themes, thousands of icons | Morph, plus cards for your own dashboards |
 | See the whole house at once | X-ray: rooms, devices, power and connections | The Timeline and Morph's floors |
-| Tools for AI apps | 215, through Home Assistant's MCP server | 120 in its own MCP server, plus an LLM API for any Assist agent |
+| Tools for AI apps | 215, through Home Assistant's MCP server | 124 in its own MCP server (the other BRUH apps' only while installed), plus an LLM API for any Assist agent |
 | Price | Free | Free. Thoughts use your Claude allowance |
 
 **Spook is the better pick** when you do not want an AI account, want the widest set of
@@ -584,9 +586,8 @@ dashboard, or already have an AI app you like and want to give it tools.
   included.
 - **Names do not clash.** brAIn's actions, triggers and conditions all start with `brain.`.
 
-Sources: Spook's documentation, its release notes for version 6 and the lists in its source,
-read on 15 December 2026. Spook moves fast. If a line here is out of date,
-[tell us](/brain/help/#report-a-problem) and we will fix it.
+Spook moves fast. If a line here is out of date, [tell us](/brain/help/#report-a-problem) and
+we will fix it.
 
 <CardGrid>
   <LinkCard title="Get started" description="Requirements, the install, signing in and your first ten minutes." href="/brain/quickstart/" />
