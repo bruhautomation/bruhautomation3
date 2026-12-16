@@ -133,7 +133,7 @@ const retiredBrainPages = {
 	'support': 'help/',
 	'reflexes-and-thoughts': 'safety/#reflexes-and-thoughts',
 	'features': 'safety/#the-four-switches',
-	'compare': 'safety/#brain-and-other-tools',
+	'compare': 'safety/',
 	'checks': 'watch/#house-checks',
 	'resident': 'watch/',
 	'needs-you': 'watch/#needs-you',
