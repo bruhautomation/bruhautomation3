@@ -6,16 +6,16 @@ description: Install brAIn, restart Home Assistant once, sign in with your Claud
 import { Aside, Badge, Steps, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Try from '../../site/components/brain/Try.astro';
 
-<p class="br-lede">Install brAIn, sign in, and let it study your house. It takes about five minutes, plus a few minutes of study in the background. Ten minutes after that you will have seen the whole idea.</p>
+<p class="br-lede">Install brAIn, sign in, and let it study your house. Installing and signing in take about five minutes. The study then runs in the background, for up to half an hour, while you try the five things at the end of this page.</p>
 
 ## What you need
 
 | | |
 | --- | --- |
-| **Home Assistant** | OS or Supervised, 2023.6 or later. The To-do list needs 2023.11, AI Task 2025.7, and brAIn's triggers and conditions a Home Assistant that lists integration triggers (tested on 2026.2). |
+| **Home Assistant** | OS or Supervised, 2023.6 or later. The To-do list needs 2023.11, AI Task 2025.7, and brAIn's triggers and conditions 2026.2. |
 | **Host** | 64-bit, `amd64` or `aarch64`: a Raspberry Pi 4 or 5, an x86 mini PC, a 64-bit server. 32-bit boards are not supported. |
-| **Memory** | About 1 GB free beyond Home Assistant's own. On a tight host, turn `assist_fast_mode` off. |
-| **Account** | A Claude Pro or Max subscription, which is the most economical. An Anthropic API key works too, but only the subscription sign-in can read your usage limits. |
+| **Memory** | Room beyond Home Assistant's own. **Fast voice responses** (`assist_fast_mode`, on by default) keeps Claude warm for voice and uses more memory; turn it off in the app's **Configuration** tab on a tight host. |
+| **Account** | A Claude Pro or Max subscription, or an Anthropic API key paid by use. With the subscription, brAIn can show how much of your allowance is left and pause before it runs out; with a key it cannot. [What it costs →](/brain/safety/#straight-answers) |
 
 <Aside type="caution" title="Back up Home Assistant first, somewhere that isn't this machine">
 brAIn edits your real configuration: automations, dashboards, helpers, entities. It snapshots
@@ -43,9 +43,10 @@ Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
    https://github.com/bruhautomation/BRUH-HA-Apps
    ```
 
-2. **Install brAIn.** Find **brAIn** in the store, select **Install**, then **Start**. It
-   pulls a prebuilt image, so nothing is built on your machine. Once it is running, a
-   notification titled **brAIn: Restart Required** appears.
+2. **Install brAIn.** Find **brAIn** in the app store (reload the page if it is not listed
+   yet), select **Install**, then **Start**. It pulls a prebuilt image, so nothing is built on
+   your machine. Once it is running, Home Assistant's notifications (the bell in the sidebar)
+   show **brAIn: Restart Required**.
 
 3. **Restart Home Assistant** once: **Settings › System › Restart**. This loads the brAIn
    integration that the app has just copied into your configuration folder.
@@ -53,7 +54,8 @@ Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
 4. **Add the integration.** After the restart, **brAIn** shows under **Discovered** in
    [**Settings › Devices & services**](https://my.home-assistant.io/redirect/integrations/).
    Select **Add**, then **Submit**. This creates the conversation agent, the sensors, the
-   To-do list and the [`brain.*` actions](/brain/reference/actions/).
+   To-do list and the [`brain.*` actions](/brain/reference/actions/). If it is not under
+   **Discovered**, see [Help](/brain/help/).
 
 </Steps>
 
@@ -83,45 +85,49 @@ change the sign-in later in **⚙ › Account**.
 
 <Steps>
 
-1. **Say where brAIn may reach you.** The first screen, **Where should brAIn reach you?**,
-   asks for a notify action (your phone's `notify.mobile_app_…`), quiet hours and whether to
-   send a morning brief. Select **Save and continue**. brAIn uses these straight away and
-   shows the lines to copy into the app's **Configuration** tab if you want them kept there
-   too. This is how a leak reaches you at 3 am.
+1. **Say where brAIn may reach you.** Right after sign-in, the panel asks **Where should
+   brAIn reach you?**: a notify action (with the Home Assistant phone app, your phone's
+   `notify.mobile_app_…`), quiet hours and whether to send a morning brief. Select **Save and
+   continue**. brAIn uses these straight away. It also shows the same settings as lines for
+   the app's **Configuration** tab; copying them there is optional and keeps them if you ever
+   reinstall. A leak, smoke or gas alarm reaches you here, even during quiet hours.
 
 2. **Select Start learning.** brAIn studies your house one topic at a time: names and areas,
    occupancy rhythms, energy, climate, device reliability. What it finds appears under
-   **What brAIn has found so far** as it lands. You can close the panel. It carries on.
+   **What brAIn has found so far** as it lands, and **See what it suggests** appears when it
+   is done, within half an hour. You can close the panel. It carries on.
 
 3. **Pick your cards.** When the study finishes, select **See what it suggests**. brAIn
    proposes insight cards from what it found, each with a one-line reason. Tick the ones you
    want and select **Create selected**. Only those are created.
 
 4. **Try one automation for a week.** If the study found something an automation would fix,
-   the same screen offers it as one sentence, ticked. Left ticked, it is drafted, replayed
-   over your history and trialled for a week on **Needs you**. Nothing is written to your
-   house until you accept it there.
+   the same screen offers it as one sentence, ticked. Left ticked, brAIn drafts it, checks it
+   against your house's past month, and runs it as a week's trial. It then asks you to keep
+   it under **Insights › Needs you**, the list of things waiting for you. Nothing is written
+   to your house until you accept it there.
 
 </Steps>
 
-A fresh install has no insight cards until you pick them, apart from one overview card that
-starts straight away. If your home is too sparse to learn from, brAIn says what is missing.
+A fresh install has no insight cards until you pick them, apart from one card summing up the
+house that starts straight away. If your home is too sparse to learn from, brAIn says what is missing.
 Add entities, let some history build up, and select **Try again**.
 
 ## Your first ten minutes
 
 Five steps, one for each thing brAIn does: notice, answer, remember, change and extend your
-automations. Steps 1 and 5 cost nothing. Steps 2 to 4 use a little of your Claude
-[allowance](/brain/reference/#glossary).
+automations. Steps marked **Reflex** are plain code and cost nothing. Steps marked
+**Thought** run Claude and use a little of your Claude subscription or API credit.
+[Reflexes and thoughts →](/brain/safety/#reflexes-and-thoughts)
 
 <Steps>
 
 1. **See what it noticed** <Badge text="Reflex" variant="success" />
 
    About two minutes after the app starts, the [house checks](/brain/watch/#house-checks)
-   finish their first pass. Open **brAIn › Insights › Needs you**. Most houses have a few
-   cards here already: a battery gone quiet, a device unavailable for days, an automation
-   that names something deleted last spring.
+   finish their first pass. Open **brAIn › Insights › Needs you**. You will usually find
+   something here: a battery gone quiet, a device unavailable for days, an automation that
+   names something deleted last spring.
 
    Pick one. Each card leads with one button, such as **Go ahead**, **Apply** or **Add to To Do**, beside
    **Snooze** and **Ignore**. If a card is about something you did on purpose, select
@@ -141,8 +147,8 @@ automations. Steps 1 and 5 cost nothing. Steps 2 to 4 use a little of your Claud
 3. **Tell it one thing it could not know** <Badge text="Thought" variant="tip" />
 
    Open **Memory › Knowledge** and type a fact, such as *"the garage fridge is meant to run
-   24/7"* or *"nobody uses the guest room in winter"*. Every check, card and answer after this
-   one knows it. [Memory →](/brain/memory/)
+   24/7"* or *"nobody uses the guest room in winter"*. Checks, cards, the chat and voice read
+   brAIn's memory, so they take it into account from then on. [Memory →](/brain/memory/)
 
 4. **Let it change something, then take it back** <Badge text="Reflex + thought" variant="note" />
 
@@ -150,9 +156,10 @@ automations. Steps 1 and 5 cost nothing. Steps 2 to 4 use a little of your Claud
 
    <Try where="Ask">Rename the switches in the garage to what they actually control</Try>
 
-   A card shows exactly what will change, with **Allow once** and **Don't allow**. Allow it.
+   Before it changes anything, the chat shows an approval card saying exactly what it wants
+   to do, with **Allow once**, **Don't allow** and **Always allow**. Select **Allow once**.
 
-   ![An approval card in the chat: "Claude wants to use Bash", the command "ha core check", the buttons Allow once, Don't allow and Always allow, a line saying what Always allow adds and that it lasts until the add-on restarts, and Stop asking…](./images/core-approval-card.webp)
+   ![An example approval card in the chat, here for a different command: "Claude wants to use Bash", the command "ha core check", the buttons Allow once, Don't allow and Always allow, a line saying what Always allow adds and that it lasts until the add-on restarts, and Stop asking…](./images/core-approval-card.webp)
 
    Then open **Insights › History › Changes brAIn made** and select **Undo** on that change:
    the old names come back. Everything brAIn changes is listed there, and anything that cannot
@@ -172,12 +179,12 @@ automations. Steps 1 and 5 cost nothing. Steps 2 to 4 use a little of your Claud
 
 | To | Do this |
 | --- | --- |
-| Turn on the dashboard, a personality or the loops | **⚙ › Features**. [The four switches →](/brain/safety/#the-four-switches) |
-| Use brAIn as your voice assistant | **Settings › Voice assistants › your assistant › Conversation agent › brAIn**. The default agent reaches only what you expose to Assist. [Voice →](/brain/voice/) |
+| Turn on the Morph dashboard, a personality, or the learning and development loops | **⚙ › Features**. [The four switches →](/brain/safety/#the-four-switches) |
+| Use brAIn as your voice assistant | **Settings › Voice assistants › your assistant › Conversation agent › brAIn**. Voice reaches only the entities you expose to Assist. [Voice →](/brain/voice/) |
 | Decide how much it asks | **⚙ › Permissions**: *Ask first* (the default), *Act* or *No limits*. [Permissions →](/brain/safety/#permissions) |
-| Protect locks, alarms and the garage door | Add them to `protected_entities` in **Settings › Apps › brAIn › Configuration**. [Protected entities →](/brain/safety/#protected-entities) |
+| Protect locks, alarms and the garage door | Add them to `protected_entities` in **Settings › Apps › brAIn › Configuration**. brAIn can read them but asks you before acting on them. [Protected entities →](/brain/safety/#protected-entities) |
 | Let brAIn use cameras and calendars on its own | Tick them in **⚙ › Sources**. None are ticked at first. |
-| Get a morning brief or weekly report | Turn on `morning_brief` and `weekly_report`. Both are off by default. |
+| Get a morning brief or weekly report | The morning brief is offered when brAIn asks where to reach you. Both are also options, `morning_brief` and `weekly_report`, in **Settings › Apps › brAIn › Configuration**, off by default. |
 | See every option | [Reference](/brain/reference/#options) |
 
 ## Updating
@@ -237,7 +244,7 @@ uninstall the old apps yourself from **Settings › Apps**.
 </Steps>
 
 <Aside type="caution">
-Anything brAIn wrote **for** you stays, because it is yours now: automations, scripts,
+Anything brAIn wrote **for** you stays: automations, scripts,
 scenes, helpers, dashboards, names and rooms. They are ordinary Home Assistant and keep
 working with brAIn gone. The exceptions are automations that call a `brain.*` action or use
 one of brAIn's triggers or conditions. Those stop working, so find them before you remove
