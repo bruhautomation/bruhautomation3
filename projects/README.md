@@ -125,7 +125,6 @@ folder.
 | [Pi Camera Mount](pi-camera-mount/) | Mount and pipe clamp for Raspberry Pi camera modules. |  |
 | [Shelly Case](shelly-case/) | Protective enclosure for Shelly relays. |  |
 | [Tablet Wall Mount](tablet-wall-mount/) | A flush, magnetic, universal tablet wall mount built around a standard keystone jack plate. | [Guide](https://bruhautomation.com/projects/tablet-wall-mount/) |
-| [UniFi Camera Mount](unifi-camera-mount/) | Bracket for Ubiquiti UniFi security cameras. |  |
 | [Vinyl Mounting Block](vinyl-mounting-block/) | Mounting block for fixing hardware to vinyl siding. |  |
 
 ## Around the House  — Fixes, organisers, and upgrades for everyday household annoyances.
