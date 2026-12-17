@@ -3,6 +3,7 @@ category: lab-science
 tags: [3d-print]
 status: complete
 kind: part
+render: 15ml_tube_rack_v7.stl
 ---
 
 # 15mL Tube Megarack
