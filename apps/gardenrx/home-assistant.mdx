@@ -11,19 +11,19 @@ commands: three cards, six sensors and twelve services.
 ![The three GardenRX cards in Home Assistant's dark theme: Last spray with a "Don't harvest yet" chip for peaches and a queued copper spray, Harvest 2026 with bars by crop, a Log a harvest form and recent picks, and Stock with two products running low](./images/cards-dark.webp)
 
 The app installs the integration when **Home Assistant integration** is on (the default).
-Add it under **Settings → Devices & services → Discovered**. It reads the garden every 60
+Add it under **Settings › Devices & services**, where it waits under *Discovered*. It reads the garden every 60
 seconds, or at once with `gardenrx.refresh`.
 
 ## Add a card to a dashboard
 
-Edit a dashboard, press **Add card** and search for *GardenRX*. The cards are listed as
+Edit a dashboard, select **Add card** and search for *GardenRX*. The cards are listed as
 *GardenRX harvest*, *GardenRX sprays* and *GardenRX stock*. There is no resource to add.
 
 The cards follow your Home Assistant theme, fit a phone and use 44 px buttons.
 
 <Aside type="note" title="Two taps for anything that changes the record">
-**Delete** on a pick, and **Mark sprayed** and **Remove** on a queued spray, take two taps,
-the second within four seconds. A stray touch on a wall tablet can't delete a harvest.
+Deleting a pick, and **Mark sprayed** and **Remove** on a queued spray, take two taps, the
+second within four seconds. A stray touch on a wall tablet can't delete a harvest.
 </Aside>
 
 ### See the last spray and mark a queued one done
@@ -44,7 +44,7 @@ The spray card shows:
 | `title` | *Last spray* | The heading. `title: ""` leaves it off. |
 | `show_queue` | `true` | Shows queued sprays |
 | `show_phi` | `true` | Shows crops inside a pre-harvest interval |
-| `volume_gallons` | none | The tank volume recorded when you press **Mark sprayed** |
+| `volume_gallons` | none | The tank volume recorded when you select **Mark sprayed** |
 | `entity` | found by itself | The sensor to read |
 
 ### Log a harvest from a dashboard
@@ -56,10 +56,11 @@ type: custom:gardenrx-harvest-card
 ![The harvest card on a phone: Harvest 2026, 86.4 lb, $248.60 from 23 picks, bars for apples, tomatoes, peaches and blueberries, the Log a harvest form, and three recent picks each with a Delete button](./images/harvest-card-phone.webp)
 
 The harvest card shows this year's total weight, its value and the number of picks, a bar
-per crop, and the recent picks with **Delete**.
+per crop, and the recent picks, each with a bin icon to delete it (the second tap reads
+**Tap again**).
 
 To log a pick, choose the crop under **Log a harvest**, then its variety, the amount, the
-unit and the date. Press **Log harvest**. Until the form is complete, the card says what
+unit and the date. Select **Log harvest**. Until the form is complete, the card says what
 it still needs.
 
 | Option | Default | What it does |
@@ -180,10 +181,12 @@ actions:
 When [brAIn](/brain/) is installed:
 
 - **It remembers each crop's season.** brAIn reads **Harvest this year** and keeps one
-  fact per crop: weight, picks, value and last pick. The facts expire a few days after
-  the sensor stops reporting, and a new season clears them.
-- **It acts on your say-so.** In chat or by voice, brAIn can call any `gardenrx.*`
-  service through its usual [safety rules](/brain/safety/), and reads the reply.
+  fact per crop: weight, picks, value and last pick. Each read replaces the last set, and
+  the facts expire four days after the sensor stops reporting.
+- **It acts on your say-so.** In chat, brAIn can call any `gardenrx.*` service through
+  its usual [safety rules](/brain/safety/), and reads the reply. By voice it can log a
+  harvest, a spray or a note; queueing a spray, changing stock and adding crops or
+  varieties are left out of voice.
 - **It watches for faults.** brAIn's development loop watches the app's state and log, so
   a fault in GardenRX can be reported and fixed like one in brAIn.
 
@@ -204,7 +207,7 @@ A count is valued with the crop's *average weight each* and its $/lb, the same a
 Harvest page.
 
 Entity ids follow the sensor names (`sensor.gardenrx_last_spray`,
-`sensor.gardenrx_queued_sprays`, …). Check yours under **Settings → Devices & services →
+`sensor.gardenrx_queued_sprays`, …). Check yours under **Settings › Devices & services ›
 GardenRX** if you renamed anything.
 
 ### Services
@@ -214,10 +217,10 @@ GardenRX** if you renamed anything.
 | `gardenrx.log_harvest` | `crop`, `weight`; optional `variety`, `unit` (`lb` default, `oz`, `kg`, `g`, `ct`), `date`, `notes` | Logs a pick. One inside a pre-harvest interval is saved, and the response's `phi_warning` says so. |
 | `gardenrx.delete_harvest` | `id` | Deletes a pick. |
 | `gardenrx.log_spray` | `product` (one or a list), `crop` (one or a list) **or** `area` (`Orchard`, `Garden`, `Landscape`); optional `rate`, `rate_unit`, `volume_gallons`, `date`, `notes` | Logs a spray that wasn't queued. Without a rate it uses the label's rate for those crops. Clears a queued spray for the same crops and takes what was used out of stock. A product not labelled for a crop is saved, and `label_warning` says so. |
-| `gardenrx.queue_spray` | the same crops and products; optional `planned_date`, `notes` | Queues a spray. It shows on the Spray page and the spray card. |
+| `gardenrx.queue_spray` | `product`, and `crop` **or** `area`, as for `log_spray`; optional `rate`, `rate_unit`, `planned_date`, `notes` | Queues a spray. It shows on the Spray page and the spray card. |
 | `gardenrx.complete_queued_spray` | `id`; optional `volume_gallons`, `date` | Logs the queued spray, removes it from the queue and takes what it used out of stock, the same as **Log Spray** in the app. |
 | `gardenrx.delete_queued_spray` | `id` | Removes a queued spray. |
-| `gardenrx.adjust_inventory` | `product`, and `change` (above zero adds, below zero takes out) **or** `quantity` (how much is on hand); optional `unit` | Sets or changes stock. A product not stocked yet is added, counted in `unit` or the unit its label is sold in. |
+| `gardenrx.adjust_inventory` | `product`, and `change` (above zero adds, below zero takes out) **or** `quantity` (how much is on hand); optional `unit`, `notes` | Sets or changes stock. A product not stocked yet is added, counted in `unit` or the unit its label is sold in. |
 | `gardenrx.add_crop` | `name`; optional `crop_group` | Adds a crop. One the catalog knows gets its group without being told. |
 | `gardenrx.add_variety` | `crop`, `name` | Adds a variety. |
 | `gardenrx.log_note` | `place`, `note`; optional `date` | Adds a dated line to a place on the Garden map (a bed, a tree), shown in its Edit dialog. |

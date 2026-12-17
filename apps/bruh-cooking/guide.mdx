@@ -35,7 +35,7 @@ brAIn uses two tools, listed only while the `bruh_cooking` integration is in Hom
 
 - With more than one appliance and none named, brAIn is asked which.
 - A name it doesn't recognise is refused, with the names there are.
-- A start over a running cook is refused. It never replaces the cook.
+- A start over a running cook is refused. brAIn never replaces a cook.
 - After an update, if Home Assistant still runs the older integration, `cooking_status`
   says a restart is owed. So does Repairs.
 
@@ -50,7 +50,7 @@ Open **BRUH Cooking** in the sidebar. With one appliance, the panel opens straig
 | **Overview** | A card for each appliance, grouped by area, with its status, the oven's display, the temperature and the time left |
 | **Drawings** | The Joule sits in a container of water that circulates while it cooks, steams as it warms, and holds the bag once the food is in. The oven shows its display, the rack at the mode's position with the mode's accessory, the food, the elements glowing as the mode uses them, and the fan turning. Its finish, brushed or black stainless, comes from the appliance. |
 | **Full view** | **Start**, **Stop** and **Continue**, the settings for the next cook, a chart of the cook's temperature against its target, and the appliance's details |
-| **Presets** | A preset fills in the settings and **Start** starts the cook. Administrators can save the current settings as a preset, and rename, update or delete saved ones. Saved presets are shared with everyone. |
+| **Presets** | A preset fills in the settings and **Start** starts the cook. Presets are refused while a cook runs. Administrators can save the current settings as a preset, and rename, update or delete saved ones. Saved presets are shared with everyone. |
 
 The panel works on a phone, follows your Home Assistant theme, and works from the keyboard.
 Every drawing is described in words for screen readers, and changes such as "ready for food"
@@ -74,6 +74,9 @@ it is for.
 | Salmon, white fish, shrimp | Leftovers, salmon fillets |
 | Soft eggs, vegetables | Dried fruit, bread dough, pot roast |
 
+The same presets, and your saved ones, are in each appliance's **Preset** select for
+automations and dashboards. Picking one fills in the next cook and never starts it.
+
 In a Fahrenheit house a sous vide preset cooks **the whole degree it shows**. 56 °C is shown
 and cooked as 133 °F (and sent to the Joule as 56.1 °C), on the panel, in the cook, and in
 what brAIn reads. Saved presets keep the nearest half degree.
@@ -82,7 +85,7 @@ what brAIn reads. Saved presets keep the nearest half degree.
 Times assume pieces about 1 in (25 mm) thick. Thicker ones need longer. Sous vide cooks some
 foods below the USDA's minimum temperatures and holds them there long enough instead, and
 not every preset pasteurizes: the steak presets don't, and the salmon, white fish and shrimp
-presets need seafood that's safe to eat raw. Follow a trusted cooking guide, especially when
+presets need very fresh or previously frozen seafood. Follow a trusted cooking guide, especially when
 cooking for anyone who is pregnant, very young, older or has a weakened immune system.
 </Aside>
 
@@ -158,9 +161,9 @@ attributes and in what brAIn reads:
 | What you see | Detail |
 |---|---|
 | **Why** | Breville refusing the sign-in, the cloud connection down, or the connection fine while the appliance reports offline. Each comes with **one thing to try**. |
-| **Since when** | "Offline since 16:04, when it was last heard from". For one never heard from: "Never heard from since BRUH Cooking started at 14:05". |
+| **Since when** | `offline_since` and `last_contact`, in the house's time zone. brAIn says it in words: "last seen at 04:33", or "not seen since BRUH Cooking started at 04:33" for one never heard from. |
 | **Readings** | Keep their last value, marked as old (`stale: true`, `as_of`) |
-| **Controls** | Go unavailable |
+| **Controls** | Go unavailable. Status lists which, and says they come back when it is online. Target temperature and Cook time stay editable for the next cook unless a cook is open. |
 | **Problem** sensor | Turns on after **10 minutes** out of contact, with `cause: offline`, the reason and what to try. An appliance you keep unplugged between cooks shows Problem on while it is unplugged. |
 
 Losing contact doesn't end a cook, and contact coming back doesn't start a new one.

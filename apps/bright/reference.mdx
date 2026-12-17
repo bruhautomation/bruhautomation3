@@ -132,7 +132,7 @@ With [brAIn](/brain/) installed, two tools drive BRight through these services:
 | `bright_show` | `party` (a saved set by name, or party mode), `track` (one track's show), `stop` (put the room back, or call a scene), `import` (load an edited show file), with optional `media_player` and `scene` |
 
 A voice agent can only name a speaker or scene it can see, and anything on brAIn's protected
-entities list is refused. brAIn also runs the Claude director. See
+entities list is refused. `import` needs an agent set to **Whole house** or **Full admin**. brAIn also runs the Claude director. See
 [Choose who writes the show](/bright/shows/#choose-who-writes-the-show).
 
 ## Where BRight keeps things
@@ -164,7 +164,7 @@ BRight never changes your Home Assistant configuration, and restarting the app i
 
 ## When nothing plays
 
-**Press Test playback on the Calibrate tab first.** It follows a click track all the way to the
+**Select Test playback on the Calibrate tab first.** It follows a click track all the way to the
 speaker and stops at the first broken step:
 
 | Step | What it means |
@@ -178,7 +178,7 @@ speaker and stops at the first broken step:
 
 ### The host step: Chromecast, Google and Nest
 
-**The fix:** under **Settings → System → Network → Internal URL**, set the machine's IP address
+**The fix:** under **Settings › System › Network › Internal URL**, set the machine's IP address
 (for example `http://192.168.1.50:8123`), or leave it **empty** so Home Assistant uses its own IP.
 
 Home Assistant hands your speaker a URL built from that setting, and the speaker fetches it by
@@ -191,7 +191,7 @@ HTTPS with a certificate the speaker cannot verify fails the same silent way.
 This step fails when you have set `media_dirs` in `configuration.yaml`. BRight finds the right
 media source by itself in most cases.
 
-- **You changed `media_dirs` while BRight was running.** Press **Look again** under the test
+- **You changed `media_dirs` while BRight was running.** Select **Look again** under the test
   result. No restart is needed.
 - **None of Home Assistant's media directories is the folder BRight sees as `/media`.** Add one:
 
@@ -210,8 +210,8 @@ homeassistant:
 | *"does not accept play_media"* | Some entities look like media players and cannot be sent media: group members, some remotes and TV inputs. Pick another. |
 | It plays, but the lights are early or late | That is calibration. Run **Play clicks & listen** again, or use the nudge under **Stored profiles** (negative moves the show earlier). |
 | No bulbs discovered | The bulbs must be on the same subnet as Home Assistant. Some managed switches and mesh systems drop broadcasts between bands or VLANs. |
-| *"that bulb has not been discovered — run Lab discovery first"* | Press **Discover bulbs** in the Lab, place the bulbs on the Light Map, and build the show again. |
-| *"track not analyzed — run the Library tab first"* | Press **Analyze new tracks** in the Library. Shows compile from the analysis. |
+| *"no reachable fixtures — run Lab discovery, then place your lights on the Light Map"* | Select **Discover bulbs** in the Lab, add the bulbs on the Light Map, and build the show again. |
+| *"track not analyzed — run the Library tab first"* | Select **Analyze new tracks** in the Library. Shows compile from the analysis. |
 | A track fails to analyse | The reason is reported per file and the folder carries on. Corrupt, empty and undecodable files are the usual causes. |
-| Claude never writes the show | Press **Check Claude** on the Shows tab. brAIn must be installed and running. With `director_mode: auto`, BRight uses the built-in director instead without an error. |
+| Claude never writes the show | Select **Check Claude** on the Shows tab. brAIn must be installed and running. With `director_mode: auto`, BRight uses the built-in director instead without an error. |
 | Install blocked: *"no host internet connection"* | That is the Supervisor's connectivity check, usually DNS (often a DNS add-on that is down). `ha resolution info` names the reason; `ha dns reset && ha dns restart` then `ha supervisor reload` usually fixes it. |

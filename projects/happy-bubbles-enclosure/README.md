@@ -7,9 +7,9 @@ kind: part
 
 # Happy Bubbles Enclosure
 
-A two-piece printed oval case for the Happy Bubbles Bluetooth presence detector.
-No screws — the base's lip presses into the lid. 71 × 64 mm and 12.9 mm tall
-assembled, with a 65.6 × 57.6 × 10.9 mm cavity inside.
+A two-piece printed round case for the Happy Bubbles Bluetooth presence detector.
+No screws — the base's lip presses into the lid. 71 × 64 mm and about 13 mm tall
+assembled, with a 65.6 × 58.6 × 10.9 mm cavity inside.
 
 Happy Bubbles the company is gone. The case is still useful because an ESP32
 running ESPHome's Bluetooth proxy does the same job and fits in the same cavity —
@@ -22,7 +22,7 @@ with the caveats in `index.mdx`.
 
 ## Features in the model
 
-- **Port notch** at one end of the oval, split across the seam. 12.4 mm wide ×
+- **Port notch** in the side wall, split across the seam. 12.4 mm wide ×
   7.2 mm tall, lower edge 3.2 mm above the interior floor.
 - **LED window** through the lid, 3.0 × 5.2 mm, offset toward the port end.
 - **Logo** debossed 0.23 mm into the outer face of the lid.

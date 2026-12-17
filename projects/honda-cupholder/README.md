@@ -25,21 +25,20 @@ counterbored or tapped.
 
 Bracket:
 
-- Plate 130 × 122.5 mm, 21.5 mm thick, shelled to a 2 mm skin over a hollow core
+- Plate 130 × 130 mm, 21.5 mm thick, shelled to a 2 mm skin over a hollow core
 - Slot 30.0 mm wide, cut 75 mm into one long edge to a 15 mm radius end, through
   the full thickness
 - Five Ø25 mm holes on a 45 × 40 mm grid; the slot sits on the sixth position of
   the same grid
-- Tongue below the slot edge: 16 mm long, 21.5 mm across, 9.5 mm at the root
-  tapering to 5.5 mm
+- Tongue below the pocket: stands about 8.5 mm out of the bottom edge, about
+  10.4 mm wide at the root, rounding off at the tip
 - Pocket at the other end of that edge: 19.5 mm wide inside, 16.5 mm at the
-  mouth, 10 mm deep in plan, 12.5 mm down from the top face, with a 2.7 mm slit
-  in its inboard wall
+  mouth, 15 mm deep
 
 Rail key:
 
 - Body 15.5 × 10.4 mm, 18.0 mm across the barbs, 16 mm tall
-- 2 mm fin on one side, keying into the bracket's 2.7 mm slit
+- 2 mm fin on one side
 - Top 5 mm tapers from 10.4 mm to 4.5 mm across; 3.5 mm of it stands proud of
   the bracket once seated
 

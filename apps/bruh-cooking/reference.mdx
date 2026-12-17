@@ -117,8 +117,8 @@ serial. Leave it out when the account has one appliance.
 | `bruh_cooking.stop` | `appliance` | Whether there was a cook to stop |
 | `bruh_cooking.continue_cook` | `appliance` | Continue pressed. Refused unless the appliance is waiting for it. |
 
-A start over a running cook is refused. It never replaces the cook. Settings given beside a
-`preset` change the preset's.
+`bruh_cooking.start` over a running cook is refused: it never replaces the cook. Settings
+given beside a `preset` change the preset's.
 
 ## Entities
 
@@ -126,16 +126,17 @@ Every appliance has:
 
 | Entity | Type | What it does |
 |---|---|---|
-| **Status** | Sensor | Idle, Preheating, Ready for food, Cooking, Done, Keeping warm, Press the button on the appliance, Error, Updating or Offline. Attributes: when it was last heard from and the last cook (start, end, temperature, time, where its settings came from, the finish time when known); while offline, why, since when and what to try. |
+| **Status** | Sensor | Idle, Preheating, Ready for food, Cooking, Done, Keeping warm, Press the button on the appliance, Error, Updating or Offline. Attributes: when it was last heard from and the last cook (start, end, temperature, time, where its settings came from, the finish time when known); while offline, why, since when, what to try, and which controls are unavailable (`unavailable_controls`). |
 | **Temperature** | Sensor | The water or oven temperature. Unknown while the oven is idle. |
 | **Time remaining** | Sensor | Time left on the timer. |
 | **Cook end** | Sensor | When the timer will finish. |
 | **Cooking** | Binary sensor | On from the start of a cook to its end, including preheating and waiting for the food. |
 | **Problem** | Binary sensor | On while the appliance reports an error, or after 10 minutes out of contact (with the reason and what to try). |
-| **Error** | Sensor (diagnostic) | The error, such as Low water level or Tipped over. |
+| **Error** | Sensor (diagnostic) | The error the appliance reported, such as Low water level or Tipped over, or None. Being offline is not an error: Status says it. |
 | **Preheat** | Sensor | How far preheating has got, %. Never goes back during a preheat. |
 | **Target temperature** | Number | The temperature for the next cook, or of the running one. |
-| **Cook time** | Number | The timer in minutes. For sous vide, 0 holds the temperature until you stop it. |
+| **Cook time** | Number | The timer in minutes. For sous vide, 0 holds the temperature until you stop it. Unknown while an oven preheats, because the oven reports its timer only after preheating. |
+| **Preset** | Select | The built-in presets that fit the appliance and your saved ones. Picking one fills in the next cook (and the oven's mode and settings) without starting it. Shows the preset the settings match, and nothing once one is changed by hand. Refused while a cook runs. |
 | **Cook** | Switch | On starts a cook with these settings; off stops it. |
 | **Continue** | Button | The food is in (starts the timer), or out. Available only while the appliance is waiting for it. |
 | **Start timer automatically** | Switch (configuration) | Start the timer as soon as the temperature is reached. On at first for the oven, as in the app. |
@@ -160,14 +161,14 @@ doesn't drive, with the reason.
 <Aside type="note" title="Entity ids don't rename themselves">
 Entity ids follow the appliance's name when it was added. If you rename it in the app, the
 friendly names follow at once but the ids don't, because automations use them.
-**Settings → Repairs** offers to rename the ids, and only does so when you confirm.
+**Settings › Repairs** offers to rename the ids, and only does so when you confirm.
 </Aside>
 
 ## Options
 
 ### Integration options
 
-**Settings → Devices & services → BRUH Cooking → Configure**:
+**Settings › Devices & services › BRUH Cooking › Configure**:
 
 | Option | Default | What it does |
 |---|---|---|
@@ -195,7 +196,7 @@ deploys.
 
 **Updates.** An update brings the new integration with it. You restart Home Assistant
 **only when the integration's code changed**. Until you do, Repairs says *Restart Home
-Assistant to finish updating BRUH Cooking*. A panel-only update is picked up with a page
+Assistant to finish updating BRUH Cooking*; selecting it restarts Home Assistant. A panel-only update is picked up with a page
 reload.
 
 ## Data updates
@@ -234,18 +235,18 @@ appliance.
 | Symptom | What to do |
 |---|---|
 | The app stops at start and says brAIn is required | Install and start brAIn, then start BRUH Cooking again. |
-| Entities are unavailable | Home Assistant can't reach Breville's cloud and keeps trying. If Status shows *Offline* instead, the appliance itself is off or disconnected. Check it in the Breville+ app. Status says why and what to try. |
-| Asked to log in again | The Breville session expired. Follow the prompt in Settings → Devices & services. |
-| A new appliance is missing | It appears within 30 minutes. Or go to Settings → Devices & services → BRUH Cooking → ⋮ → **Reload**. |
+| Controls are unavailable | Home Assistant can't reach Breville's cloud and keeps trying. If Status shows *Offline* instead, the appliance itself is off or disconnected. Check it in the Breville+ app. Status says why and what to try. |
+| Asked to log in again | The Breville session expired. Follow the prompt in **Settings › Devices & services**. |
+| A new appliance is missing | It appears within 30 minutes. Or go to **Settings › Devices & services › BRUH Cooking › ⋮ › Reload**. |
 | A removed appliance is still listed | Once it's gone from your account, delete it from its device page. |
 | Starting a cook says it hasn't been tested | Turn on **Allow control of untested appliances** (above). |
-| Repairs says restart Home Assistant | The integration's code changed in an update. Restart once. |
-| Anything else | Settings → Devices & services → BRUH Cooking → **Enable debug logging**, reproduce it, then **Disable debug logging** to download the log. |
+| Repairs says restart Home Assistant | The integration's code changed in an update. Select the repair to restart once. |
+| Anything else | **Settings › Devices & services › BRUH Cooking › Enable debug logging**, reproduce it, then **Disable debug logging** to download the log. |
 
 ### Diagnostics
 
 When you report a problem (or ask brAIn to, with its development loop on), attach
-**⋮ → Download diagnostics**. It holds each appliance's raw state, its last 50 messages from
+**⋮ › Download diagnostics**. It holds each appliance's raw state, its last 50 messages from
 Breville's cloud and Home Assistant's last 20 requests.
 
 Your email, name and account IDs, login tokens, appliance names, serial numbers and network

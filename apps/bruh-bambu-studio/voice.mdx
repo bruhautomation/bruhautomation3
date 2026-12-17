@@ -27,15 +27,16 @@ on the [Design tab](/bruh-bambu-studio/design/) afterwards.
 
 ## What voice may and may not do
 
-A voice assistant gets a narrower set than the chat, because a misheard sentence at a printer
-costs filament and hours.
+A voice agent set to **Voice assistant** gets a narrower set than the chat, because a misheard
+sentence at a printer costs filament and hours. An agent set to **Whole house** or **Full admin**
+is not held to the refusals below.
 
 | By voice | Allowed |
 |---|---|
 | Check on a print, the AMS, the files | **Yes** |
 | Pause and resume | **Yes** |
 | Change the speed and the chamber light | **Yes** |
-| Set a nozzle or bed temperature | **Yes**, refused while printing as everywhere |
+| Set a nozzle or bed temperature | **Yes**, refused while printing, as everywhere |
 | Start a print **of a file** in `/share/bambu` | **Yes** |
 | Design a part, change it, ask how it is doing, and print it | **Yes**, up to **4 copies**. It never waits on a build: it says the part is being made |
 | **Stop** a print | **No**. It cannot be undone |
@@ -46,7 +47,8 @@ costs filament and hours.
 
 A refused request is refused with a sentence saying so, and the voice assistant does not look
 for another route. Everything refused by voice still works from brAIn's chat, its terminal,
-the panel and automations. brAIn's [Voice](/brain/voice/) page covers the voice levels.
+the panel and automations. brAIn's [Voice](/brain/voice/#choose-what-an-agent-can-reach) page
+covers the levels.
 
 ## What brAIn does before it acts
 
@@ -54,7 +56,10 @@ the panel and automations. brAIn's [Voice](/brain/voice/) page covers the voice 
   paused is ready, and brAIn does not ask whether the plate is clear. A busy printer refuses,
   with the reason.
 - **It confirms before stopping a print**, in the chat, because a stop cannot be undone.
-- **MakerWorld links are refused.** They need your own Bambu sign-in.
+- **MakerWorld links are refused.** MakerWorld gives a model only to a signed-in Bambu account.
+  Sign in on Bambu Studio's MakerWorld page in the Studio tab and open the model there, or
+  download it and upload it on the Files tab.
+- **Thingiverse pages are refused.** Give the link of the STL file itself instead.
 
 <Aside type="note" title="The action gate">
 `bambu_print`, `bambu_control`, `bambu_slice` and `bambu_design` go through brAIn's
@@ -71,7 +76,7 @@ brAIn offers these tools only when the `bruh_bambu` integration is set up. Each 
 | Tool | What it covers |
 |---|---|
 | `bambu_status` | Each printer's state (idle, prepare, running, pause, finish, failed, offline), progress, minutes left, layer, temperatures and targets, speed, light and AMS trays, whether Bambu Studio is running and the latest jobs. Optionally the files in `/share/bambu`. Read-only |
-| `bambu_print` | `start` a file (or a Printables / `.stl` / `.3mf` link), with `slot`, `material`, `plate`, `use_ams`, `timelapse`. `pause`, `resume`, `stop` the current print |
-| `bambu_control` | `speed`, `light`, `temperature` (nozzle 0–300 °C, bed 0–120 °C, refused while printing), `home`, `gcode` (up to 32 lines, refused while printing) |
+| `bambu_print` | `start` a file (or a Printables page or a link to a model file), with `slot`, `material`, `plate`, `use_ams`, `timelapse`. `pause`, `resume`, `stop` the current print |
+| `bambu_control` | `speed` (silent, standard, sport, ludicrous), `light`, `temperature` (nozzle 0–300 °C, bed 0–120 °C), `home`, `gcode` (up to 32 lines). Temperature, home and G-code are refused while the printer is preparing or printing, and work while it is paused |
 | `bambu_slice` | Slice a file with Bambu Studio's command line into `/share/bambu/sliced` |
-| `bambu_design` | `create` a part, `message` a change, `status` of one part or all, `print` a built part with printer, version, copies, tray and settings |
+| `bambu_design` | `create` a part, `message` a change, `status` of one part or all, `print` a built part with printer, version, copies (up to 50; 4 by voice), tray and settings |

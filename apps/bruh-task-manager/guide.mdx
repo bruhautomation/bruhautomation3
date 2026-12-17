@@ -32,7 +32,7 @@ The **Apps** tab lists every app, Home Assistant, the Supervisor and the Supervi
 |---|---|
 | **CPU** | Its share of the **whole machine**. 50% on a four-core machine is two cores' worth. The line under it is the last few minutes. |
 | **Memory**, **Net**, **Disk** | Memory in use, network down and up per second, disk read and write per second |
-| Labels | *App*, *Home Assistant*, *Supervisor*, *Supervisor plugin*, *this app*, *stopped*, and *high CPU for…* while it is above the runaway threshold |
+| Labels | *App*, *Home Assistant*, *Supervisor*, *Supervisor plugin*, *this app*, *stopped*, *high CPU for…* while it is above the runaway threshold, and *running away* once it has stayed there for the runaway time |
 | **Processes** | With Level 2 on, jumps to that app's processes |
 | **Restart**, **Stop**, **Start** | See below |
 
@@ -40,7 +40,7 @@ On a phone the title and meters scroll away with the page and the tabs stay at t
 
 ## Restart, stop or start an app
 
-Press **Restart**, **Stop** or **Start** on the app's row. Each asks first and says what will
+Select **Restart**, **Stop** or **Start** on the app's row. Each asks first and says what will
 happen:
 
 ![The question before stopping Mosquitto broker: it stays stopped until you start it again or Home Assistant restarts (it is set to start at boot), Home Assistant integrations that talk to it (mqtt) show as unavailable while it is down, and its watchdog does not restart an app you stopped yourself. Cancel and Stop buttons](./images/stop-dialog.webp)
@@ -52,10 +52,13 @@ happen:
 The panel reports how each action went. Restarting Home Assistant takes minutes. Every
 restart is written to the app's log.
 
-| Limit | |
+| Row | Buttons |
 |---|---|
-| Home Assistant, the Supervisor | Can be restarted, not stopped |
-| BRUH Task Manager itself | Never offers to stop itself |
+| An app | **Restart** and **Stop** while it runs, **Start** while it is stopped |
+| Home Assistant, the Supervisor | **Restart** only |
+| The DNS, Audio and Multicast plugins | **Restart** only |
+| The Observer and CLI plugins | None. Restarting them fixes nothing. |
+| BRUH Task Manager itself | None |
 
 ## See every process (Level 2)
 
@@ -73,10 +76,10 @@ until you turn it on.
 
 </Steps>
 
-The Settings tab ticks off each step and names the one that is missing: *switched on but
-Protection mode is still on*, *Protection mode is off but the add-on hasn't restarted
-since*, or *Protection mode is off but Level 2 is switched off*. In the last case it reads
-nothing and asks you to turn Protection mode back on.
+The Settings tab ticks off each step, and a sentence above them names the one that is
+missing: Protection mode is still on, or it is off but the app has not restarted since. If
+Protection mode is off while **Show every process** is off, the app reads nothing and asks
+you to turn Protection mode back on.
 
 ![The Processes tab: 19 processes grouped by app. Studio Code Server's group (27%, 1.2 GB, 3 processes) shows two node processes with End buttons and its s6-svscan supervisor, which explains that ending it stops the whole app. Home Assistant's group explains to use Restart instead and lists python3, an ffmpeg camera stream and s6-svscan; then the Supervisor](./images/processes.webp)
 
@@ -104,7 +107,8 @@ With Level 2 off, the tab says so and links to the settings:
 The store's **security rating is 5** instead of 6, because the app asks for the process list
 at all. The rating is the same with Protection mode on or off.
 
-When you are finished, switch Level 2 off and turn Protection mode back on.
+When you are finished, switch Level 2 off (this also switches off **Allow ending
+processes**) and turn Protection mode back on.
 
 ## End a process
 
@@ -113,7 +117,7 @@ When you are finished, switch Level 2 off and turn Protection mode back on.
 1. With Level 2 on, switch on **Allow ending processes** on the **Settings** tab. It is off
    by default.
 
-2. On the **Processes** tab, press **End** on a process inside an app, and confirm.
+2. On the **Processes** tab, select **End** on a process inside an app, and confirm.
 
    ![The question before ending a process: node (pid 602) in Studio Code Server is asked to stop and can save and exit cleanly; if it is the main process of Studio Code Server the app may stop or restart; if it is still running a few seconds later, Force end is offered. Cancel and End buttons](./images/end-dialog.webp)
 
@@ -145,7 +149,7 @@ answer.
 | Anything on **Never end these** | Your own list |
 
 **Never end these** takes one entry per line: a process name or an app's slug. Wildcards
-work (`mosquitto`, `*_frigate`).
+work (`mosquitto`, `*_frigate`). Select **Save the list** to keep it.
 
 <Aside type="note" title="Could ending a process break something?">
 Ending a helper inside an app (a worker, an ffmpeg stream, an editor's extension host)
@@ -174,6 +178,11 @@ triggers:
   - trigger: state
     entity_id: binary_sensor.bruh_task_manager_runaway_app
     to: "on"
+conditions:
+  - condition: template
+    value_template: >
+      {% set app = (state_attr('binary_sensor.bruh_task_manager_runaway_app', 'apps') or [{}])[0] %}
+      {{ (app.slug or '') not in ['', 'dns', 'audio', 'multicast', 'observer', 'cli'] }}
 actions:
   - action: hassio.addon_restart
     data:
@@ -185,13 +194,15 @@ actions:
         after it used the CPU for too long.
 ```
 
-`hassio.addon_restart` only restarts apps. Home Assistant and the Supervisor are never
-listed with an app's slug here.
+`hassio.addon_restart` only restarts apps. The condition skips Home Assistant and the
+Supervisor, which have no slug, and the Supervisor plugins, whose slug is the plugin's own
+name.
 
 ## Options
 
-Change these on the **Settings** tab or the app's Configuration tab. Both show the same
-values. A change on the Settings tab takes effect at once, without a restart. If the
+Change these on the **Settings** tab (in its **Level 2: show every process**, **End
+processes** and **Runaway apps** sections) or on the app's Configuration tab. Both show the
+same values. A change on the Settings tab takes effect at once, without a restart. If the
 Supervisor refuses a change, the panel shows its reason.
 
 | Option | Default | Range | What it does |
@@ -200,9 +211,9 @@ Supervisor refuses a change, the panel shows its reason.
 | **Level 2: show every process** (`process_view`) | off | | Read and show every process. Needs Protection mode off and a restart. |
 | **Level 2: allow ending processes** (`allow_ending_processes`) | off | | Offer End on processes inside apps |
 | **Never end these** (`protected_processes`) | empty | | Process names or app slugs never offered End. Wildcards work. |
-| **Runaway threshold** (`runaway_cpu_percent`) | 80 | 10–100 | % of the machine's CPU |
-| **Runaway time** (`runaway_minutes`) | 10 | 1–240 | Minutes above the threshold |
-| **Measure every** (`sample_seconds`) | 5 | 2–60 | Seconds between measurements, and the window each CPU figure covers. Raise it on a slow Raspberry Pi. |
+| **Runaway threshold (% of CPU)** (`runaway_cpu_percent`) | 80 | 10–100 | % of the machine's CPU |
+| **Runaway time (minutes)** (`runaway_minutes`) | 10 | 1–240 | Minutes above the threshold. **For at least** on the Settings tab. |
+| **Measure every (seconds)** (`sample_seconds`) | 5 | 2–60 | Seconds between measurements, and the window each CPU figure covers. Raise it on a slow Raspberry Pi. |
 | **Log level** (`log_level`) | `info` | | The app's own logging. Configuration tab only. |
 
 ## Sensors
@@ -212,9 +223,9 @@ Assistant offers to set it up. It adds one *BRUH Task Manager* device:
 
 | Entity | What it is |
 |---|---|
-| **CPU** | The whole machine's CPU, % |
+| **CPU** | The whole machine's CPU, %. The number of CPUs and the load average are attributes. |
 | **Memory used** | The whole machine's memory, %. Used and total bytes are attributes. |
-| **Busiest app** | The name of the app using the most CPU. Its slug, CPU and memory, and the top ten, are attributes. |
+| **Busiest app** | The name of the app using the most CPU. Its slug, CPU and memory, the top ten and the level in use are attributes. |
 | **Busiest app CPU** | That app's CPU, % |
 | **Runaway app** (binary sensor) | On while an app is running away. The apps (with their slugs), the threshold and the time are attributes. |
 

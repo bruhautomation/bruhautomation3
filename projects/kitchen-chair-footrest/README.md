@@ -25,9 +25,9 @@ leg in two places rather than along a sloppy sleeve.
 ## Hardware
 
 - M6 × 40 mm hex socket cap screw, one per bracket
-- M6 plain hex nut, 10 mm across flats, 5 mm thick — presses into the 9.8 mm
-  pocket in the bottom face and stays captive
-- ~300 g of filament a bracket. PLA+ indoors, PETG anywhere hot
+- M6 plain hex nut, 10 mm across flats, 5 mm thick — presses into its pocket and
+  stays captive
+- PLA+ indoors, PETG anywhere hot
 
 ## Printing
 
