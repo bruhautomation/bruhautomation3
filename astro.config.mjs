@@ -573,6 +573,16 @@ export default defineConfig({
 								{ label: 'Changelog', slug: 'bruh-browser/changelog' },
 							],
 						},
+						{
+							label: 'BRUH Twinkly',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-twinkly' },
+								{ label: 'Quick Start', slug: 'bruh-twinkly/quickstart' },
+								{ label: 'Looks & Memory', slug: 'bruh-twinkly/guide' },
+								{ label: 'Home Assistant & brAIn', slug: 'bruh-twinkly/home-assistant' },
+							],
+						},
 					],
 				},
 				// Everything of mine that is neither a project in this repo nor a
