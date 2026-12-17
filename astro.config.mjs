@@ -255,6 +255,9 @@ const projectRedirects = {
 	// go to the Project Library.
 	'/projects/honda-cupholder/': '/projects/',
 	'/parts/honda-cupholder/': '/projects/',
+	// The UniFi camera mount was removed in December 2026.
+	'/projects/unifi-camera-mount/': '/projects/',
+	'/parts/unifi-camera-mount/': '/projects/',
 	...Object.fromEntries(Object.entries(retiredProjectUrls).map(([from, slug]) => [from, landing(slug)])),
 };
 // Every part's /parts/<folder>/ from its day there, and on the live site every
