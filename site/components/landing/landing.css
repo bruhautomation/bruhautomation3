@@ -113,8 +113,9 @@ main:has(.ld-landing) .sl-markdown-content > * + * {
 	vertical-align: 0.1em;
 }
 
-/* A scene's frame: the app-ish window a scene draws in. */
-.ld-panel {
+/* A scene's frame: the app-ish window a scene draws in. Under :where(), so a
+   scene's own rules win whatever order the build puts the stylesheets in. */
+:where(.ld-panel) {
 	position: relative;
 	margin: 0;
 	padding: 1rem;
@@ -123,7 +124,7 @@ main:has(.ld-landing) .sl-markdown-content > * + * {
 	background: var(--ld-panel);
 	box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.8);
 }
-.ld-panel__bar {
+:where(.ld-panel__bar) {
 	display: flex;
 	align-items: center;
 	min-height: 1.75rem; /* room for Play again, so the bar never grows */
@@ -132,14 +133,16 @@ main:has(.ld-landing) .sl-markdown-content > * + * {
 	font-size: var(--sl-text-sm);
 	color: var(--ld-soft);
 }
-.ld-again {
+:where(.ld-again) {
 	display: none;
 	margin-left: auto;
 	padding: 0.2rem 0.7rem;
 	border-radius: 99px;
-	border: 1px solid var(--ld-line);
+	/* The bar's own colour, so it reads on a dark stage in the light theme too. */
+	border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
 	background: transparent;
-	color: var(--ld-soft);
+	color: inherit;
+	white-space: nowrap;
 	font: inherit;
 	font-size: var(--sl-text-xs);
 	cursor: pointer;
@@ -149,7 +152,6 @@ main:has(.ld-landing) .sl-markdown-content > * + * {
 }
 @media (hover: hover) {
 	.ld-again:hover {
-		color: var(--sl-color-white);
 		border-color: var(--ld-a);
 	}
 }
