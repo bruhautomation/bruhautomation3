@@ -1,18 +1,79 @@
 ---
 /**
- * Starlight's page title, plus the part sheet on every 3D printed part's page
- * (a folder whose README says `kind: part`): the model, its size, the print settings and the files,
- * before the write-up. Doing it here rather than in each page keeps every part
- * page the same shape, and a new part gets its sheet by being a part.
+ * Starlight's page title, plus the head of every project page.
+ *
+ * A 3D printed part (a folder whose README says `kind: part`) gets the part
+ * sheet: the model, its size, the print settings and the files, before the
+ * write-up. A build gets the same way back to the library and the same
+ * category pill, with what it is made with, so the two kinds of project page
+ * open the same way. Doing it here rather than in each page keeps every
+ * project page the same shape, and a new one gets its head by existing.
  */
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import PartSheet from './PartSheet.astro';
-import { readProjects } from '../catalog.mjs';
+import { CATEGORIES, TAGS, readProjects } from '../catalog.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
 const slug = entry.id.match(/^projects\/([^/]+)$/)?.[1];
-const partSlug = slug && readProjects().find((p) => p.slug === slug)?.kind === 'part' ? slug : null;
+const project = slug ? readProjects().find((p) => p.slug === slug) : undefined;
+const partSlug = project?.kind === 'part' ? slug : null;
+const build = project && !partSlug ? project : null;
+const category = build && CATEGORIES.find((c) => c.id === build.category);
+const madeWith = (build?.tags ?? []).filter((t: string) => t !== 'home-assistant').map((t: string) => TAGS[t] ?? t);
 ---
 
 <Default />
 {partSlug && <PartSheet slug={partSlug} description={entry.data.description} print={entry.data.print} />}
+{build && (
+	<div class="project-head">
+		<a class="project-head__back" href="/projects/">← Project Library</a>
+		<div class="project-head__tags">
+			{category && <a class="project-head__type" href={`/projects/#${category.id}`}>{category.label}</a>}
+			{madeWith.length > 0 && <span class="project-head__made">{madeWith.join(' · ')}</span>}
+		</div>
+	</div>
+)}
+
+<style>
+	.project-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem 1rem;
+		margin-block: 1rem 0.25rem;
+	}
+	.project-head__back {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.project-head__tags {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.project-head__type {
+		display: inline-block;
+		padding: 0.15rem 0.6rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.project-head__made {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	@media (hover: hover) {
+		.project-head__back:hover {
+			color: var(--sl-color-text-accent);
+		}
+		.project-head__type:hover {
+			border-color: var(--sl-color-accent);
+			color: var(--sl-color-text-accent);
+		}
+	}
+</style>
