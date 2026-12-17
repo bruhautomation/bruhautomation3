@@ -16,7 +16,8 @@ build with a warm bulb and a 54-pixel fill strip.
   module, status LED on GPIO2.
 - `esphome/bruh-nightlight-rgb.yaml` — the RGB build. ESP32-S3-DevKitC-1,
   Arduino framework. LEDC PWM on GPIO20 for the warm bulb, 54 SK6812 RGBW pixels
-  on GPIO21, and the board's onboard WS2812 on GPIO48.
+  on GPIO21, and the board's onboard WS2812 on GPIO48 (GPIO38 on a v1.1 board).
+  Needs a current ESPHome (`channel_colors:`); checked with 2026.12.
 
 ## Hardware
 

@@ -39,8 +39,7 @@ temperature and TDS, and metered fertiliser injection.
 
 ## Known quirks
 
-- `Z5 Flow` reads `${zone_6_pulse}` and `Z6 Flow` reads `${zone_5_pulse}` — the
-  two flow inputs are crossed relative to the zone switches.
+- Zone 5's flow meter is on GPIO13 and zone 6's on GPIO14.
 - The `zone_N_name` substitutions and `manifold_sensor_power` are defined but
   never referenced.
 - The TDS conversion lambda multiplies by 3 and 2 where the standard curve cubes

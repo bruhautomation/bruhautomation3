@@ -80,8 +80,8 @@ already uses.
 | PIR | **33** |
 | Button | **34** |
 
-The camera and the display are on two separate I2C buses on purpose. Merging
-them into one stops the camera initialising.
+The camera and the display are on two separate I2C buses, `bus_camera` and
+`bus_oled`, because they are wired to different pins on the board.
 
 ### ESPHome
 
@@ -90,23 +90,23 @@ them into one stops the camera initialising.
 1. **Create `secrets.yaml`** in your ESPHome directory with `wifi_ssid`,
    `wifi_password`, `api_key`, `ota_password` and `ap_password`. `api_key` is the
    API encryption key, which ESPHome generates when you create a device in the
-   dashboard.
+   dashboard. The [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key.
 
-2. **Drop `Roboto-Medium.ttf` next to the YAML.** The `font:` block references it
-   by bare filename, and the compile fails without it. Any TTF works if you
-   change the filename in the config.
-
-3. **Rename the node.** There are no substitutions, so edit `name:` and
+2. **Rename the node.** There are no substitutions, so edit `name:` and
    `friendly_name:` under `esphome:` and the fallback hotspot SSID under
    `wifi.ap`.
 
-4. **Flash over USB the first time.** Every flash after that goes over WiFi.
+3. **Flash over USB the first time.** In ESPHome Device Builder, select
+   **Install** › **Plug into this computer**. The first build downloads Roboto
+   from Google Fonts for the OLED, so the machine running ESPHome needs
+   internet. Every flash after that goes over WiFi.
 
-5. **Watch the log on first boot.** It shows whether the camera initialised.
+4. **Watch the log on first boot.** It shows whether the camera initialised.
 
 </Steps>
 
-Home Assistant discovers the device on its own.
+Home Assistant discovers the device on its own and asks for the `api_key` when
+you add it.
 
 ### The OLED
 
@@ -124,8 +124,8 @@ home. If the text comes out upside down, delete the `rotation: 180` line.
 | Problem | Fix |
 |---|---|
 | It boots, connects, then resets, repeatedly | Power. Use a 2A-plus supply and a short, thick cable, and take the 16 ft extension out while you diagnose |
-| The camera never initialises | Check the module says WROVER. The 640×480 framebuffer lives in PSRAM, which a plain WROOM module does not have |
-| The compile fails with an error about a font | The TTF has to sit beside the YAML |
+| The camera never initialises | Check the module says WROVER. The 640×480 framebuffer lives in PSRAM (the config's `psram:` line), which a plain WROOM module does not have |
+| The compile fails on the `font:` block | The first build fetches Roboto from Google Fonts. Give the machine running ESPHome internet, or put any TTF beside the YAML and set `file:` to its name |
 | The button reads stuck, or backwards | GPIO34 is input-only with no internal pull-up, so the config relies on the board's own. If it reports inverted, add `inverted: true` to that `binary_sensor` |
 | Motion triggers constantly | The PIR is pointed at a heat source such as a vent, a radiator or sun on a wall. Move it |
 | It drops off WiFi | The WROVER-B's PCB antenna is not strong. Try rotating the board 90° |
