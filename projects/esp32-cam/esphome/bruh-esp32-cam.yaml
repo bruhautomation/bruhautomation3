@@ -1,6 +1,7 @@
 # BRUH ESP32-CAM
 # ────────────────────────────────────────────────────────────
-# ESP32-CAM module with OLED display status and motion detection.
+# TTGO T-Camera (ESP32-WROVER-B) with its OLED, PIR and button.
+# Not for the AI-Thinker ESP32-CAM, which uses different camera pins.
 # Captures video/photos and provides real-time monitoring.
 #
 # Hardware:
@@ -18,6 +19,9 @@ esp32:
   framework:
     type: arduino
 
+# The WROVER-B module's PSRAM holds the camera's frame buffer.
+psram:
+
 logger:
 
 api:
@@ -25,6 +29,7 @@ api:
     key: !secret api_key
 
 ota:
+  platform: esphome
   password: !secret ota_password
 
 wifi:
@@ -36,17 +41,24 @@ wifi:
 
 captive_portal:
 
+# Two I2C buses: the OLED on 21/22, the camera's SCCB on 13/12.
 i2c:
-  sda: 21
-  scl: 22
+  - id: bus_oled
+    sda: 21
+    scl: 22
+  - id: bus_camera
+    sda: 13
+    scl: 12
 
 font:
-  - file: "Roboto-Medium.ttf"
+  # Downloaded from Google Fonts when the config is built.
+  - file: "gfonts://Roboto@medium"
     id: roboto
     size: 14
 
 display:
   - platform: ssd1306_i2c
+    i2c_id: bus_oled
     model: "SSD1306 128x64"
     rotation: 180
     lambda: |-
@@ -57,9 +69,7 @@ esp32_camera:
   external_clock:
     pin: 32
     frequency: 20MHz
-  i2c_pins:
-    sda: 13
-    scl: 12
+  i2c_id: bus_camera
   data_pins:
     - 5
     - 14

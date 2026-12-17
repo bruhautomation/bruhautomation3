@@ -122,7 +122,7 @@ below.
    ```
 
 2. Fill in `secrets.yaml`. The config uses `wifi_ssid`, `wifi_password` and
-   `ota_password`.
+   `ota_password`. The [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key.
 
 3. Point it at the number you want:
 
@@ -137,7 +137,8 @@ below.
    The entity has to exist and be numeric. Swap the `entity_id` and leave the
    `id` alone, because the lambda refers to it.
 
-4. Flash over USB the first time. After that it updates over WiFi.
+4. Flash over USB the first time: in ESPHome Device Builder, select
+   **Install** › **Plug into this computer**. After that it updates over WiFi.
 
 </Steps>
 
@@ -163,7 +164,8 @@ end wall.
 4. **Hold it against the back of the window** with a short strip of VHB along
    each long edge of the PCB. Keep adhesive off the digit faces.
 
-5. **Put the ESP32 in below it, USB port toward the far end**, so the socket
+5. **Put the ESP32 in below it, USB port toward the far end**, through the
+   hatch you opened out (see [the hatch note](#check-the-hatch-before-you-print)), so the socket
    lines up with the slot. Dress the jumpers so nothing presses on the plug.
 
 6. **Work the lid in and press the plug home.**
@@ -216,8 +218,8 @@ lambda: |-
 | Nothing lights up | Check VCC is on VIN, then check CS is on GPIO23. With CS and CLK swapped the display stays dead, like a dead module |
 | Digits show, but they are nonsense | That is the 3.3 V logic level. Move the module's VCC to 3V3 |
 | The number reads backwards | Some MAX7219 boards wire the digit order the other way. Try `reverse_enable: true` in the `display:` block, or reverse the string in the lambda |
-| It shows `nan` or a row of dashes | The entity is unavailable or not a number. Check it in Developer Tools → States |
-| It never appears in Home Assistant | The `api:` block has no encryption key, so discovery relies on mDNS. If your network drops multicast between VLANs, add the device by IP address |
+| It shows `nan` or a row of dashes | The entity is unavailable or not a number. Check it in Developer tools › States |
+| It never appears in Home Assistant | Discovery uses mDNS. If your network drops multicast between VLANs, add the device by IP address under Settings › Devices & services › Add integration › ESPHome |
 
 ## Files & downloads
 
