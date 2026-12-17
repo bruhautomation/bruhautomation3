@@ -290,13 +290,6 @@ be copied rather than reworded.
 |---|---|---|
 | Hero shot — the bracket in place on a bench edge or shelf upright with the dispenser loaded, shot mid-tear so the one-handed pull is what reads. Get the mounting face in frame; that is the part of this project people will ask about. | `A 3D printed clip holding a lab tape dispenser on the front edge of a laboratory bench, a strip of tape being torn one-handed` | placeholder |
 
-## unifi-camera-mount
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| Hero shot — the camera on the finished bracket, mounted on the house, taken from below so the underside of the bracket and the cable entry are both visible. | `A UniFi turret camera on a printed bracket under the eave of a house, Ethernet entering the wall behind it` | placeholder |
-| Detail shot of the mounting interface — the printed bracket on its pad or block, screws visible, cable disappearing into the wall behind. | `Printed bracket bolted to a siding mounting block on lap siding, with the Ethernet cable entering the box behind it` | placeholder |
-
 ## uv-flashlight
 
 | What to shoot | Alt text to use | Status |
