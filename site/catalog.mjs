@@ -165,6 +165,15 @@ export const APP_LIST = [
 		tags: ['Lighting', 'Experimental'],
 		experimental: true,
 	},
+	{
+		slug: 'bruh-books',
+		name: 'BRUH Books',
+		tagline: 'The books your family makes, on every tablet.',
+		blurb:
+			'A bookshelf for homemade books: read-aloud video storybooks that wait for you to turn the page, picture-book PDFs with pages that turn, and a novel reader, served to any tablet at home.',
+		tags: ['Family', 'Experimental'],
+		experimental: true,
+	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**

@@ -1,0 +1,221 @@
+---
+title: Make a Book
+description: The files BRUH Books turns into books, how it names and orders them, and the .bruhbook format for a picture book with narration or a video whose music keeps playing while the page waits.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+{/* Checked against BRUH-HA-Apps bruh-books 0.1.7: DOCS.md, panel/ingest.py, panel/pagebreaks.py, panel/texts.py, panel/library.py, panel/readers.js (musicBed), docs/notes/books.md. */}
+
+Any of the files below works as it is: add it and it becomes a book. A `.bruhbook` is for
+when you want more control, such as music that keeps playing while a video waits for the
+page turn.
+
+## Files it reads
+
+| File | Becomes | Notes |
+|---|---|---|
+| `.mp4` `.m4v` `.mov` `.webm` `.mkv` | A video storybook, read one page at a time | Page turns are found by watching it, or taken from its chapter marks |
+| `.pdf` | A picture book | Words that are real text can be [held to hear](/bruh-books/guide/#hold-a-word-to-hear-it) |
+| `.cbz`, or a `.zip` of pictures | A picture book or comic | Pages in file-name order. A `ComicInfo.xml` gives the title, series, number and writer |
+| `.epub` | A novel | Chapters in the book's own order, with its cover |
+| `.md` `.markdown` `.txt` | A novel | Split into chapters at its top-level headings |
+| `.bruhbook`, or a `.zip` with a `book.json` | Any of the three | See [the .bruhbook format](#the-bruhbook-format) |
+
+The most a book can have is 800 pages, and the largest upload is 8 GB.
+
+### What the file's name sets
+
+| File name | Title | Series | Number |
+|---|---|---|---|
+| `Blocktown Christmas 3 - The Sssilent Night Choir.mp4` | The Sssilent Night Choir | Blocktown Christmas | 3 |
+| `Kaz and Lev - Blocky Adventures.pdf` | From the PDF's own title if it has one, otherwise the file name | | |
+
+A PDF's and an EPUB's own title and author are used when they have them. **Details** on the
+**Add books** screen changes any of it.
+
+### Which shelf a new book goes on
+
+Videos and picture books go on the kids' shelf. Novels go on the grown-ups' shelf, and so
+does a comic whose `ComicInfo.xml` gives an age rating of teen or above.
+
+### PDFs made for printing
+
+A PDF laid out as a folded booklet has two pages on each sheet in folding order: the back
+cover beside the front cover, then page 2 beside the second-to-last page. BRUH Books reads
+the page numbers printed on the sheets, or the word PRINT in the file's name, and puts the
+pages back in reading order. So the print copy and the screen copy of the same book both
+work. If a booklet has no page numbers and no PRINT in its name, it is shelved sheet by
+sheet; add PRINT to the file's name and add it again.
+
+### Videos
+
+A video is not re-encoded if it is H.264 or HEVC with AAC or MP3 sound; anything else is
+converted once to H.264. Page turns are found by comparing the picture a second after each
+moment with the picture a second before it: a page turn ends on a different picture, and a
+burst of movement on the same page does not. A stretch shorter than eight seconds (an
+opening title, a closing hold) joins the page beside it.
+
+## The .bruhbook format
+
+A `.bruhbook` is a zip file with a `book.json` at its top level, beside the files it names.
+Zip the files, name the zip `something.bruhbook`, and add it like any other file. If the
+`book.json` is wrong (a file it names is missing, a field is not understood), the line under
+the **Add books** box says what, and no book is made.
+
+<FileTree>
+
+- my-book.bruhbook
+  - book.json
+  - cover.jpg
+  - pages/
+    - 01.jpg
+    - 02.jpg
+  - audio/
+    - 01.mp3
+
+</FileTree>
+
+These fields are the same for every kind of book:
+
+| Field | What it is | If left out |
+|---|---|---|
+| `kind` | `"pages"`, `"video"` or `"novel"` | Required |
+| `title` | The book's name | Taken from the file's name |
+| `author` | Shown under the title | Empty |
+| `series`, `number` | Books in a series share a shelf, in number order | No series |
+| `shelf` | `"kids"` or `"grownups"` | `kids`, or `grownups` for a novel |
+| `cover` | A picture file for the shelf | The first page, or a frame of the video |
+
+### A picture book with narration
+
+```json title="book.json"
+{
+  "kind": "pages",
+  "title": "The Night Santa Got Stuck",
+  "author": "Dad",
+  "series": "Kaz and Lev",
+  "number": 1,
+  "cover": "cover.jpg",
+  "pages": [
+    {"image": "pages/01.jpg", "text": "'Twas the night before Christmas…", "audio": "audio/01.mp3"},
+    {"image": "pages/02.jpg"}
+  ]
+}
+```
+
+| Page field | What it is |
+|---|---|
+| `image` | The page's picture: `.jpg`, `.png`, `.webp` or `.gif`. Required. |
+| `text` | The page's words, used as the picture's description for screen readers |
+| `audio` | A recording played when the page is opened: `.mp3`, `.m4a`, `.aac`, `.ogg` or `.wav`. The speaker button turns it off. |
+
+`"layout": "spread"` or `"single"` chooses two pages side by side or one at a time. Left out,
+tall pages are a spread and wide pages are single.
+
+### A video whose music never stops
+
+A plain video stops whole when it waits for a page turn, music included. A book made like
+this keeps the music going and the picture alive.
+
+<FileTree>
+
+- gus-brings-the-snow.bruhbook
+  - book.json
+  - book.mp4 picture, voice and sound effects, no music
+  - music.wav the score alone
+  - cover.jpg
+
+</FileTree>
+
+```json title="book.json"
+{
+  "kind": "video",
+  "title": "Gus Brings the Snow",
+  "series": "Blocktown Christmas",
+  "number": 1,
+  "video": "book.mp4",
+  "music": "music.wav",
+  "music_under": 0.5,
+  "music_waiting": 0.85,
+  "music_stops_at": 58.0,
+  "pages": [
+    {"start": 0.0,  "hold": [27.4, 31.4]},
+    {"start": 31.4, "hold": [51.0, 55.0]},
+    {"start": 55.0}
+  ]
+}
+```
+
+This is a three-page book 80 seconds long, to keep the example short.
+
+| Field | What it is | If left out |
+|---|---|---|
+| `video` | The picture, the reading voice and the sound effects, with **no music** | Required |
+| `music` | The score alone. The app loops it from the moment the book opens until `music_stops_at`, or until the book is closed. | The video's own sound is all there is. `hold` loops still work. |
+| `music_under` | How much of the music plays under the reading voice, from 0.05 to 1 | 0.5 |
+| `music_waiting` | How much plays while a page waits, from 0.05 to 1 | 0.85 |
+| `music_stops_at` | For a book whose last page carries its own closing music in `video` (a final chord, say): the second that closing music begins. The looping music fades out there over two seconds, so the two do not play together. | The music loops until the book ends |
+| `pages` | One entry for each page, in order | Found by watching the video |
+
+Each page:
+
+| Page field | What it is |
+|---|---|
+| `start` | The second the turn **into** this page begins. The first page starts at 0. |
+| `hold` | `[from, to]` in seconds: a stretch at the end of the page that the app loops while it waits. Make `to` equal to the next page's `start`. |
+
+How a page with a `hold` plays:
+
+1. The video plays from the page's `start`.
+2. When it reaches `from`, **Turn the page** appears and the music comes up. The video keeps
+   playing.
+3. Each time it reaches `to`, it jumps back to `from`, for as long as nobody turns the page.
+4. On the turn, it jumps straight to the next page's `start`, wherever in the loop it was. It
+   does not wait for the loop to finish, so the turn must look right from any frame of the
+   `hold`.
+
+Three things make it work:
+
+- **Make `music` a `.wav` cut to loop exactly.** An MP3 or AAC file has a sliver of silence at
+  each end that is heard as a gap every time it loops.
+- **Make the picture at the end of a `hold` match the picture at its start**, so the loop has
+  no jump, and put nothing in a `hold` that makes a sound you would hear repeating. A `hold`
+  must be at least half a second long and inside its own page.
+- **A page without a `hold` stops on its last picture.** The music still plays.
+
+A list of plain numbers also works for `pages` when you only want to state the turns. Each
+number is one page's `start`, so `"pages": [0, 31.4, 55.0, 79.2]` is a four-page book. A
+page starting at 0 is added if you leave it out.
+
+The video file is treated like any other: it is converted if tablets cannot play it as it
+is, and the times in `book.json` still apply.
+
+#### Music levels
+
+`music_under` and `music_waiting` are fractions of the music file as you made it: 1 plays it
+exactly as made. Left out, the music plays at half under the voice and at 85% while a page
+waits. Make the music file a little louder than you want it with nobody speaking, and set
+the two numbers to taste.
+
+Both can be changed afterwards without remaking the book: in **Add books › Details**, the
+**Music while the story is read** slider is `music_under` and **Music while the page waits**
+is `music_waiting`.
+
+### A novel from chapter files
+
+```json title="book.json"
+{
+  "kind": "novel",
+  "title": "AILUSION",
+  "author": "Ben Brusche",
+  "chapters": [
+    {"title": "Prologue", "file": "01.md"},
+    {"title": "Chapter 1", "file": "02.md"}
+  ]
+}
+```
+
+Each chapter is a Markdown (`.md`) or HTML file. Only plain text formatting is kept:
+headings, paragraphs, emphasis, lists, quotes and tables. Scripts, styles and links are
+removed.
