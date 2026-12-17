@@ -1,0 +1,441 @@
+---
+// BRUH Print's hero: the Quick tab. "Spare keys" is typed, the preview
+// autofits it, Print is pressed, and the label feeds out of the left slot of
+// a LabelWriter 450 Twin Turbo while that roll's count goes down by one.
+//
+// The words are the panel's (bruh-print/panel/index.html Quick tab, app.js
+// syncQuickPrint, quickPreview's fit line, updatePrintsOn, the roll chips'
+// bayWords and the Printer tab's "About N remaining"). The two fits are the
+// real fitter's answers (render/quick.py fit, DejaVu Sans Bold, on a
+// 2.25" × 1.25" label drawn at 672 × 375 dots): "Spare" is 1 line, 15.83mm
+// tall; "Spare keys" is 2 lines, 12.11mm tall. The roll names are the ones
+// the docs' screenshots use. Colours: the panel's tokens (style.css).
+//
+// Only transform and opacity animate. Finished state (and reduced motion,
+// and no script): the words typed, the two-line preview, the label out of
+// the slot, and the count one lower.
+const LEFT = 412;
+const RIGHT = 287;
+// The fitter's ink boxes, in printer dots, per arrangement.
+const ONE = [{ text: 'Spare', x: 336, y: 232, size: 183, len: 588 }];
+const TWO = [
+	{ text: 'Spare', x: 336, y: 134, size: 141, len: 452 },
+	{ text: 'keys', x: 336, y: 310, size: 141, len: 348 },
+];
+---
+
+<figure class="ld-panel pr" data-ld-scene="print">
+	<div class="ld-panel__bar">
+		<span class="pr-chip"><span class="pr-ok" aria-hidden="true"></span>LW 450 Twin Turbo</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<div class="pr-quick">
+		<div class="pr-say">
+			<p class="pr-h">Type it. Print it.</p>
+			<p class="pr-field">What should it say?</p>
+			<div class="pr-box">
+				<span class="pr-typed" data-pr-typed>Spare keys</span><span class="pr-caret" aria-hidden="true"></span>
+				<span class="pr-ph">Enter label text here...</span>
+			</div>
+			<div class="pr-btn" data-pr-btn>Print</div>
+			<p class="pr-on">Prints on: Pantry labels (left)</p>
+		</div>
+		<div class="pr-see">
+			<div class="pr-frame">
+				<svg class="pr-label" viewBox="0 0 672 375" aria-hidden="true">
+					<rect width="672" height="375" fill="#fff" />
+					<g class="pr-fit pr-fit--one">
+						{ONE.map((l) => <text x={l.x} y={l.y} font-size={l.size} textLength={l.len} lengthAdjust="spacingAndGlyphs" text-anchor="middle">{l.text}</text>)}
+					</g>
+					<g class="pr-fit pr-fit--two">
+						{TWO.map((l) => <text x={l.x} y={l.y} font-size={l.size} textLength={l.len} lengthAdjust="spacingAndGlyphs" text-anchor="middle">{l.text}</text>)}
+					</g>
+				</svg>
+				<span class="pr-empty">Your label appears here</span>
+			</div>
+			<p class="pr-fitline" data-pr-fit>2 lines, 12.11mm tall</p>
+		</div>
+	</div>
+
+	<div class="pr-printer">
+		<svg class="pr-lw" viewBox="0 0 520 190" aria-hidden="true">
+			<defs>
+				<clipPath id="pr-out"><rect x="0" y="86" width="520" height="104" /></clipPath>
+				<linearGradient id="pr-body" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="#3a3f48" />
+					<stop offset="1" stop-color="#23272e" />
+				</linearGradient>
+			</defs>
+			<g clip-path="url(#pr-out)">
+				<g class="pr-feed">
+					<rect x="62" y="88" width="156" height="87" rx="5" fill="#fff" stroke="#c9ced6" />
+					<svg x="68" y="91" width="144" height="80" viewBox="0 0 672 375">
+						{TWO.map((l) => <text x={l.x} y={l.y} font-size={l.size} textLength={l.len} lengthAdjust="spacingAndGlyphs" text-anchor="middle" class="pr-ink">{l.text}</text>)}
+					</svg>
+				</g>
+			</g>
+			<rect x="20" y="8" width="480" height="84" rx="18" fill="url(#pr-body)" />
+			<rect x="34" y="18" width="452" height="34" rx="10" fill="#4a505b" opacity="0.6" />
+			<text x="260" y="40" text-anchor="middle" class="pr-brand">LabelWriter 450 Twin Turbo</text>
+			<rect x="52" y="78" width="176" height="8" rx="4" fill="#0d0f13" />
+			<rect x="292" y="78" width="176" height="8" rx="4" fill="#0d0f13" />
+			<circle cx="472" cy="64" r="5" class="pr-led" />
+		</svg>
+		<div class="pr-rolls">
+			<div class="pr-roll">
+				<p><b>Left</b> · Pantry labels · <span class="pr-tag">prints text</span></p>
+				<span class="pr-gauge"><i style={`transform:scaleX(${(LEFT - 1) / 1000})`}></i></span>
+				<p class="pr-est">About <span data-pr-left>{LEFT - 1}</span> remaining</p>
+			</div>
+			<div class="pr-roll">
+				<p><b>Right</b> · Wrap-around labels</p>
+				<span class="pr-gauge"><i style={`transform:scaleX(${RIGHT / 350})`}></i></span>
+				<p class="pr-est">About {RIGHT} remaining</p>
+			</div>
+		</div>
+		<p class="pr-toast" data-pr-toast>Printed 1 on the left roll.</p>
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration of BRUH Print's Quick tab: "Spare keys" is typed, the preview fits it to the
+		label on two lines, 12.11mm tall, Print is selected, and the label comes out of the left slot of
+		a LabelWriter 450 Twin Turbo while the left roll's count goes from about {LEFT} to about {LEFT - 1}
+		remaining.
+	</figcaption>
+</figure>
+
+<style>
+	/* BRUH Print's own tokens (panel/style.css), dark and light. */
+	.pr {
+		--p-bg: #14161a;
+		--p-panel: #1c1f25;
+		--p-ink: #eef1f5;
+		--p-ink2: #a7b0be;
+		--p-line: #2e333c;
+		--p-accent: #5aa2f0;
+		--p-accent-ink: #0d1016;
+		--p-good: #48c98a;
+		max-width: 34rem;
+		margin-inline: auto;
+		background: var(--p-bg);
+		border-color: var(--p-line);
+		color: var(--p-ink2);
+	}
+	:global(:root[data-theme='light']) .pr {
+		--p-bg: #f4f5f7;
+		--p-panel: #ffffff;
+		--p-ink: #16181d;
+		--p-ink2: #5a6270;
+		--p-line: #dfe3e9;
+		--p-accent: #0b6bcb;
+		--p-accent-ink: #ffffff;
+		--p-good: #1a7a45;
+	}
+	.pr .ld-panel__bar {
+		color: var(--p-ink2);
+	}
+	.pr-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.2rem 0.75rem;
+		border-radius: 99px;
+		border: 1px solid var(--p-line);
+		background: var(--p-panel);
+		color: var(--p-ink);
+	}
+	.pr-ok {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--p-good);
+	}
+
+	.pr-quick {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+	.pr-say,
+	.pr-see {
+		padding: 0.8rem;
+		border-radius: 12px;
+		border: 1px solid var(--p-line);
+		background: var(--p-panel);
+	}
+	.pr-h {
+		margin: 0;
+		font-weight: 600;
+		color: var(--p-ink);
+	}
+	.pr-field {
+		margin: 0.5rem 0 0.3rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.pr-box {
+		position: relative;
+		height: 2.6rem;
+		padding: 0.5rem 0.6rem;
+		border-radius: 8px;
+		border: 2px solid var(--p-accent);
+		color: var(--p-ink);
+		white-space: pre;
+	}
+	.pr-ph {
+		position: absolute;
+		left: 0.6rem;
+		top: 0.5rem;
+		opacity: 0;
+		color: var(--p-ink2);
+	}
+	.pr-caret {
+		display: inline-block;
+		width: 1.5px;
+		height: 1.1em;
+		margin-left: 1px;
+		vertical-align: -0.15em;
+		background: var(--p-ink);
+		opacity: 0;
+	}
+	.pr-btn {
+		display: inline-block;
+		margin-top: 0.75rem;
+		padding: 0.45rem 1.1rem;
+		border-radius: 8px;
+		background: var(--p-accent);
+		color: var(--p-accent-ink);
+		font-weight: 600;
+		transition: transform 0.15s ease, opacity 0.2s;
+	}
+	.pr-btn.is-off {
+		opacity: 0.45;
+	}
+	.pr-btn.is-press {
+		transform: scale(0.94);
+	}
+	.pr-on {
+		margin: 0.5rem 0 0;
+		font-size: var(--sl-text-xs);
+	}
+
+	.pr-frame {
+		position: relative;
+		padding: 0.5rem;
+		border-radius: 8px;
+		background: repeating-conic-gradient(var(--p-line) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+	}
+	.pr-label {
+		display: block;
+		width: 100%;
+		height: auto;
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+	}
+	.pr-label text,
+	.pr-ink {
+		font-family: 'DejaVu Sans', Verdana, sans-serif;
+		font-weight: 700;
+		fill: #000;
+	}
+	.pr-fit {
+		transition: opacity 0.15s;
+	}
+	.pr-fit--one {
+		opacity: 0;
+	}
+	.pr-empty {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		font-size: var(--sl-text-xs);
+		color: #5a6270;
+		opacity: 0;
+	}
+	.pr-fitline {
+		margin: 0.5rem 0 0;
+		min-height: 1.5em;
+		font-size: var(--sl-text-xs);
+	}
+
+	.pr-printer {
+		position: relative;
+		margin-top: 0.75rem;
+	}
+	.pr-lw {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.pr-brand {
+		fill: #c9ced6;
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+	.pr-led {
+		fill: #48c98a;
+	}
+	.pr-feed {
+		transition: transform 1.6s cubic-bezier(0.4, 0, 0.3, 1);
+	}
+	.pr-rolls {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		margin-top: 0.25rem;
+		font-size: var(--sl-text-xs);
+	}
+	.pr-roll p {
+		margin: 0;
+	}
+	.pr-roll b {
+		color: var(--p-ink);
+	}
+	.pr-tag {
+		color: var(--p-ink2);
+		font-weight: 600;
+	}
+	.pr-gauge {
+		display: block;
+		height: 0.35rem;
+		margin: 0.4rem 0 0.3rem;
+		border-radius: 99px;
+		background: var(--p-line);
+		overflow: hidden;
+	}
+	.pr-gauge i {
+		display: block;
+		height: 100%;
+		background: var(--p-accent);
+		transform-origin: left;
+		transition: transform 0.6s ease;
+	}
+	.pr-est {
+		color: var(--p-ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.pr-toast {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 5.2rem;
+		margin: 0;
+		padding: 0.35rem 0.8rem;
+		border-radius: 8px;
+		background: var(--p-good);
+		color: #0d1016;
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		transition: opacity 0.3s, transform 0.3s;
+	}
+	:global(:root[data-theme='light']) .pr-toast {
+		color: #fff;
+	}
+
+	/* Start state, only once the script has said it will play it. */
+	:global(.ld-motion) .pr:not(.is-done) .pr-feed {
+		transform: translateY(-92px);
+	}
+	:global(.ld-motion) .pr:not(.is-done) .pr-toast {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+	:global(.ld-motion) .pr.is-out .pr-feed {
+		transform: none;
+	}
+	:global(.ld-motion) .pr.is-out .pr-toast {
+		opacity: 1;
+		transform: none;
+	}
+	:global(.ld-motion) .pr:not(.is-done) .pr-fit--two {
+		opacity: 0;
+	}
+	:global(.ld-motion) .pr[data-fit='one'] .pr-fit--one,
+	:global(.ld-motion) .pr[data-fit='two'] .pr-fit--two {
+		opacity: 1;
+	}
+	:global(.ld-motion) .pr:not(.is-done):not([data-fit]) .pr-empty,
+	:global(.ld-motion) .pr:not(.is-done) .pr-box:has(.pr-typed:empty) .pr-ph {
+		opacity: 1;
+	}
+	:global(.ld-motion) .pr.is-playing[data-typing] .pr-caret {
+		animation: pr-blink 1s steps(1) infinite;
+	}
+	.pr.is-off * {
+		animation-play-state: paused !important;
+	}
+	@keyframes pr-blink {
+		0%, 100% { opacity: 1; }
+		50% { opacity: 0; }
+	}
+
+	@media (max-width: 34rem) {
+		.pr-quick {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="print"]').forEach((el) => {
+		const typed = el.querySelector<HTMLElement>('[data-pr-typed]')!;
+		const btn = el.querySelector<HTMLElement>('[data-pr-btn]')!;
+		const fit = el.querySelector<HTMLElement>('[data-pr-fit]')!;
+		const left = el.querySelector<HTMLElement>('[data-pr-left]')!;
+		const gauge = el.querySelector<HTMLElement>('.pr-roll .pr-gauge i')!;
+		const START = Number(left.textContent) + 1;
+
+		scene(el, async ({ wait, alive }) => {
+			el.classList.remove('is-out');
+			delete el.dataset.fit;
+			delete el.dataset.typing;
+			typed.textContent = '';
+			fit.textContent = '';
+			btn.textContent = 'Type something to print';
+			btn.classList.add('is-off');
+			left.textContent = String(START);
+			gauge.style.transform = `scaleX(${START / 1000})`;
+			await wait(900);
+			if (!alive()) return;
+
+			el.dataset.typing = '';
+			const word = 'Spare keys';
+			for (let i = 1; i <= word.length; i++) {
+				typed.textContent = word.slice(0, i);
+				btn.textContent = 'Print';
+				btn.classList.remove('is-off');
+				await wait(i === 5 ? 900 : 140);
+				if (!alive()) return;
+				// The preview redraws once typing pauses (the panel waits 260 ms).
+				if (i === 5) {
+					el.dataset.fit = 'one';
+					fit.textContent = '1 line, 15.83mm tall';
+					await wait(900);
+					if (!alive()) return;
+				}
+			}
+			await wait(300);
+			if (!alive()) return;
+			el.dataset.fit = 'two';
+			fit.textContent = '2 lines, 12.11mm tall';
+			await wait(1500);
+			if (!alive()) return;
+			delete el.dataset.typing;
+
+			btn.classList.add('is-press');
+			await wait(160);
+			if (!alive()) return;
+			btn.classList.remove('is-press');
+			el.classList.add('is-out');
+			await wait(1700);
+			if (!alive()) return;
+			left.textContent = String(START - 1);
+			gauge.style.transform = `scaleX(${(START - 1) / 1000})`;
+			await wait(4000);
+		});
+	});
+</script>
