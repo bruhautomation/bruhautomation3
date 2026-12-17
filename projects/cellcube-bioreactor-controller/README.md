@@ -4,7 +4,7 @@ tags: [arduino, nextion, laser-cut, 3d-print]
 status: active
 ---
 
-# Cellcube Bioreactor Controller
+# CellCube Bioreactor Controller
 
 A motorised tilt stand and fluidics panel for a CellCube module. A NEMA 23
 stepper turns the stand through a 50:1 worm reducer onto a 1 in shaft, roller
