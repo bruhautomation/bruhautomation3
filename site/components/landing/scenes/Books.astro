@@ -1,0 +1,841 @@
+---
+// BRUH Books' hero: a tablet on the kids' shelf. A video storybook is tapped,
+// Watch and read starts it, and the video reads one page, then stops and
+// waits with Turn the page until the reader taps it (bruh-books/panel/
+// readers.js, videoReader: `waiting`, `turnButton`, `turn()`). The page turns
+// and the next page is read; the scene ends waiting on page 2 of 5.
+//
+// Colours, words and shapes are the app's (bruh-books/panel/style.css and
+// app.js): the night sky --night-1/2/3, --gold #ffd166 and --navy #1b2150,
+// --pink #ff8fa3 for the New ribbon, the wooden plank --wood-1/2, the cloth
+// covers' colours (CLOTHS) with the title pressed in #f7dc9a, the shelf names
+// and the meta line (KIND_WORDS: "5 min · read to you"), the round buttons,
+// the pips, and the white Turn the page pill with its gold ring and nudge.
+// The books are made up for the illustration.
+//
+// Only transform and opacity animate. While the video plays, the snow in the
+// picture falls; when it stops at the end of a page, the picture holds still,
+// as the app's video does. Finished state (and reduced motion, and no
+// script): page 2 of 5, waiting for Turn the page.
+
+const ICON = {
+	logo: '<path d="M5 9.5c5-2.5 10-2.5 15 0v22c-5-2.5-10-2.5-15 0z" fill="#ffd166"/><path d="M35 9.5c-5-2.5-10-2.5-15 0v22c5-2.5 10-2.5 15 0z" fill="#ff8fa3"/><path d="M5 9.5c5-2.5 10-2.5 15 0 5-2.5 10-2.5 15 0v22c-5-2.5-10-2.5-15 0-5-2.5-10-2.5-15 0zM20 9.5v22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>',
+	play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" fill="currentColor"/>',
+	pause: '<rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/>',
+	back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+	again: '<path d="M5 12a7 7 0 1 0 2.3-5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4.5v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+	loop: '<path d="M7.5 15.5a4 4 0 1 1 0-7c3 0 6 7 9 7a4 4 0 1 0 0-7c-3 0-6 7-9 7z" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+	home: '<path d="M4 11.5L12 4.5l8 7M6.5 10v9h11v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.2 19v-4.8h3.6V19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
+	close: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+	star: '<path d="M12 2.6l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2 6.2 20.4l1.3-6.5L2.7 9.4l6.5-.8z" fill="currentColor"/>',
+	turn: '<path d="M8 9h22l10 10v20H8z" fill="#fff"/><path d="M30 9v10h10z" fill="#ffd166"/><path d="M8 9h22l10 10v20H8z" fill="none" stroke="#1b2150" stroke-width="3" stroke-linejoin="round"/><path d="M17 27h11m-4-5l5 5-5 5" fill="none" stroke="#1b2150" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+
+// A small fox, drawn facing right with its feet at (0, 0).
+const FOX =
+	'<path d="M-40 -14 Q-78 -40 -70 -6 Q-62 8 -36 -2z" fill="#e8833a"/><circle cx="-70" cy="-12" r="7" fill="#fff"/>' +
+	'<ellipse cx="0" cy="-16" rx="36" ry="17" fill="#e8833a"/>' +
+	'<rect x="-24" y="-6" width="7" height="12" rx="3" fill="#7a3d18"/><rect x="18" y="-6" width="7" height="12" rx="3" fill="#7a3d18"/>' +
+	'<path d="M26 -22 L58 -30 L40 -48 L36 -38 L28 -50z" fill="#e8833a"/><path d="M50 -30 L58 -30 L52 -24z" fill="#2a1a10"/>' +
+	'<circle cx="42" cy="-36" r="2.6" fill="#2a1a10"/>';
+
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = (n: number, top: number) =>
+	Array.from({ length: n }, () => `<circle cx="${(rnd() * 800).toFixed(0)}" cy="${(rnd() * top).toFixed(0)}" r="${(1 + rnd() * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.35 + rnd() * 0.5).toFixed(2)}"/>`).join('');
+const flakes = (n: number) =>
+	Array.from({ length: n }, () => `<circle class="bk-flake" cx="${(rnd() * 800).toFixed(0)}" cy="${(rnd() * 380).toFixed(0)}" r="${(2 + rnd() * 2.5).toFixed(1)}" fill="#fff" style="--d:-${(rnd() * 6).toFixed(2)}s"/>`).join('');
+const verse = (a: string, b: string) =>
+	`<g font-family="Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif" font-size="23" fill="#1b2150"><text x="36" y="428">${a}</text><text x="36" y="458">${b}</text></g>`;
+
+// Page 1: a fox on a snowy hill under the moon.
+const SPREAD_A =
+	'<rect width="800" height="480" fill="url(#bk-sky-a)"/>' + stars(40, 260) +
+	'<circle cx="610" cy="104" r="70" fill="#fdf1c7" opacity="0.12"/><circle cx="610" cy="104" r="38" fill="#fdf1c7"/>' +
+	'<path d="M0 322 Q180 270 380 306 T800 292 V480 H0z" fill="#c9d3f5"/>' +
+	'<path d="M60 324 L96 236 L132 324z M118 318 L150 250 L182 318z M232 310 L258 254 L284 310z" fill="#24305e"/>' +
+	'<path d="M0 372 Q220 334 420 364 T800 352 V480 H0z" fill="#eef2ff"/>' +
+	`<g transform="translate(600 368)">${FOX}</g>` + flakes(26) +
+	verse('Down the hill, the snow lies deep.', 'A little fox is not asleep.');
+
+// Page 2: the fox under a big tree, and a window lit across the snow.
+const SPREAD_B =
+	'<rect width="800" height="480" fill="url(#bk-sky-b)"/>' + stars(60, 300) +
+	'<path d="M0 384 Q400 340 800 384 V480 H0z" fill="#eef2ff"/>' +
+	'<rect x="118" y="250" width="26" height="140" fill="#4a2f2a"/>' +
+	'<path d="M60 300 L131 150 L202 300z M74 240 L131 96 L188 240z M90 180 L131 52 L172 180z" fill="#24305e"/>' +
+	'<path d="M108 102 L131 52 L154 102 Q131 92 108 102z M92 196 Q131 182 170 196 L160 176 Q131 170 102 176z" fill="#eef2ff"/>' +
+	'<circle cx="620" cy="330" r="80" fill="#ffd166" opacity="0.14"/>' +
+	'<rect x="560" y="300" width="124" height="86" fill="#6b3f22"/><path d="M546 304 L622 244 L698 304z" fill="#3a2466"/><path d="M546 304 L622 244 L698 304 L686 304 L622 256 L558 304z" fill="#eef2ff"/>' +
+	'<rect x="604" y="322" width="34" height="30" rx="3" fill="#ffd166"/>' +
+	`<g transform="translate(290 392)">${FOX}</g>` + flakes(30) +
+	verse('Tracks lead on through the white,', 'to a window warm and bright.');
+
+// The book's own cover, painted.
+const COVER =
+	'<rect width="130" height="190" fill="url(#bk-sky-a)"/>' +
+	'<circle cx="96" cy="54" r="16" fill="#fdf1c7"/>' +
+	'<path d="M0 140 Q60 118 130 134 V190 H0z" fill="#eef2ff"/>' +
+	`<g transform="translate(70 150) scale(0.62)">${FOX}</g>` +
+	'<text x="12" y="34" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="17" font-weight="700" fill="#f7dc9a">The Snow</text>' +
+	'<text x="12" y="54" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="17" font-weight="700" fill="#f7dc9a">Fox</text>';
+
+const icon = (name: keyof typeof ICON, view = '0 0 24 24') => `<svg viewBox="${view}" aria-hidden="true">${ICON[name]}</svg>`;
+
+const SHELVES = [
+	{
+		name: 'Stories that read themselves',
+		books: [
+			{ title: 'The Snow Fox', meta: '5 min · read to you', painted: true, video: true, ribbon: true, first: true },
+			{ title: 'Moon Garden', meta: '4 min · read to you', cloth: '#2a6f97', video: true, star: true },
+			{ title: 'Pip and the Lantern', meta: '6 min · read to you', cloth: '#8a5a9e', video: true, meter: 40 },
+			{ title: 'The Little Red Boat', meta: '3 min · read to you', cloth: '#b23a48', video: true },
+		],
+	},
+	{
+		name: 'Picture books',
+		books: [
+			{ title: 'Ten Busy Bees', meta: '24 pages', cloth: '#3d7a4e' },
+			{ title: "Grandad's Garden", meta: '32 pages', cloth: '#c2772d', star: true },
+			{ title: 'Night Train', meta: '28 pages', cloth: '#33658a' },
+			{ title: 'Snow Day', meta: '20 pages', cloth: '#b23a48' },
+		],
+	},
+];
+---
+
+<figure class="ld-panel bk" data-ld-scene="books" data-screen="shelf" data-page="1" data-wait="0" data-bars="0">
+	<div class="ld-panel__bar">
+		<span class="bk-dot" aria-hidden="true"></span>
+		<span>homeassistant.local:8109</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<svg class="bk-defs" aria-hidden="true" width="0" height="0">
+		<defs>
+			<linearGradient id="bk-sky-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1f52" /><stop offset="1" stop-color="#3a2466" /></linearGradient>
+			<linearGradient id="bk-sky-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1230" /><stop offset="1" stop-color="#1a1f52" /></linearGradient>
+		</defs>
+	</svg>
+
+	<div class="bk-tablet" aria-hidden="true">
+		<div class="bk-screen">
+			<!-- The shelf (app.js renderShelf), on the kids' shelf. -->
+			<div class="bk-view bk-shelf">
+				<div class="bk-top">
+					<span class="bk-brand"><Fragment set:html={icon('logo', '0 0 40 40')} />BRUH Books</span>
+					<span class="bk-pill">Kids’ shelf</span>
+				</div>
+				<p class="bk-greet">Time for a bedtime story?</p>
+				{SHELVES.map((shelf) => (
+					<div class="bk-shelfrow">
+						<p class="bk-shelfname">{shelf.name}</p>
+						<div class="bk-row">
+							{shelf.books.map((b) => (
+								<div class:list={['bk-book', { 'bk-book--first': b.first }]}>
+									<div class="bk-cover" style={b.cloth ? `background:${b.cloth}` : undefined}>
+										{b.painted ? <svg viewBox="0 0 130 190" preserveAspectRatio="xMidYMid slice" set:html={COVER} /> : <span class="bk-cloth">{b.title}</span>}
+										{b.ribbon && <span class="bk-ribbon">New</span>}
+										{b.star && <span class="bk-sticker" set:html={icon('star')} />}
+										{b.meter && <span class="bk-meter"><i style={`transform:scaleX(${b.meter / 100})`} /></span>}
+										{b.video && <span class="bk-badge" set:html={icon('play')} />}
+										{b.first && <span class="bk-tap" />}
+									</div>
+									<span class="bk-title">{b.title}</span>
+									<span class="bk-meta">{b.meta}</span>
+								</div>
+							))}
+						</div>
+						<span class="bk-plank" />
+					</div>
+				))}
+			</div>
+
+			<!-- The opening screen (readers.js showStart). -->
+			<div class="bk-view bk-start">
+				<span class="bk-round bk-close" set:html={icon('close')} />
+				<div class="bk-startcard">
+					<div class="bk-cover bk-cover--big"><svg viewBox="0 0 130 190" preserveAspectRatio="xMidYMid slice" set:html={COVER} /></div>
+					<div class="bk-startwords">
+						<p class="bk-h1">The Snow Fox</p>
+						<p class="bk-dim">by Grandma</p>
+						<span class="bk-btn"><Fragment set:html={icon('play')} />Watch and read<span class="bk-tap" /></span>
+					</div>
+				</div>
+			</div>
+
+			<!-- The video reader (readers.js videoReader). -->
+			<div class="bk-view bk-read">
+				<div class="bk-video">
+					<div class="bk-spread">
+						<div class="bk-page bk-page--l"><svg viewBox="0 0 400 480" set:html={SPREAD_A} /></div>
+						<div class="bk-page bk-page--r"><svg viewBox="400 0 400 480" set:html={SPREAD_B} /></div>
+						<div class="bk-leaf">
+							<div class="bk-face bk-face--front"><svg viewBox="400 0 400 480" set:html={SPREAD_A} /></div>
+							<div class="bk-face bk-face--back"><svg viewBox="0 0 400 480" set:html={SPREAD_B} /></div>
+						</div>
+					</div>
+				</div>
+				<div class="bk-bar bk-bar--top">
+					<span class="bk-round" set:html={icon('home')} />
+					<span class="bk-rtitle">The Snow Fox</span>
+					<span class="bk-counter" data-bk-counter>Page 2 of 5</span>
+				</div>
+				<div class="bk-bar bk-bar--bottom">
+					<span class="bk-round" set:html={icon('back')} />
+					<span class="bk-round" set:html={icon('again')} />
+					<span class="bk-round bk-round--big" set:html={icon('pause')} />
+					<span class="bk-pips">
+						{[0, 1, 2, 3, 4].map((i) => <i class:list={{ 'is-past': i < 1, 'is-here': i === 1 }} />)}
+					</span>
+					<span class="bk-round" set:html={icon('loop')} />
+				</div>
+				<div class="bk-turn">
+					<span class="bk-turn__pill"><span class="bk-turn__icon" set:html={icon('turn', '0 0 48 48')} />Turn the page<span class="bk-tap" /></span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration: a tablet showing the kids' shelf in BRUH Books. A video storybook, The Snow Fox,
+		is tapped and Watch and read starts it. The video reads the first page, then stops and shows
+		Turn the page. A tap turns the page, the second page is read, and the book waits again on
+		page 2 of 5.
+	</figcaption>
+</figure>
+
+<style>
+	.bk {
+		--night-1: #0d1230;
+		--night-2: #1a1f52;
+		--night-3: #3a2466;
+		--gold: #ffd166;
+		--navy: #1b2150;
+		--dim: #b8b5dc;
+		--round: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Varela Round', 'Arial Rounded MT Bold', system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+	}
+	.bk-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: var(--gold);
+	}
+	.bk-defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+	.bk-tablet {
+		padding: 0.7rem;
+		border-radius: 1.5rem;
+		background: #0b0c12;
+		border: 1px solid #2a2f45;
+		box-shadow: inset 0 0 0 2px #151826;
+	}
+	.bk-screen {
+		position: relative;
+		container-type: inline-size;
+		aspect-ratio: 1180 / 820;
+		overflow: hidden;
+		border-radius: 0.75rem;
+		background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%);
+		font-family: var(--round);
+		color: #f6f3ff;
+		line-height: 1.2;
+	}
+	.bk-screen :global(svg) {
+		display: block;
+	}
+	.bk-view {
+		position: absolute;
+		inset: 0;
+		transition: opacity 0.5s ease;
+	}
+
+	/* ─── The shelf ─── */
+	.bk-shelf {
+		padding: 2.4cqi 3.4cqi 0;
+	}
+	.bk-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.bk-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.8cqi;
+		font-size: 2.2cqi;
+		font-weight: 800;
+	}
+	.bk-brand :global(svg) {
+		width: 3.4cqi;
+		height: 3.4cqi;
+	}
+	.bk-pill {
+		padding: 0.9cqi 1.8cqi;
+		border-radius: 99px;
+		background: var(--gold);
+		color: var(--navy);
+		font-size: 1.6cqi;
+		font-weight: 700;
+	}
+	.bk-greet {
+		margin: 2cqi 0 0;
+		font-size: 3cqi;
+		font-weight: 800;
+	}
+	.bk-shelfrow {
+		position: relative;
+		margin-top: 2.4cqi;
+	}
+	.bk-shelfname {
+		margin: 0;
+		font-size: 2cqi;
+		font-weight: 700;
+	}
+	.bk-row {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		gap: 3.2cqi;
+		padding-top: 1.6cqi;
+	}
+	.bk-plank {
+		position: absolute;
+		left: -1cqi;
+		right: -4cqi;
+		top: calc(3.6cqi + 1.6cqi + 18cqi + 1.6cqi);
+		height: 1.5cqi;
+		border-radius: 0.6cqi;
+		background: linear-gradient(180deg, #9a6238, #6b3f22);
+		box-shadow: 0 1cqi 2cqi rgb(0 0 0 / 0.45), inset 0 0.2cqi 0 rgb(255 255 255 / 0.25);
+	}
+	.bk-book {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		width: 12.3cqi;
+	}
+	.bk-cover {
+		position: relative;
+		width: 12.3cqi;
+		height: 18cqi;
+		border-radius: 0 0.7cqi 0.7cqi 0;
+		background: #2a2f63;
+		box-shadow:
+			0.1cqi 0.1cqi 0 #fbf8f0,
+			0.25cqi 0.25cqi 0 #d9d3c4,
+			0.4cqi 0.4cqi 0 #8b8577,
+			0 1.4cqi 2cqi rgb(0 0 0 / 0.5);
+		transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+		transform-origin: bottom center;
+	}
+	.bk-cover > :global(svg) {
+		width: 100%;
+		height: 100%;
+		border-radius: inherit;
+	}
+	.bk-cover::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0, rgb(255 255 255 / 0.2) 1.5%, rgb(0 0 0 / 0.05) 4%, rgb(0 0 0 / 0.3) 5.5%, rgb(255 255 255 / 0.16) 6.6%, transparent 9%);
+	}
+	.bk-cloth {
+		display: grid;
+		place-items: center;
+		height: 100%;
+		padding: 1.2cqi;
+		text-align: center;
+		font-family: var(--serif);
+		font-size: 1.5cqi;
+		font-weight: 700;
+		color: #f7dc9a;
+	}
+	.bk-ribbon {
+		position: absolute;
+		left: 0.7cqi;
+		top: 0.7cqi;
+		padding: 0.15cqi 0.7cqi;
+		border-radius: 99px;
+		background: #ff8fa3;
+		color: #4a0d1c;
+		font-size: 1.1cqi;
+		font-weight: 800;
+	}
+	.bk-sticker,
+	.bk-badge {
+		position: absolute;
+		display: grid;
+		place-items: center;
+		width: 3cqi;
+		height: 3cqi;
+		border-radius: 50%;
+		box-shadow: 0 0.2cqi 0.7cqi rgb(0 0 0 / 0.4);
+	}
+	.bk-sticker {
+		right: 0.7cqi;
+		top: 0.7cqi;
+		background: #fff;
+		color: #f4a300;
+		transform: rotate(12deg);
+	}
+	.bk-badge {
+		right: 0.7cqi;
+		bottom: 0.7cqi;
+		background: var(--gold);
+		color: var(--navy);
+	}
+	.bk-sticker :global(svg),
+	.bk-badge :global(svg) {
+		width: 1.7cqi;
+		height: 1.7cqi;
+	}
+	.bk-meter {
+		position: absolute;
+		left: 0.7cqi;
+		right: 4.4cqi;
+		bottom: 1.9cqi;
+		height: 0.5cqi;
+		border-radius: 99px;
+		background: rgb(0 0 0 / 0.55);
+		overflow: hidden;
+	}
+	.bk-meter i {
+		display: block;
+		height: 100%;
+		background: var(--gold);
+		transform-origin: left;
+	}
+	.bk-title {
+		margin-top: 3cqi;
+		font-size: 1.4cqi;
+		font-weight: 700;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.bk-meta {
+		font-size: 1.1cqi;
+		color: var(--dim);
+		white-space: nowrap;
+	}
+
+	/* ─── The opening screen ─── */
+	.bk-start {
+		display: grid;
+		place-items: center;
+		background: radial-gradient(circle at 30% 40%, #2b2f6a, #0b0e26 75%);
+	}
+	.bk-round {
+		display: grid;
+		place-items: center;
+		width: 4.2cqi;
+		height: 4.2cqi;
+		border-radius: 50%;
+		background: rgb(20 22 40 / 0.72);
+		border: 1px solid rgb(255 255 255 / 0.2);
+		color: #fff;
+	}
+	.bk-round :global(svg) {
+		width: 2cqi;
+		height: 2cqi;
+	}
+	.bk-round--big {
+		width: 5.4cqi;
+		height: 5.4cqi;
+	}
+	.bk-round--big :global(svg) {
+		width: 2.7cqi;
+		height: 2.7cqi;
+	}
+	.bk-close {
+		position: absolute;
+		left: 2.4cqi;
+		top: 2.4cqi;
+	}
+	.bk-startcard {
+		display: flex;
+		align-items: center;
+		gap: 5cqi;
+	}
+	.bk-cover--big {
+		width: 24cqi;
+		height: 35cqi;
+		border-radius: 0 1cqi 1cqi 0;
+	}
+	.bk-startwords {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.2cqi;
+	}
+	.bk-h1 {
+		margin: 0;
+		font-size: 4.4cqi;
+		font-weight: 800;
+	}
+	.bk-dim {
+		margin: 0;
+		font-size: 1.8cqi;
+		color: var(--dim);
+	}
+	.bk-btn {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 1cqi;
+		margin-top: 1.4cqi;
+		padding: 1.4cqi 2.4cqi;
+		border-radius: 99px;
+		background: var(--gold);
+		color: var(--navy);
+		font-size: 2.2cqi;
+		font-weight: 800;
+		transition: transform 0.15s;
+	}
+	.bk-btn :global(svg) {
+		width: 2.4cqi;
+		height: 2.4cqi;
+	}
+
+	/* ─── The video reader ─── */
+	.bk-read {
+		background: #000;
+	}
+	.bk-video {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 50%;
+		aspect-ratio: 16 / 9;
+		transform: translateY(-50%);
+		display: grid;
+		place-items: center;
+		background: radial-gradient(circle at 50% 45%, #2b3170, #0b0e26 75%);
+	}
+	.bk-spread {
+		position: relative;
+		width: 78cqi;
+		aspect-ratio: 800 / 480;
+		perspective: 140cqi;
+	}
+	.bk-page,
+	.bk-leaf {
+		position: absolute;
+		top: 0;
+		width: 50%;
+		height: 100%;
+	}
+	.bk-page--l {
+		left: 0;
+	}
+	.bk-page--r,
+	.bk-leaf {
+		left: 50%;
+	}
+	.bk-page,
+	.bk-face {
+		overflow: hidden;
+		background: linear-gradient(180deg, #151a44 70%, #eef2ff 70%);
+		box-shadow: 0 2cqi 3cqi rgb(0 0 0 / 0.5);
+	}
+	.bk-page :global(svg),
+	.bk-face :global(svg) {
+		width: 100%;
+		height: 100%;
+	}
+	.bk-page--l::after,
+	.bk-page--r::after,
+	.bk-face::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.bk-page--l::after,
+	.bk-face--back::after {
+		background: linear-gradient(270deg, rgb(0 0 0 / 0.22), transparent 14%);
+	}
+	.bk-page--r::after,
+	.bk-face--front::after {
+		background: linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 14%);
+	}
+	.bk-leaf {
+		z-index: 2;
+		transform-origin: left center;
+		transform-style: preserve-3d;
+		transform: rotateY(-180deg);
+	}
+	.bk-face {
+		position: absolute;
+		inset: 0;
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+	}
+	.bk-face--front {
+		transform: translateZ(0.5px);
+	}
+	.bk-face--back {
+		transform: rotateY(180deg) translateZ(0.5px);
+	}
+
+	.bk-bar {
+		position: absolute;
+		left: 0;
+		right: 0;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		gap: 1.2cqi;
+		padding: 1.6cqi 2.4cqi;
+		transition: opacity 0.3s ease, transform 0.3s ease;
+	}
+	.bk-bar--top {
+		top: 0;
+		background: linear-gradient(180deg, rgb(0 0 0 / 0.6), transparent);
+	}
+	.bk-bar--bottom {
+		bottom: 0;
+		justify-content: center;
+		background: linear-gradient(0deg, rgb(0 0 0 / 0.65), transparent);
+	}
+	.bk-rtitle {
+		flex: 1;
+		font-size: 1.8cqi;
+		font-weight: 800;
+	}
+	.bk-counter {
+		font-size: 1.6cqi;
+		font-weight: 700;
+		color: rgb(255 255 255 / 0.85);
+		font-variant-numeric: tabular-nums;
+	}
+	.bk-pips {
+		display: flex;
+		gap: 1.4cqi;
+		padding-inline: 1.4cqi;
+	}
+	.bk-pips i {
+		width: 1.1cqi;
+		height: 1.1cqi;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.35);
+		transition: transform 0.2s;
+	}
+	.bk-pips i.is-past {
+		background: #fff;
+	}
+	.bk-pips i.is-here {
+		background: var(--gold);
+		transform: scale(1.5);
+	}
+	.bk-turn {
+		position: absolute;
+		right: 3cqi;
+		bottom: 11cqi;
+		z-index: 4;
+		transition: opacity 0.3s ease, transform 0.3s ease;
+	}
+	.bk-turn__pill {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 1.2cqi;
+		padding: 1cqi 2.4cqi 1cqi 1cqi;
+		border-radius: 99px;
+		background: #fff;
+		color: var(--navy);
+		font-size: 2.6cqi;
+		font-weight: 800;
+		box-shadow: 0 0 0 0.8cqi rgb(255 209 102 / 0.45), 0 1.4cqi 2.8cqi rgb(0 0 0 / 0.5);
+	}
+	.bk-turn__icon :global(svg) {
+		width: 5cqi;
+		height: 5cqi;
+	}
+
+	/* The finger: a ring where the tap lands. */
+	.bk-tap {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 7cqi;
+		height: 7cqi;
+		margin: -3.5cqi 0 0 -3.5cqi;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.35);
+		border: 0.3cqi solid rgb(255 255 255 / 0.9);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* ─── The story, while the script plays it ─── */
+	/* Default (no script, reduced motion, finished): the reader on page 2,
+	   waiting for Turn the page. Every start state is under .ld-motion. */
+	.bk-shelf,
+	.bk-start {
+		opacity: 0;
+	}
+	:global(.ld-motion) .bk:not(.is-done) .bk-view {
+		opacity: 0;
+	}
+	:global(.ld-motion) .bk:not(.is-done)[data-screen='shelf'] .bk-shelf,
+	:global(.ld-motion) .bk:not(.is-done)[data-screen='start'] .bk-start,
+	:global(.ld-motion) .bk:not(.is-done)[data-screen='read'] .bk-read {
+		opacity: 1;
+	}
+	:global(.ld-motion) .bk:not(.is-done)[data-page='1'] .bk-leaf {
+		transform: none;
+	}
+	:global(.ld-motion) .bk:not(.is-done)[data-page='2'] .bk-leaf {
+		transition: transform 1s cubic-bezier(0.35, 0.05, 0.3, 1);
+	}
+	:global(.ld-motion) .bk:not(.is-done)[data-bars='0'] .bk-bar--top {
+		opacity: 0;
+		transform: translateY(-1cqi);
+	}
+	:global(.ld-motion) .bk:not(.is-done)[data-bars='0'] .bk-bar--bottom {
+		opacity: 0;
+		transform: translateY(1cqi);
+	}
+	:global(.ld-motion) .bk:not(.is-done)[data-wait='0'] .bk-turn {
+		opacity: 0;
+		transform: translateY(1.6cqi) scale(0.96);
+	}
+	:global(.ld-motion) .bk.is-playing[data-wait='1'] .bk-turn__pill {
+		animation: bk-nudge 1.6s ease-in-out infinite;
+	}
+	:global(.ld-motion) .bk.is-press .bk-book--first .bk-cover,
+	:global(.ld-motion) .bk.is-press .bk-btn {
+		transform: scale(0.96);
+	}
+	:global(.ld-motion) .bk .bk-tap.is-tap {
+		animation: bk-tap 0.7s ease-out;
+	}
+
+	/* The video's snow falls while it plays, and holds still when it stops. */
+	:global(.bk-flake) {
+		animation: none;
+	}
+	:global(.ld-motion) .bk.is-playing[data-screen='read'] :global(.bk-flake) {
+		animation: bk-fall 6s linear var(--d) infinite;
+	}
+	:global(.ld-motion) .bk.is-playing[data-wait='1'] :global(.bk-flake),
+	.bk.is-off :global(.bk-flake),
+	.bk.is-off .bk-turn__pill {
+		animation-play-state: paused !important;
+	}
+
+	@keyframes bk-nudge {
+		0%,
+		100% {
+			transform: translateX(0);
+		}
+		50% {
+			transform: translateX(0.8cqi);
+		}
+	}
+	@keyframes bk-tap {
+		0% {
+			opacity: 0;
+			transform: scale(0.4);
+		}
+		30% {
+			opacity: 1;
+			transform: scale(0.8);
+		}
+		100% {
+			opacity: 0;
+			transform: scale(1.3);
+		}
+	}
+	@keyframes bk-fall {
+		0% {
+			transform: translate(0, -30px);
+			opacity: 0;
+		}
+		15%,
+		80% {
+			opacity: 1;
+		}
+		100% {
+			transform: translate(18px, 70px);
+			opacity: 0;
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="books"]').forEach((el) => {
+		const counter = el.querySelector<HTMLElement>('[data-bk-counter]')!;
+		const pips = [...el.querySelectorAll<HTMLElement>('.bk-pips i')];
+		const [coverTap, watchTap, turnTap] = [...el.querySelectorAll<HTMLElement>('.bk-tap')];
+		const set = (k: string, v: string) => (el.dataset[k] = v);
+		const page = (n: number) => {
+			set('page', String(n));
+			counter.textContent = `Page ${n} of 5`;
+			pips.forEach((p, i) => {
+				p.classList.toggle('is-past', i < n - 1);
+				p.classList.toggle('is-here', i === n - 1);
+			});
+		};
+		const tap = (t: HTMLElement) => {
+			t.classList.remove('is-tap');
+			void t.offsetWidth;
+			t.classList.add('is-tap');
+		};
+		scene(el, async ({ wait, alive }) => {
+			el.classList.remove('is-press');
+			set('screen', 'shelf');
+			set('wait', '0');
+			set('bars', '0');
+			page(1);
+			await wait(1600);
+			if (!alive()) return;
+			// A tap on the video storybook opens it.
+			tap(coverTap);
+			el.classList.add('is-press');
+			await wait(450);
+			if (!alive()) return;
+			el.classList.remove('is-press');
+			set('screen', 'start');
+			await wait(1500);
+			if (!alive()) return;
+			tap(watchTap);
+			el.classList.add('is-press');
+			await wait(450);
+			if (!alive()) return;
+			el.classList.remove('is-press');
+			// The first page is read; the bars show, then fade while it plays.
+			set('screen', 'read');
+			set('bars', '1');
+			await wait(1300);
+			if (!alive()) return;
+			set('bars', '0');
+			await wait(2600);
+			if (!alive()) return;
+			// The end of the page: it stops and waits.
+			set('wait', '1');
+			set('bars', '1');
+			await wait(2800);
+			if (!alive()) return;
+			tap(turnTap);
+			await wait(300);
+			if (!alive()) return;
+			set('wait', '0');
+			set('bars', '0');
+			page(2);
+			await wait(4200);
+			if (!alive()) return;
+			set('wait', '1');
+			set('bars', '1');
+			await wait(1500);
+		});
+	});
+</script>
