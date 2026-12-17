@@ -34,6 +34,14 @@ if (list.length === 0) {
 	throw new Error('<StlViewer> needs either a `src` or a non-empty `models` list.');
 }
 
+// The picker shows a name a person would say, not the file name:
+// `bruh_couch_arm_cupholder_insert` is "Couch arm cupholder insert". The file
+// name stays on the button's tooltip, and in the download list under it.
+const label = (name: string) => {
+	const words = name.replace(/^bruh[_-]/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+	return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 const BUTTON_LIMIT = 6;
 const first = list[0];
 // Precomputed: the Astro compiler reads a bare `<=` inside a template
@@ -50,8 +58,8 @@ const selectId = `stl-select-${Math.abs(
 		showButtons && (
 			<div class="stl-picker" role="group" aria-label="Choose a part to preview">
 				{list.map((model, i) => (
-					<button type="button" data-stl-pick={model.src} aria-pressed={i === 0 ? 'true' : 'false'}>
-						{model.name}
+					<button type="button" data-stl-pick={model.src} aria-pressed={i === 0 ? 'true' : 'false'} title={model.name}>
+						{label(model.name)}
 					</button>
 				))}
 			</div>
@@ -63,7 +71,7 @@ const selectId = `stl-select-${Math.abs(
 				<label for={selectId}>Part ({list.length})</label>
 				<select id={selectId} data-stl-select>
 					{list.map((model) => (
-						<option value={model.src}>{model.name}</option>
+						<option value={model.src}>{label(model.name)}</option>
 					))}
 				</select>
 			</div>
@@ -71,13 +79,16 @@ const selectId = `stl-select-${Math.abs(
 	}
 	<div
 		class="stl-viewer"
-		style={`height: ${height};`}
+		style={`--stl-height: ${height};`}
 		data-stl-src={first.src}
 		data-stl-color={color}
 	>
 		<div class="stl-loading">Loading 3D model…</div>
 	</div>
-	<div class="stl-controls">Drag to rotate · Scroll to zoom · Right-click to pan</div>
+	<div class="stl-controls">
+		<span class="stl-controls__mouse">Drag to rotate · Scroll to zoom · Right-click to pan</span>
+		<span class="stl-controls__touch">Drag to rotate · Pinch to zoom · Two fingers to pan</span>
+	</div>
 </div>
 
 <script>
@@ -131,6 +142,31 @@ const selectId = `stl-select-${Math.abs(
 		dirLight2.position.set(-1, -0.5, -1);
 		scene.add(dirLight2);
 
+		// The grid follows the theme: dark lines on a light page read as a
+		// cage around the part.
+		const grid = new THREE.GridHelper(200, 20);
+		const paintGrid = () => {
+			const light = document.documentElement.dataset.theme === 'light';
+			const mat = grid.material as THREE.LineBasicMaterial;
+			mat.vertexColors = false;
+			mat.color.set(light ? 0xc8ccd6 : 0x3a3f4b);
+			mat.needsUpdate = true;
+		};
+		paintGrid();
+		grid.position.y = -50;
+		scene.add(grid);
+		const themeWatch = new MutationObserver(paintGrid);
+		themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+		// Far enough that the part's bounding sphere fits the frame's narrower
+		// side, from the three-quarter view, whatever the frame's shape.
+		const VIEW_DIRECTION = new THREE.Vector3(1, 1, 1).normalize();
+		const fitDistance = (radius: number) => {
+			const vHalf = THREE.MathUtils.degToRad(camera.fov) / 2;
+			const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+			return radius / Math.sin(Math.min(vHalf, hHalf));
+		};
+
 		const loader = new STLLoader();
 		let mesh: THREE.Mesh | null = null;
 		// The last part asked for. A slow file must not overwrite a newer pick
@@ -170,6 +206,10 @@ const selectId = `stl-select-${Math.abs(
 					// when the scale is 1 — a part exported far from its own origin
 					// (which is most of a Fusion assembly) got flung off camera and
 					// the viewer showed an empty grid.
+					// STL is Z-up and three.js is Y-up: turned, a printed part lies
+					// on the grid the way it sits on the bed, instead of standing on
+					// its edge.
+					geometry.rotateX(-Math.PI / 2);
 					geometry.center();
 					geometry.computeBoundingBox();
 					mesh = new THREE.Mesh(geometry, material);
@@ -183,7 +223,12 @@ const selectId = `stl-select-${Math.abs(
 					scene.add(mesh);
 					status.style.display = 'none';
 
-					camera.position.set(80, 80, 80);
+					// Stand the part on the grid, and back the camera off until the
+					// whole part fits the frame's narrower side. A fixed distance
+					// filled a wide desktop frame and cropped both ends of the
+					// part off on a phone.
+					grid.position.y = (-size.y * scale) / 2;
+					camera.position.copy(VIEW_DIRECTION).multiplyScalar(fitDistance((size.length() * scale) / 2));
 					camera.lookAt(0, 0, 0);
 					controls.target.set(0, 0, 0);
 					controls.update();
@@ -218,10 +263,6 @@ const selectId = `stl-select-${Math.abs(
 			select.addEventListener('change', () => loadModel(select.value));
 		});
 
-		const grid = new THREE.GridHelper(200, 20, 0x444444, 0x333333);
-		grid.position.y = -50;
-		scene.add(grid);
-
 		let frameHandle = 0;
 		function animate() {
 			frameHandle = requestAnimationFrame(animate);
@@ -247,6 +288,7 @@ const selectId = `stl-select-${Math.abs(
 		function cleanup() {
 			cancelAnimationFrame(frameHandle);
 			resizeObserver.disconnect();
+			themeWatch.disconnect();
 			clearMesh();
 			controls.dispose();
 			renderer.dispose();
@@ -268,8 +310,11 @@ const selectId = `stl-select-${Math.abs(
 	.stl-viewer-container {
 		margin: 1.5rem 0;
 	}
+	/* The height a page asks for on a wide screen; on a phone the frame is
+	   held nearer square so the part is not a sliver in a tall box. */
 	.stl-viewer {
 		width: 100%;
+		height: min(var(--stl-height, 400px), 85vw);
 		border-radius: 8px;
 		border: 1px solid var(--sl-color-gray-5);
 		overflow: hidden;
@@ -285,6 +330,17 @@ const selectId = `stl-select-${Math.abs(
 		color: var(--sl-color-gray-2);
 		font-size: var(--sl-text-sm);
 		pointer-events: none;
+	}
+	.stl-controls__touch {
+		display: none;
+	}
+	@media (pointer: coarse) {
+		.stl-controls__mouse {
+			display: none;
+		}
+		.stl-controls__touch {
+			display: inline;
+		}
 	}
 	.stl-controls {
 		text-align: center;
@@ -309,13 +365,15 @@ const selectId = `stl-select-${Math.abs(
 		border-radius: 999px;
 		background: var(--sl-color-gray-6);
 		color: var(--sl-color-white);
-		font-size: var(--sl-text-xs);
-		font-family: var(--sl-font-system-mono, monospace);
+		font: inherit;
+		font-size: var(--sl-text-sm);
 		cursor: pointer;
 		line-height: 1.2;
 	}
-	.stl-picker button:hover {
-		border-color: var(--sl-color-accent);
+	@media (hover: hover) {
+		.stl-picker button:hover {
+			border-color: var(--sl-color-accent);
+		}
 	}
 	.stl-picker button[aria-pressed='true'] {
 		background: var(--sl-color-accent-low);
@@ -338,6 +396,5 @@ const selectId = `stl-select-${Math.abs(
 		border-radius: 6px;
 		background: var(--sl-color-gray-6);
 		color: var(--sl-color-white);
-		font-family: var(--sl-font-system-mono, monospace);
 	}
 </style>

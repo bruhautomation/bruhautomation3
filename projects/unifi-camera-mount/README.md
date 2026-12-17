@@ -13,11 +13,9 @@ plumb.
 
 ## What's in this folder
 
-- `models/unifi_camera_mount_v5.stl` — the mount, 80 × 80 × 68 mm: a Ø80 mm
+- `cad/` — the mount as STEP and Fusion 360 (`.f3d`), 80 × 80 × 68 mm: a Ø80 mm
   base flange with two Ø5 mm holes 72 mm apart, and a curved Ø60 mm neck that
-  sets the camera face at 59° to the wall. It was converted from the STEP, so
-  check it in your slicer before printing.
-- `cad/` — the bracket as STEP and Fusion 360 (`.f3d`).
+  sets the camera face at 59° to the wall. Export an STL from either to print.
 
 ## Hardware
 

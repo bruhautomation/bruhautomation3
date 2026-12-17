@@ -272,6 +272,15 @@ export default defineConfig({
 	// the sitemap and every og: tag are built on the `www` host.
 	site: 'https://www.bruhautomation.com',
 	output: 'static',
+	// Every <Image> and every Markdown picture gets a srcset. Without it a
+	// project photo went out at the camera's own 6000 px, 600 KB to 1.5 MB
+	// each, to fill a 230 px gallery slot. A few breakpoints keep the build
+	// quick; 2400 covers a full-width photo on a 2x screen.
+	image: {
+		layout: 'constrained',
+		breakpoints: [480, 800, 1200, 1600, 2400],
+		responsiveStyles: false,
+	},
 	adapter: vercel({
 		webAnalytics: { enabled: true }
 	}),
