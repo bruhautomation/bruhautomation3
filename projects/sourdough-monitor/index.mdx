@@ -1,18 +1,17 @@
 ---
 title: Sourdough Monitor
-description: A printed lid for a 40 oz starter jar with a 3.5in touch screen showing temperature, humidity and a chart of the last few hours.
-# Hidden from the live site until the write-up is checked over and
-# finished. Shown on Vercel previews and in local dev.
-draft: true
+description: A printed lid for a sourdough starter jar with a 3.5in touch screen. It measures how far the starter has risen, names the phase it is in and charts the rise.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 import AffiliateDisclosure from '../../site/components/AffiliateDisclosure.astro';
 import ProjectFiles from '../../site/components/ProjectFiles.astro';
 
-A printed lid for a 40 oz sourdough starter jar with a 3.5in colour touch
-screen on top. It shows temperature and humidity in big type with a chart of
-the last few hours under them, and it is a Home Assistant device.
+A printed lid for a sourdough starter jar with a 3.5in colour touch screen on
+top. A laser sensor in the lid measures how far the starter has risen since you
+fed it, and the screen shows the rise, the phase the starter is in, the jar's
+temperature and humidity, and a chart of the rise. It runs on a battery and is
+a Home Assistant device.
 
 ![The printed sourdough monitor lid on a glass starter jar in its proofing box, its screen lit and showing the stage, temperature and humidity](./images/monitor-hero.webp)
 
@@ -20,185 +19,198 @@ the last few hours under them, and it is a Home Assistant device.
 
 ## What it does
 
-- **Shows the jar's climate.** Temperature and humidity from an SHT31-D,
-  colour-coded in five temperature bands from cold to hot.
-- **Measures rise without touching the dough.** A VL53L0X laser sensor looks
-  down through a port in the lid and reports millimetres to the starter's
-  surface.
-- **Charts the last few hours.** The chart is 48 points wide. At the default
-  eight hours that is one sample every ten minutes.
-- **Gets its history back from Home Assistant.** The ESP32 stores nothing on
-  flash. Two seconds after the API connects it fires an event asking Home
-  Assistant for its own history.
-- **Twists off with one hand.** The lid is fluted over its whole height and is
-  a friction fit, with no thread.
+- **Measures rise without touching the starter.** A VL53L0X laser sensor looks
+  down at the starter's surface every 5 seconds. Rise is the distance at
+  feeding time minus the distance now, in centimetres.
+- **Names the phase.** *Lag*, *Rising*, *Peak* or *Falling*, worked out from the
+  rise and how fast it is changing. A new phase has to hold for three readings
+  in a row, and the starter has to have been in the old one for at least 5
+  minutes, so the label does not flicker.
+- **Shows the jar's climate.** Temperature in °F and humidity from an SHT31-D.
+- **Starts a new feed from the screen.** Tap the elapsed time, then **YES** on
+  *Split Starter?*. The current distance becomes the new zero, the elapsed
+  timer restarts and the chart clears. The prompt closes itself after 30
+  seconds.
+- **Colours the temperature.** Blue under 72 °F, green to 80 °F, amber to
+  86 °F and red above that.
+- **Two controls in the top bar.** Tap the middle label to switch sleep mode,
+  and the right-hand corner for a brightness slider.
+- **Charts the rise since feeding.** The chart reloads every 5 minutes and when
+  you tap it. The data comes from Home Assistant: see
+  [Home Assistant](#home-assistant-setup).
+- **Runs on a LiPo.** Battery percentage and charging are on the screen and in
+  Home Assistant. With *Sleep Mode* on, the board deep-sleeps with the screen
+  off, and a touch or the boot button wakes it for 3 minutes. It takes
+  readings and tracks the phase only while it is awake, so leave *Sleep Mode*
+  off while a feed is rising.
+- **Twists off with one hand.** The lid is fluted around its whole height and
+  is a friction fit, with no thread.
 
 ## What you need first
 
 :::caution
-**This is a parts list and a set of measurements, not a config you can flash
-tonight.** The two STLs in the folder are byte-identical. The merged mesh is a
-sealed box that cannot be printed in one piece. The ESPHome config stops partway
-through, with no `i2c:`, `sensor:` or `display:` block. See [Print](#print) and
-[ESPHome](#esphome).
-:::
-
-:::caution
 **A starter jar has to vent.** A fed starter makes real volumes of CO₂, and a
-sealed lid will pop off or bulge the jar. The 12 mm port and the cable window
-are the only paths out of the cavity, and both are small. Leave the gasket
-groove empty unless you add a vent of your own.
+sealed lid will pop off or bulge the jar. Leave the lid loose enough to vent.
 :::
 
-Measure the mouth of your jar before you print. The lid's skirt is bored
-114.8 mm.
+- **A straight-sided jar about 116 mm across the mouth.** Measure yours before
+  you print. The lid's skirt is 116.6 mm across at the rim.
+- **Home Assistant on a fixed IP address**, if you want the rise chart. The
+  config fetches the chart's data from Home Assistant by IP.
 
 ## How I made it
 
 ### Print
 
-Measured off `cad/smart_jar_lid_v3.step`.
+`models/smart_jar_touch_v2.stl` holds the three printed parts, already placed
+where they go. Split it into objects in the slicer and print each one flat.
 
-- **There is one lid design, not two.** `smart_jar_lid_v3.stl` and
-  `smart_jar_touch_lid_v1.stl` are byte-identical, and the two STEP files carry
-  the same geometry.
-- **The STL is not printable as it stands.** It is a cup and a cover merged
-  into a sealed 31 mm chamber. Load the STEP or the `.f3d` in Fusion, separate
-  the two bodies and export two parts.
-
-| Feature | Measurement |
-|---|---|
-| Outside diameter | 121.2 mm over the ribs, 119.6 mm over the flutes |
-| Overall height | 45.8 mm |
-| Wall thickness | 3.2 mm |
-| Skirt bore | 114.8 mm for the first 5 mm, then a chamfer out to a 118 mm counterbore for the next 6 mm |
-| Internal floor | 1.6 mm thick, 11 mm up from the bottom rim |
-| Electronics cavity | 114.8 mm across, 31 mm deep |
-| Cable window | 12 × 7.5 mm through the side wall, 4 mm above the floor |
-| Cover | 114.8 mm disc, 1.2 mm thick, dropping into a 1 mm rebate at the top |
-
-- **The 118 mm counterbore** is a groove for a gasket or an O-ring.
-- **A 12 mm round port**, 24 mm off the axis, goes through the floor. It is the
-  only hole between the cavity and the jar: the distance sensor looks down it
-  and the humidity sensor reads through it.
-- **A 24 mm square well** on the axis is 5 mm deep with a closed bottom. It
-  locates a small breakout. Do not drill it out.
-- **No screws.** The CAD has no bosses, insert holes or fasteners.
+| Part | Size | What it is |
+|---|---|---|
+| Lid | 126 × 35 mm | The fluted outer shell. The skirt is 116.6 mm across at the rim and opens out to 123 mm inside |
+| Screen deck | 122.6 × 22 mm | Drops into the lid and holds the board. Its window is 73.4 × 49 mm, the screen's active area |
+| Bezel | 107 × 56 × 8 mm | Frames the screen on top, located by two 3.2 mm pins |
 
 | Setting | Value |
 |---|---|
 | Layer height | 0.2 mm |
 | Infill | 20% |
-| Supports | Cup only, inside the bore |
-| Material | PETG for the cup, PLA+ for the cover |
-| Orientation | Cup skirt-down; cover flat |
+| Material | PETG for the lid, PLA+ for the deck and bezel |
 
-- **Print the cup skirt-down.** The floor then needs 11 mm of support across
-  the bore, which pulls straight out of the open bottom. The cable window
-  bridges 12 mm without support.
-- **Print the cover face down** with four or five perimeters so it does not
-  bow.
-- **PETG for the cup.** It sits over warm, wet starter and under a warm screen,
-  and PLA creeps there until the lid no longer grips. PLA+ is fine for the
-  cover.
+- **PETG for the lid.** It sits over warm, wet starter, and PLA creeps there
+  until the lid no longer grips.
+- **Nothing printed touches the starter.**
 
-Nothing printed touches the starter.
+The Fusion source and a STEP of this version are in `cad/` as
+`smart_jar_touch_v2`. The `smart_jar_lid_v3` and `smart_jar_touch_lid_v1`
+files are the earlier, single-body lid.
 
 ### Parts
 
 <AffiliateDisclosure />
 
-- [3.5in 320×480 touch screen with an ESP32 on the back](https://www.amazon.com/dp/B0D93MBWC2?tag=brau01-20) — screen, touch and radio on one board. **This is a substitute.** The config declares `board: esp32-s3-devkitc-1` with octal PSRAM, and this Hosyond board is the ESP32-WROOM version of the same ST7796U panel with no PSRAM. On it, change the `esp32:` block to a plain ESP32 board key, delete the `psram:` block, and check the backlight pin against your board
-- [ESP32-S3 3.5in 320×480 display board](https://www.amazon.com/dp/B0F3WS2W5R?tag=brau01-20) — buy this instead to match the config's platform block as written
-- [SHT31-D temperature and humidity module, 3-pack](https://www.amazon.com/dp/B0CN32WXJY?tag=brau01-20) — I²C at `0x44`, ±0.2 °C and ±2% RH
+- [3.5in 320×480 touch screen with an ESP32 on the back](https://www.amazon.com/dp/B0D93MBWC2?tag=brau01-20) — screen, touch and radio on one board: an ESP32-WROOM with an ST7796 panel and an XPT2046 touch controller. The config is written for this board
+- [SHT31-D temperature and humidity module, 3-pack](https://www.amazon.com/dp/B0CN32WXJY?tag=brau01-20) — I²C at `0x44`
 - [VL53L0X time-of-flight laser module, 3-pack](https://www.amazon.com/dp/B0D7LWDBVX?tag=brau01-20) — measures rise. I²C at `0x29`, so it shares two wires with the SHT31-D
+- A 3.7 V LiPo with the plug for the board's battery socket. The board charges it over USB
 - [40 oz sourdough starter jar](https://www.amazon.com/dp/B0CZY387TL?tag=brau01-20) — straight-sided, wide mouth, with a marked feeding band
-- [JST 1.25 mm connectors with pre-crimped leads](https://www.amazon.com/dp/B0CZ6V3K66?tag=brau01-20) — so the screen lifts out without desoldering. [Dupont jumpers](https://www.amazon.com/dp/B077X99KX1?tag=brau01-20) also work, with [24 AWG silicone wire](https://www.amazon.com/dp/B0881H2LR5?tag=brau01-20) for the tail that bends inside the lid
-- [5 V 2.5 A USB supply](https://www.amazon.com/dp/B00MARDJZ4?tag=brau01-20) and a [right-angle 1 ft cable](https://www.amazon.com/dp/B07K4HTBSM?tag=brau01-20) — a right-angle plug fits the 12 × 7.5 mm cable window
-- [PETG](https://www.amazon.com/dp/B00ZAUR6M0?tag=brau01-20) for the cup and [PLA+](https://www.amazon.com/dp/B0CJ2LB5FZ?tag=brau01-20) for the cover
-- Optional: a [BME280 module](https://www.amazon.com/dp/B07KR24P6P?tag=brau01-20) replaces the SHT31-D and adds pressure on the same two wires. The config's header comment mentions pressure, but its globals only track temperature and humidity
+- [Dupont jumpers](https://www.amazon.com/dp/B077X99KX1?tag=brau01-20) and [24 AWG silicone wire](https://www.amazon.com/dp/B0881H2LR5?tag=brau01-20) for the sensor leads
+- [PETG](https://www.amazon.com/dp/B00ZAUR6M0?tag=brau01-20) for the lid and [PLA+](https://www.amazon.com/dp/B0CJ2LB5FZ?tag=brau01-20) for the deck and bezel
 
 ### Wiring
 
-The shipped config names one pin: **GPIO14**, an LEDC output at 1000 Hz driving
-`backlight_pwm`, wrapped in a `monochromatic` light called *Display Backlight*
-with `restore_mode: RESTORE_DEFAULT_ON`.
+The screen and touch are wired on the board. You wire the two sensors.
 
-The screen bus, the touch controller and the two sensors are not in it. The
-panel pins are fixed by the board, so take them from the board's documentation.
-The two I²C sensors go on whichever pair of pins the board brings out to a
-header.
+| Function | GPIO | Notes |
+|---|---|---|
+| I²C SDA | **32** | SHT31-D and VL53L0X share the bus |
+| I²C SCL | **25** | |
+| Battery voltage | **34** | ADC, through the board's 2:1 divider |
+| Backlight | **27** | LEDC PWM at 5 kHz |
+| Touch interrupt | **36** | Also wakes the board from deep sleep |
+| Boot button | **0** | A short press wakes the screen and opens *Split Starter?* |
+| SPI clock, MOSI, MISO | **14, 13, 12** | Shared by the screen and touch |
+| Screen CS, DC | **15, 2** | |
+| Touch CS | **33** | |
+
+Power the sensors from the board's 3.3 V pin.
 
 ### ESPHome
 
-:::caution
-**`esphome/bruh-sourdough-monitor.yaml` is truncated.** It ends after the
-`color:` block. There is no `i2c:`, `spi:`, `sensor:` or `display:` section,
-though the API service and the debounce script both call
-`component.update: smart_jar_display`. ESPHome will not compile it. The file is
-the skeleton: platform, services, globals, fonts and palette. The sensor and
-drawing code is yours to write.
-:::
+<Steps>
 
-The node is `smart-jar-2`, friendly name *Sourdough Monitor*, on `esp-idf` with
-`psram: mode: octal` at 80 MHz. WiFi, OTA and the API key come from
-`secrets.yaml`. The fallback AP is *Smart-Jar-2 Fallback Hotspot*.
+1. **Fill in `secrets.yaml`** with `wifi_ssid`, `wifi_password`, `api_key`,
+   `ota_password` and `ap_password`. The
+   [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example)
+   on GitHub lists them.
 
-| Service | Argument | What it does |
-|---|---|---|
-| `force_display_update` | — | Redraws the screen now |
-| `set_chart_hours` | `hours` (int) | Sets the chart window and asks HA for that much history |
-| `set_brightness` | `level` (float) | Writes the backlight PWM directly |
+2. **Set `ha_host`** in the substitutions block at the top to your Home
+   Assistant's IP address. Leave `ha_port` at `8123` unless you changed it.
 
-- `history_data` is a `float[48]`, which sets the chart's width.
-- `chart_hours` is the only global with `restore_value: yes`. The history is
-  lost on reboot.
-- `last_temp`, `last_humidity` and `last_display_value` are separate values.
-  The charted quantity is the rise.
-- The colour table names five temperature bands (cold, cool, ideal, warm, hot,
-  from #2196F3 blue through #4CAF50 green to #F44336 red) and three humidity
-  bands. The thresholds live in the display lambda, which is not in this file.
+3. **Install it.** In ESPHome Device Builder, select **Install** ›
+   **Plug into this computer** the first time. Later installs go over WiFi,
+   but only while the board is awake, so turn *Sleep Mode* off first.
 
-### Home Assistant
+</Steps>
 
-Two seconds after the API connects, and each time `set_chart_hours` is called,
-the node fires this:
+The node is `smart-jar-touch`. The fonts are Roboto from Google Fonts, which
+ESPHome downloads while it compiles.
+
+### In Home Assistant
+
+| Entity | What it is |
+|---|---|
+| *Starter Rise* | Centimetres since the last feed |
+| *Starter Phase* | Lag, Rising, Peak or Falling |
+| *Starter Temperature*, *Starter Humidity* | From the SHT31-D, in °F and % |
+| *Battery Percentage*, *Is Charging* | From the battery voltage |
+| *Split Timestamp* | When you last started a feed, as a Unix time |
+| *Sleep Mode* | Deep sleep between readings |
+| *Restart Device*, *WiFi Signal* | A restart button and the signal strength |
+
+### Home Assistant setup
+
+The node keeps its feed start in Home Assistant, so it survives a power cut.
+Two things need setting up.
+
+**Let it call Home Assistant.** In **Settings** › **Devices & services** ›
+**ESPHome**, select **Configure** on the device and turn on *Allow the device to
+perform Home Assistant actions*. Without it, starting a feed is never saved.
+
+**Add two number helpers** to `configuration.yaml`, then restart Home
+Assistant:
 
 ```yaml
-event: esphome.smart_jar_request_history
-data:
-  device: "smart_jar_2"
-  hours: 8
+input_number:
+  smart_jar_baseline:
+    name: Smart jar baseline
+    min: 0
+    max: 50
+    step: 0.1
+    mode: box
+  smart_jar_split_timestamp:
+    name: Smart jar split timestamp
+    min: 0
+    max: 4000000000
+    step: 1
+    mode: box
 ```
 
-**The automation that answers it is not in this folder.** It has to read the
-recorder for the requested window, resample to 48 points and send them back to
-the node.
-
-If you rename the device, change the `device:` field in both
-`homeassistant.event` blocks too. It is set separately from the node name.
+:::note
+**The rise chart's Home Assistant side is not in this folder.** The node asks
+for it by firing `esphome.smart_jar_request_history`, waits 3 seconds, then
+reads `http://<ha_host>:8123/local/smart_jar_history.csv`, which is
+`/config/www/smart_jar_history.csv`. It skips the file's first two lines (the
+header that the `notify.file` integration writes), reads the age of the oldest
+point in minutes from line 3, and reads up to 2016 comma-separated rise values
+from line 4. Starting a new feed calls `shell_command.clear_smart_jar_csv`.
+Without that file the chart says *Waiting for data* and everything else works.
+:::
 
 ### Assemble
 
 <Steps>
 
-1. **Print the cup and the cover** from the two separated bodies and dry-fit the
-   screen board. Rotate the board until its USB socket lines up with the cable
-   window.
+1. **Wire the two sensors on flying leads** long enough to reach the bottom of
+   the lid with the screen deck lifted out.
 
-2. **Wire the two sensors on flying leads** long enough to reach the floor with
-   the screen lifted out. Run one four-way plug up to the board and split it at
-   the sensor end.
-
-3. **Mount the VL53L0X over the 12 mm port**, square to the jar. A tilted sensor
+2. **Mount the VL53L0X facing straight down** at the jar. A tilted sensor
    ranges to the jar wall and reads a constant.
 
-4. **Put the SHT31-D near the port, but not in it**, on the underside of the
-   floor. It wants the jar's air, not condensate.
+3. **Put the SHT31-D beside it**, out of the way of condensate dripping off the
+   lid.
 
-5. **Flash and test on the bench with the jar empty.** Confirm the entities
-   arrive in Home Assistant and the distance changes when you put your hand
-   under the port.
+4. **Seat the board in the screen deck**, add the bezel, and drop the deck into
+   the lid.
+
+5. **Test on the bench with the jar empty.** Select **YES** on *Split Starter?*
+   with the lid on the empty jar, so the empty jar is zero. The entities should
+   arrive in Home Assistant, and the rise on the screen should jump when you
+   hold your hand under the lid. *Starter Rise* in Home Assistant updates once
+   a minute.
+
+6. **Feed the starter, put the lid on and select YES on *Split Starter?***
+   from the screen.
 
 </Steps>
 
@@ -206,11 +218,12 @@ If you rename the device, change the `device:` field in both
 
 | Problem | Fix |
 |---|---|
-| The chart is empty after every reboot | Home Assistant is not answering the history event. Check the automation, then check the `device:` string still matches |
-| The distance reading is constant | The sensor is tilted and ranging on the glass, or its window has fogged. Condensation forms whenever the kitchen cools overnight |
-| Humidity pegs at 100% | The jar's headspace does saturate. Read the room instead, or treat this reading as a condensation alarm |
-| It fails to compile with an unknown ID | `smart_jar_display` is referenced but never defined. See the caution under [ESPHome](#esphome) |
-| The screen is dark but the node is online | *Display Backlight* was turned off, or `set_brightness` was called with `0`. It restores to on at boot, so power cycle it |
+| The chart says *Waiting for data* | Home Assistant is not serving `smart_jar_history.csv`, or `ha_host` is wrong. See [Home Assistant](#home-assistant-setup) |
+| The rise reads 0 or a constant | The sensor is tilted and ranging on the glass, or its window has fogged. Condensation forms whenever the kitchen cools overnight |
+| The rise jumped after a restart | The node could not read the helpers. Check both `input_number` helpers exist with those exact names, and that the device may perform Home Assistant actions |
+| Humidity pegs at 100% | The jar's headspace does saturate. Treat it as a condensation alarm |
+| Touches land in the wrong place | Each panel's touch layer differs. Adjust the four `calibration:` values under `touchscreen:` until the corners line up |
+| It will not take an update over WiFi | *Sleep Mode* is on and the board is asleep. Turn it off, or tap the screen and install within 3 minutes |
 
 ## Files & downloads
 
