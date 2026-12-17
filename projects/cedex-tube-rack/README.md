@@ -8,7 +8,8 @@ kind: part
 # Cedex Tube Rack
 
 A printed bench rack that stages sample tubes beside the Cedex Bio HT — upright,
-in run order, so a timecourse gets loaded in the order it was sampled.
+in run order, so a timecourse gets loaded in the order it was sampled. Eight
+12 mm wells, 48 mm deep, on a 16 mm pitch; 128 × 16 × 50 mm overall.
 
 **Build guide:** [bruhautomation.com/projects/cedex-tube-rack](https://bruhautomation.com/projects/cedex-tube-rack/)
 
