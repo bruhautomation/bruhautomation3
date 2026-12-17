@@ -251,6 +251,10 @@ const projectRedirects = {
 	// The 3D parts library lived at /parts/ for a day before it became the
 	// Project Library at /projects/; its addresses go there.
 	'/parts/': '/projects/',
+	// The Honda cupholder was removed in December 2026; both of its addresses
+	// go to the Project Library.
+	'/projects/honda-cupholder/': '/projects/',
+	'/parts/honda-cupholder/': '/projects/',
 	...Object.fromEntries(Object.entries(retiredProjectUrls).map(([from, slug]) => [from, landing(slug)])),
 };
 // Every part's /parts/<folder>/ from its day there, and on the live site every

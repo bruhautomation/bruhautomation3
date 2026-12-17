@@ -118,12 +118,6 @@ be copied rather than reworded.
 |---|---|---|
 | Hero shot — the closed puck on a shelf at eye level, USB cable leaving the notch in the side, LED lit through the slot in the lid. | `The printed round enclosure closed, sitting on a bookshelf with the status LED showing through the lid` | placeholder |
 
-## honda-cupholder
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| Hero shot — the bracket mounted in the car with a drink in place, shot from the seat so it's obvious where in the console it lives. | `The printed bracket and its rail key sitting in the car, with the rail snapped into the pocket in the top edge` | placeholder |
-| Detail shot — the key half in and fully seated, side by side, so the 3.5 mm of ridge above the plate's top edge is obvious. | `Close-up of the rail key snapped into the pocket at the top edge of the bracket, with the ridge standing proud` | placeholder |
 
 ## hype-button
 
