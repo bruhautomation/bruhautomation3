@@ -336,10 +336,3 @@ be copied rather than reworded.
 | What to shoot | Alt text to use | Status |
 |---|---|---|
 | Hero shot — the Atom Echo sitting on a shelf or bookcase at head height, LED lit blue mid-conversation, USB-C cable running away out of frame. | `An M5Stack Atom Echo on a shelf with its LED glowing blue while listening` | placeholder |
-
-## wire-rack-shelf-brackets
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| The problem shot — a wire shelf under real load, photographed along its length so the bow in the mat is obvious against a straight edge. | `A loaded chrome wire shelf with a visible bow in the middle of the mat` | placeholder |
-| Detail shot once the parts exist — one bracket in place, close enough to see the jaw on the post barrel and the slot seated on the frame wire. | `A printed bracket clamped to a wire rack post and hooked over the shelf's frame wire` | placeholder |

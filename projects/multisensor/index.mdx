@@ -3,7 +3,6 @@ title: Multisensor
 description: "A room sensor on a NodeMCU running ESPHome: temperature, humidity, motion, light level and an RGB status LED in a two-part printed case."
 # Hidden from the live site until the write-up is checked over and
 # finished. Shown on Vercel previews and in local dev.
-draft: true
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -163,7 +162,7 @@ only.
 - [ESP32 dev board, 38-pin ESP-WROOM-32](https://www.amazon.com/dp/B07QCP2451?tag=brau01-20) — a DevKitC-style 2-pack. The config's `board: nodemcu-32s` builds for it unchanged
 - [BME280 module, 2-pack](https://www.amazon.com/dp/B07KR24P6P?tag=brau01-20) — temperature, humidity and barometric pressure on I²C, expected at `0x76`
 - [TSL2561 module, 2-pack](https://www.amazon.com/dp/B01HTC5OYI?tag=brau01-20) — a lux figure with IR compensation, expected at `0x39`
-- [SK6812 RGBW strip, 1 m](https://www.amazon.com/dp/B01N0MA316?tag=brau01-20) — cut four pixels off. The config declares `type: GRBW`
+- [SK6812 RGBW strip, 1 m](https://www.amazon.com/dp/B01N0MA316?tag=brau01-20) — cut four pixels off. The config declares `channel_colors: GRBW`
 - The same [mini PIR](https://www.amazon.com/dp/B016Y10B3O?tag=brau01-20) and 5 V supply as the ESP8266 build
 
 | Function | GPIO | Notes |
@@ -171,7 +170,7 @@ only.
 | I²C SDA | **5** | BME280 and TSL2561 share the bus |
 | I²C SCL | **4** | |
 | PIR out | **18** | 300 ms `delayed_on` filter |
-| SK6812 data | **19** | 4 pixels, `method: ESP32_I2S_1` |
+| SK6812 data | **19** | 4 pixels, driven by `esp32_rmt_led_strip` |
 | Status LED | **2** | Onboard, same idea as the ESP8266 build |
 
 It also computes altitude, dew point and absolute humidity in lambdas in the

@@ -137,7 +137,6 @@ folder.
 | [Kitchen Chair Footrest](kitchen-chair-footrest/) | Footrest that clamps onto kitchen chair legs. |  |
 | [Peltier Bottle Warmer](peltier-bottle-warmer/) | Peltier-driven baby bottle warmer. Prototype photo only — no build files yet. |  |
 | [Village Lights](village-lights/) | Decorative village scene with controllable lighting. |  |
-| [Wire Rack Shelf Brackets](wire-rack-shelf-brackets/) | Reinforcement brackets for wire shelving. |  |
 
 ## Workshop & Garage  — Tool holders, jigs, and vehicle parts for the shop.
 
