@@ -20,7 +20,6 @@ two-minute one.
   gun with it
 - Single-edge steel razor blades — for glass only
 - Plastic razor blades — for plastic, painted and coated containers
-- M3 screw and a heat-set insert to clamp the blade, so it can be changed
 - Heat gun with a low setting (optional; a hair dryer will do a paper label)
 - 99% isopropyl alcohol and a microfibre cloth for the adhesive left behind
 
@@ -31,5 +30,5 @@ paint and anodising, and on a curved surface it skates. Never hold a heat gun
 still on cold glass, and never point one at a plastic bottle: PET draws in and
 goes oval well below the temperature that softens the adhesive.
 
-The printable parts are not in this folder yet, which is why the page is still
-marked pending.
+`models/label_peeler_v3.stl` is the holder: a 60 × 40 mm plate, 13 mm thick
+with its grip.

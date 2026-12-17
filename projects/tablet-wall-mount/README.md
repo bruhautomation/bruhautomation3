@@ -25,7 +25,7 @@ same plate leans the tablet out at 0°, 10°, 15° or 20°.
 
 | File | What it is |
 |---|---|
-| `keystone_plate_1_gang.stl` | 88.90 × 133.35 × 9.80 mm jumbo 1-gang plate; keystone port plus a 7.5 mm cable slot |
+| `keystone_plate_1_gang.stl` | 88.90 × 133.35 × 9.80 mm jumbo 1-gang plate; keystone port plus a 16 mm cable slot below it |
 | `keystone_plate_2_gang.stl` | Wide version; 6.00 mm M6 stud hole straight through, no insert, no angle |
 | `0/10/15/20_degree_keystone.stl` | Keystone inserts, 14.50 × 16.00 mm face, 6.60 mm hole for the magnet's M6 stud |
 | `20_degree_keystone_jack.stl` | The 20° insert with the body extended to 42 mm |

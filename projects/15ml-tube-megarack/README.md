@@ -8,18 +8,18 @@ render: 15ml_tube_rack_v7.stl
 
 # 15mL Tube Megarack
 
-High-capacity, one-piece printed storage rack for 15 mL conical centrifuge
-tubes. Holds a whole run in one block instead of spreading it across several
-small racks.
+A printed grid rack for 15 mL conical centrifuge tubes: 40 square openings
+(10 × 4, 21.3 mm, 24.8 mm pitch) in one part, with a separate 50 mL add-on and
+a carry handle.
 
 **Build guide:** [bruhautomation.com/projects/15ml-tube-megarack](https://bruhautomation.com/projects/15ml-tube-megarack/)
 
 ## Hardware
-- One printed rack body — no fasteners, no assembly
-- PETG for the rack; PLA+ for a fit-check block of a few bores first
+- The rack, a 50 mL add-on and a handle, each printed separately
+- PETG for the rack; PLA+ for a fit-check corner of a few openings first
 - Four self-adhesive rubber bumpers as feet
 - Fits standard 15 mL conicals — about 17 mm barrel, about 120 mm long, and a
-  cap about 20 mm across that sits proud of the deck and sets the bore spacing
+  cap about 20 mm across
 
 Not autoclavable — 121 °C is well past soft for both PETG and PLA. Wipe down
 with 70% alcohol instead.
