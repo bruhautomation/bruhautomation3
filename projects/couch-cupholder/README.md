@@ -15,7 +15,7 @@ into the pocket.
 
 ## Fit
 
-The arch is 85 mm deep and pinches from 193 mm at its widest to about 187 mm at
+The arch is 85 mm deep and pinches from 194 mm at its widest to about 187 mm at
 the mouth. It suits a couch arm 180–190 mm (7–7½ in) across and takes up 93 mm
 of the arm's length. Measure before printing; there is no adjustment.
 
