@@ -58,6 +58,26 @@ const projectsLoader = glob({
 // `print:` is a 3D printed part's print settings, as the part's page and the
 // parts library show them. Strings, because the honest answer is often
 // "PETG, never PLA" or "0.2 mm (rail key 0.16 mm)" rather than one number.
+// `archive:` marks a project that is kept as a record rather than as a build
+// to copy: the hardware it is built on has moved on. `archive: true` is
+// enough for the banner; the object form adds a sentence on what dated it
+// and a "Better options today" list shown before the write-up.
+const archiveSchema = z.union([
+	z.literal(true),
+	z.object({
+		note: z.string().optional(),
+		instead: z
+			.array(
+				z.object({
+					title: z.string(),
+					href: z.string().optional(),
+					note: z.string().optional(),
+				})
+			)
+			.optional(),
+	}),
+]);
+
 export const collections = {
 	docs: defineCollection({
 		loader: projectsLoader,
@@ -72,6 +92,7 @@ export const collections = {
 						supports: z.string(),
 					})
 					.optional(),
+				archive: archiveSchema.optional(),
 			}),
 		}),
 	}),

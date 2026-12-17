@@ -6,11 +6,14 @@
  * sheet: the model, its size, the print settings and the files, before the
  * write-up. A build gets the same way back to the library and the same
  * category pill, with what it is made with, so the two kinds of project page
- * open the same way. Doing it here rather than in each page keeps every
+ * open the same way. A page with `archive:` in its frontmatter gets the
+ * archive notice, and its better options, straight under the title.
+ * Doing it here rather than in each page keeps every
  * project page the same shape, and a new one gets its head by existing.
  */
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import PartSheet from './PartSheet.astro';
+import ArchiveNotice from './ArchiveNotice.astro';
 import { CATEGORIES, TAGS, readProjects } from '../catalog.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
@@ -23,6 +26,7 @@ const madeWith = (build?.tags ?? []).filter((t: string) => t !== 'home-assistant
 ---
 
 <Default />
+{slug && entry.data.archive && <ArchiveNotice archive={entry.data.archive} />}
 {partSlug && <PartSheet slug={partSlug} description={entry.data.description} print={entry.data.print} />}
 {build && (
 	<div class="project-head">
