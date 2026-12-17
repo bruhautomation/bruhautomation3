@@ -5,7 +5,7 @@ description: The Looks and Create tabs in BRUH Twinkly, every control for making
 
 import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
 
-{/* Checked against BRUH-HA-Apps bruh-twinkly 0.1.7: panel/index.html, panel/app.js, panel/effects.py, panel/looks.py, panel/trees.py, docs/notes/twinkly.md. */}
+{/* Checked against BRUH-HA-Apps bruh-twinkly 0.1.10: panel/index.html, panel/app.js, panel/effects.py, panel/looks.py, panel/trees.py, docs/notes/twinkly.md. */}
 
 BRUH Twinkly has three tabs: **Looks** to pick one, **Create** to make your own, and
 **My lights** for the lights themselves and their memory. The bar across the top of every
@@ -28,7 +28,8 @@ to a section.
 **Tapping a look tries it.** The look streams to the lights over your network and nothing is
 written to their memory, so tapping through forty looks never fills it. A bar at the bottom
 names the look and what the lights go back to. The lights go back when you select **Stop**,
-change tab or lights, close the page, or leave the page alone for 45 seconds.
+change tab or lights, or close or hide the page. If the page stops answering, such as a phone
+that loses its connection, they go back after 45 seconds, and any preview ends after 15 minutes.
 
 **Send to my tree** is the one button that writes the look into the lights' memory, where it
 stays. If the write fails (no room, or the lights stop answering), the lights go back to what
@@ -66,7 +67,7 @@ The buttons under the controls:
 
 | Button | What it does |
 |---|---|
-| **Preview on my tree** | Plays the look on the real lights while you change it. They go back to what they were playing when you select it again, or leave the tab or page. Nothing is saved. |
+| **Preview on my tree** | Plays the look on the real lights while you change it. The button then reads **Showing on my tree — stop**. The lights go back to what they were playing when you select it again, or leave the tab or page. Nothing is saved. |
 | **Shuffle** | Rearranges which bulb gets which color. |
 | **Start over** | A new look from the defaults. |
 | **Save and put on my tree** | Saves the look under **My looks** and writes it to the lights. |
@@ -98,22 +99,25 @@ The memory is small. Current firmware holds up to about fifteen effects and a fi
 frames, and the looks you send share it with the effects you added in the Twinkly app. The
 **My lights** tab shows, for each set of lights:
 
-<ImagePlaceholder alt="The My lights tab for one tree: badges for bulbs, Color + white, firmware, IP address and Mapped; Stored on these lights with a memory bar at 62% and each look with Keep and Play; the Manage the memory for me switch; and Keep on these lights with Write these to my lights and Clear memory">
+<ImagePlaceholder alt="The My lights tab for one tree: its name with Blink and More; Looks stored on these lights with a memory bar at 62% and each look with Kept or Not kept and Play; the Memory section with the Manage the memory for me switch, a picker, Write the kept looks to my lights and Clear memory; and About these lights folded at the bottom">
   The **My lights** tab at desktop width for one tree with five looks stored, two of them
-  from the Twinkly app and two kept: the facts badges, **Blink**, **Rename** and **Remove**,
-  the memory bar, the stored list with **Keep**/**Kept** and **Play**, the switch, and the
-  **Keep on these lights** section with its picker and buttons. Demo tree only.
+  from the Twinkly app and two kept: the name with **Blink** and **More**, the memory bar
+  with its Used/Free legend, the stored list with **✓ Kept**/**Not kept** and **Play**, the
+  **Memory** section with the switch, picker and buttons, and **About these lights** folded.
+  Demo tree only.
 </ImagePlaceholder>
 
 | Part | What it does |
 |---|---|
-| The badges | Bulb count, **Color** or **Color + white**, firmware, IP address, and **Mapped** or **Not mapped**. |
-| **Blink**, **Rename**, **Remove** | Flash the lights three times, rename them here, or remove them from BRUH Twinkly. |
-| **Stored on these lights** | Every effect in memory and how full it is. **Play** puts any of them on, including the Twinkly app's. **Keep** marks one of BRUH Twinkly's looks to be kept. |
-| **Manage the memory for me** | Off by default. See [When a look does not fit](#when-a-look-does-not-fit). |
-| **Keep on these lights** | The looks to keep stored. Keeping or removing one only changes the list; nothing reaches the lights until the memory is made room in or you select **Write these to my lights**. Up to 15. |
-| **Write these to my lights** | Clears the memory and writes the kept looks, sharing the space between them. Looks are shortened a little if they would not all fit. Asks first. |
-| **Clear memory** | Removes every effect stored on the lights, the Twinkly app's included. Your looks stay in BRUH Twinkly. Asks first. |
+| **Blink** | Flashes the lights three slow times, then puts back what they were playing. |
+| **More** | **Rename** the lights here, or **Remove these lights…**, which asks first. Removing only makes BRUH Twinkly forget them; nothing on the lights changes, and **Find my lights** brings them back. |
+| **Looks stored on these lights** | Every effect in memory, each marked **Your look**, **Built-in look** or **From the Twinkly app**, and a bar showing how much memory is used and free. **Play** puts any of them on, the Twinkly app's included. |
+| **Kept** / **Not kept** | On each of BRUH Twinkly's stored looks. Select it to switch. A kept look is written back after the memory is cleared to make room; a look that is not kept is gone once the memory is cleared. The Twinkly app's effects cannot be kept. **Keep all** (or **Keep the other**) keeps every stored look at once. |
+| **Manage the memory for me** | In the **Memory** section. Off by default. See [When a look does not fit](#when-a-look-does-not-fit). |
+| **Keep a look not stored now…** | A picker of looks that are not on the lights, with **Keep** beside it. Looks kept this way are listed under **Kept, not stored now**, each with **Stop keeping**. Keeping or not keeping a look only changes the list; nothing reaches the lights until the memory is made room in or you select **Write the kept looks to my lights**. A set of lights keeps up to 15 looks. |
+| **Write the kept looks to my lights** | Clears the memory and writes the kept looks, sharing the space between them. Looks are shortened a little if they would not all fit. Asks first. |
+| **Clear memory** | Removes every effect stored on the lights, the Twinkly app's included. Your looks stay in BRUH Twinkly, and kept looks come back only with **Write the kept looks to my lights**. Asks first. |
+| **About these lights** | Folded at the bottom: the model, bulb count, **Color** or **Color + white**, firmware, IP address, and **Mapped** or **Not mapped**. |
 
 ### When a look does not fit
 
@@ -122,7 +126,7 @@ not fit, BRUH Twinkly asks before it clears anything. The question offers **Mana
 me**.
 
 With **Manage the memory for me** on, it stops asking: it clears the memory, writes the new
-look, plays it, then writes back the looks under **Keep on these lights**.
+look, plays it, then writes back the looks marked **Kept**.
 
 :::caution
 Clearing the memory also removes every effect you added with the Twinkly app. With the switch
@@ -133,7 +137,7 @@ written back.
 ### Older firmware
 
 Firmware older than about 2.5.6 keeps one effect. Every look you send replaces it, and there
-is no memory to manage, so the memory sections do not appear. Updating the firmware in the
+is no memory to manage, so the stored list and the memory controls do not appear. Updating the firmware in the
 Twinkly app lets the lights keep several.
 
 ## Finding lights on another network
