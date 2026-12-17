@@ -83,14 +83,17 @@ function slugger() {
 	};
 }
 
+// A component at the end of a heading (`## Name <Badge … />`) leaves the space before it in
+// the id Starlight makes (`name-`), so only the source line's own trailing space is trimmed.
 const plain = (heading) =>
 	heading
+		.trimEnd()
 		.replace(/<[^>]+>/g, '')
 		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
 		.replace(/[`*~]/g, '')
 		// `_emphasis_`, but not the underscore in `bright.party_mode`.
 		.replace(/(^|\s)_([^_]+)_(?=\s|$)/g, '$1$2')
-		.trim();
+		.trimStart();
 
 /** Split a file into frontmatter and body lines, with code fences blanked. */
 function read(file) {

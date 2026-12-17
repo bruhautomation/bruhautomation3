@@ -60,8 +60,9 @@ opening title, a closing hold) joins the page beside it.
 
 A `.bruhbook` is a zip file with a `book.json` at its top level, beside the files it names.
 Zip the files, name the zip `something.bruhbook`, and add it like any other file. If the
-`book.json` is wrong (a file it names is missing, a field is not understood), the line under
-the **Add books** box says what, and no book is made.
+`book.json` is not valid JSON, has no `kind`, or names a file that is not in the zip, the
+line under the **Add books** box says what, and no book is made. A field it does not use is
+ignored.
 
 <FileTree>
 
@@ -153,8 +154,8 @@ This is a three-page book 80 seconds long, to keep the example short.
 |---|---|---|
 | `video` | The picture, the reading voice and the sound effects, with **no music** | Required |
 | `music` | The score alone. The app loops it from the moment the book opens until `music_stops_at`, or until the book is closed. | The video's own sound is all there is. `hold` loops still work. |
-| `music_under` | How much of the music plays under the reading voice, from 0.05 to 1 | 0.5 |
-| `music_waiting` | How much plays while a page waits, from 0.05 to 1 | 0.85 |
+| `music_under` | How much of the music plays under the reading voice, from 0.05 to 1. A number outside that range is ignored. | 0.5 |
+| `music_waiting` | How much plays while a page waits, from 0.05 to 1. A number outside that range is ignored. | 0.85 |
 | `music_stops_at` | For a book whose last page carries its own closing music in `video` (a final chord, say): the second that closing music begins. The looping music fades out there over two seconds, so the two do not play together. | The music loops until the book ends |
 | `pages` | One entry for each page, in order | Found by watching the video |
 
@@ -181,7 +182,8 @@ Three things make it work:
   each end that is heard as a gap every time it loops.
 - **Make the picture at the end of a `hold` match the picture at its start**, so the loop has
   no jump, and put nothing in a `hold` that makes a sound you would hear repeating. A `hold`
-  must be at least half a second long and inside its own page.
+  must be at least half a second long and inside its own page. One that is not is dropped
+  without a message, and that page stops on its last picture instead.
 - **A page without a `hold` stops on its last picture.** The music still plays.
 
 A list of plain numbers also works for `pages` when you only want to state the turns. Each
