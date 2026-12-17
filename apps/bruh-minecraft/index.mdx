@@ -2,143 +2,154 @@
 title: BRUH Minecraft Server
 description: A Minecraft Java server inside Home Assistant. iPads, consoles and PCs on one world, add-ons in one press, backups you can roll back, Home Assistant automations, and a brAIn companion that builds what you ask.
 template: splash
-hero:
-  tagline: A real Minecraft server inside Home Assistant. iPads, phones, consoles and PCs on one world, add-ons in one press, backups you can roll back, and a family companion that builds what you ask for.
-  # The full lockup, not a bare gable: the roof is the family mark and says
-  # nothing about which add-on this is. Its plain caps flip between ink and
-  # paper, so it needs both grounds.
-  image:
-    light: ./bruh-minecraft-logo-onlight.svg
-    dark: ./bruh-minecraft-logo-ondark.svg
-  actions:
-    - text: Quick Start
-      link: /bruh-minecraft/quickstart/
-      icon: right-arrow
-    - text: Add-on Browser
-      link: /bruh-minecraft/addons/
-      icon: puzzle
-      variant: secondary
-    - text: Command Generator
-      link: /bruh-minecraft/command-generator/
-      icon: rocket
-      variant: minimal
-    - text: Reference
-      link: /bruh-minecraft/reference/
-      icon: open-book
-      variant: minimal
-    - text: GitHub
-      link: https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-minecraft-server
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import World from '../../site/components/landing/scenes/Minecraft.astro';
+import dashboard from './images/panel-dashboard.webp';
+import addons from './images/panel-addons-search.webp';
+import backups from './images/panel-backups.webp';
+import companion from './images/panel-companion.webp';
+import worldCard from './images/morph-world-card.webp';
 
-BRUH Minecraft runs a Minecraft Java Edition server on your Home Assistant machine and puts a
-management panel in the sidebar. Java and Bedrock players join the same world, and Home Assistant
-can see and drive everything in it.
+{/* Checked against BRUH-HA-Apps bruh-minecraft-server 1.21.1: config.yaml, panel/app.js, panel/index.html, panel/addons.py, panel/server.py, scripts/setup-server-properties.sh, and brain/custom_components/brain/minecraft.py and minecraft_rules.py for the companion. */}
 
-![The BRUH Minecraft panel's Dashboard: the header with the version and changelog link and the Backup, Restart and Stop buttons; the tabs Dashboard, Console, Players, Properties, Add-ons, Backups and Worlds; a Status card (online, Paper 1.21.4, 2 of 10 players, uptime, 4 GB allocated); a Performance card (healthy, TPS 20, 19.9 and 19.8, latency 3 ms, Tune for my hardware); and Quick chat and Quick command boxes](./images/panel-dashboard.webp)
+<Hero
+  eyebrow="BRUH Minecraft · a Home Assistant app · experimental"
+  sub="A Minecraft Java Edition server on your Home Assistant machine, run from a panel in the sidebar. iPads, phones, consoles and PCs join the same world, and with brAIn a companion builds what the family asks for."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-minecraft/quickstart/', primary: true },
+    { text: 'Add-on Browser', href: '/bruh-minecraft/addons/' },
+  ]}
+  facts={['Java and Bedrock on one world', 'A backup every hour', 'Paper, Purpur, Folia, Vanilla, Fabric or Forge']}
+  accent={{ dark: '#6fbf43', light: '#2b7a1d', ink: '#0f1419' }}
+>
+  <Fragment slot="title">Every device.<br /><span class="ld-ink">One world.</span></Fragment>
+  <World />
+</Hero>
 
-## What you can do
+<Section id="play" title="Play together on any device.">
+  <Split>
+    <Fragment slot="words">
+      <p>Java players join at <code>&lt;your-HA-host&gt;:25565</code>. Bedrock players open <strong>Friends</strong> in Minecraft on an iPad, phone, Switch, Xbox, PlayStation or Windows, and the house server is listed under LAN games.</p>
+      <ul>
+        <li>Geyser and Floodgate are installed for you on Paper, Purpur and Folia, so Bedrock and Java players share the world.</li>
+        <li>Turn the world's <code>online-mode</code> off and children without Microsoft accounts join in seconds. Home network only.</li>
+        <li>Forward <code>25565</code> and <code>19132/udp</code> on your router for friends outside the house.</li>
+      </ul>
+      <a href="/bruh-minecraft/bedrock/">Bedrock players →</a>
+    </Fragment>
+    <Shot src={dashboard} label="Dashboard" alt="The BRUH Minecraft panel's Dashboard: the header with the version and changelog link and the Backup, Restart and Stop buttons; the tabs Dashboard, Console, Players, Properties, Add-ons, Backups and Worlds; a Status card (online, Paper 1.21.4, 2 of 10 players, uptime, 4 GB allocated); a Performance card (healthy, TPS 20, 19.9 and 19.8, latency 3 ms, Tune for my hardware); and Quick chat and Quick command boxes" />
+  </Split>
+  <Split flip>
+    <Fragment slot="words">
+      <h3>Run it from the sidebar</h3>
+      <ul>
+        <li><strong>Console</strong>: the live server log, with a box to send any command.</li>
+        <li><strong>Players</strong>: <strong>Whitelist</strong>, <strong>Make op</strong>, <strong>Kick</strong> or <strong>Ban…</strong> beside each name.</li>
+        <li><strong>Properties</strong>: edit the world's <code>server.properties</code>. Difficulty, game mode and whitelist apply live.</li>
+        <li><strong>Tune for my hardware</strong> suggests memory and view distance for this machine.</li>
+      </ul>
+      <p>The server restarts itself after a crash, and warns before its memory setting would starve the host.</p>
+    </Fragment>
+    <ul class="mc-tabs not-content" data-ld-reveal>
+      <li><b>Dashboard</b> Status, performance, quick chat and the companion</li>
+      <li><b>Console</b> The colour-coded log and a command box</li>
+      <li><b>Players</b> Who is on, who may join, who is op</li>
+      <li><b>Properties</b> The active world's settings</li>
+      <li><b>Add-ons</b> Plugins, data packs, mods and resource packs</li>
+      <li><b>Backups</b> Snapshots by day, and archives</li>
+      <li><b>Worlds</b> Every world, featured maps and imports</li>
+    </ul>
+  </Split>
+</Section>
 
-### Play together on any device
+<Section id="add-ons" title="Add things to the game in one press.">
+  <Split>
+    <Fragment slot="words">
+      <p>Open <strong>Add-ons</strong>, search Modrinth and select <strong>Add to world</strong>. Everything runs on the server, so iPads and consoles get it with nothing installed on the device.</p>
+      <ul>
+        <li>Mark up to 25 results with <strong>Select</strong> and add them together, with what they require.</li>
+        <li>Only what fits this server's type and version is offered, and each download is checked against the hash Modrinth publishes.</li>
+        <li><strong>Install</strong> a featured adventure map such as Drehmal as a new world. Your current world is untouched.</li>
+        <li>Twelve plugins, EssentialsX, LuckPerms and WorldEdit among them, switch on from the app's <strong>Configuration</strong> tab.</li>
+      </ul>
+      <a href="/bruh-minecraft/addons/">Add-on Browser →</a>
+    </Fragment>
+    <Shot src={addons} label="Add-ons" alt="The Add-ons tab's Add more section: a Search Modrinth box, chips for Everything, Plugins, Data packs and Resource packs, and result cards for Chunky, WorldEdit, EssentialsX (In this world, Working), Terralith, Incendium and Faithful 32x, each with Add to world and Select" />
+  </Split>
+</Section>
 
-| You do this | This happens |
-| --- | --- |
-| Open **Friends** in Minecraft on an iPad, phone, Switch, Xbox, PlayStation or Windows | The house server is listed under LAN games. Tap it to join the same world as the Java players. [Bedrock players →](/bruh-minecraft/bedrock/) |
-| Join from a PC or Mac at `<your-HA-host>:25565` | You are in. Clients a version ahead or behind can join too |
-| Turn the world's `online-mode` off | Children without Microsoft accounts join in seconds. The app fixes every setting that depends on it. Home network only |
-| Forward `25565` and `19132/udp` on your router | Friends outside the house can join |
+<Section id="worlds" title="Keep several worlds. Roll any of them back.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>Each world has its own settings, plugins, players and backups. <strong>Create new world…</strong> or <strong>Import</strong> a <code>.zip</code>, and <strong>Switch to</strong> restarts into it.</p>
+      <ul>
+        <li>The world is backed up every hour as a git snapshot that stores only what changed.</li>
+        <li><strong>Restore</strong> puts the whole world back to that time, after saving the world as it is now.</li>
+        <li>A world moves to a new Minecraft version only when you select <strong>Upgrade this world</strong>, and a backup is taken first.</li>
+      </ul>
+      <p>The panel answers only through Home Assistant, and AppArmor confines the container.</p>
+      <a href="/bruh-minecraft/worlds/">Worlds &amp; Backups →</a>
+    </Fragment>
+    <Shot src={backups} label="Backups" alt="The Backups tab: Git snapshots, 6 snapshots since Nov 22, grouped by day with Wednesday open showing a folded run of scheduled backups with Show 2, older days folded, and Archives with two archives each with Restore" />
+  </Split>
+</Section>
 
-### Add things to the game
+<Section id="house" title="The game and the house, joined up.">
+  <Split>
+    <Fragment slot="words">
+      <h3>A companion that builds</h3>
+      <p>With <a href="/brain/">brAIn</a> installed, a companion joins the family as a small named allay. Type <em>"build a little bridge over the river"</em> in game chat and it builds it as a job while you keep playing.</p>
+      <ul>
+        <li>Point a spyglass at a wall and say <em>"make this red"</em>: "this" is what you pointed at.</li>
+        <li>A child who cannot read yet answers by standing on a coloured pad.</li>
+        <li>It never builds in a <strong>protected place</strong>. <strong>Undo</strong> puts back every block an action changed.</li>
+      </ul>
+      <a href="/bruh-minecraft/companion/">The Companion &amp; BRUH Sight →</a>
+    </Fragment>
+    <Shot src={companion} label="Companion" alt="The Companion card on the Dashboard, named Vesper: a status line saying it is listening; Protected places with two named places and an Add place form; Ask a question with who to ask and a green and a red pad; What it did with an Undo button; Questions & answers; and What it said" />
+  </Split>
+  <Split flip>
+    <Fragment slot="words">
+      <h3>Home Assistant sees the world</h3>
+      <ul>
+        <li>The <strong>BRUH Minecraft</strong> device shows players online, TPS, the world's time and weather, and the latest event.</li>
+        <li>Notify <code>notify.bruh_minecraft_server_broadcast</code> and <em>"Dinner's ready"</em> appears in game chat.</li>
+        <li>Trigger on <code>bruh_minecraft_join</code>, or stop the server at bedtime with <code>bruh_minecraft.stop_server</code>.</li>
+        <li><code>say bruh:signal porch_lights on</code> in a command block turns on the real porch light.</li>
+      </ul>
+      <p>Services answer with the server's own reply, and a refusal fails the call with the reason.</p>
+      <a href="/bruh-minecraft/home-assistant/">Home Assistant integration →</a>
+    </Fragment>
+    <Shot src={worldCard} phone label="Morph" alt="The Minecraft world card in Morph: 19:00, Day 41, Sunset, Raining; two players on now with where they are; a Watchtower build at 40%; two finished builds; and a feed of a death, an advancement, a chat line, a build starting and a join" />
+  </Split>
+</Section>
 
-| You do this | This happens |
-| --- | --- |
-| Open **Add-ons**, search *sit*, select **Add to world**, then **Restart now** | Everyone can sit on stairs, iPads included. Nothing is installed on any device. [Add-on browser →](/bruh-minecraft/addons/) |
-| Mark several results with **Select**, then select **Add all to world** | Up to 25 plugins, data packs, server mods and resource packs install together, with what they require |
-| Select **Install** on a featured world such as Drehmal | A whole adventure map is added as a new world, resource pack included. Your current world is untouched |
-| Turn on a plugin on the app's **Configuration** tab | EssentialsX, LuckPerms, WorldEdit and nine more are fetched for your Minecraft version at every start |
+<Install app="BRUH Minecraft" quickstart="/bruh-minecraft/quickstart/" needs="Home Assistant OS or Supervised 2023.6 or newer on a 64-bit machine (aarch64 or amd64, such as a Raspberry Pi 4 or 5 or a mini PC), and about 2 GB of memory free beyond Home Assistant, 4 GB or more with plugins. No account is needed for the server; players need a Microsoft account unless the world's online-mode is off. brAIn is optional, for the companion and voice control.">
+  <ul class="mc-links">
+    <li><a href="/bruh-minecraft/quickstart/">Quick Start</a></li>
+    <li><a href="/bruh-minecraft/addons/">Add-on Browser</a></li>
+    <li><a href="/bruh-minecraft/bedrock/">Bedrock Players</a></li>
+    <li><a href="/bruh-minecraft/companion/">The Companion &amp; BRUH Sight</a></li>
+    <li><a href="/bruh-minecraft/worlds/">Worlds &amp; Backups</a></li>
+    <li><a href="/bruh-minecraft/home-assistant/">Home Assistant Integration</a></li>
+    <li><a href="/bruh-minecraft/command-generator/">Command Generator</a></li>
+    <li><a href="/bruh-minecraft/reference/">Reference</a></li>
+    <li><a href="https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-minecraft-server">GitHub</a></li>
+  </ul>
+</Install>
 
-![The Add-ons tab's Add more section: a Search Modrinth box, chips for Everything, Plugins, Data packs and Resource packs, and result cards for Chunky, WorldEdit, EssentialsX (In this world, Working), Terralith, Incendium and Faithful 32x, each with Add to world and Select](./images/panel-addons-search.webp)
-
-### Run the server from the sidebar
-
-| You do this | This happens |
-| --- | --- |
-| Open the **Console** tab | The live, colour-coded server log, with a box to send any command |
-| Select **Whitelist** or **Make op** beside a name on **Players**, or **Kick** or **Ban…** under **More** | It applies at once. Making an operator, kicking and banning ask first |
-| Edit a value on **Properties** and select **Save** | The active world's `server.properties` changes. Difficulty, game mode and whitelist apply live |
-| Select **Tune for my hardware** | The app suggests memory and view distance for this machine. You confirm first |
-| Select **Backup**, **Restart** or **Stop** in the header | It happens now. **Update** (for example **Update Paper**) appears only when a newer server build is waiting |
-
-The server restarts itself after a crash, clears hung sessions that block a rejoin, and warns
-before its memory setting would starve the host.
-
-### Keep several worlds, and roll any of them back
-
-| You do this | This happens |
-| --- | --- |
-| Select **Create new world…**, or **Import** a `.zip` | A new world with its own settings, plugins, players and backups |
-| Select **Switch to** | The app restarts into that world. The panel is back in about 30 seconds |
-| Do nothing | The world is backed up every hour, as git snapshots that store only what changed |
-| Select **Restore** on this morning's snapshot | The whole world goes back to that time, after the world as it is now is saved as a backup. [Worlds & backups →](/bruh-minecraft/worlds/) |
-
-![The Backups tab: Git snapshots, 6 snapshots since Nov 22, grouped by day with Wednesday open showing a folded run of scheduled backups with Show 2, older days folded, and Archives with two archives each with Restore](./images/panel-backups.webp)
-
-### Connect the game to the house
-
-| You do this | This happens |
-| --- | --- |
-| Add the **BRUH Minecraft** device to a dashboard | Players online, TPS, the world's time and weather, and the latest thing that happened |
-| Send a notification to `notify.bruh_minecraft_server_broadcast` when the oven timer ends | *"Dinner's ready"* appears in game chat |
-| Trigger on `bruh_minecraft_join` | The kitchen speaker says who joined |
-| Automate `bruh_minecraft.stop_server` at 8:30pm | Bedtime enforces itself, with a one-minute warning in chat |
-| Put `say bruh:signal porch_lights on` in a command block | A lever in your build turns on the real porch light |
-
-Services answer with the server's own reply, and a refusal fails the call with the reason.
-[Home Assistant integration →](/bruh-minecraft/home-assistant/)
-
-![The Minecraft world card in Morph: 19:00, Day 41, Sunset, Raining; two players on now with where they are; a Watchtower build at 40%; two finished builds; and a feed of a death, an advancement, a chat line, a build starting and a join](./images/morph-world-card.webp)
-
-### Play with brAIn's companion
-
-With [brAIn](/brain/) installed, a companion joins the family in the world as a small named allay.
-
-| You do this | This happens |
-| --- | --- |
-| Type *"build a little bridge over the river"* in game chat | It builds the bridge as a job while you keep playing, and says one line when it is done |
-| Point your spyglass at a wall and say *"make this red"* | "This" is what you pointed at |
-| Stand on a coloured pad for two seconds | A child who cannot read yet has answered a question |
-| Say *"stop the bridge"*, or select **Undo** in the panel | The blocks it changed are put back |
-| Ask brAIn from a phone or voice assistant: *"teleport Sam to Alex"*, *"who's on?"* | brAIn runs the server for you, matching names the way you say them |
-
-The companion never builds in a **protected place**, and every block it changes can be undone.
-[The companion →](/bruh-minecraft/companion/)
-
-## What you need
-
-| | |
-| --- | --- |
-| **Home Assistant** | OS or Supervised, 2023.6.0 or newer |
-| **Machine** | 64-bit (`aarch64` or `amd64`): a Raspberry Pi 4 or 5, a mini PC, any 64-bit server |
-| **Memory** | About 2 GB free beyond Home Assistant, 4 GB or more with plugins |
-| **Server software** | Paper (default), Purpur, Folia, Vanilla, Fabric or Forge. `LATEST`, `SNAPSHOT` or a pinned version, the year-numbered releases (26.x) included |
-| **Accounts** | None for the server. Players need a Microsoft account unless the world's `online-mode` is off |
-| **Optional** | [brAIn](/brain/) for the companion and voice control |
-
-An existing world is never moved to a new Minecraft version until you select **Upgrade this
-world**. The panel answers only through Home Assistant, and AppArmor confines the container.
-
-## Where to go next
-
-<CardGrid>
-  <LinkCard title="Quick Start" href="/bruh-minecraft/quickstart/" description="Install, accept the EULA, connect from Java or Bedrock." />
-  <LinkCard title="Add-on Browser" href="/bruh-minecraft/addons/" description="Plugins, data packs, server mods and resource packs from Modrinth." />
-  <LinkCard title="Bedrock Players" href="/bruh-minecraft/bedrock/" description="iPads, phones and consoles, family mode, and what Geyser can show." />
-  <LinkCard title="The Companion & BRUH Sight" href="/bruh-minecraft/companion/" description="brAIn in the world, the spyglass, choice pads, jobs and undo." />
-  <LinkCard title="Worlds & Backups" href="/bruh-minecraft/worlds/" description="Profiles, featured worlds, imports, snapshots and restore." />
-  <LinkCard title="Home Assistant Integration" href="/bruh-minecraft/home-assistant/" description="Entities, events, services and automation recipes." />
-  <LinkCard title="Command Generator" href="/bruh-minecraft/command-generator/" description="Build plugin commands with a form and a copy button." />
-  <LinkCard title="Reference" href="/bruh-minecraft/reference/" description="Every option, port, path and fix." />
-</CardGrid>
+<style>{`
+  .mc-tabs { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .mc-tabs li { margin: 0 !important; padding: 0.7rem 1rem; border-left: 3px solid var(--ld-a); background: var(--ld-panel); border-radius: 0 0.6rem 0.6rem 0; color: var(--ld-soft); line-height: 1.45; }
+  .mc-tabs b { display: block; color: var(--sl-color-white); }
+  .mc-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .ld-install .mc-links li { margin: 0 !important; padding: 0; border: 0; counter-increment: none; }
+  .ld-install .mc-links li::before { content: none; }
+`}</style>

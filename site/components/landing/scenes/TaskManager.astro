@@ -1,0 +1,691 @@
+---
+// BRUH Task Manager's hero: the Apps tab, live. Every app's CPU bar and
+// numbers move; Studio Code Server climbs past Home Assistant, holds over the
+// runaway threshold until it is marked "running away", the Runaway app
+// binary sensor turns to Problem, and Restart (after saying what it costs)
+// brings it back down.
+//
+// Everything is the app's own (BRUH-HA-Apps bruh-task-manager):
+// - the layout, meters, chips, "Net ↓ … ↑ …" / "Disk r … w …" and number
+//   formats: panel/index.html, panel/app.js (appRow, pct, bytes, rate)
+// - the colours: panel/style.css (dark and light tokens)
+// - the banner: app.js renderBanners ("… has used over 80% of the CPU for
+//   10 minutes."); 80% and 10 minutes are config.yaml's defaults
+// - what Restart costs: panel/apps.py impact() for an app with a panel in the
+//   sidebar; the toasts: panel/server.py start_job / _run_job
+// - the sensor: custom_components/bruh_task_manager/binary_sensor.py
+//   ("Runaway app", device class problem, so OK / Problem)
+// Starting figures follow the app's own screenshot (apps/…/images/apps.webp).
+//
+// Finished state (no script, reduced motion, and the end): Studio Code
+// Server back down at 1.9%, its line showing the climb and the drop, the
+// toast saying it restarted, and the sensor OK.
+type App = {
+	key: string;
+	name: string;
+	kind: string;
+	cpu: number;
+	mem: string;
+	net: string;
+	disk: string;
+	restart: boolean;
+	hist: number[];
+};
+const flat = (v: number) => Array.from({ length: 24 }, (_, i) => v * (0.85 + 0.3 * Math.abs(Math.sin(i * 1.7))));
+const APPS: App[] = [
+	{ key: 'core', name: 'Home Assistant', kind: 'Home Assistant', cpu: 9.2, mem: '610 MB', net: 'Net ↓ 34 KB/s ↑ 19 KB/s', disk: 'Disk r 17 KB/s w 92 KB/s', restart: true, hist: flat(9) },
+	{ key: 'frigate', name: 'Frigate', kind: 'App', cpu: 3.4, mem: '412 MB', net: 'Net ↓ 1.8 MB/s ↑ 12 KB/s', disk: 'Disk r 0 B/s w 1.1 MB/s', restart: true, hist: flat(3.4) },
+	{
+		key: 'vscode',
+		name: 'Studio Code Server',
+		kind: 'App',
+		cpu: 1.9,
+		mem: '1.2 GB',
+		net: 'Net ↓ 26 KB/s ↑ 3.9 KB/s',
+		disk: 'Disk r 45 KB/s w 70 KB/s',
+		restart: true,
+		hist: [2, 2.1, 2, 18, 46, 81, 82, 84, 83, 84, 85, 84, 85, 83, 84, 0, 0, 2.4, 1.9, 2, 1.8, 1.9, 2, 1.9],
+	},
+	{ key: 'supervisor', name: 'Supervisor', kind: 'Supervisor', cpu: 1.3, mem: '162 MB', net: 'Net ↓ 10 KB/s ↑ 13 KB/s', disk: 'Disk r 21 KB/s w 2.4 KB/s', restart: true, hist: flat(1.3) },
+	{ key: 'mqtt', name: 'Mosquitto broker', kind: 'App', cpu: 0.4, mem: '6.7 MB', net: 'Net ↓ 36 KB/s ↑ 2.4 KB/s', disk: 'Disk r 47 KB/s w 112 KB/s', restart: true, hist: flat(0.4) },
+];
+const pct = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)}%`;
+const spark = (h: number[]) => {
+	const max = Math.max(5, ...h);
+	return h.map((v, i) => `${((i / (h.length - 1)) * 60).toFixed(1)},${(20 - (v / max) * 19).toFixed(1)}`).join(' ');
+};
+---
+
+<figure class="ld-panel tm" data-ld-scene="task-manager">
+	<div class="ld-panel__bar">
+		<span class="tm-title">Task Manager</span>
+		<span class="tm-badge">Level 1 · apps</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<div class="tm-body" aria-hidden="true">
+		<div class="tm-machine">
+			<div class="tm-meter"><span>CPU</span><b data-tm-cpu>17%</b></div>
+			<div class="tm-meter"><span>Memory</span><b>62%</b><small>2.3 GB of 3.7 GB</small></div>
+			<div class="tm-meter"><span>Load</span><b data-tm-load>1.21</b><small>4 CPUs</small></div>
+			<div class="tm-meter"><span>Up</span><b>4d 13h</b></div>
+		</div>
+
+		<div class="tm-status">
+			<p class="tm-banner">Studio Code Server has used over 80% of the CPU for 10 minutes.</p>
+			<p class="tm-toast" data-tm-toast>Studio Code Server restarted.</p>
+		</div>
+
+		<div class="tm-list">
+			{APPS.map((a) => (
+				<div class="tm-app" data-key={a.key}>
+					<div class="tm-name">
+						<strong>{a.name}</strong>
+						<span class="tm-chips">
+							<span class="tm-chip">{a.kind}</span>
+							{a.key === 'vscode' && <span class="tm-chip tm-chip--warn" data-tm-chip></span>}
+						</span>
+					</div>
+					<div class="tm-cpu">
+						<div class="tm-cpuline"><span>CPU</span><b data-v>{pct(a.cpu)}</b></div>
+						<div class="tm-barwrap"><i style={`transform:scaleX(${a.cpu / 100})`}></i></div>
+						<svg class="tm-spark" viewBox="0 0 60 20" preserveAspectRatio="none">
+							<polyline points={spark(a.hist)} />
+							<rect class="tm-cover" x="-2" y="-3" width="64" height="26" />
+						</svg>
+					</div>
+					<div class="tm-mem"><span>Memory</span><b>{a.mem}</b></div>
+					<div class="tm-io"><span>{a.net}</span><span>{a.disk}</span></div>
+					<div class="tm-acts">{a.restart && <span class="tm-btn" data-tm-restart={a.key === 'vscode' ? '' : undefined}>Restart</span>}</div>
+				</div>
+			))}
+
+			<div class="tm-dialog">
+				<p class="tm-dialog__title">Restart Studio Code Server?</p>
+				<ul>
+					<li>Studio Code Server is down for a few seconds to a minute while it restarts.</li>
+					<li>Its panel in the sidebar will not open while it is down.</li>
+				</ul>
+				<p class="tm-dialog__btns"><span class="tm-btn">Cancel</span><span class="tm-btn tm-btn--primary" data-tm-go>Restart</span></p>
+			</div>
+		</div>
+
+		<div class="tm-entity">
+			<span class="tm-entity__icon"></span>
+			<span class="tm-entity__name">Runaway app<small>binary_sensor.bruh_task_manager_runaway_app</small></span>
+			<span class="tm-entity__state">
+				<span class="tm-ok">OK</span>
+				<span class="tm-problem">Problem</span>
+			</span>
+		</div>
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration of BRUH Task Manager's Apps tab. Five apps are listed busiest first with CPU,
+		memory, network and disk. Studio Code Server climbs from 2% to over 80% of the CPU, is marked
+		running away after 10 minutes, and the Runaway app sensor in Home Assistant turns to Problem.
+		Restart asks first, saying Studio Code Server is down for a few seconds to a minute and its panel
+		will not open meanwhile; after the restart it is back at 1.9% and the sensor is OK.
+	</figcaption>
+</figure>
+
+<style>
+	/* BRUH Task Manager's own colours (bruh-task-manager/panel/style.css). */
+	.tm {
+		--t-bg: #111418;
+		--t-surface: #1b1f24;
+		--t-surface2: #232830;
+		--t-ink: #e8eaed;
+		--t-muted: #9aa3ad;
+		--t-line: #2f3540;
+		--t-accent: #64b5f6;
+		--t-warn: #ffb74d;
+		--t-warnbg: #3a2c12;
+		--t-bad: #ef9a9a;
+		--t-badbg: #3b1d1d;
+		--t-ok: #81c784;
+		--row: 3.4rem;
+		container-type: inline-size;
+		background: var(--t-bg);
+		border-color: var(--t-line);
+		color: var(--t-ink);
+		font-size: 0.8rem;
+		line-height: 1.35;
+	}
+	:global(:root[data-theme='light']) .tm {
+		--t-bg: #f4f5f7;
+		--t-surface: #ffffff;
+		--t-surface2: #eef0f3;
+		--t-ink: #1b1f24;
+		--t-muted: #5d6673;
+		--t-line: #d9dde3;
+		--t-accent: #1e88e5;
+		--t-warn: #b26a00;
+		--t-warnbg: #fff4e0;
+		--t-bad: #c62828;
+		--t-badbg: #fdecec;
+		--t-ok: #2e7d32;
+	}
+	.tm p {
+		margin: 0;
+	}
+	.tm .ld-panel__bar {
+		min-height: 1.9rem;
+		margin-bottom: 0.6rem;
+	}
+	.tm-title {
+		color: var(--t-ink);
+		font-weight: 600;
+		font-size: var(--sl-text-base);
+	}
+	.tm-badge {
+		padding: 0 0.5rem;
+		border-radius: 99px;
+		background: var(--t-surface2);
+		color: var(--t-muted);
+		font-size: 0.72rem;
+	}
+
+	.tm-machine {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.4rem;
+	}
+	.tm-meter {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-content: start;
+		column-gap: 0.4rem;
+		padding: 0.4rem 0.6rem;
+		border-radius: 0.5rem;
+		background: var(--t-surface2);
+	}
+	.tm-meter span,
+	.tm-meter small {
+		color: var(--t-muted);
+		font-size: 0.7rem;
+	}
+	.tm-meter b {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	.tm-meter small {
+		grid-column: 1 / -1;
+		text-align: right;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* The banner and the toast share one reserved line. */
+	.tm-status {
+		display: grid;
+		margin: 0.5rem 0;
+	}
+	.tm-banner,
+	.tm-toast {
+		grid-area: 1 / 1;
+		padding: 0.4rem 0.75rem;
+		border-radius: 0.6rem;
+		transition: opacity 0.35s ease;
+	}
+	.tm-banner {
+		background: var(--t-warnbg);
+		color: var(--t-warn);
+		opacity: 0;
+	}
+	.tm-toast {
+		background: var(--t-surface2);
+		color: var(--t-ink);
+	}
+
+	/* The list: rows sit in reserved slots and move by transform as they re-sort. */
+	.tm-list {
+		position: relative;
+		height: calc(5 * var(--row) + 4 * 0.4rem);
+	}
+	.tm-app {
+		position: absolute;
+		inset: 0 0 auto;
+		height: var(--row);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 5.8rem 3.4rem 8.7rem 3.9rem;
+		gap: 0.55rem;
+		align-items: center;
+		padding: 0 0.7rem;
+		border-radius: 0.7rem;
+		border: 1px solid var(--t-line);
+		background: var(--t-surface);
+		transform: translateY(calc(var(--r, 0) * (var(--row) + 0.4rem)));
+		transition: transform 0.6s var(--ld-ease);
+	}
+	.tm-app[data-key='core'] { --r: 0; }
+	.tm-app[data-key='frigate'] { --r: 1; }
+	.tm-app[data-key='vscode'] { --r: 2; }
+	.tm-app[data-key='supervisor'] { --r: 3; }
+	.tm-app[data-key='mqtt'] { --r: 4; }
+	.tm-app::after {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		border-radius: inherit;
+		border: 1px solid var(--t-warn);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	.tm-app.is-runaway::after {
+		opacity: 1;
+	}
+	.tm-name {
+		min-width: 0;
+	}
+	.tm-name strong {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tm-chips {
+		display: flex;
+		gap: 0.25rem;
+		margin-top: 0.1rem;
+		white-space: nowrap;
+		overflow: hidden;
+	}
+	.tm-chip {
+		flex: none;
+	}
+	.tm-chip--warn {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.tm-chip {
+		padding: 0 0.45rem;
+		border-radius: 99px;
+		background: var(--t-surface2);
+		color: var(--t-muted);
+		font-size: 0.68rem;
+	}
+	.tm-chip--warn {
+		background: var(--t-warnbg);
+		color: var(--t-warn);
+		transition: opacity 0.25s ease;
+	}
+	.tm-chip--warn:empty {
+		opacity: 0;
+	}
+	.tm-cpu {
+		min-width: 0;
+	}
+	.tm-cpuline,
+	.tm-mem {
+		font-variant-numeric: tabular-nums;
+	}
+	.tm-cpuline {
+		display: flex;
+		justify-content: space-between;
+	}
+	.tm-cpuline span,
+	.tm-mem span {
+		color: var(--t-muted);
+		font-size: 0.68rem;
+	}
+	.tm-mem span {
+		display: block;
+	}
+	.tm-barwrap {
+		height: 5px;
+		margin: 0.15rem 0;
+		border-radius: 99px;
+		background: var(--t-surface2);
+		overflow: hidden;
+	}
+	.tm-barwrap i {
+		display: block;
+		height: 100%;
+		background: var(--t-accent);
+		transform-origin: left;
+		transition: transform 0.6s var(--ld-ease);
+	}
+	.tm-barwrap i::after {
+		content: '';
+		display: block;
+		height: 100%;
+		background: var(--t-warn);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	.tm-app.is-runaway .tm-barwrap i::after {
+		opacity: 1;
+	}
+	.tm-spark {
+		display: block;
+		width: 100%;
+		height: 14px;
+		overflow: visible;
+	}
+	.tm-spark polyline {
+		fill: none;
+		stroke: var(--t-accent);
+		stroke-width: 1.5;
+		vector-effect: non-scaling-stroke;
+	}
+	.tm-cover {
+		fill: var(--t-surface);
+		transform-origin: 62px 0;
+		transform: scaleX(0);
+		transition: transform 0.9s linear;
+	}
+	.tm-io {
+		display: grid;
+		overflow: hidden;
+		color: var(--t-muted);
+		font-size: 0.68rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.tm-acts {
+		display: flex;
+		justify-content: flex-end;
+	}
+	.tm-btn {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.2rem 0.6rem;
+		border-radius: 0.45rem;
+		border: 1px solid var(--t-line);
+		background: var(--t-surface);
+		color: var(--t-ink);
+		font-weight: 600;
+		transition: transform 0.15s ease;
+	}
+	.tm-btn--primary {
+		border-color: var(--t-accent);
+		background: var(--t-accent);
+		color: var(--t-bg);
+	}
+	:global(:root[data-theme='light']) .tm-btn--primary {
+		color: #fff;
+	}
+	.tm-btn.is-pressed {
+		transform: scale(0.92);
+	}
+	.tm-btn.is-aimed {
+		box-shadow: 0 0 0 2px var(--t-accent);
+	}
+
+	/* The question before Restart. Never part of the finished state. */
+	.tm-dialog {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: min(24rem, 92%);
+		padding: 0.9rem 1rem;
+		border-radius: 0.8rem;
+		border: 1px solid var(--t-line);
+		background: var(--t-surface);
+		box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+		opacity: 0;
+		transform: translate(-50%, -46%) scale(0.97);
+		transition: opacity 0.3s ease, transform 0.3s var(--ld-ease);
+		pointer-events: none;
+	}
+	.tm-dialog__title {
+		font-weight: 600;
+		font-size: var(--sl-text-sm);
+	}
+	.tm-dialog ul {
+		margin: 0.4rem 0 0.7rem;
+		padding-left: 1.1rem;
+		color: var(--t-ink);
+	}
+	.tm-dialog li {
+		margin: 0.15rem 0 !important;
+	}
+	.tm-dialog__btns {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+	:global(.ld-motion) .tm.is-asking .tm-dialog {
+		opacity: 1;
+		transform: translate(-50%, -50%);
+	}
+
+	/* The sensor, as a Home Assistant entity row. */
+	.tm-entity {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		margin-top: 0.6rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.7rem;
+		border: 1px dashed var(--t-line);
+	}
+	.tm-entity__icon {
+		flex: none;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
+		background: var(--t-surface2);
+		position: relative;
+	}
+	.tm-entity__icon::after {
+		content: '';
+		position: absolute;
+		inset: 0.45rem;
+		border-radius: 50%;
+		background: var(--t-ok);
+	}
+	.tm-entity__icon::before {
+		content: '';
+		position: absolute;
+		inset: 0.45rem;
+		z-index: 1;
+		border-radius: 50%;
+		background: var(--t-bad);
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	.tm-entity__name {
+		flex: 1;
+		min-width: 0;
+		font-weight: 600;
+	}
+	.tm-entity__name small {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--t-muted);
+		font-family: var(--sl-font-mono);
+		font-size: 0.66rem;
+		font-weight: 400;
+	}
+	.tm-entity__state {
+		display: grid;
+		justify-items: end;
+		font-weight: 600;
+	}
+	.tm-ok,
+	.tm-problem {
+		grid-area: 1 / 1;
+		transition: opacity 0.3s ease;
+	}
+	.tm-ok {
+		color: var(--t-ok);
+	}
+	.tm-problem {
+		color: var(--t-bad);
+		opacity: 0;
+	}
+
+	/* While it plays: the runaway state, and the start of the line. */
+	:global(.ld-motion) .tm.is-runaway .tm-banner {
+		opacity: 1;
+	}
+	:global(.ld-motion) .tm:not(.is-done):not(.is-toast) .tm-toast {
+		opacity: 0;
+	}
+	:global(.ld-motion) .tm.is-runaway .tm-problem,
+	:global(.ld-motion) .tm.is-runaway .tm-entity__icon::before {
+		opacity: 1;
+	}
+	:global(.ld-motion) .tm.is-runaway .tm-ok {
+		opacity: 0;
+	}
+	:global(.ld-motion) .tm:not(.is-done) .tm-cover {
+		transform: scaleX(var(--cov, 1));
+	}
+
+	@container (max-width: 34rem) {
+		.tm-app {
+			grid-template-columns: minmax(0, 1fr) 5.6rem 3.4rem 4rem;
+		}
+		.tm-io {
+			display: none;
+		}
+		.tm-machine {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@container (max-width: 24rem) {
+		.tm-app {
+			grid-template-columns: minmax(0, 1fr) 5.2rem 3.8rem;
+			padding: 0 0.55rem;
+		}
+		.tm-mem {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	// Studio Code Server's readings, one a tick, and the chip the app shows.
+	const CLIMB: [number, string][] = [
+		[2.1, ''],
+		[18, ''],
+		[46, ''],
+		[81, 'high CPU for under a minute'],
+		[82, 'high CPU for 3 min'],
+		[84, 'high CPU for 6 min'],
+		[83, 'high CPU for 9 min'],
+		[84, 'running away'],
+	];
+	const BASE: Record<string, number> = { core: 9.2, frigate: 3.4, supervisor: 1.3, mqtt: 0.4 };
+	const pct = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)}%`;
+
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="task-manager"]').forEach((el) => {
+		const rows = new Map(
+			[...el.querySelectorAll<HTMLElement>('.tm-app')].map((r) => [r.dataset.key!, r])
+		);
+		const cpuOut = el.querySelector<HTMLElement>('[data-tm-cpu]')!;
+		const loadOut = el.querySelector<HTMLElement>('[data-tm-load]')!;
+		const chip = el.querySelector<HTMLElement>('[data-tm-chip]')!;
+		const toast = el.querySelector<HTMLElement>('[data-tm-toast]')!;
+		const restart = el.querySelector<HTMLElement>('[data-tm-restart]')!;
+		const go = el.querySelector<HTMLElement>('[data-tm-go]')!;
+		const STATES = ['is-runaway', 'is-asking', 'is-toast'];
+		let tick = 0;
+
+		const set = (key: string, v: number) => {
+			const r = rows.get(key)!;
+			r.querySelector<HTMLElement>('[data-v]')!.textContent = pct(v);
+			r.querySelector<HTMLElement>('.tm-barwrap i')!.style.transform = `scaleX(${v / 100})`;
+		};
+		// One reading for the whole list: values jitter a little, the list
+		// re-sorts busiest first, and the machine's meters follow.
+		const reading = (studio: number, cover: number) => {
+			tick++;
+			const vals: Record<string, number> = { vscode: studio };
+			for (const [k, v] of Object.entries(BASE)) {
+				vals[k] = Math.max(0.1, +(v * (0.9 + 0.2 * Math.abs(Math.sin(tick * 1.7 + v)))).toFixed(1));
+			}
+			for (const [k, v] of Object.entries(vals)) set(k, v);
+			Object.entries(vals)
+				.sort((a, b) => b[1] - a[1])
+				.forEach(([k], i) => rows.get(k)!.style.setProperty('--r', String(i)));
+			const total = Math.min(99, Object.values(vals).reduce((a, b) => a + b, 0) + 1);
+			cpuOut.textContent = pct(total);
+			loadOut.textContent = (0.6 + (total / 100) * 3.6).toFixed(2);
+			el.style.setProperty('--cov', String(cover));
+		};
+		const reset = () => {
+			el.classList.remove(...STATES);
+			rows.get('vscode')!.classList.remove('is-runaway');
+			chip.textContent = '';
+			tick = 0;
+			reading(CLIMB[0][0], 1);
+		};
+		if (document.documentElement.classList.contains('ld-motion')) reset();
+
+		scene(el, async ({ wait, alive }) => {
+			reset();
+			const steps = 24;
+			let n = 0;
+			const cover = () => 1 - ++n / steps;
+			await wait(700);
+			for (const [v, words] of CLIMB) {
+				if (!alive()) return;
+				reading(v, cover());
+				chip.textContent = words;
+				if (words === 'running away') {
+					rows.get('vscode')!.classList.add('is-runaway');
+					el.classList.add('is-runaway');
+				}
+				await wait(words ? 1000 : 850);
+			}
+			for (const v of [85, 83]) {
+				if (!alive()) return;
+				reading(v, cover());
+				await wait(900);
+			}
+			if (!alive()) return;
+			// Restart: it says what it costs first.
+			restart.classList.add('is-aimed');
+			await wait(500);
+			if (!alive()) return;
+			restart.classList.add('is-pressed');
+			await wait(160);
+			restart.classList.remove('is-pressed', 'is-aimed');
+			el.classList.add('is-asking');
+			await wait(2600);
+			if (!alive()) return;
+			go.classList.add('is-pressed');
+			await wait(160);
+			go.classList.remove('is-pressed');
+			el.classList.remove('is-asking');
+			el.classList.add('is-toast');
+			toast.textContent = 'Restarting Studio Code Server…';
+			await wait(700);
+			for (const v of [0, 0]) {
+				if (!alive()) return;
+				reading(v, cover());
+				await wait(700);
+			}
+			if (!alive()) return;
+			// Back: the streak ends with the first reading under the threshold.
+			reading(2.4, cover());
+			chip.textContent = '';
+			rows.get('vscode')!.classList.remove('is-runaway');
+			el.classList.remove('is-runaway');
+			toast.textContent = 'Studio Code Server restarted.';
+			await wait(800);
+			while (n < steps) {
+				if (!alive()) return;
+				reading(1.9, cover());
+				await wait(450);
+			}
+			if (!alive()) return;
+			// The finished picture: the same figures as without the script.
+			for (const [k, v] of Object.entries({ ...BASE, vscode: 1.9 })) set(k, v);
+			rows.forEach((r) => r.style.removeProperty('--r'));
+			cpuOut.textContent = '17%';
+			loadOut.textContent = '1.21';
+			await wait(1200);
+		});
+	});
+</script>

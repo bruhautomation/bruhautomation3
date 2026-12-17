@@ -82,6 +82,6 @@ export function scene(
 				go();
 			}
 		},
-		{ threshold: opts.threshold ?? 0.35 }
+		{ threshold: opts.threshold ?? 0.2 }
 	).observe(el);
 }

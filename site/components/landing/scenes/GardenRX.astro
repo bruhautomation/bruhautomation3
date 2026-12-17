@@ -1,0 +1,905 @@
+---
+// GardenRX's hero: Today's verdict being worked out for one crop. A peach
+// tree comes through its stages to Fruit Development, the label of the
+// product that covers it is read, the 3-day spray window fills in, and the
+// verdict goes from Hold off to Spray today as the clock reaches the opening.
+// Then the spray is logged and the pre-harvest interval counts down to
+// "Safe to harvest".
+//
+// Everything is the app's own (BRUH-HA-Apps gardenrx/app):
+// - the ten stone-fruit stages: src/lib/growth-stages.ts STONE_FRUIT_STAGES
+// - the product: seed/catalog.json, Sevin Insect Killer Concentrate
+//   (zeta-cypermethrin, IRAC 3A, rain-fast 2 h) and its
+//   Stone Fruit use (2.0–5.0 fl oz/gal, PHI 7 days)
+// - the Pollinator interlock: src/lib/interlocks.ts
+// - the window: src/components/today/spray-window-3day.tsx (6a–8p, legend,
+//   "Hold 11a–6p wind"), the opening's words: src/lib/weather.ts
+//   nextSprayOpening ("today 6–9 pm")
+// - the verdicts, their words and colours: src/components/today/verdict-hero.tsx
+//   and src/app/page.tsx ("Too windy — wind 14 mph.")
+// - "Do not harvest" and "Safe to harvest": src/components/crop-detail-view.tsx
+// - the colours: src/app/globals.css, [data-theme='dark'] and ['light'].
+//
+// Finished state (no script, reduced motion, and the end): fruit on the tree,
+// the clock at 6 pm, Spray today, and the interval run out.
+const STAGES = [
+	'Dormant',
+	'Bud Swell',
+	'Green Calyx',
+	'Pink / Popcorn',
+	'Full Bloom',
+	'Shuck Split',
+	'Fruit Set',
+	'Fruit Development',
+	'Harvest',
+	'Post-Harvest',
+];
+const NOW_STAGE = 7;
+
+// One rating an hour, 6 am to 8 pm. G good, E excellent, F caution, P hold.
+const DAYS = [
+	{ dow: 'Today', hi: 84, lo: 63, r: 'FFFFFPPPPPPPGEG', why: 'Hold 11a–6p wind', today: true },
+	{ dow: 'Tue', hi: 81, lo: 60, r: 'FGGEEEEEGGFFGGG', why: '' },
+	{ dow: 'Wed', hi: 77, lo: 64, r: 'GGEEGGPPPPPFGGF', why: 'Hold 12p–5p rain' },
+];
+const BEST = [
+	[12, 14],
+	[1, 9],
+	[0, 5],
+];
+const HOURS = Array.from({ length: 15 }, (_, i) => 6 + i);
+// Today: the clock starts at 11 am (cells 6–10 a.m. are over) and moves to 6 pm.
+const START_NOW = 5;
+const END_NOW = 12;
+const PHI_DAYS = 7;
+
+// Bulbs of the tree: blossoms, then fruit, on a round crown.
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const spots = Array.from({ length: 22 }, () => {
+	const a = rnd() * Math.PI * 2;
+	const d = Math.sqrt(rnd()) * 30;
+	return { x: 50 + Math.cos(a) * d * 1.15, y: 40 + Math.sin(a) * d * 0.85 };
+});
+---
+
+<figure class="ld-panel gx" data-ld-scene="gardenrx" data-gx-stage={NOW_STAGE}>
+	<div class="ld-panel__bar">
+		<span class="gx-logo" aria-hidden="true"></span>
+		<span class="gx-title">Today</span>
+		<span class="gx-date">Mon, Jul 14</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<div class="gx-body" aria-hidden="true">
+		<!-- The crop and its stage -->
+		<div class="gx-row gx-crop">
+			<svg class="gx-tree" viewBox="0 0 100 100">
+				<ellipse cx="50" cy="94" rx="30" ry="3" class="gx-ground" />
+				<path class="gx-wood" d="M48 94 L48 62 Q47 54 38 46 M48 66 Q52 56 64 48 M48 58 Q49 46 50 34 M38 46 Q32 40 28 36 M64 48 Q70 42 74 34" />
+				<g class="gx-l gx-l--buds" data-l="buds">
+					{spots.map((s) => <circle cx={s.x} cy={s.y} r="1.6" />)}
+				</g>
+				<g class="gx-l gx-l--bloom" data-l="bloom">
+					{spots.map((s) => <circle cx={s.x} cy={s.y} r="3" />)}
+				</g>
+				<g class="gx-l gx-l--leaf" data-l="leaf">
+					<ellipse cx="50" cy="40" rx="38" ry="28" />
+					<ellipse cx="34" cy="48" rx="18" ry="14" />
+					<ellipse cx="67" cy="46" rx="18" ry="15" />
+				</g>
+				<g class="gx-l gx-l--fruit" data-l="fruit">
+					{spots.slice(0, 11).map((s) => <circle cx={s.x} cy={s.y + 4} r="3.6" style={`transform-origin:${s.x}px ${s.y + 4}px`} />)}
+				</g>
+			</svg>
+			<div class="gx-crop__words">
+				<p class="gx-k">Peaches · Stone Fruit</p>
+				<p class="gx-stage" data-gx-stagename>{STAGES[NOW_STAGE]}</p>
+				<div class="gx-track" style={`--n:${NOW_STAGE}`}>
+					{STAGES.map((_, i) => (
+						<span class:list={['gx-dot', { 'is-past': i <= NOW_STAGE }]} data-i={i}><i></i></span>
+					))}
+					<span class="gx-ring"></span>
+				</div>
+				<p class="gx-due" data-s>Insecticide coverage has lapsed.</p>
+			</div>
+		</div>
+
+		<!-- The label -->
+		<div class="gx-row gx-label" data-s>
+			<p class="gx-prod">Sevin Insect Killer Concentrate <span>Zeta-cypermethrin · IRAC 3A</span></p>
+			<ul class="gx-chips">
+				<li data-s>Stone Fruit · 2.0–5.0 fl oz/gal</li>
+				<li data-s>PHI 7 days</li>
+				<li data-s>Rain-fast 2 h</li>
+				<li data-s class="gx-chip--ok">Pollinator interlock: nothing in bloom</li>
+			</ul>
+		</div>
+
+		<!-- The 3-day spray window -->
+		<div class="gx-row gx-sw">
+			<div class="gx-legend">
+				<span><i class="gx-c--G"></i>Good to spray</span>
+				<span><i class="gx-c--F"></i>Caution</span>
+				<span><i class="gx-c--P"></i>Hold</span>
+				<span><i class="gx-c--off"></i>Past or dark</span>
+			</div>
+			{DAYS.map((d, k) => (
+				<div class="gx-day">
+					<div class="gx-meta">
+						<b>{d.dow}</b>
+						<span>{d.hi}°/{d.lo}°</span>
+					</div>
+					<div class="gx-col">
+						<div class="gx-band">
+							{HOURS.map((h, i) => {
+								const pastEarly = d.today && i < START_NOW;
+								const pastLate = d.today && i >= START_NOW && i < END_NOW;
+								return (
+									<span
+										data-s
+										style={`--k:${k * 15 + i}`}
+										class:list={[
+											'gx-cell',
+											`gx-c--${d.r[i]}`,
+											{
+												'is-best': i >= BEST[k][0] && i <= BEST[k][1],
+												'past-early': pastEarly,
+												'past-late': pastLate,
+											},
+										]}
+									></span>
+								);
+							})}
+							{d.today && <span class="gx-now"></span>}
+						</div>
+						{d.why && <p class:list={['gx-why', { 'gx-why--today': d.today }]}>{d.why}</p>}
+					</div>
+				</div>
+			))}
+			<div class="gx-day gx-axis">
+				<div class="gx-meta"></div>
+				<div class="gx-ticks"><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>8p</span></div>
+			</div>
+		</div>
+
+		<!-- The verdict: Hold off, then Spray today -->
+		<div class="gx-verdicts">
+			<div class="gx-v gx-v--hold">
+				<p class="gx-eyebrow"><i></i>Hold off</p>
+				<p class="gx-head">1 crop needs spraying</p>
+				<p class="gx-sub"><strong>Too windy — wind 14 mph.</strong> Next opening: today 6–9 pm.</p>
+				<p class="gx-vmeta"><span>Spray now: <em class="gx-pill gx-pill--poor">POOR</em></span><span>79°</span><span>14 mph</span></p>
+			</div>
+			<div class="gx-v gx-v--spray">
+				<p class="gx-eyebrow"><i></i>Spray today</p>
+				<p class="gx-head">Peaches</p>
+				<p class="gx-sub"><strong>Insecticide</strong> coverage has lapsed. Conditions are good to spray.</p>
+				<p class="gx-vmeta"><span class="gx-btn" data-gx-btn>Plan a spray</span><span>Spray now: <em class="gx-pill gx-pill--good">GOOD</em></span><span>77°</span><span>4 mph</span></p>
+				<!-- After the spray is logged: the pre-harvest interval -->
+				<div class="gx-phi" data-s>
+					<div class="gx-phi__words">
+						<p class="gx-phi__no"><strong>Do not harvest.</strong> Clears Mon, Jul 21 (<span data-gx-left>{PHI_DAYS} days</span> away).</p>
+						<p class="gx-phi__ok"><span class="gx-safe">Safe to harvest</span> Peaches, from Mon, Jul 21.</p>
+					</div>
+					<div class="gx-phi__days">
+						{Array.from({ length: PHI_DAYS }, (_, i) => (
+							<span class="gx-pd" data-pd={i}><i></i></span>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration of GardenRX's Today page working out a verdict for a peach tree. The tree is at
+		Fruit Development and its insecticide coverage has lapsed. The label of Sevin Insect Killer
+		Concentrate allows 2.0 to 5.0 fl oz a gallon on stone fruit with a 7-day pre-harvest interval, and
+		nothing is in bloom. The 3-day spray window holds today until 6 pm for wind, so the verdict first
+		says Hold off, next opening today 6 to 9 pm; at 6 pm it says Spray today. After the spray, the
+		pre-harvest interval counts down seven days to Safe to harvest.
+	</figcaption>
+</figure>
+
+<style>
+	/* GardenRX's own colours (gardenrx/app/src/app/globals.css). */
+	.gx {
+		--g-paper: oklch(0.16 0.013 168);
+		--g-card: oklch(0.205 0.014 168);
+		--g-ink: oklch(0.95 0.008 210);
+		--g-ink-2: oklch(0.8 0.012 210);
+		--g-ink-3: oklch(0.7 0.015 210);
+		--g-line: oklch(0.3 0.014 168);
+		--g-leaf: oklch(0.7 0.14 158);
+		--g-leaf-lt: oklch(0.3 0.06 158);
+		--g-warn: oklch(0.8 0.13 78);
+		--g-danger: oklch(0.7 0.17 27);
+		--g-danger-bg: oklch(0.28 0.08 28);
+		--g-terra: oklch(0.7 0.14 40);
+		--g-bloom: oklch(0.74 0.13 350);
+		--g-wood: oklch(0.45 0.05 60);
+		--g-fruit: oklch(0.76 0.14 55);
+		--cell: 1rem;
+		max-width: 36rem;
+		margin-inline: auto;
+		background: var(--g-paper);
+		border-color: var(--g-line);
+		color: var(--g-ink);
+		font-size: var(--sl-text-sm);
+	}
+	:global(:root[data-theme='light']) .gx {
+		--g-paper: oklch(0.985 0.004 210);
+		--g-card: oklch(1 0 0);
+		--g-ink: oklch(0.205 0.021 168);
+		--g-ink-2: oklch(0.4 0.018 195);
+		--g-ink-3: oklch(0.48 0.014 205);
+		--g-line: oklch(0.915 0.005 210);
+		--g-leaf: oklch(0.46 0.115 160);
+		--g-leaf-lt: oklch(0.93 0.035 158);
+		--g-warn: oklch(0.52 0.12 62);
+		--g-danger: oklch(0.55 0.21 27);
+		--g-danger-bg: oklch(0.955 0.028 27);
+		--g-terra: oklch(0.52 0.13 40);
+		--g-bloom: oklch(0.54 0.13 350);
+		--g-wood: oklch(0.5 0.06 60);
+		--g-fruit: oklch(0.72 0.15 50);
+	}
+	.gx p {
+		margin: 0;
+	}
+	.gx .ld-panel__bar {
+		min-height: 1.9rem;
+		margin-bottom: 0.6rem;
+		color: var(--g-ink-3);
+	}
+	.gx-logo {
+		width: 1.1rem;
+		height: 1.1rem;
+		border-radius: 0.3rem;
+		background: var(--g-leaf);
+	}
+	.gx-title {
+		color: var(--g-ink);
+		font-weight: 700;
+		font-size: var(--sl-text-base);
+	}
+	.gx-date {
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-xs);
+	}
+	.gx-body {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.gx-row,
+	.gx-v {
+		padding: 0.6rem 0.8rem;
+		border-radius: 0.75rem;
+		border: 1px solid var(--g-line);
+		background: var(--g-card);
+	}
+	.gx-k {
+		color: var(--g-ink-3);
+		font-size: var(--sl-text-xs);
+	}
+
+	/* ── The crop ── */
+	.gx-crop {
+		display: grid;
+		grid-template-columns: 4.4rem minmax(0, 1fr);
+		gap: 0.85rem;
+		align-items: center;
+	}
+	.gx-tree {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.gx-ground {
+		fill: var(--g-line);
+	}
+	.gx-wood {
+		fill: none;
+		stroke: var(--g-wood);
+		stroke-width: 3.4;
+		stroke-linecap: round;
+	}
+	.gx-l {
+		transition: opacity 0.35s ease;
+	}
+	.gx-l--buds {
+		fill: var(--g-leaf);
+	}
+	.gx-l--bloom {
+		fill: var(--g-bloom);
+	}
+	.gx-l--leaf {
+		fill: var(--g-leaf);
+		opacity: 0.55;
+	}
+	.gx-l--fruit {
+		fill: var(--g-fruit);
+	}
+	.gx-l--fruit circle {
+		transition: transform 0.4s var(--ld-ease);
+	}
+	/* Finished: leaves and fruit; buds and blossom are passing stages. */
+	.gx-l--buds,
+	.gx-l--bloom {
+		opacity: 0;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-l:not(.on) {
+		opacity: 0;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-l--buds.on,
+	:global(.ld-motion) .gx:not(.is-done) .gx-l--bloom.on {
+		opacity: 1;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-l--leaf.on {
+		opacity: 0.55;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-l--fruit.is-small circle {
+		transform: scale(0.45);
+	}
+
+	.gx-stage {
+		margin-top: 0.1rem !important;
+		font-size: var(--sl-text-lg);
+		font-weight: 700;
+		line-height: 1.25;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.gx-track {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(10, minmax(0, 1fr));
+		margin: 0.45rem 0 0.4rem;
+	}
+	.gx-dot {
+		display: grid;
+		place-items: center;
+		height: 0.9rem;
+	}
+	.gx-dot::before {
+		content: '';
+		grid-area: 1 / 1;
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--g-line);
+	}
+	.gx-dot i {
+		grid-area: 1 / 1;
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--g-leaf);
+		opacity: 0;
+		transition: opacity 0.25s ease;
+	}
+	.gx-dot.is-past i {
+		opacity: 1;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-dot:not(.on) i {
+		opacity: 0;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-dot.on i {
+		opacity: 1;
+	}
+	.gx-ring {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 10%;
+		height: 0.9rem;
+		display: grid;
+		place-items: center;
+		transform: translateX(calc(var(--n) * 100%));
+		transition: transform 0.3s var(--ld-ease);
+	}
+	.gx-ring::before {
+		content: '';
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		border: 2px solid var(--g-leaf);
+	}
+	.gx-due {
+		color: var(--g-ink-2);
+		font-size: var(--sl-text-xs);
+	}
+
+	/* ── The label ── */
+	.gx-prod {
+		font-weight: 700;
+	}
+	.gx-prod span {
+		margin-left: 0.3rem;
+		font-weight: 400;
+		color: var(--g-ink-3);
+		font-size: var(--sl-text-xs);
+	}
+	.gx-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin: 0.35rem 0 0 !important;
+		padding: 0;
+		list-style: none;
+	}
+	.gx-chips li {
+		margin: 0 !important;
+		padding: 0.05rem 0.5rem;
+		border-radius: 99px;
+		border: 1px solid var(--g-line);
+		color: var(--g-ink-2);
+		font-size: var(--sl-text-xs);
+		transition: opacity 0.3s ease, transform 0.3s var(--ld-ease);
+	}
+	.gx-chips .gx-chip--ok {
+		border-color: var(--g-leaf);
+		color: var(--g-leaf);
+	}
+
+	/* ── The spray window ── */
+	.gx-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 0.85rem;
+		margin-bottom: 0.4rem;
+		color: var(--g-ink-2);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+	.gx-legend span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+	.gx-legend i {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 0.2rem;
+	}
+	.gx-day {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.6rem;
+	}
+	.gx-day + .gx-day {
+		margin-top: 0.25rem;
+	}
+	.gx-meta {
+		width: 3rem;
+		flex: none;
+		line-height: 1.1;
+	}
+	.gx-meta b {
+		display: block;
+		font-size: var(--sl-text-xs);
+	}
+	.gx-meta span {
+		font-family: var(--sl-font-mono);
+		font-size: 0.68rem;
+		color: var(--g-ink-3);
+	}
+	.gx-col {
+		flex: 1;
+		min-width: 0;
+	}
+	.gx-band {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(15, minmax(0, 1fr));
+		gap: 2px;
+		height: var(--cell);
+	}
+	.gx-cell {
+		position: relative;
+		border-radius: 0.3rem;
+		transition: opacity 0.25s ease, transform 0.25s var(--ld-ease);
+		transition-delay: calc(var(--k) * 18ms);
+	}
+	.gx-cell::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--g-line);
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+	/* Ratings as the app draws them: colour, then strength by rating. */
+	.gx-c--E,
+	.gx-c--G {
+		background: var(--g-leaf);
+	}
+	.gx-cell.gx-c--G {
+		opacity: 0.68;
+	}
+	.gx-c--F {
+		background: var(--g-warn);
+	}
+	.gx-cell.gx-c--F {
+		opacity: 0.85;
+	}
+	.gx-c--P {
+		background: var(--g-danger);
+	}
+	.gx-cell.gx-c--P {
+		opacity: 0.7;
+	}
+	.gx-c--off {
+		background: var(--g-line);
+	}
+	.gx-cell.is-best {
+		box-shadow: inset 0 0 0 2px var(--g-card), inset 0 0 0 3px var(--g-leaf);
+	}
+	/* The clock: finished at 6 pm, everything before it over. */
+	.gx-cell.past-early::after,
+	.gx-cell.past-late::after {
+		opacity: 1;
+	}
+	.gx-now {
+		position: absolute;
+		top: -3px;
+		bottom: -3px;
+		left: 0;
+		width: calc((100% - 28px) / 15);
+		transform: translateX(calc(12 * (100% + 2px)));
+		transition: transform 1.6s var(--ld-ease);
+		pointer-events: none;
+	}
+	.gx-now::before {
+		content: '';
+		position: absolute;
+		left: -2px;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--g-ink);
+	}
+	.gx-why {
+		margin-top: 0.15rem !important;
+		color: var(--g-ink-2);
+		font-size: 0.7rem;
+		line-height: 1.2;
+	}
+	.gx-why--today {
+		opacity: 0;
+	}
+	.gx-axis {
+		margin-top: 0.2rem !important;
+	}
+	.gx-ticks {
+		flex: 1;
+		display: flex;
+		justify-content: space-between;
+		color: var(--g-ink-3);
+		font-family: var(--sl-font-mono);
+		font-size: 0.68rem;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-cell:not(.on) {
+		opacity: 0;
+		transform: scaleY(0.4);
+	}
+	:global(.ld-motion) .gx.is-playing:not(.is-evening) .gx-cell.past-late::after {
+		opacity: 0;
+	}
+	:global(.ld-motion) .gx.is-playing:not(.is-evening) .gx-now {
+		transform: translateX(calc(5 * (100% + 2px)));
+	}
+	:global(.ld-motion) .gx:not(.is-done):not(.is-clock) .gx-now {
+		opacity: 0;
+	}
+	:global(.ld-motion) .gx.is-playing.is-clock:not(.is-evening) .gx-why--today {
+		opacity: 1;
+	}
+	.gx-why {
+		transition: opacity 0.4s ease;
+	}
+
+	/* ── The verdict ── */
+	.gx-verdicts {
+		display: grid;
+	}
+	.gx-v {
+		grid-area: 1 / 1;
+		position: relative;
+		overflow: hidden;
+		padding-left: 1.1rem;
+		transition: opacity 0.45s ease, transform 0.45s var(--ld-ease);
+	}
+	.gx-v::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 4px;
+		background: var(--vc);
+	}
+	.gx-v--hold {
+		--vc: var(--g-warn);
+		opacity: 0;
+	}
+	.gx-v--spray {
+		--vc: var(--g-terra);
+	}
+	.gx-eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--vc);
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+	.gx-eyebrow i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--vc);
+	}
+	.gx-head {
+		margin-top: 0.15rem !important;
+		font-size: var(--sl-text-lg);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+	}
+	.gx-sub {
+		margin-top: 0.2rem !important;
+		color: var(--g-ink-2);
+	}
+	.gx-sub strong {
+		color: var(--g-ink);
+	}
+	.gx-vmeta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.9rem;
+		margin-top: 0.45rem !important;
+		color: var(--g-ink-2);
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-xs);
+	}
+	.gx-pill {
+		padding: 0.05rem 0.4rem;
+		border-radius: 99px;
+		font-style: normal;
+		font-weight: 700;
+		font-size: 0.66rem;
+	}
+	.gx-pill--poor {
+		color: var(--g-danger);
+		background: var(--g-danger-bg);
+	}
+	.gx-pill--good {
+		color: var(--g-leaf);
+		background: var(--g-leaf-lt);
+	}
+	.gx-btn {
+		padding: 0.25rem 0.7rem;
+		border-radius: 0.5rem;
+		background: var(--g-leaf);
+		color: var(--g-paper);
+		font-family: var(--sl-font-system);
+		font-weight: 700;
+		transition: transform 0.15s ease;
+	}
+	.gx-btn.is-pressed {
+		transform: scale(0.94);
+	}
+	:global(.ld-motion) .gx.is-playing.is-hold:not(.is-spray) .gx-v--hold {
+		opacity: 1;
+	}
+	:global(.ld-motion) .gx:not(.is-done):not(.is-spray) .gx-v--spray {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	:global(.ld-motion) .gx.is-playing.is-spray .gx-v--hold {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+
+	/* ── The pre-harvest interval ── */
+	.gx-phi {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.75rem;
+		align-items: center;
+		margin-top: 0.55rem;
+		padding-top: 0.5rem;
+		border-top: 1px solid var(--g-line);
+		font-size: var(--sl-text-xs);
+	}
+	.gx-phi__words {
+		display: grid;
+	}
+	.gx-phi__no,
+	.gx-phi__ok {
+		grid-area: 1 / 1;
+		transition: opacity 0.35s ease;
+	}
+	.gx-phi__no {
+		color: var(--g-danger);
+		opacity: 0;
+	}
+	.gx-phi__ok {
+		color: var(--g-ink-2);
+	}
+	.gx-safe {
+		margin-right: 0.3rem;
+		padding: 0.05rem 0.5rem;
+		border-radius: 99px;
+		background: var(--g-leaf-lt);
+		color: var(--g-leaf);
+		font-weight: 700;
+	}
+	:global(.ld-motion) .gx.is-playing.is-phi:not(.is-safe) .gx-phi__no {
+		opacity: 1;
+	}
+	:global(.ld-motion) .gx.is-playing:not(.is-safe) .gx-phi__ok {
+		opacity: 0;
+	}
+	.gx-phi__days {
+		display: flex;
+		gap: 3px;
+	}
+	.gx-pd {
+		display: grid;
+		width: 0.7rem;
+		height: 1rem;
+		border-radius: 0.2rem;
+		background: var(--g-danger);
+		overflow: hidden;
+	}
+	.gx-pd i {
+		background: var(--g-leaf);
+		transition: opacity 0.3s ease;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-pd:not(.on) i {
+		opacity: 0;
+	}
+
+	/* ── The steps the script reveals ── */
+	[data-s] {
+		transition: opacity 0.4s ease, transform 0.4s var(--ld-ease);
+	}
+	:global(.ld-motion) .gx:not(.is-done) [data-s]:not(.on) {
+		opacity: 0;
+	}
+	:global(.ld-motion) .gx:not(.is-done) .gx-row[data-s]:not(.on) {
+		transform: translateY(6px);
+	}
+
+	@media (max-width: 30rem) {
+		.gx {
+			padding: 0.75rem;
+		}
+		.gx-crop {
+			grid-template-columns: 3.6rem minmax(0, 1fr);
+		}
+		.gx-meta {
+			width: 2.6rem;
+		}
+		.gx-phi {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	const STAGES = [
+		'Dormant',
+		'Bud Swell',
+		'Green Calyx',
+		'Pink / Popcorn',
+		'Full Bloom',
+		'Shuck Split',
+		'Fruit Set',
+		'Fruit Development',
+	];
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="gardenrx"]').forEach((el) => {
+		const $ = <T extends Element>(s: string) => el.querySelector<T>(s)!;
+		const $$ = <T extends Element>(s: string) => [...el.querySelectorAll<T>(s)];
+		const name = $<HTMLElement>('[data-gx-stagename]');
+		const track = $<HTMLElement>('.gx-track');
+		const dots = $$<HTMLElement>('.gx-dot');
+		const layer = (l: string) => $<SVGGElement>(`[data-l="${l}"]`);
+		const left = $<HTMLElement>('[data-gx-left]');
+		const btn = $<HTMLElement>('[data-gx-btn]');
+		const days = $$<HTMLElement>('.gx-pd');
+		const STATES = ['is-clock', 'is-hold', 'is-evening', 'is-spray', 'is-phi', 'is-safe'];
+
+		// What the tree looks like at each stage: bare, buds, blossom, leaves, fruit.
+		const tree = (i: number) => {
+			layer('buds').classList.toggle('on', i >= 1 && i <= 3);
+			layer('bloom').classList.toggle('on', i >= 3 && i <= 4);
+			layer('leaf').classList.toggle('on', i >= 5);
+			layer('fruit').classList.toggle('on', i >= 6);
+			layer('fruit').classList.toggle('is-small', i === 6);
+		};
+		const stage = (i: number) => {
+			name.textContent = STAGES[i];
+			track.style.setProperty('--n', String(i));
+			dots.forEach((d, k) => d.classList.toggle('on', k <= i));
+			tree(i);
+		};
+		const reset = () => {
+			el.classList.remove(...STATES);
+			$$('.on').forEach((n) => n.classList.remove('on'));
+			stage(0);
+			left.textContent = '7 days';
+		};
+		// Before the scene is on screen, show its start, not its end.
+		if (document.documentElement.classList.contains('ld-motion')) reset();
+
+		scene(el, async ({ wait, alive }) => {
+			reset();
+			await wait(500);
+			// The tree comes through its stages.
+			for (let i = 1; i < STAGES.length; i++) {
+				stage(i);
+				await wait(i === 4 ? 520 : 300);
+				if (!alive()) return;
+			}
+			$('.gx-due').classList.add('on');
+			await wait(500);
+			if (!alive()) return;
+			// The label.
+			$('.gx-label').classList.add('on');
+			for (const chip of $$('.gx-chips li')) {
+				await wait(220);
+				if (!alive()) return;
+				chip.classList.add('on');
+			}
+			await wait(500);
+			if (!alive()) return;
+			// The window fills in, day by day (each cell has its own delay).
+			$$('.gx-cell').forEach((c) => c.classList.add('on'));
+			await wait(1000);
+			if (!alive()) return;
+			el.classList.add('is-clock');
+			await wait(400);
+			if (!alive()) return;
+			el.classList.add('is-hold');
+			await wait(2200);
+			if (!alive()) return;
+			// The clock reaches the opening.
+			el.classList.add('is-evening');
+			await wait(1700);
+			if (!alive()) return;
+			el.classList.add('is-spray');
+			await wait(1500);
+			if (!alive()) return;
+			btn.classList.add('is-pressed');
+			await wait(180);
+			btn.classList.remove('is-pressed');
+			// Sprayed: the interval counts down.
+			el.classList.add('is-phi');
+			$('.gx-phi').classList.add('on');
+			await wait(700);
+			for (let d = 0; d < days.length; d++) {
+				if (!alive()) return;
+				days[d].classList.add('on');
+				const n = days.length - d - 1;
+				left.textContent = `${n} day${n === 1 ? '' : 's'}`;
+				if (n === 0) break;
+				await wait(420);
+			}
+			if (!alive()) return;
+			el.classList.add('is-safe');
+			await wait(1500);
+		});
+	});
+</script>

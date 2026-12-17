@@ -1,0 +1,605 @@
+---
+// BRUH Bambu Studio's hero: a part asked of brAIn in one sentence, built and
+// shown in 3D, then printed layer by layer while the printer card under it
+// says what the printer says. The words are the panel's own:
+// - the version line "v1 · 40 × 30 × 52 mm · ≈ 11 g" (panel/design.js,
+//   `fmtSize` and the part info line);
+// - the state pill words Idle, Preparing, Printing, Finished (app.js
+//   STATE_WORDS), the stages "Heatbed preheating" and "Auto bed levelling"
+//   (bambu/protocol.py STAGES), "<b>N min</b> left · done HH:MM · layer x/y"
+//   (app.js jobBlock and duration), "Take the part off, then click Plate is
+//   clear." and the AMS spools with their number, material, percent and
+//   "in use" (app.js spool);
+// - the colours: the panel's dark theme (style.css) and its green progress
+//   ring (--live).
+//
+// The part is a wall hook: a 40 × 5 × 52 mm back plate with two 4.5 mm screw
+// holes, an arm and a tip. It is drawn as 26 slabs of 2 mm, each one tenth of
+// the 260 layers of 0.2 mm the card counts. Only opacity and transform
+// animate; the ring's arc is set once a layer, like the card's. Finished state
+// (no script, reduced motion): the conversation, the printed part and the
+// card saying Finished.
+
+const f = 2.7;
+const c = Math.cos(Math.PI / 6);
+const ox = 128;
+const oy = 156;
+const P = (x: number, y: number, z: number) => [ox + (x - y) * c * f, oy + (x + y) * 0.5 * f - z * f] as const;
+const poly = (pts: (readonly [number, number])[]) => pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => ({
+	top: poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)]),
+	right: poly([P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0), P(x1, y0, z0)]),
+	front: poly([P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), P(x0, y1, z0)]),
+});
+
+// The design, as three boxes and two holes.
+const ghost = [box(0, 0, 0, 40, 5, 52), box(12, 5, 0, 28, 30, 6), box(12, 24, 6, 28, 30, 18)];
+const hole = (zc: number) =>
+	poly(Array.from({ length: 24 }, (_, i) => {
+		const a = (i / 24) * Math.PI * 2;
+		return P(20 + Math.cos(a) * 2.25, 5, zc + Math.sin(a) * 2.25);
+	}));
+const holes = [hole(16), hole(40)];
+
+// The print: slabs from the bed up, each the part's cross-section there.
+const inHole = (z: number) => (z >= 14 && z < 18) || (z >= 38 && z < 42);
+const slabs = Array.from({ length: 26 }, (_, k) => {
+	const z0 = k * 2;
+	const z1 = z0 + 2;
+	const rects: number[][] = [];
+	if (inHole(z0)) rects.push([0, 0, 17.75, 5], [22.25, 0, 40, 5]);
+	else rects.push([0, 0, 40, 5]);
+	if (z0 < 6) rects.push([12, 5, 28, 30]);
+	else if (z0 < 18) rects.push([12, 24, 28, 30]);
+	return rects.map(([x0, y0, x1, y1]) => box(x0, y0, z0, x1, y1, z1));
+});
+
+// The build plate under it.
+const bed = box(-14, -12, -2.5, 54, 44, 0);
+const grid = [];
+for (let x = -4; x <= 44; x += 12) grid.push(poly([P(x, -12, 0), P(x, 44, 0)]));
+for (let y = -2; y <= 40; y += 12) grid.push(poly([P(-14, y, 0), P(54, y, 0)]));
+
+const TRAYS = [
+	{ n: 1, words: 'Black PLA', c: '#1d1f22', left: 82 },
+	{ n: 2, words: 'White PLA', c: '#f2f2ee', left: 64 },
+	{ n: 3, words: 'Orange PLA', c: '#ff6a13', left: 47, active: true },
+	{ n: 4, words: 'Blue PETG', c: '#2a6fdb', left: 90 },
+];
+const R = 22;
+const CIRC = 2 * Math.PI * R;
+---
+
+<figure class="ld-panel bb" data-ld-scene="bambu" data-circ={CIRC.toFixed(2)}>
+	<div class="ld-panel__bar">
+		<span class="bb-dot" aria-hidden="true"></span>
+		<span>Design · Wall hook</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<div class="bb-top">
+		<div class="bb-view">
+			<svg viewBox="0 6 260 232" role="img" aria-labelledby="bb-cap">
+				<g class="bb-bed">
+					<polygon class="r" points={bed.right} />
+					<polygon class="f" points={bed.front} />
+					<polygon class="t" points={bed.top} />
+					{grid.map((g) => <polyline points={g} />)}
+				</g>
+				<g class="bb-step bb-ghost" data-bb-ghost>
+					{ghost.map((b, i) => (
+						<g>
+							<polygon points={b.top} />
+							<polygon points={b.right} />
+							<polygon points={b.front} />
+							{i === 0 && holes.map((h) => <polygon class="hole" points={h} />)}
+						</g>
+					))}
+				</g>
+				<g class="bb-part">
+					{slabs.map((rects, k) => (
+						<g class="bb-step bb-slab" data-slab={k}>
+							{rects.map((b) => (
+								<>
+									<polygon class="r" points={b.right} />
+									<polygon class="f" points={b.front} />
+									<polygon class="t" points={b.top} />
+								</>
+							))}
+						</g>
+					))}
+				</g>
+			</svg>
+			<p class="bb-step bb-version" data-bb-version><b>v1</b> · 40 × 30 × 52 mm · ≈ 11 g</p>
+		</div>
+
+		<ol class="bb-chat" aria-hidden="true">
+			<li class="me"><span data-bb-type>a 4 cm wall hook with two screw holes</span></li>
+			<li class="bb-step brain" data-bb-say="1">Here it is: 40 mm wide and 52 mm tall, with two screw holes in the back plate.</li>
+			<li class="bb-step me" data-bb-say="2">print it</li>
+			<li class="bb-step brain" data-bb-say="3">Printing on the P1S, in Orange PLA from AMS tray 3.</li>
+		</ol>
+	</div>
+
+	<div class="bb-card" aria-hidden="true">
+		<div class="bb-head">
+			<b>P1S</b>
+			<span class="bb-job" data-bb-jobline>Last print: Wall hook v1</span>
+			<span class="bb-pill" data-bb-pill data-tone="done"><i></i><span data-bb-state>Finished</span></span>
+		</div>
+		<div class="bb-step bb-jobrow" data-bb-jobrow>
+			<span class="bb-ring is-done" data-bb-ring>
+				<svg viewBox="0 0 56 56">
+					<circle cx="28" cy="28" r={R} class="track" />
+					<circle cx="28" cy="28" r={R} class="arc" data-bb-arc stroke-dasharray={CIRC.toFixed(2)} stroke-dashoffset="0" />
+				</svg>
+				<span class="tick">✓</span>
+			</span>
+			<span class="bb-jobtext">
+				<span class="hint" data-bb-stage>Take the part off, then click Plate is clear.</span>
+				<span class="facts" data-bb-facts>layer 260/260</span>
+			</span>
+			<span class="bb-btn" data-bb-clear>Plate is clear</span>
+		</div>
+		<div class="bb-ams">
+			<b class="bb-amshead">AMS</b>
+			<div class="bb-spools">
+				{TRAYS.map((t) => (
+					<span class:list={['bb-spool', { 'is-active': t.active }]}>
+						<span class="reel" style={`--c:${t.c};--l:${t.left}`}><i></i></span>
+						<span class="txt">
+							<span class="mat"><b>{t.n}</b> {t.words}</span>
+							<span class="sub">{t.left}%{t.active && <span class="feeding"> · in use</span>}</span>
+						</span>
+					</span>
+				))}
+			</div>
+		</div>
+	</div>
+
+	<figcaption id="bb-cap" class="ld-sr">
+		An illustration: someone asks brAIn for "a 4 cm wall hook with two screw holes". brAIn
+		builds it and shows it in 3D, version 1, 40 × 30 × 52 mm, about 11 grams. They say "print
+		it", and the hook prints layer by layer on a P1S in Orange PLA from AMS tray 3, while the
+		printer card goes from Preparing through Printing, counting layers to 260 of 260 and the
+		minutes left down to none, to Finished.
+	</figcaption>
+</figure>
+
+<style>
+	.bb {
+		--bg: #0b1016;
+		--surface: #141c25;
+		--sunk: #1b2530;
+		--line: #232e3a;
+		--ink: #e8eef3;
+		--muted: #93a3b1;
+		--accent: #5ac4f2;
+		--live: #4cc38a;
+		--done: #79a8f0;
+		max-width: 36rem;
+		margin-inline: auto;
+		background: var(--bg);
+		border-color: var(--line);
+		color: var(--ink);
+	}
+	.bb .ld-panel__bar {
+		color: var(--muted);
+	}
+	.bb-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	.bb-top {
+		display: grid;
+		grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+		gap: 0.75rem;
+	}
+	.bb-view {
+		border-radius: 0.7rem;
+		background: radial-gradient(110% 90% at 50% 70%, #1c2733, #10161e);
+		border: 1px solid var(--line);
+		padding: 0.25rem 0.25rem 0.5rem;
+	}
+	.bb-view svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.bb-version {
+		margin: 0;
+		padding: 0 0.5rem;
+		font-size: var(--sl-text-xs);
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.bb-version b {
+		color: var(--ink);
+	}
+
+	.bb-bed .t {
+		fill: #2a313a;
+	}
+	.bb-bed .r {
+		fill: #1a1f26;
+	}
+	.bb-bed .f {
+		fill: #22282f;
+	}
+	.bb-bed polyline {
+		fill: none;
+		stroke: #3a434e;
+		stroke-width: 0.6;
+	}
+	.bb-ghost polygon {
+		fill: #16202b;
+		stroke: var(--accent);
+		stroke-width: 1;
+		stroke-linejoin: round;
+	}
+	.bb-ghost .hole {
+		fill: #0d141b;
+	}
+	.bb-slab .t {
+		fill: #ff8b45;
+	}
+	.bb-slab .f {
+		fill: #e5600f;
+	}
+	.bb-slab .r {
+		fill: #b84a0a;
+	}
+	.bb-slab .f,
+	.bb-slab .r {
+		stroke: rgb(0 0 0 / 0.14);
+		stroke-width: 0.5;
+	}
+
+	.bb-chat {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--sl-text-xs);
+		line-height: 1.45;
+	}
+	.bb-chat li {
+		margin: 0 !important;
+		padding: 0.5rem 0.7rem;
+		border-radius: 0.7rem;
+		max-width: 92%;
+	}
+	.bb-chat .me {
+		align-self: flex-end;
+		background: var(--accent);
+		color: #0b1016;
+		font-weight: 600;
+		border-bottom-right-radius: 0.2rem;
+	}
+	.bb-chat .brain {
+		align-self: flex-start;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-bottom-left-radius: 0.2rem;
+	}
+
+	.bb-card {
+		display: grid;
+		gap: 0.6rem;
+		margin-top: 0.75rem;
+		padding: 0.75rem;
+		border-radius: 0.75rem;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		font-size: var(--sl-text-xs);
+	}
+	.bb-head {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-width: 0;
+	}
+	.bb-head > b {
+		font-size: var(--sl-text-sm);
+	}
+	.bb-job {
+		flex: 1;
+		min-width: 0;
+		color: var(--muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font-variant-numeric: tabular-nums;
+	}
+	.bb-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.15rem 0.55rem;
+		border-radius: 99px;
+		background: var(--sunk);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.bb-pill i {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: #9fb0bf;
+	}
+	.bb-pill[data-tone='live'] i {
+		background: var(--live);
+	}
+	.bb-pill[data-tone='done'] {
+		background: color-mix(in srgb, var(--live) 18%, var(--surface));
+	}
+	.bb-pill[data-tone='done'] i {
+		background: var(--done);
+	}
+
+	.bb-jobrow {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.6rem;
+		border-radius: 0.7rem;
+		background: var(--sunk);
+	}
+	.bb-ring {
+		position: relative;
+		flex: none;
+		width: 3rem;
+		height: 3rem;
+	}
+	.bb-ring svg {
+		width: 100%;
+		height: 100%;
+		transform: rotate(-90deg);
+	}
+	.bb-ring circle {
+		fill: none;
+		stroke-width: 6;
+	}
+	.bb-ring .track {
+		stroke: color-mix(in srgb, var(--muted) 22%, transparent);
+	}
+	.bb-ring .arc {
+		stroke: var(--live);
+	}
+	.bb-ring .tick {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		color: var(--done);
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+	.bb-ring.is-done .arc {
+		stroke: var(--done);
+	}
+	.bb-ring:not(.is-done) .tick {
+		opacity: 0;
+	}
+	.bb-jobtext {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+		gap: 0.1rem;
+	}
+	.bb-jobtext .facts {
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.bb-jobtext .facts b {
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.bb-btn {
+		flex: none;
+		padding: 0.35rem 0.7rem;
+		border-radius: 0.5rem;
+		background: var(--accent);
+		color: #0b1016;
+		font-weight: 600;
+		transition: opacity 0.3s ease;
+	}
+	.bb-btn.is-hidden {
+		opacity: 0;
+	}
+
+	.bb-ams {
+		padding: 0.6rem;
+		border-radius: 0.7rem;
+		border: 1px solid var(--line);
+	}
+	.bb-amshead {
+		display: block;
+		margin-bottom: 0.35rem;
+	}
+	.bb-spools {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.4rem;
+	}
+	.bb-spool {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-width: 0;
+		padding: 0.35rem 0.4rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--line);
+		background: var(--bg);
+	}
+	.bb-spool.is-active {
+		border-color: var(--live);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 30%, transparent);
+	}
+	.bb-spool .reel {
+		position: relative;
+		flex: none;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: 50%;
+		background: conic-gradient(var(--c) calc(var(--l) * 1%), color-mix(in srgb, var(--c) 25%, var(--sunk)) 0);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+	}
+	.bb-spool .reel i {
+		position: absolute;
+		inset: 0.45rem;
+		border-radius: 50%;
+		background: var(--bg);
+	}
+	.bb-spool .txt {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.5rem;
+		align-items: baseline;
+		min-width: 0;
+		line-height: 1.3;
+	}
+	.bb-spool .mat {
+		font-weight: 600;
+	}
+	.bb-spool .sub {
+		color: var(--muted);
+	}
+	.bb-spool .feeding {
+		color: var(--live);
+		font-weight: 600;
+	}
+
+	@media (max-width: 30rem) {
+		.bb-top {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	/* The start state, only while the scene plays. */
+	.bb-step {
+		transition: opacity 0.45s ease, transform 0.45s var(--ld-ease);
+	}
+	.bb-slab {
+		transition-duration: 0.2s;
+	}
+	:global(.ld-motion) .bb:not(.is-done) .bb-step:not(.is-on) {
+		opacity: 0;
+	}
+	:global(.ld-motion) .bb:not(.is-done) .bb-chat .bb-step:not(.is-on) {
+		transform: translateY(6px);
+	}
+	:global(.ld-motion) .bb:not(.is-done) .bb-slab:not(.is-on) {
+		transform: translateY(-3px);
+	}
+	/* The ghost of the design shows through until the last layer covers it. */
+	.bb-ghost {
+		opacity: 1;
+	}
+	.bb-caret::after {
+		content: '';
+		display: inline-block;
+		width: 1px;
+		height: 1em;
+		margin-left: 1px;
+		vertical-align: -0.15em;
+		background: currentColor;
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="bambu"]').forEach((el) => {
+		const q = <T extends Element = HTMLElement>(s: string) => el.querySelector<T>(s)!;
+		const CIRC = Number(el.dataset.circ);
+		const type = q('[data-bb-type]');
+		const asked = type.textContent || '';
+		const slabs = [...el.querySelectorAll<SVGGElement>('.bb-slab')];
+		const pill = q('[data-bb-pill]');
+		const stateWord = q('[data-bb-state]');
+		const jobline = q('[data-bb-jobline]');
+		const stage = q('[data-bb-stage]');
+		const facts = q('[data-bb-facts]');
+		const ring = q('[data-bb-ring]');
+		const arc = q<SVGCircleElement>('[data-bb-arc]');
+		const clear = q('[data-bb-clear]');
+		const on = (n: Element, v = true) => n.classList.toggle('is-on', v);
+		const setState = (word: string, tone: string) => {
+			stateWord.textContent = word;
+			pill.dataset.tone = tone;
+		};
+		const setRing = (pct: number) => arc.setAttribute('stroke-dashoffset', String(CIRC * (1 - pct / 100)));
+		scene(el, async ({ wait, alive }) => {
+			el.querySelectorAll('.bb-step').forEach((n) => on(n, false));
+			setState('Idle', 'idle');
+			jobline.textContent = '';
+			ring.classList.remove('is-done');
+			clear.classList.add('is-hidden');
+			setRing(0);
+			// The sentence, typed.
+			type.textContent = '';
+			type.classList.add('bb-caret');
+			await wait(500);
+			for (let i = 1; i <= asked.length; i++) {
+				type.textContent = asked.slice(0, i);
+				await wait(38);
+				if (!alive()) return;
+			}
+			type.classList.remove('bb-caret');
+			await wait(900);
+			if (!alive()) return;
+			// Built: the design in 3D, its version line and brAIn's answer.
+			on(q('[data-bb-ghost]'));
+			await wait(500);
+			if (!alive()) return;
+			on(q('[data-bb-version]'));
+			on(q('[data-bb-say="1"]'));
+			await wait(1600);
+			if (!alive()) return;
+			on(q('[data-bb-say="2"]'));
+			await wait(800);
+			if (!alive()) return;
+			on(q('[data-bb-say="3"]'));
+			// The printer gets ready.
+			setState('Preparing', 'live');
+			jobline.textContent = 'Wall hook v1 · 0%';
+			stage.textContent = 'Heatbed preheating';
+			facts.innerHTML = '<b>48 min</b> left · done 15:20 · layer 0/260';
+			on(q('[data-bb-jobrow]'));
+			await wait(1100);
+			if (!alive()) return;
+			stage.textContent = 'Auto bed levelling';
+			await wait(1100);
+			if (!alive()) return;
+			// Layer by layer: each slab is ten of the card's 260 layers.
+			setState('Printing', 'live');
+			stage.textContent = 'Printing';
+			for (let k = 0; k < slabs.length; k++) {
+				on(slabs[k]);
+				const pct = Math.round(((k + 1) / slabs.length) * 100);
+				const left = Math.max(1, Math.round(46 * (1 - (k + 1) / slabs.length)));
+				jobline.textContent = `Wall hook v1 · ${pct}%`;
+				facts.innerHTML = `<b>${left} min</b> left · done 15:20 · layer ${(k + 1) * 10}/260`;
+				setRing(pct);
+				await wait(230);
+				if (!alive()) return;
+			}
+			await wait(400);
+			if (!alive()) return;
+			// Finished: the card says what to do next.
+			setState('Finished', 'done');
+			jobline.textContent = 'Last print: Wall hook v1';
+			ring.classList.add('is-done');
+			setRing(100);
+			stage.textContent = 'Take the part off, then click Plate is clear.';
+			facts.textContent = 'layer 260/260';
+			clear.classList.remove('is-hidden');
+			await wait(6000);
+		});
+	});
+</script>
