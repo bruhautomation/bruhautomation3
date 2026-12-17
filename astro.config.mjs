@@ -583,6 +583,16 @@ export default defineConfig({
 								{ label: 'Home Assistant & brAIn', slug: 'bruh-twinkly/home-assistant' },
 							],
 						},
+						{
+							label: 'BRUH Books',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-books' },
+								{ label: 'Quick Start', slug: 'bruh-books/quickstart' },
+								{ label: 'Reading & the Shelf', slug: 'bruh-books/guide' },
+								{ label: 'Make a Book', slug: 'bruh-books/make-a-book' },
+							],
+						},
 					],
 				},
 				// Everything of mine that is neither a project in this repo nor a

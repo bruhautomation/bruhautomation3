@@ -1,0 +1,220 @@
+---
+title: Reading & the Shelf
+description: How BRUH Books works day to day. Adding, renaming and removing books, the kids' shelf and the grown-ups' shelf, reading each kind of book, fixing a video that stops in the wrong place, and where the books are kept.
+---
+
+import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
+
+{/* Checked against BRUH-HA-Apps bruh-books 0.1.7: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/server.py, panel/library.py, panel/ingest.py, docs/notes/books.md. */}
+
+BRUH Books has two doors. **Books** in Home Assistant's sidebar is where an administrator
+adds and looks after books. `http://homeassistant.local:8109` is where everyone reads, on
+any tablet, phone or computer at home, without signing in.
+
+## Two doors
+
+| | The sidebar (**Books**) | The address (`:8109`) |
+|---|---|---|
+| Who | Home Assistant administrators | Anyone on your home network |
+| Read, and have your place remembered | Yes | Yes |
+| Start a book over | Yes | Yes |
+| Add or remove a book, change its details or its shelf | Yes | No |
+| Fix a video's page turns | Yes | No |
+
+To allow the last two rows from the address as well, turn on **Add and remove books from any
+browser at home** in the app's **Configuration** tab. It is off by default, and it opens
+everything in those two rows to anyone on your network: with it on, nothing stops a child
+removing a book from a tablet except the sum that guards **Add books** on the kids' shelf. The address is
+meant for your home network and is not meant to be opened to the internet.
+
+## Add books
+
+Open **Books** in the sidebar and select **Add books**. Drop files on the box, or select it
+to choose them. Each file becomes one book. [The files it reads →](/bruh-books/make-a-book/#files-it-reads)
+
+You can also copy files into Home Assistant's `media/bruh-books` folder, with the Samba app
+for example. Put them loose in that folder, not in a subfolder. Each becomes a book within
+about a minute of finishing its copy. A file that cannot be read is moved to
+`media/bruh-books/could-not-read`.
+
+Books are made one at a time. A video that tablets cannot play as it is (anything other than
+H.264 or HEVC video with AAC or MP3 sound) is converted once, which is slow on a small
+computer.
+
+### Change a book's details
+
+On the **Add books** screen, every book has a **Details** button:
+
+| Field | What it does |
+|---|---|
+| **Title**, **Author** | What the shelf and the opening screen show |
+| **Series**, **Number in the series** | Books with the same series share a shelf, in number order |
+| **Shelf** | The kids' shelf (everyone sees it) or the grown-ups' shelf (hidden on the kids' shelf) |
+| **The cover is** | Picture books only. The whole first page, or its right or left half. See [covers](#covers). |
+| **Music while the story is read**, **Music while the page waits** | Only on a video made as a `.bruhbook` with a separate `music` file. An ordinary video has its music mixed in, and these sliders are not shown for it. See [music levels](/bruh-books/make-a-book/#music-levels). |
+
+### Remove a book
+
+Select **Remove** on the **Add books** screen. It asks first. The book is kept for 30 days in
+`media/bruh-books/.trash`, so a slip can be undone by moving its folder back into
+`media/bruh-books`. Removing a book forgets how far everyone had read it.
+
+## The shelf
+
+<ImagePlaceholder alt="The shelf with the Kids' shelf button lit, a Keep reading banner, a series shelf of numbered books and a Picture books shelf">
+  The shelf on a tablet held upright (820 × 1180), on the kids' shelf: the **Kids' shelf**
+  pill lit at the top right, the banner with **Keep going**, one series shelf with numbered
+  books, then **Picture books**. Demo books only.
+</ImagePlaceholder>
+
+- **The banner at the top** is the book someone was last reading, or the newest book.
+- **Keep reading** lists every other book that is part-way through.
+- **A series gets its own shelf** once it has two books, in number order.
+- The rest are under **Stories that read themselves** (videos), **Picture books**,
+  **Chapter books** (novels you moved to the kids' shelf) and **The grown-ups' shelf**.
+- A book added in the last week that nobody has opened is marked **New**. A finished book
+  has a gold star.
+
+Reading progress belongs to the whole house, not to one tablet: a book started on one
+carries on from another.
+
+### The kids' shelf
+
+A tablet starts on the kids' shelf, which hides every book on the grown-ups' shelf. New
+books go on the kids' shelf, except novels and comics rated for teenagers or older
+([which shelf a new book goes on](/bruh-books/make-a-book/#which-shelf-a-new-book-goes-on)). Tap **Kids' shelf** to switch to **Everything**;
+it asks a multiplication sum first.
+
+The sum stops a small child. It is not a lock: do not put anything on the grown-ups' shelf
+that must stay private from an older child.
+
+### Start a book over
+
+Press and hold a book on the shelf and select **Start over**. That forgets the place, and
+the star, for the whole house.
+
+### Covers
+
+A picture book's cover is its first page. When that page is the back and front covers side
+by side, as on the first sheet of a booklet, the shelf shows the front. If it guesses wrong,
+**Details › The cover is** sets it by hand.
+
+A video's cover is a frame from its first seconds. A novel uses the cover in its EPUB, or a
+plain cloth cover with the title if it has none.
+
+## Reading
+
+Tap a book to open it, then **Read** or **Watch and read**. A book you were part-way through
+offers **Keep going** and **Start again**.
+
+The controls step away while you read. In a picture book or a novel, tap the middle of the
+page to bring them back; in a video, tap the picture. The **Home** button at the top left
+goes back to the shelf.
+
+### Video storybooks
+
+The book reads a page aloud, then stops just before the page turns and shows
+**Turn the page**.
+
+| To | Do this |
+|---|---|
+| Turn the page | Tap **Turn the page**, tap anywhere, or swipe left |
+| Go back a page | Swipe right, or the back arrow at the bottom |
+| Hear the page again | The circular arrow at the bottom |
+| Pause | Tap the picture once to bring up the controls, and again to pause. Tap it again to carry on. |
+| Jump to a page | The dots at the bottom, one for each page |
+| Read without stopping | The ∞ button |
+
+<ImagePlaceholder alt="A video storybook stopped at the end of a page: the picture fills the screen and a large white Turn the page button sits at the bottom right">
+  A video storybook waiting on a tablet (1180 × 820): the picture full screen, the white
+  **Turn the page** button at the bottom right, the page dots along the bottom with the
+  current one in gold. A demo video, never a real family's.
+</ImagePlaceholder>
+
+### Picture books
+
+| To | Do this |
+|---|---|
+| Turn the page | Tap the right side, or swipe left |
+| Go back | Tap the left side, or swipe right |
+| Show the controls | Tap the middle |
+| Enlarge a page | Pinch. Drag to move around; double-tap to put it back |
+| One page or two | The page button at the top, on a book with tall pages |
+| Turn off the page-turn sound and any narration | The speaker button at the top |
+
+On a wide screen a book with tall pages opens as two pages side by side. Held upright, it is
+one page at a time. A book whose pages are wide is always one page at a time. While a page is
+enlarged, a tap does not turn it.
+
+### Novels
+
+The same taps and swipes turn the page. **Aa** at the top sets the theme (**Paper**,
+**Sepia**, **Night**), the letter size and the lettering. The list button shows the
+chapters. The foot of the page shows the chapter, the time left in it and how far through the
+book you are.
+
+### Hold a word to hear it
+
+Press and hold a word for about half a second. It lights up, is shown large at the top of
+the screen, and the tablet says it with its own built-in voice. Nothing is sent anywhere.
+
+It works in novels, and in picture books made from a PDF whose words are real text. Words
+that are part of a picture, and words in a video, cannot be read out.
+
+## When a video stops in the wrong place
+
+BRUH Books finds the page turns by watching the video: a page turn ends on a different
+picture, and nothing else in a storybook does. It can be wrong two ways: it misses a turn
+between two pages that look alike, so the book reads two pages before stopping, or it takes
+a big change in the middle of a page for a turn, so the book stops part-way through a page.
+
+On the **Add books** screen, select **Page turns** on the video. It shows the video and every
+turn it found.
+
+| Control | What it does |
+|---|---|
+| **Add a page turn here** | Pause the video where a page begins to turn, then select it |
+| **−0.2s**, **+0.2s** | Move a turn earlier or later. The book stops just before the time shown |
+| The ✕ on a row | Remove that turn. This is the fix for a book that stops part-way through a page. |
+| The **Page 3** button on a row (each row is named for its page) | Play from two seconds before that turn, to check it |
+| **Find them again: Fewer / Normal / More** | Look again. **Fewer** finds fewer turns, **More** finds more. It replaces the whole list, turns you added by hand included. |
+
+Nothing changes until you select **Save**. Saving here on a `.bruhbook` video removes its
+`hold` loops, so fix those in the book's `book.json` instead.
+
+A video that has chapter marks uses those instead of looking. A video made as a `.bruhbook`
+can state its page turns exactly. [Make a Book →](/bruh-books/make-a-book/#a-video-whose-music-never-stops)
+
+## On an iPhone or iPad
+
+There are two ways to open it, and neither hides everything without a cost:
+
+| | Safari's bars | The clock and battery |
+|---|---|---|
+| **From the Home Screen icon** | Gone | Stay, drawn over the top edge of the page. iOS does not let a Home Screen web app hide them. |
+| **In a Safari tab on an iPad** | Opening a book asks Safari for the whole screen. Where Safari allows it, its bars go while the book is open and come back on the shelf. This has not been checked on an iPad. | Go with Safari's bars |
+| **In a Safari tab on an iPhone** | Stay | Stay |
+
+The Home Screen icon is the one to use for children: it opens straight to the shelf and
+behaves like an app.
+
+- **A tap you can feel** on page turns works on Android, and on iPhone and iPad from iOS 18.
+
+## Where things are kept
+
+| What | Where |
+|---|---|
+| The books | `media/bruh-books`, one folder for each book. Part of Home Assistant's media, so in a full backup and not in a backup of this app alone. |
+| The file a book was made from | In the book's folder as `original.pdf`, `original.epub` and so on. A video is kept as the book's own video. |
+| Removed books | `media/bruh-books/.trash`, deleted after 30 days |
+| How far everyone has read | The app's own data |
+| Your own page-turn sound | `media/bruh-books/page-turn.mp3` (or `.wav`, `.m4a`, up to 5 MB), if you want one in place of the app's |
+
+Copying a book's folder out keeps it. Copying one in adds it.
+
+## brAIn
+
+BRUH Books has no Home Assistant integration, and [brAIn](/brain/) does not open or control
+books. With both installed, brAIn's development loop watches BRUH Books for faults and can
+review its screens, once you switch it on under **⚙ › Developer › Apps brAIn looks at**
+(brAIn 5.5.146 and BRUH Books 0.1.7 or later).

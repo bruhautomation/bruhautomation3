@@ -29,7 +29,7 @@ bruhautomation3/
 │   ├── brain/               # → /brain/  (Morph is brain/morph/ → /brain/morph/)
 │   ├── bright/  bruh-print/  bruh-minecraft/  bruh-bambu-studio/
 │   ├── gardenrx/  bruh-task-manager/  bruh-cooking/  bruh-browser/
-│   ├── bruh-twinkly/
+│   ├── bruh-twinkly/  bruh-books/
 │   └── acapella-studio/     # desktop app, not an add-on → /acapella-studio/
 └── site/                    # the website that renders all of the above
     ├── pages/               # landing page, command generator
