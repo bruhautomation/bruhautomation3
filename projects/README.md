@@ -144,7 +144,6 @@ folder.
 |---|---|---|
 | [DeWalt Router Sled](dewalt-router-sled/) | Router sled and cookie-sheet divider for flattening slabs. |  |
 | [DeWalt Screwdriver Holder](dewalt-screwdriver-holder/) | Holder for the DeWalt GYRO screwdriver and its bits. |  |
-| [Honda Cupholder](honda-cupholder/) | Cupholder and rail for Honda vehicles. |  |
 | [Label Peeler](label-peeler/) | Tool for taking labels off containers cleanly. |  |
 | [LED Light for Lawnmower](lawnmower-led-light/) | An aftermarket LED lighting upgrade for mowing after sunset. |  |
 
