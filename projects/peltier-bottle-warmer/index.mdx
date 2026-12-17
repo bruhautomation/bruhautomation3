@@ -13,7 +13,9 @@ import ProjectFiles from '../../site/components/ProjectFiles.astro';
 
 A baby bottle warmer built around a Peltier module clamped under a copper mug.
 A thermocouple on the plate lets it warm to a temperature and hold it. Running
-the current the other way chills the bottle. It is a working bench prototype.
+the current the other way chills the bottle. It is a bench prototype, and it
+warms fine but can't chill a bottle in any useful time:
+[the numbers below](#why-it-doesnt-work) show why.
 
 ![The prototype Peltier bottle warmer on the bench: a copper mug standing on a Noctua low-profile CPU cooler that is clamped to a printed base, with the H-bridge module and dev board wired up alongside](./images/peltier-bottle-warmer-prototype.jpg)
 
@@ -149,16 +151,53 @@ The MAX6675 resolves 0.25 °C.
   the clamp relaxes and contact goes. Use PETG or ABS. The white parts in the
   photo are PLA+, which is fine on a bench only.
 
+## Why it doesn't work
+
+The mug holds water, and the bottle stands in the water. Warming is fine. Cooling,
+which was half the point, is where it falls over.
+
+These are estimates from the TEC1-12712's datasheet figures (12 A, 15.4 V,
+68 K maximum difference), a cooler that rises about 0.25 °C per watt, and
+about 300 mL of water around a 120 mL bottle.
+
+**Warming works.** Taking the water and milk from room temperature (22 °C) to
+37 °C takes about 0.42 kg × 4.19 kJ/kg·K × 15 K ≈ 26 kJ. In heating mode the
+hot face delivers the electrical power plus the heat it pulls out of the
+cooler, about 44 W on the 4 A supply. That is roughly **10 minutes**. Heated
+from below, the water stirs itself.
+
+**Cooling doesn't.** Taking the same water and milk down to fridge temperature
+(4 °C) takes about 0.42 kg × 4.19 kJ/kg·K × 18 K ≈ 32 kJ. Four things stack up
+against it:
+
+- **A Peltier is an inefficient fridge.** Near fridge temperature, every watt it
+  moves from the cold face costs more than a watt of electricity, and both have
+  to leave through the cooler. On the 12 V 4 A supply the module runs at about a third of its rating
+  and moves 20 to 35 W when the water is still warm.
+- **The useful cooling shrinks as the water gets cold.** The bigger the
+  difference between the faces, the more heat leaks straight back through the
+  module. Near 4 °C there is only about 12 W left after the room puts heat back
+  into the mug, and that's before condensation adds its own load.
+- **Every joint costs degrees.** The glue line, the mug's base and the cooler's
+  paste each sit between the module and the water. Together they put the cold face
+  10 to 15 °C below the water, and that eats into the cooling above.
+- **Cold water sinks and stays put.** Chilled from below, the coldest water
+  settles on the mug's base and stops mixing. Only the water touching the
+  bottom gets the cooling.
+
+The result on the 4 A supply: about **four hours** to get down near 6 °C. Running the module at 10 A, which needs the 30 A
+supply, brings that to about 35 minutes. That's still slow, and the module then
+burns about 125 W to do it.
+
+**What would work.** Keep the milk cold in the fridge and only warm it. For a
+warmer, this build does the job with water in the mug. Chilling a bottle quickly
+takes a compressor, or a bowl of ice water.
+
 ## What isn't here yet
 
 The printed base has no STL in the repo, and there is no sketch or ESPHome
 config. The electronics are buildable from the parts list and the wiring table.
 The mechanical half is a photo and a description.
-
-<ImagePlaceholder alt="The finished bottle warmer with a baby bottle standing in the copper mug">
-  Hero shot for when the build is finished — a bottle standing in the mug on the
-  assembled unit, ideally with the temperature readout visible.
-</ImagePlaceholder>
 
 ## Files & downloads
 

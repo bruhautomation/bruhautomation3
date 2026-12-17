@@ -29,6 +29,3 @@ volume through a microfluidic chip.
 
 Not autoclavable, and not meant to be. The syringe is the sterile part.
 
-## Not in this folder yet
-
-- The STLs for the printed parts

@@ -24,5 +24,5 @@ Not autoclavable (PETG softens around 80 °C) and not sterilisable — an FDM pa
 is porous. It holds closed bottles and nothing else.
 
 ## Status
-Written up; the STLs are not in this folder yet, which is why the page is still
-marked pending.
+Written up. The model is in `models/` (STL) and `cad/` (STEP and Fusion 360).
+The page is still hidden until it is checked over.

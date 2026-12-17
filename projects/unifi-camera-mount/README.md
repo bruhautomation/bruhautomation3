@@ -13,10 +13,9 @@ plumb.
 
 ## What's in this folder
 
-Nothing but the guide yet. The bracket geometry has not been exported, so
-`index.mdx` carries `pending: true` and the page is flagged on the site. What
-the guide does cover is the part list and the install, which is the half that
-decides whether a camera stays up and gives usable night video.
+- `models/unifi_camera_mount_v5.stl` — the bracket, 80 × 80 × 68 mm. It was
+  converted from the STEP, so check it in your slicer before printing.
+- `cad/` — the bracket as STEP and Fusion 360 (`.f3d`).
 
 ## Hardware
 

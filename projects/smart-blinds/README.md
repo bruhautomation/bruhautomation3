@@ -2,6 +2,7 @@
 category: home-automation
 tags: [esphome, home-assistant, 3d-print, arduino]
 status: active
+hero: images/2021-pixel-strip.webp
 ---
 
 # Smart Blinds
@@ -20,6 +21,9 @@ Two generations live here, and they are different machines.
   2019-era config and does not validate on current ESPHome as written: the
   header comment lists the four changes it needs, which validate and compile on
   ESPHome 2026.11.2 but have not been run on hardware.
+- `cad/` — design sources: `bruh_blinds_header_v3` (Fusion 360 and STEP) and
+  `bruh_blinds_final_github.123dx` (123D Design), the source of
+  `models/bruh_blinds_final.stl`.
 - `arduino-legacy/BRUHBlindsV4/` — the original. NodeMCU (ESP8266), a 28BYJ-48
   geared stepper on a ULN2003 board, and an MPU-6050 stuck to a slat for closed-
   loop angle feedback. MQTT, with optional DHT22 / PIR / photoresistor.

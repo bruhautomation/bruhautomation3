@@ -20,6 +20,9 @@ entity with brightness, colour and a menu of per-pixel effects.
   juggle, cyclon rainbow, noise, confetti). FastLED on `DATA_PIN 5` (**D1**),
   `NUM_LEDS 186`, `COLOR_ORDER BRG`, topics `bruh/porch` and `bruh/porch/set`,
   OTA on port 8266. Needs ArduinoJson **5.x** — v6 removed the API it uses.
+- `fritzing/esp_mqtt_digital_leds_wiring.fzz` — the 2016 wiring diagram
+  (NodeMCU, 12 V supply, buck converter, level shifter, strip), drawn for the
+  legacy sketch.
 
 The two firmwares use different data pins and different colour orders. Wire for
 the one you are going to flash.
