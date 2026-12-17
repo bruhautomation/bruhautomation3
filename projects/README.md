@@ -156,7 +156,7 @@ folder.
 | [50mL Tube Mixer](50ml-tube-mixer/) | A motorized mixer for 50mL conical tubes — 3D printed, adjustable speed. |  |
 | [96-Well Plate Inverter](96-well-plate-inverter/) | A mechanical device for inverting 96-well plates without spilling. |  |
 | [BSC Bottle Holder](bsc-bottle-holder/) | A 3D printed bottle holder for organizing reagents inside a biosafety cabinet. | [Guide](https://bruhautomation.com/projects/bsc-bottle-holder/) |
-| [Cellcube Bioreactor Controller](cellcube-bioreactor-controller/) | A custom controller for automating Cellcube bioreactors with real-time monitoring and process control. |  |
+| [CellCube Bioreactor Controller](cellcube-bioreactor-controller/) | A custom controller for automating CellCube bioreactors with real-time monitoring and process control. |  |
 | [Centrifuge Shaker Mount](centrifuge-shaker-mount/) | Orbital shaker adapter for 225mL centrifuge bottles. |  |
 | [Lab Tape Dispenser Clip](tape-dispenser-clip/) | A magnetic or adhesive bench-mounted clip for lab tape dispensers. | [Guide](https://bruhautomation.com/projects/tape-dispenser-clip/) |
 | [Microscope Dock](microscope-dock/) | Microscope mounting dock and accessories. |  |

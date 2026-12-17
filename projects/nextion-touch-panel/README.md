@@ -2,6 +2,7 @@
 category: home-automation
 tags: [esphome, home-assistant, nextion, 3d-print]
 status: active
+render: nextion_display_5_cover_v7.stl
 ---
 
 # Nextion Touch Panel

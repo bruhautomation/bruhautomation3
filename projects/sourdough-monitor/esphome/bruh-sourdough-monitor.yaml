@@ -1,74 +1,73 @@
-# BRUH Sourdough Starter Monitor
+# BRUH Sourdough Monitor (smart jar touch)
 # ────────────────────────────────────────────────────────────
-# Smart jar monitor for sourdough starter fermentation tracking.
-# Features TFT display with historical graphs, temperature and
-# humidity monitoring, with Home Assistant integration.
+# A lid for a sourdough starter jar. It measures how far the starter has
+# risen with a VL53L0X time-of-flight sensor, reads temperature and humidity
+# from an SHT31-D, works out the fermentation phase, and draws it all on a
+# 3.5 in touchscreen with a rise-history chart.
 #
 # Hardware:
-#   - Board: ESP32-S3
-#   - Display: TFT screen
-#   - Sensors: Temperature, humidity, pressure sensors
-#   - PSRAM: Octal mode for data buffering
+#   - Board: ESP32 with a 3.5 in 480x320 ST7796 panel and XPT2046 touch
+#     (E32N35T-style board), running on a LiPo
+#   - Sensors: SHT31-D (0x44) and VL53L0X (0x29) on I2C, GPIO32/GPIO25
+#
+# The history chart reads /local/smart_jar_history.csv from Home Assistant,
+# which Home Assistant has to write. See the project page.
 # ────────────────────────────────────────────────────────────
 
+substitutions:
+  device_id: smart-jar-touch
+  device_name: Smart Jar Touch
+  # Home Assistant's address, for the history file. Use an IP address.
+  ha_host: "192.168.1.10"
+  ha_port: "8123"
+
 esphome:
-  name: smart-jar-2
-  friendly_name: Sourdough Monitor
+  name: ${device_id}
+  friendly_name: ${device_name}
+  min_version: 2024.6.0
+  # The chart fetch below opens a plain HTTP connection with WiFiClient,
+  # which current ESPHome no longer pulls in by itself.
+  libraries:
+    - WiFi
+  includes:
+    - <WiFi.h>
+  platformio_options:
+    build_flags:
+      - "-DCORE_DEBUG_LEVEL=0"
+      - "-O2"
   on_boot:
-    priority: -100
+    priority: 600
     then:
+      - lambda: |-
+          esp_sleep_wakeup_cause_t wakeup = esp_sleep_get_wakeup_cause();
+          id(manual_wake) = (wakeup != ESP_SLEEP_WAKEUP_TIMER);
+          if (!id(sleep_mode_enabled)) id(manual_wake) = true;
+          if (id(manual_wake)) id(wake_timestamp) = millis();
+          if (id(baseline_cm) < 1.0f) id(baseline_cm) = 30.0f;
+          id(backlight_output).set_level(id(brightness_level));
+      - script.execute: update_display
       - wait_until:
-          api.connected:
+          condition:
+            or:
+              - api.connected:
+              - lambda: 'return millis() > 10000;'
+      - script.execute: restore_from_ha
       - delay: 2s
-      - homeassistant.event:
-          event: esphome.smart_jar_request_history
-          data:
-            device: "smart_jar_2"
-            hours: !lambda 'return id(chart_hours);'
+      - script.execute: fetch_chart_data
 
 esp32:
-  board: esp32-s3-devkitc-1
+  board: esp32dev
   framework:
-    type: esp-idf
-
-psram:
-  mode: octal
-  speed: 80MHz
+    type: arduino
 
 logger:
+  level: INFO
+  logs:
+    component: WARN
 
 api:
   encryption:
     key: !secret api_key
-  services:
-    - service: force_display_update
-      then:
-        - logger.log: "Force display update requested"
-        - component.update: smart_jar_display
-
-    - service: set_chart_hours
-      variables:
-        hours: int
-      then:
-        - logger.log:
-            format: "Setting chart hours to: %d"
-            args: ['hours']
-        - globals.set:
-            id: chart_hours
-            value: !lambda 'return hours;'
-        - homeassistant.event:
-            event: esphome.smart_jar_request_history
-            data:
-              device: "smart_jar_2"
-              hours: !lambda 'return hours;'
-
-    - service: set_brightness
-      variables:
-        level: float
-      then:
-        - output.set_level:
-            id: backlight_pwm
-            level: !lambda 'return level;'
 
 ota:
   - platform: esphome
@@ -77,137 +76,901 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  fast_connect: true
   ap:
-    ssid: "Smart-Jar-2 Fallback Hotspot"
+    ssid: "Smart-Jar-Touch Fallback"
     password: !secret ap_password
 
 captive_portal:
 
-globals:
-  - id: history_data
-    type: float[48]
-    restore_value: no
+deep_sleep:
+  id: deep_sleep_control
+  sleep_duration: 10min
+  wakeup_pin:
+    number: GPIO36
+    inverted: true
+    allow_other_uses: true
+  wakeup_pin_mode: KEEP_AWAKE
 
+globals:
+  - id: baseline_cm
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+  - id: split_timestamp
+    type: uint32_t
+    restore_value: yes
+    initial_value: '0'
+  - id: history_data
+    type: float[2016]
+    restore_value: no
   - id: history_count
     type: int
     restore_value: no
     initial_value: '0'
-
   - id: history_min
     type: float
     restore_value: no
     initial_value: '0.0'
-
   - id: history_max
     type: float
     restore_value: no
-    initial_value: '100.0'
-
-  - id: history_loaded
+    initial_value: '1.0'
+  - id: history_oldest_minutes
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: manual_wake
+    type: bool
+    restore_value: no
+    initial_value: 'true'
+  - id: wake_timestamp
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: sleep_mode_enabled
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+  - id: is_charging
     type: bool
     restore_value: no
     initial_value: 'false'
-
-  - id: last_display_value
+  - id: last_battery_voltage
     type: float
     restore_value: no
-    initial_value: '-999.0'
-
-  - id: last_display_minute
-    type: int
+    initial_value: '0.0'
+  - id: state_restored
+    type: bool
     restore_value: no
-    initial_value: '-1'
-
-  - id: last_temp
-    type: float
-    restore_value: no
-    initial_value: '-999.0'
-
-  - id: last_humidity
-    type: float
-    restore_value: no
-    initial_value: '-999.0'
-
-  - id: chart_hours
+    initial_value: 'false'
+  - id: current_phase
     type: int
     restore_value: yes
-    initial_value: '8'
-
-  - id: display_update_pending
+    initial_value: '0'
+  - id: peak_rise
+    type: float
+    restore_value: yes
+    initial_value: '0.0'
+  - id: last_rise
+    type: float
+    restore_value: no
+    initial_value: '0.0'
+  - id: last_chart_fetch
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: display_needs_update
+    type: bool
+    restore_value: no
+    initial_value: 'true'
+  - id: confirm_split_active
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: confirm_start_time
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: phase_confirmations
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: pending_phase
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: phase_entry_time
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: avg_delta
+    type: float
+    restore_value: no
+    initial_value: '0.0'
+  - id: brightness_level
+    type: float
+    restore_value: yes
+    initial_value: '0.8'
+  - id: brightness_slider_active
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: slider_timeout
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: cached_rise
+    type: float
+    restore_value: no
+    initial_value: '0.0'
+  - id: chart_fetching
     type: bool
     restore_value: no
     initial_value: 'false'
 
-script:
-  - id: update_display_debounced
-    mode: restart
-    then:
-      - delay: 100ms
-      - component.update: smart_jar_display
+sensor:
+  - platform: homeassistant
+    id: ha_baseline
+    entity_id: input_number.smart_jar_baseline
+    internal: true
+    
+  - platform: homeassistant
+    id: ha_split_timestamp
+    entity_id: input_number.smart_jar_split_timestamp
+    internal: true
+
+  - platform: adc
+    pin: GPIO34
+    id: battery_voltage
+    internal: true
+    update_interval: 60s
+    attenuation: 12db
+    filters:
+      - multiply: 2.0
+      - sliding_window_moving_average:
+          window_size: 5
+          send_every: 1
+    on_value:
+      then:
+        - lambda: |-
+            float curr = x, last = id(last_battery_voltage);
+            bool was = id(is_charging);
+            id(is_charging) = (curr > 4.3f || (curr > 4.15f && last > 0 && curr > last + 0.02f));
+            if (curr < 4.1f && last > 0 && curr <= last) id(is_charging) = false;
+            id(last_battery_voltage) = curr;
+            if (was != id(is_charging)) id(display_needs_update) = true;
+
+  - platform: template
+    name: "Battery Percentage"
+    id: battery_percentage
+    device_class: battery
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 120s
+    filters:
+      - delta: 2.0
+    lambda: |-
+      float v = id(last_battery_voltage);
+      if (v <= 3.0f) return 0.0f;
+      if (v >= 4.2f) return 100.0f;
+      return (v - 3.0f) / 1.2f * 100.0f;
+
+  - platform: sht3xd
+    i2c_id: i2c_bus
+    address: 0x44
+    update_interval: 30s
+    temperature:
+      name: "Starter Temperature"
+      id: temperature_sensor
+      unit_of_measurement: "°F"
+      accuracy_decimals: 1
+      filters:
+        - lambda: 'return x * 9.0/5.0 + 32.0;'
+        - sliding_window_moving_average:
+            window_size: 3
+            send_every: 1
+        - delta: 0.5
+      on_value:
+        - lambda: 'id(display_needs_update) = true;'
+    humidity:
+      name: "Starter Humidity"
+      id: humidity_sensor
+      unit_of_measurement: "%"
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 3
+            send_every: 1
+        - delta: 1.0
+      on_value:
+        - lambda: 'id(display_needs_update) = true;'
+
+  - platform: vl53l0x
+    id: tof_sensor
+    i2c_id: i2c_bus
+    address: 0x29
+    update_interval: 5s
+    long_range: false
+    internal: true
+    unit_of_measurement: "cm"
+    filters:
+      - multiply: 100
+      - clamp:
+          min_value: 1
+          max_value: 50
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+    on_value:
+      - lambda: |-
+          float rise = id(baseline_cm) - x;
+          if (rise < 0) rise = 0;
+          id(cached_rise) = rise;
+          
+          // Peak tracking with decay
+          if (rise > id(peak_rise)) id(peak_rise) = rise;
+          else if (id(peak_rise) > 0.5f) id(peak_rise) *= 0.995f;
+          
+          // Rolling delta
+          float delta = rise - id(last_rise);
+          id(avg_delta) = id(avg_delta) * 0.7f + delta * 0.3f;
+          id(last_rise) = rise;
+          
+          // Phase state machine
+          float peak = id(peak_rise), ad = id(avg_delta);
+          int cur = id(current_phase), candidate = cur;
+          
+          if (cur == 0 && rise >= 0.25f && ad > 0.08f) candidate = 1;
+          else if (cur == 1) {
+            if (ad <= 0 && rise >= peak * 0.92f) candidate = 2;
+            else if (rise < peak * 0.85f && ad < -0.05f) candidate = 3;
+          }
+          else if (cur == 2) {
+            if (ad < -0.05f && rise < peak * 0.85f) candidate = 3;
+            else if (ad > 0.08f) candidate = 1;
+          }
+          else if (cur == 3) {
+            if (rise < 0.25f) candidate = 0;
+            else if (ad > 0.08f) candidate = 1;
+          }
+          
+          // Confirmation logic
+          uint32_t now = millis();
+          if (candidate != cur && (now - id(phase_entry_time) >= 300000)) {
+            if (candidate == id(pending_phase)) {
+              if (++id(phase_confirmations) >= 3) {
+                id(current_phase) = candidate;
+                id(phase_entry_time) = now;
+                id(phase_confirmations) = 0;
+                id(display_needs_update) = true;
+              }
+            } else {
+              id(pending_phase) = candidate;
+              id(phase_confirmations) = 1;
+            }
+          } else if (candidate == cur) {
+            id(phase_confirmations) = 0;
+          }
+          
+          // Update display on significant change
+          static float last_disp = 0;
+          if (abs(rise - last_disp) > 0.15f) {
+            last_disp = rise;
+            id(display_needs_update) = true;
+          }
+
+  - platform: template
+    name: "Starter Rise"
+    id: rise_sensor
+    unit_of_measurement: "cm"
+    accuracy_decimals: 1
+    state_class: measurement
+    update_interval: 60s
+    filters:
+      - delta: 0.1
+    lambda: 'return id(cached_rise);'
+
+  - platform: template
+    name: "Split Timestamp"
+    accuracy_decimals: 0
+    update_interval: 300s
+    lambda: 'return (float)id(split_timestamp);'
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 300s
+
+text_sensor:
+  - platform: template
+    name: "Starter Phase"
+    update_interval: 60s
+    lambda: |-
+      const char* p[] = {"Lag", "Rising", "Peak", "Falling"};
+      return {p[id(current_phase) & 3]};
+
+switch:
+  - platform: template
+    name: "Sleep Mode"
+    id: sleep_mode_switch
+    optimistic: false
+    restore_mode: RESTORE_DEFAULT_OFF
+    lambda: 'return id(sleep_mode_enabled);'
+    turn_on_action:
+      - lambda: 'id(sleep_mode_enabled) = true; id(display_needs_update) = true;'
+    turn_off_action:
+      - lambda: 'id(sleep_mode_enabled) = false; id(manual_wake) = true; id(display_needs_update) = true;'
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO0
+      mode: INPUT_PULLUP
+      inverted: true
+    id: boot_button
+    internal: true
+    filters:
+      - delayed_on: 10ms
+    on_click:
+      min_length: 50ms
+      max_length: 1000ms
+      then:
+        - lambda: |-
+            id(manual_wake) = true;
+            id(wake_timestamp) = millis();
+            id(confirm_split_active) = true;
+            id(confirm_start_time) = millis();
+            id(brightness_slider_active) = false;
+            id(display_needs_update) = true;
+
+  - platform: template
+    name: "Is Charging"
+    device_class: battery_charging
+    lambda: 'return id(is_charging);'
+
+button:
+  - platform: restart
+    name: "Restart Device"
 
 output:
   - platform: ledc
-    pin: GPIO14
-    id: backlight_pwm
-    frequency: 1000Hz
+    pin: GPIO27
+    id: backlight_output
+    frequency: 5000Hz
 
-light:
-  - platform: monochromatic
-    output: backlight_pwm
-    name: "Display Backlight"
-    id: backlight
-    restore_mode: RESTORE_DEFAULT_ON
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time:
+      - seconds: 0
+        then:
+          - lambda: 'id(display_needs_update) = true;'
+
+i2c:
+  sda: GPIO32
+  scl: GPIO25
+  scan: false
+  #frequency: 200kHz      # Standard mode - most reliable
+  #timeout: 5ms
+  id: i2c_bus
+
+script:
+  - id: update_display
+    mode: restart
+    then:
+      - lambda: 'id(display_needs_update) = false;'
+      - component.update: main_display
+
+  - id: save_to_ha
+    mode: single
+    then:
+      - homeassistant.service:
+          service: input_number.set_value
+          data:
+            entity_id: input_number.smart_jar_baseline
+            value: !lambda 'return id(baseline_cm);'
+      - homeassistant.service:
+          service: input_number.set_value
+          data:
+            entity_id: input_number.smart_jar_split_timestamp
+            value: !lambda 'return (float)id(split_timestamp);'
+
+  - id: restore_from_ha
+    mode: single
+    then:
+      - lambda: |-
+          if (id(state_restored)) return;
+          if (id(ha_baseline).has_state() && id(ha_baseline).state > 1.0f)
+            id(baseline_cm) = id(ha_baseline).state;
+          if (id(ha_split_timestamp).has_state() && id(ha_split_timestamp).state > 0)
+            id(split_timestamp) = (uint32_t)id(ha_split_timestamp).state;
+          id(state_restored) = true;
+          id(phase_entry_time) = millis();
+          id(display_needs_update) = true;
+
+  - id: fetch_chart_data
+    mode: single
+    then:
+      - lambda: |-
+          if (id(chart_fetching)) return;
+          if (millis() - id(last_chart_fetch) < 10000) return;
+          id(chart_fetching) = true;
+          id(last_chart_fetch) = millis();
+      - homeassistant.event:
+          event: esphome.smart_jar_request_history
+      - delay: 3s
+      - lambda: |-
+          WiFiClient client;
+          
+          if (!client.connect("${ha_host}", ${ha_port})) {
+            ESP_LOGW("chart", "Connection failed");
+            id(chart_fetching) = false;
+            id(display_needs_update) = true;
+            return;
+          }
+          
+          client.print("GET /local/smart_jar_history.csv HTTP/1.1\r\n");
+          client.print("Host: ${ha_host}:${ha_port}\r\n");
+          client.print("Connection: close\r\n\r\n");
+          
+          unsigned long timeout = millis();
+          while (client.available() == 0) {
+            if (millis() - timeout > 3000) {
+              ESP_LOGW("chart", "Timeout");
+              client.stop();
+              id(chart_fetching) = false;
+              id(display_needs_update) = true;
+              return;
+            }
+            delay(10);
+          }
+          
+          // Skip HTTP headers
+          while (client.available()) {
+            String line = client.readStringUntil('\n');
+            if (line == "\r" || line.length() == 0) break;
+          }
+          
+          // Skip notify.file header (line 1: "Home Assistant..." line 2: "---")
+          client.readStringUntil('\n');  // Skip header line
+          client.readStringUntil('\n');  // Skip dashes line
+          
+          // Line 3: minutes
+          String minutes_str = client.readStringUntil('\n');
+          minutes_str.trim();
+          
+          // Line 4: CSV data
+          String data_str = client.readStringUntil('\n');
+          data_str.trim();
+          
+          client.stop();
+          
+          if (minutes_str.length() == 0 || data_str.length() == 0) {
+            ESP_LOGW("chart", "Empty data");
+            id(chart_fetching) = false;
+            id(display_needs_update) = true;
+            return;
+          }
+          
+          id(history_oldest_minutes) = minutes_str.toInt();
+          ESP_LOGI("chart", "Oldest: %d min, data len: %d", id(history_oldest_minutes), data_str.length());
+          
+          // Parse CSV
+          int idx = 0;
+          float val = 0;
+          float decimal = 0;
+          bool in_decimal = false;
+          bool in_number = false;
+          bool negative = false;
+          
+          for (int i = 0; i <= (int)data_str.length() && idx < 2016; i++) {
+            char c = (i < (int)data_str.length()) ? data_str.charAt(i) : ',';
+            
+            if (c == '-') {
+              negative = true;
+            } else if (c == '.') {
+              in_decimal = true;
+              decimal = 0.1f;
+            } else if (c >= '0' && c <= '9') {
+              in_number = true;
+              if (in_decimal) {
+                val += (c - '0') * decimal;
+                decimal *= 0.1f;
+              } else {
+                val = val * 10 + (c - '0');
+              }
+            } else if (in_number) {
+              id(history_data)[idx++] = negative ? -val : val;
+              val = 0;
+              in_number = false;
+              in_decimal = false;
+              negative = false;
+              decimal = 0;
+            }
+          }
+          
+          id(history_count) = idx;
+          ESP_LOGI("chart", "Parsed %d points", idx);
+          
+          if (idx > 0) {
+            float mn = id(history_data)[0];
+            float mx = mn;
+            for (int i = 1; i < idx; i++) {
+              float v = id(history_data)[i];
+              if (v < mn) mn = v;
+              if (v > mx) mx = v;
+            }
+            id(history_min) = mn;
+            id(history_max) = mx;
+            ESP_LOGI("chart", "Range: %.1f - %.1f", mn, mx);
+          }
+          
+          id(chart_fetching) = false;
+          id(display_needs_update) = true;
+
+  - id: execute_split
+    mode: single
+    then:
+      - lambda: |-
+          id(confirm_split_active) = false;
+          id(manual_wake) = true;
+          id(wake_timestamp) = millis();
+          if (id(tof_sensor).has_state()) id(baseline_cm) = id(tof_sensor).state;
+          if (id(ha_time).now().is_valid()) id(split_timestamp) = id(ha_time).now().timestamp;
+          id(peak_rise) = 0;
+          id(current_phase) = 0;
+          id(phase_entry_time) = millis();
+          id(phase_confirmations) = 0;
+          id(avg_delta) = 0;
+          id(history_count) = 0;
+          id(display_needs_update) = true;
+      - homeassistant.service:
+          service: shell_command.clear_smart_jar_csv
+      - script.execute: save_to_ha
+
+  - id: enter_deep_sleep
+    mode: single
+    then:
+      - script.execute: save_to_ha
+      - delay: 200ms
+      - lambda: 'id(backlight_output).set_level(0);'
+      - delay: 100ms
+      - deep_sleep.enter: deep_sleep_control
+
+interval:
+  - interval: 100ms
+    then:
+      - if:
+          condition:
+            lambda: 'return id(display_needs_update);'
+          then:
+            - script.execute: update_display
+
+  - interval: 5min
+    then:
+      - if:
+          condition:
+            lambda: 'return !id(chart_fetching);'
+          then:
+            - script.execute: fetch_chart_data
+
+  - interval: 1s
+    then:
+      - lambda: |-
+          uint32_t now = millis();
+          if (id(brightness_slider_active) && (now - id(slider_timeout) > 5000)) {
+            id(brightness_slider_active) = false;
+            id(display_needs_update) = true;
+          }
+          if (id(confirm_split_active) && (now - id(confirm_start_time) > 30000)) {
+            id(confirm_split_active) = false;
+            id(display_needs_update) = true;
+          }
+          if (id(sleep_mode_enabled)) {
+            if (!id(manual_wake) || (now - id(wake_timestamp) > 180000)) {
+              id(manual_wake) = false;
+              id(enter_deep_sleep).execute();
+            }
+          }
+
+spi:
+  id: spi_bus
+  clk_pin: GPIO14
+  mosi_pin: GPIO13
+  miso_pin: GPIO12
+
+touchscreen:
+  - platform: xpt2046
+    id: touch_screen
+    spi_id: spi_bus
+    cs_pin: GPIO33
+    interrupt_pin:
+      number: GPIO36
+      allow_other_uses: true
+    update_interval: 30ms
+    threshold: 300
+    calibration:
+      x_min: 280
+      x_max: 3850
+      y_min: 340
+      y_max: 3860
+    transform:
+      swap_xy: true
+      mirror_x: true
+      mirror_y: true
+    on_touch:
+      - lambda: |-
+          static uint32_t last_touch = 0;
+          uint32_t now = millis();
+          if (now - last_touch < 80) return;
+          last_touch = now;
+          
+          id(manual_wake) = true;
+          id(wake_timestamp) = now;
+          
+          int x = touch.x, y = touch.y;
+          
+          if (id(brightness_slider_active)) {
+            if (y >= 120 && y <= 200 && x >= 50 && x <= 430) {
+              float l = (float)(x - 60) / 360.0f;
+              l = l < 0.1f ? 0.1f : (l > 1.0f ? 1.0f : l);
+              id(brightness_level) = l;
+              id(backlight_output).set_level(l);
+              id(slider_timeout) = now;
+              id(display_needs_update) = true;
+            } else {
+              id(brightness_slider_active) = false;
+              id(display_needs_update) = true;
+            }
+            return;
+          }
+          
+          if (id(confirm_split_active)) {
+            if (y > 150 && y < 230) {
+              if (x < 240) id(execute_split).execute();
+              else { id(confirm_split_active) = false; id(display_needs_update) = true; }
+            }
+            return;
+          }
+          
+          if (y < 50) {
+            if (x > 380) {
+              id(brightness_slider_active) = true;
+              id(slider_timeout) = now;
+              id(display_needs_update) = true;
+            } else if (x > 140 && x < 340) {
+              id(sleep_mode_enabled) = !id(sleep_mode_enabled);
+              if (!id(sleep_mode_enabled)) id(manual_wake) = true;
+              id(display_needs_update) = true;
+            }
+            return;
+          }
+          
+          if (y >= 105 && y < 150 && x >= 10 && x < 125) {
+            id(confirm_split_active) = true;
+            id(confirm_start_time) = now;
+            id(display_needs_update) = true;
+            return;
+          }
+          
+          if (y >= 165 && !id(chart_fetching)) {
+            id(fetch_chart_data).execute();
+          }
 
 font:
   - file: 'gfonts://Roboto'
-    id: font_chart
+    id: font_tiny
     size: 14
-
   - file: 'gfonts://Roboto'
-    id: font_label
-    size: 16
-
-  - file: 'gfonts://Roboto@medium'
-    id: font_status
+    id: font_small
     size: 18
-
+  - file: 'gfonts://Roboto@medium'
+    id: font_medium
+    size: 22
   - file: 'gfonts://Roboto@bold'
-    id: font_top_row
+    id: font_large
     size: 28
-
   - file: 'gfonts://Roboto@bold'
-    id: font_env
-    size: 28
+    id: font_huge
+    size: 52
 
 color:
-  - id: color_black
+  - id: c_black
     hex: '000000'
-  - id: color_white
+  - id: c_white
     hex: 'FFFFFF'
-  - id: color_gray
-    hex: '888888'
-  - id: color_dark_gray
-    hex: '444444'
+  - id: c_gray
+    hex: '9E9E9E'
+  - id: c_dark
+    hex: '424242'
+  - id: c_darker
+    hex: '1A1A1A'
+  - id: c_primary
+    hex: '42A5F5'
+  - id: c_success
+    hex: '66BB6A'
+  - id: c_warning
+    hex: 'FFA726'
+  - id: c_error
+    hex: 'EF5350'
+  - id: c_lag
+    hex: '78909C'
+  - id: c_rising
+    hex: '66BB6A'
+  - id: c_peak
+    hex: 'FFCA28'
+  - id: c_falling
+    hex: 'FF7043'
 
-  - id: color_chart_line
-    hex: '64B5F6'
-  - id: color_chart_dot
-    hex: '2196F3'
+display:
+  - platform: mipi_spi
+    id: main_display
+    model: ST7796
+    spi_id: spi_bus
+    cs_pin: GPIO15
+    dc_pin: GPIO2
+    # The panel's native size; rotation 90 turns it into the 480 x 320
+    # landscape screen the drawing code expects.
+    dimensions:
+      width: 320
+      height: 480
+    rotation: 90
+    data_rate: 80MHz
+    color_order: bgr
+    invert_colors: false
+    update_interval: never
 
-  - id: color_temp_cold
-    hex: '2196F3'
-  - id: color_temp_cool
-    hex: '4FC3F7'
-  - id: color_temp_ideal
-    hex: '4CAF50'
-  - id: color_temp_warm
-    hex: 'FF9800'
-  - id: color_temp_hot
-    hex: 'F44336'
-
-  - id: color_humid_dry
-    hex: 'F44336'
-  - id: color_humid_low
-    hex: 'FF9800'
-  - id: color_humid_ok
-    hex: 'FFEB3B'
+    lambda: |-
+      auto BLK = id(c_black), WHT = id(c_white), GRY = id(c_gray);
+      auto DRK = id(c_dark), DRKR = id(c_darker), PRI = id(c_primary);
+      auto SUC = id(c_success), WRN = id(c_warning), ERR = id(c_error);
+      Color pc[] = {id(c_lag), id(c_rising), id(c_peak), id(c_falling)};
+      const char* pn[] = {"LAG", "RISING", "PEAK", "FALLING"};
+      
+      it.fill(BLK);
+      int phase = id(current_phase) & 3;
+      
+      // === BRIGHTNESS SLIDER ===
+      if (id(brightness_slider_active)) {
+        it.filled_rectangle(40, 110, 400, 100, DRKR);
+        it.rectangle(40, 110, 400, 100, PRI);
+        it.print(240, 120, id(font_small), WHT, TextAlign::TOP_CENTER, "BRIGHTNESS");
+        it.filled_rectangle(60, 155, 360, 8, DRK);
+        int fw = (int)(id(brightness_level) * 360);
+        it.filled_rectangle(60, 155, fw, 8, PRI);
+        it.filled_circle(60 + fw, 159, 10, WHT);
+        char pct[8]; snprintf(pct, 8, "%d%%", (int)(id(brightness_level) * 100));
+        it.print(240, 180, id(font_medium), WHT, TextAlign::TOP_CENTER, pct);
+        return;
+      }
+      
+      // === CONFIRMATION ===
+      if (id(confirm_split_active)) {
+        it.filled_rectangle(40, 70, 400, 180, DRKR);
+        it.rectangle(40, 70, 400, 180, PRI);
+        it.print(240, 100, id(font_large), WHT, TextAlign::TOP_CENTER, "Split Starter?");
+        it.print(240, 135, id(font_small), GRY, TextAlign::TOP_CENTER, "Reset baseline & clear history");
+        int rem = 30 - ((millis() - id(confirm_start_time)) / 1000);
+        char cd[8]; snprintf(cd, 8, "(%ds)", rem > 0 ? rem : 0);
+        it.print(240, 158, id(font_tiny), GRY, TextAlign::TOP_CENTER, cd);
+        it.filled_rectangle(60, 175, 160, 55, SUC);
+        it.print(140, 202, id(font_medium), WHT, TextAlign::CENTER, "YES");
+        it.filled_rectangle(260, 175, 160, 55, ERR);
+        it.print(340, 202, id(font_medium), WHT, TextAlign::CENTER, "NO");
+        return;
+      }
+      
+      // === HEADER ===
+      it.filled_rectangle(0, 0, 480, 48, DRKR);
+      auto now = id(ha_time).now();
+      if (now.is_valid()) it.strftime(12, 24, id(font_medium), WHT, TextAlign::CENTER_LEFT, "%I:%M %p", now);
+      
+      it.filled_rectangle(150, 8, 180, 32, DRK);
+      it.rectangle(150, 8, 180, 32, id(sleep_mode_enabled) ? PRI : GRY);
+      it.print(240, 24, id(font_small), id(sleep_mode_enabled) ? PRI : WHT, TextAlign::CENTER, 
+               id(sleep_mode_enabled) ? "SLEEP MODE" : "ALWAYS ON");
+      
+      it.filled_circle(400, 24, 6, WRN);
+      it.line(400, 12, 400, 16, WRN); it.line(400, 32, 400, 36, WRN);
+      it.line(388, 24, 392, 24, WRN); it.line(408, 24, 412, 24, WRN);
+      
+      float bpct = id(last_battery_voltage) > 0 ? 
+        (id(last_battery_voltage) >= 4.2f ? 100 : (id(last_battery_voltage) <= 3.0f ? 0 : 
+        (id(last_battery_voltage) - 3.0f) / 1.2f * 100)) : 0;
+      Color bc = id(is_charging) ? SUC : (bpct > 50 ? SUC : (bpct > 20 ? WRN : ERR));
+      it.rectangle(430, 14, 28, 16, bc);
+      it.filled_rectangle(458, 18, 3, 8, bc);
+      if (bpct > 0) it.filled_rectangle(432, 16, (int)(bpct / 100 * 24), 12, bc);
+      if (id(is_charging)) it.print(444, 22, id(font_tiny), WHT, TextAlign::CENTER, "+");
+      
+      // === MAIN ===
+      it.filled_rectangle(0, 52, 6, 110, pc[phase]);
+      it.print(16, 56, id(font_tiny), GRY, TextAlign::TOP_LEFT, "PHASE");
+      it.print(16, 72, id(font_large), pc[phase], TextAlign::TOP_LEFT, pn[phase]);
+      
+      it.print(16, 110, id(font_tiny), GRY, TextAlign::TOP_LEFT, "ELAPSED");
+      if (id(split_timestamp) > 0 && now.is_valid()) {
+        uint32_t el = now.timestamp - id(split_timestamp);
+        char eb[16];
+        if (el >= 86400) snprintf(eb, 16, "%lud %luh", el/86400, (el%86400)/3600);
+        else if (el >= 3600) snprintf(eb, 16, "%luh %lum", el/3600, (el%3600)/60);
+        else snprintf(eb, 16, "%lum", el/60);
+        it.print(16, 126, id(font_medium), WHT, TextAlign::TOP_LEFT, eb);
+        it.horizontal_line(16, 148, 80, DRK);
+      } else {
+        it.print(16, 126, id(font_small), DRK, TextAlign::TOP_LEFT, "---");
+      }
+      
+      it.line(130, 52, 130, 162, DRK);
+      
+      it.rectangle(135, 54, 210, 104, DRK);
+      it.print(240, 58, id(font_tiny), GRY, TextAlign::TOP_CENTER, "STARTER RISE");
+      char rv[8]; snprintf(rv, 8, "%.1f", id(cached_rise));
+      it.print(240, 105, id(font_huge), WHT, TextAlign::CENTER, rv);
+      it.print(240, 145, id(font_small), GRY, TextAlign::TOP_CENTER, "cm");
+      
+      it.line(350, 52, 350, 162, DRK);
+      
+      it.print(415, 56, id(font_tiny), GRY, TextAlign::TOP_CENTER, "TEMP");
+      if (id(temperature_sensor).has_state()) {
+        float t = id(temperature_sensor).state;
+        char tb[8]; snprintf(tb, 8, "%.0f", t);
+        it.print(415, 74, id(font_large), t < 72 ? PRI : (t < 80 ? SUC : (t < 86 ? WRN : ERR)), TextAlign::TOP_CENTER, tb);
+      } else it.print(415, 74, id(font_large), DRK, TextAlign::TOP_CENTER, "--");
+      
+      it.print(415, 112, id(font_tiny), GRY, TextAlign::TOP_CENTER, "HUMIDITY");
+      if (id(humidity_sensor).has_state()) {
+        char hb[8]; snprintf(hb, 8, "%.0f%%", id(humidity_sensor).state);
+        it.print(415, 130, id(font_large), WHT, TextAlign::TOP_CENTER, hb);
+      } else it.print(415, 130, id(font_large), DRK, TextAlign::TOP_CENTER, "--%");
+      
+      // === CHART ===
+      it.horizontal_line(0, 163, 480, DRK);
+      it.print(240, 167, id(font_tiny), GRY, TextAlign::TOP_CENTER, "RISE HISTORY");
+      
+      int cnt = id(history_count);
+      if (cnt > 1) {
+        float dmin = id(history_min), dmax = id(history_max);
+        float rng = dmax - dmin;
+        if (rng < 0.5f) { dmin -= 0.25f; dmax += 0.25f; rng = 0.5f; }
+        dmin -= rng * 0.05f; if (dmin < 0) dmin = 0;
+        dmax += rng * 0.05f; rng = dmax - dmin;
+        
+        const int cx = 50, cy = 187, cw = 415, ch = 115;
+        
+        // Calculate step to render ~200 line segments max
+        int step = (cnt > 200) ? cnt / 200 : 1;
+        
+        for (int i = 0; i < cnt - step; i += step) {
+          float v1 = id(history_data)[i], v2 = id(history_data)[i + step];
+          int x1 = cx + (i * cw / (cnt - 1));
+          int x2 = cx + ((i + step) * cw / (cnt - 1));
+          int y1 = cy + ch - (int)(((v1 - dmin) / rng) * ch);
+          int y2 = cy + ch - (int)(((v2 - dmin) / rng) * ch);
+          y1 = y1 < cy ? cy : (y1 > cy + ch ? cy + ch : y1);
+          y2 = y2 < cy ? cy : (y2 > cy + ch ? cy + ch : y2);
+          it.line(x1, y1, x2, y2, pc[phase]);
+        }
+        
+        float lv = id(history_data)[cnt - 1];
+        int dy = cy + ch - (int)(((lv - dmin) / rng) * ch);
+        dy = dy < cy ? cy : (dy > cy + ch ? cy + ch : dy);
+        it.filled_circle(cx + cw, dy, 4, pc[phase]);
+        
+        char yl[8];
+        snprintf(yl, 8, "%.1f", dmax); it.print(47, cy, id(font_tiny), GRY, TextAlign::TOP_RIGHT, yl);
+        snprintf(yl, 8, "%.1f", dmin); it.print(47, cy + ch, id(font_tiny), GRY, TextAlign::BOTTOM_RIGHT, yl);
+        
+        int om = id(history_oldest_minutes);
+        char ol[16];
+        if (om >= 1440) snprintf(ol, 16, "-%dd%dh", om/1440, (om%1440)/60);
+        else if (om >= 60) snprintf(ol, 16, "-%dh%dm", om/60, om%60);
+        else snprintf(ol, 16, "-%dm", om);
+        it.print(cx, cy + ch + 3, id(font_tiny), DRK, TextAlign::TOP_LEFT, ol);
+        it.print(cx + cw, cy + ch + 3, id(font_tiny), DRK, TextAlign::TOP_RIGHT, "now");
+        
+        it.line(cx, cy, cx, cy + ch, GRY);
+        it.line(cx, cy + ch, cx + cw, cy + ch, GRY);
+      } else {
+        it.print(240, 245, id(font_small), DRK, TextAlign::CENTER, "Waiting for data...");
+      }
