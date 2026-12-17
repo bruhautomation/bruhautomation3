@@ -2,6 +2,7 @@
 category: home-automation
 tags: [esphome, home-assistant, 3d-print]
 status: complete
+render: esp32_7seg_body.stl
 ---
 
 # 7-Segment Display

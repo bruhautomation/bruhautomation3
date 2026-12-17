@@ -2,6 +2,7 @@
 category: home-automation
 tags: [esphome, home-assistant, 3d-print]
 status: active
+render: air_injector_drill_guide_v3.stl
 ---
 
 # Irrigation System

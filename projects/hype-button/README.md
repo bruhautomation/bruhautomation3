@@ -21,7 +21,7 @@ shows a 0–7 level set by the same button.
 
 - ESP32 dev board (`board: esp32dev`, arduino framework)
 - 22 mm **momentary** mushroom-head push button on GPIO22 (internal pullup, inverted)
-- 8-pixel WS2812 board on GPIO13 (`neopixelbus`, 800 KBPS, GRB)
+- 8-pixel WS2812 board on GPIO13 (`esp32_rmt_led_strip`, GRB)
 - 22 mm two-hole control station box as the enclosure
 - 5 V over micro-USB
 
