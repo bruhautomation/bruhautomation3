@@ -77,7 +77,7 @@ be copied rather than reworded.
 |---|---|---|
 | Hero shot — the holder on the couch arm with a glass in the insert, shot low and from the side so the skirts hugging the arm are visible. | `The printed couch cupholder sitting on the arm of a sofa with a drink in it` | placeholder |
 | The measurement shot — calipers or a tape across the widest part of the couch arm, so the number in the table above is obvious. | `A digital caliper measuring the width of a couch arm` | placeholder |
-| Slicer screenshot of the body in the correct orientation — flat face down, supports visible under and inside the cup ring only. | `The cupholder body on a print bed standing on its flat side face with supports under the cup ring` | placeholder |
+| Slicer screenshot of the body in the correct orientation — flat face down, supports visible under and inside the pocket only. | `The cupholder body on a print bed standing on its flat side face with supports under the pocket` | placeholder |
 
 ## desk-controller
 
@@ -116,14 +116,14 @@ be copied rather than reworded.
 
 | What to shoot | Alt text to use | Status |
 |---|---|---|
-| Hero shot — the closed puck on a shelf at eye level, USB cable leaving the notch at one end, LED lit through the slot in the lid. | `The printed oval enclosure closed, sitting on a bookshelf with the status LED showing through the lid` | placeholder |
+| Hero shot — the closed puck on a shelf at eye level, USB cable leaving the notch in the side, LED lit through the slot in the lid. | `The printed round enclosure closed, sitting on a bookshelf with the status LED showing through the lid` | placeholder |
 
 ## honda-cupholder
 
 | What to shoot | Alt text to use | Status |
 |---|---|---|
 | Hero shot — the bracket mounted in the car with a drink in place, shot from the seat so it's obvious where in the console it lives. | `The printed bracket and its rail key sitting in the car, with the rail snapped into the pocket in the top edge` | placeholder |
-| Detail shot — the key half in and fully seated, side by side, so the 3.5 mm of ridge above the plate face and the fin lining up with the slit are both obvious. | `Close-up of the rail key snapped into the pocket at the top edge of the bracket, with the ridge standing proud` | placeholder |
+| Detail shot — the key half in and fully seated, side by side, so the 3.5 mm of ridge above the plate's top edge is obvious. | `Close-up of the rail key snapped into the pocket at the top edge of the bracket, with the ridge standing proud` | placeholder |
 
 ## hype-button
 
@@ -143,7 +143,7 @@ be copied rather than reworded.
 | What to shoot | Alt text to use | Status |
 |---|---|---|
 | Hero shot — both brackets on a chair, set level, with a child actually sitting in it and their feet on the platforms. Shoot it low and from the front so the gap under the seat and both platforms read. | `Two printed footrest brackets clamped to the front legs of a kitchen chair with a child's feet resting on them` | placeholder |
-| Detail shot — the collar from underneath with the leg in it, so the boss, the bolt head and the nut pocket in the bottom face all read in one frame. | `Close-up of the underside of the bracket showing the M6 bolt in its boss, the captive nut in the pocket and the square socket around the chair leg` | placeholder |
+| Detail shot — the collar from underneath with the leg in it, so the boss, the bolt head and the captive nut all read in one frame. | `Close-up of the underside of the bracket showing the M6 bolt in its boss, the captive nut in the pocket and the square socket around the chair leg` | placeholder |
 
 ## label-peeler
 
@@ -243,7 +243,7 @@ be copied rather than reworded.
 
 | What to shoot | Alt text to use | Status |
 |---|---|---|
-| Hero shot — the finished candle on a table, arches over the wick, flame lit, the three buttons visible on the front shelf of the printed base. | `The printed U-shaped base with the two copper arches fitted and the three panel switches in the front shelf` | placeholder |
+| The printed base on the bench with the arches fitted, shot from the front so the two 7 mm buttons and the 22 mm arming button on its shelf all read. | `The printed U-shaped base with the two copper arches fitted and the three panel switches in the front shelf` | placeholder |
 | Wiring diagram or a labelled photo of the underside — the two relays, the boost module, and where the lighter's button leads are tapped in. | `Wiring diagram showing the ESP32 T-Display, two opto-isolated relays, the arc lighter and the diaphragm pump` | placeholder |
 
 ## sonoff-rf-bridge

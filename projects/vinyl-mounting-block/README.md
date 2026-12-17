@@ -17,24 +17,19 @@ D4, D4.5, D6 or D7 — measure the wall before printing.
 
 ## What's in this folder
 
-- `models/` — STL of the **whole assembly**, not a printable part
-- `cad/` — Fusion 360 source (`.f3d`) and STEP export
+- `models/` — `siding_block_v3_block.stl`, the printable block
+- `cad/` — Fusion 360 source (`.f3d`), STEP export, and the whole assembly as
+  `siding_block_v3_assembly.stl` (block plus the 4 in box, for reference only)
 - `preview/` — preview mesh tessellated from the CAD (generated; the site's 3D viewer loads these)
 
 ## Reading the model
 
-`siding_block_v3.stl` holds three solids and only one of them is the part:
-
-| Solid | What it is | Print |
-|---|---|---|
-| The block | 200 × 190 mm pad, stepped back, Ø55 mm bore, six Ø5.2 mm holes | yes |
-| 4 in round weatherproof box | Ø101.6 mm barrel, five 3/4 in NPT hubs, two lugs — a manufacturer's model dropped in to check the screw pattern | no |
-| Two Ø4.83 × 12.5 mm cylinders | thread bodies from two of that box's tapped holes | no |
-
-**Split to objects will not separate them.** The block's six clearance holes and
-the box's six tapped holes are drawn on the same six circles on the same plane,
-so the meshes are stitched together there and a slicer sees one body. Open the
-STEP or the `.f3d`, delete the box, export the block on its own.
+The Fusion design is an assembly. Besides the block it holds a 4 in round
+weatherproof box (Ø101.6 mm barrel, five 3/4 in NPT hubs, two lugs), a
+manufacturer's model dropped in to check the screw pattern. `models/` holds the
+block alone, split out of the assembly with its bore and six holes intact.
+Don't print the assembly STL: the block's clearance holes and the box's tapped
+holes share six circles, so a slicer sees one body.
 
 ## The back
 

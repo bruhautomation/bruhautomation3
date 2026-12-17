@@ -156,6 +156,15 @@ export const APP_LIST = [
 		tags: ['AI', 'Experimental'],
 		experimental: true,
 	},
+	{
+		slug: 'bruh-twinkly',
+		name: 'BRUH Twinkly',
+		tagline: 'Calm looks for your Twinkly tree.',
+		blurb:
+			'Slow twinkles, warm whites and classic colors for Twinkly lights, made in a simple editor and written into the lights\' own memory, so they keep playing with Home Assistant off.',
+		tags: ['Lighting', 'Experimental'],
+		experimental: true,
+	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**

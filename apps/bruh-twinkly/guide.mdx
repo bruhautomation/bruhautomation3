@@ -1,0 +1,144 @@
+---
+title: Looks & Memory
+description: The Looks and Create tabs in BRUH Twinkly, every control for making your own look, and how looks are stored in a Twinkly's own memory, kept there and cleared.
+---
+
+import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
+
+{/* Checked against BRUH-HA-Apps bruh-twinkly 0.1.7: panel/index.html, panel/app.js, panel/effects.py, panel/looks.py, panel/trees.py, docs/notes/twinkly.md. */}
+
+BRUH Twinkly has three tabs: **Looks** to pick one, **Create** to make your own, and
+**My lights** for the lights themselves and their memory. The bar across the top of every
+tab shows what the chosen lights are playing, with their brightness and an on/off switch.
+
+## Choose a look
+
+The **Looks** tab is every look, each with a small animated tree. The chips at the top jump
+to a section.
+
+| Section | Looks |
+|---|---|
+| **My looks** | The looks you saved, listed first |
+| **Whites** | Warm White, Candle White, Soft White, Cool White, Twinkling Warm White, Warm White Sparkle, Quiet Twinkle, Champagne, Moonlit White, Golden Hour |
+| **Classic colors** | Classic Multicolor, Classic Twinkle, Red & Green, Candy Cane, Red & Gold, Evergreen & Gold, Holly Berry, Classic Bands, Peppermint |
+| **Vintage** | Vintage Multicolor, Vintage C9, Vintage Twinkle, Bubble Lights, Grandma's Tree, Mercury Glass, Sepia |
+| **Gentle motion** | Candlelight, Slow Breath, Slow Color Drift, Gilded Sparkle, Winter Frost, Hearth, Silver & Blue, Frosted Pine |
+| **Something different** | Gentle Snowfall, Midnight Starlight, Northern Lights, Ember Glow, Gold Stars, Snow on Evergreen |
+
+**Tapping a look tries it.** The look streams to the lights over your network and nothing is
+written to their memory, so tapping through forty looks never fills it. A bar at the bottom
+names the look and what the lights go back to. The lights go back when you select **Stop**,
+change tab or lights, close the page, or leave the page alone for 45 seconds.
+
+**Send to my tree** is the one button that writes the look into the lights' memory, where it
+stays. If the write fails (no room, or the lights stop answering), the lights go back to what
+they were playing rather than freezing on a preview frame.
+
+**Edit** opens the look in Create. Built-in looks never change: saving an edited one makes it
+your own copy.
+
+## Make a look
+
+The **Create** tab has a preview on the left, drawn on your tree's real shape, and the
+controls on the right. Under the preview it says how long the look's loop is and how much of
+the lights' memory it will use.
+
+<ImagePlaceholder alt="BRUH Twinkly's Create tab: a 3D tree preview on a dark stage, with the loop length and memory use under it, and the controls beside it: Name, Style buttons, Colors with Whites and Start from chips, and the Speed, Strength and How many bulbs sliders">
+  The **Create** tab at desktop width editing a Twinkle look with two warm colors: the stage
+  with the tree drawn, the *… loop at … frames a second* and *Uses about …% of … memory*
+  lines, **Preview on my tree**, and the full column of controls down to **Save and put on
+  my tree**. Demo tree only.
+</ImagePlaceholder>
+
+| Control | What it does |
+|---|---|
+| **Name** | Up to 40 characters. A new look starts with a name no look has yet, such as *My look 2*. Typing the name of one of your saved looks warns that **Save** will replace it, and asks first. |
+| **Style** | **Steady** (no movement), **Twinkle** (bulbs gently dim and return), **Sparkle** (a soft glint on a few bulbs at a time), **Breathe** (the whole tree slowly swells and settles), **Color drift** (each bulb moves slowly between your colors), **Candlelight** (a warm, uneven flicker), **Snowfall** (flakes of light drift down the tree) and **Glow wave** (colors roll slowly up the tree in long bands). |
+| **Colors** | Up to eight. Tap a color to change it, its **×** to remove it, **+** to add one. The **Whites** chips (Candle, Warm, Soft, Neutral, Cool) and the **Start from** chips (Classic, Vintage, Red & green, and more) fill them in. |
+| **Arrangement** | With more than one color: **Mixed**, **In order** along the string, or **Bands** up the tree. Not offered for Snowfall and Glow wave. |
+| **Speed** | **Very slow** to **Lively**, ten steps. The line above the slider says what the setting means for this style, such as *each bulb dips about every 16 s*. At the slowest, one cycle is 24 seconds. Not offered for Steady. |
+| **Strength** | **Subtle** to **Bold**: how far the effect moves from the base color. Not offered for Steady. |
+| **How many bulbs** | For Twinkle, Sparkle and Snowfall: **A few** to **Lots**. |
+| **Sparkle color** | For Sparkle and Snowfall: the color of the glint or flake. Warm glint, Bright white, Icy, Gold, or **Other…** for any color. |
+| **Look brightness** | 5 to 100: how bright the look is drawn. The lights' own brightness, in the top bar, is separate. |
+
+The buttons under the controls:
+
+| Button | What it does |
+|---|---|
+| **Preview on my tree** | Plays the look on the real lights while you change it. They go back to what they were playing when you select it again, or leave the tab or page. Nothing is saved. |
+| **Shuffle** | Rearranges which bulb gets which color. |
+| **Start over** | A new look from the defaults. |
+| **Save and put on my tree** | Saves the look under **My looks** and writes it to the lights. |
+| **Save** | Saves it without touching the lights. |
+| **Delete** | On your own looks only. Asks first. |
+
+Snowfall and Glow wave follow the real shape of a tree that was mapped with the Twinkly app's
+camera step. On an unmapped tree they assume a cone; every other style looks the same either
+way.
+
+### Described looks
+
+A look can also be described in words to [brAIn](/bruh-twinkly/home-assistant/#ask-brain),
+which builds it from up to six layers (gradients, waves, flowing color, twinkles, sparkles,
+pulses and flickers) instead of one of the eight styles. Such a look shows as **Described**
+on its card. In Create you can change its name and brightness; selecting a style starts a
+new look from its colors.
+
+Every look, described or not, is checked so that no bulb turns from brightening to dimming,
+or back, more than twice a second. Nothing strobes.
+
+## The lights' memory
+
+A Twinkly plays effects from its own memory. BRUH Twinkly draws each look in advance as a
+loop whose last frame flows into its first, and writes that loop into the memory. That is
+why a look keeps playing when Home Assistant is off, or after the lights lose power.
+
+The memory is small. Current firmware holds up to about fifteen effects and a fixed number of
+frames, and the looks you send share it with the effects you added in the Twinkly app. The
+**My lights** tab shows, for each set of lights:
+
+<ImagePlaceholder alt="The My lights tab for one tree: badges for bulbs, Color + white, firmware, IP address and Mapped; Stored on these lights with a memory bar at 62% and each look with Keep and Play; the Manage the memory for me switch; and Keep on these lights with Write these to my lights and Clear memory">
+  The **My lights** tab at desktop width for one tree with five looks stored, two of them
+  from the Twinkly app and two kept: the facts badges, **Blink**, **Rename** and **Remove**,
+  the memory bar, the stored list with **Keep**/**Kept** and **Play**, the switch, and the
+  **Keep on these lights** section with its picker and buttons. Demo tree only.
+</ImagePlaceholder>
+
+| Part | What it does |
+|---|---|
+| The badges | Bulb count, **Color** or **Color + white**, firmware, IP address, and **Mapped** or **Not mapped**. |
+| **Blink**, **Rename**, **Remove** | Flash the lights three times, rename them here, or remove them from BRUH Twinkly. |
+| **Stored on these lights** | Every effect in memory and how full it is. **Play** puts any of them on, including the Twinkly app's. **Keep** marks one of BRUH Twinkly's looks to be kept. |
+| **Manage the memory for me** | Off by default. See [When a look does not fit](#when-a-look-does-not-fit). |
+| **Keep on these lights** | The looks to keep stored. Keeping or removing one only changes the list; nothing reaches the lights until the memory is made room in or you select **Write these to my lights**. Up to 15. |
+| **Write these to my lights** | Clears the memory and writes the kept looks, sharing the space between them. Looks are shortened a little if they would not all fit. Asks first. |
+| **Clear memory** | Removes every effect stored on the lights, the Twinkly app's included. Your looks stay in BRUH Twinkly. Asks first. |
+
+### When a look does not fit
+
+A Twinkly cannot delete one effect, only all of them at once. So when a look you send does
+not fit, BRUH Twinkly asks before it clears anything. The question offers **Manage memory for
+me**.
+
+With **Manage the memory for me** on, it stops asking: it clears the memory, writes the new
+look, plays it, then writes back the looks under **Keep on these lights**.
+
+:::caution
+Clearing the memory also removes every effect you added with the Twinkly app. With the switch
+on and no looks kept, a look that does not fit clears everything and only the new look is
+written back.
+:::
+
+### Older firmware
+
+Firmware older than about 2.5.6 keeps one effect. Every look you send replaces it, and there
+is no memory to manage, so the memory sections do not appear. Updating the firmware in the
+Twinkly app lets the lights keep several.
+
+## Finding lights on another network
+
+**Find my lights** asks every address on Home Assistant's own networks whether it is a
+Twinkly. It does not use Twinkly's broadcast discovery, so the app needs no host network
+access. Lights on another network, such as a gadget VLAN, are not found that way: type their
+IP address in **Add lights** on the **My lights** tab.
