@@ -13,7 +13,8 @@ import ProjectFiles from '../../site/components/ProjectFiles.astro';
 
 A baby bottle warmer built around a Peltier module clamped under a copper mug.
 A thermocouple on the plate lets it warm to a temperature and hold it. Running
-the current the other way chills the bottle. It is a working bench prototype.
+the current the other way chills the bottle. It is a bench prototype, and it
+doesn't work as a bottle warmer: [the numbers below](#why-it-doesnt-work) show why.
 
 ![The prototype Peltier bottle warmer on the bench: a copper mug standing on a Noctua low-profile CPU cooler that is clamped to a printed base, with the H-bridge module and dev board wired up alongside](./images/peltier-bottle-warmer-prototype.jpg)
 
@@ -149,16 +150,37 @@ The MAX6675 resolves 0.25 °C.
   the clamp relaxes and contact goes. Use PETG or ABS. The white parts in the
   photo are PLA+, which is fine on a bench only.
 
+## Why it doesn't work
+
+The Peltier is fine. The problem is the air between the mug and the bottle.
+
+**The job.** 120 mL of milk from the fridge (4 °C) to body temperature (37 °C) is
+0.12 kg × 4.19 kJ/kg·K × 33 K ≈ **16.6 kJ**. With all 48 W of the 12 V 4 A
+supply going into the milk, that would take about **6 minutes**.
+
+**The path.** The heat can't get there. A 22 oz Moscow-mule mug is about 85 mm
+across inside and a bottle is about 65 mm, so there is a ring of air roughly
+10 mm wide between them. Still air passes heat at about 5 to 8 W/m²·K. With
+about 0.02 m² of bottle facing the copper, that is only 0.1 to 0.16 W for every
+degree between the mug and the milk.
+
+**The result.** If the mug is held at 60 °C, which is as hot as the PLA+ base and
+the danger note allow, the milk follows an exponential curve towards 60 °C.
+Reaching 37 °C takes **50 to 80 minutes**. A 240 mL bottle takes over an hour.
+Meanwhile the mug's outside loses about 9 W to the room, so most of the heat
+the module pumps warms the desk instead of the bottle.
+
+**The fix, if you build one.** Pour water into the mug around the bottle. Water
+passes heat to the bottle at a few hundred W/m²·K, which is how bottle warmers
+on the market work. That makes the module's power the limit again, and the
+6 minutes is back in reach. The water isn't drunk, so the danger note still
+holds.
+
 ## What isn't here yet
 
 The printed base has no STL in the repo, and there is no sketch or ESPHome
 config. The electronics are buildable from the parts list and the wiring table.
 The mechanical half is a photo and a description.
-
-<ImagePlaceholder alt="The finished bottle warmer with a baby bottle standing in the copper mug">
-  Hero shot for when the build is finished — a bottle standing in the mug on the
-  assembled unit, ideally with the temperature readout visible.
-</ImagePlaceholder>
 
 ## Files & downloads
 
