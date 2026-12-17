@@ -6,7 +6,7 @@
 #
 # Hardware:
 #   - Board: ESP32 Feather
-#   - Display: ST7789V TFT 320x240
+#   - Display: 1.14 in ST7789V TFT, 135x240 (T-Display pinout)
 #   - Output: 2 relays (igniter and pump)
 #   - Controls: Manual buttons and capacitive touch sensor
 # ────────────────────────────────────────────────────────────
@@ -83,7 +83,9 @@ switch:
       - switch.turn_off: blow_out
 
   - platform: gpio
-    pin: ${pin_tfl_bl}
+    pin:
+      number: ${pin_tfl_bl}
+      allow_other_uses: true
     name: "${device_name} Backlight"
     id: backlight
 
@@ -190,20 +192,23 @@ color:
     blue: 0%
 
 font:
-  - file: "Roboto-Medium.ttf"
+  - file: "gfonts://Roboto@medium"
     id: roboto_48
     size: 48
-  - file: "Roboto-Medium.ttf"
+  - file: "gfonts://Roboto@medium"
     id: roboto_24
     size: 24
-  - file: "Roboto-Medium.ttf"
+  - file: "gfonts://Roboto@medium"
     id: roboto_12
     size: 12
 
 display:
   - platform: st7789v
     id: my_display
-    backlight_pin: ${pin_tfl_bl}
+    model: TTGO TDisplay 135x240
+    backlight_pin:
+      number: ${pin_tfl_bl}
+      allow_other_uses: true
     cs_pin: ${pin_tft_cs}
     dc_pin: ${pin_tft_dc}
     reset_pin: ${pin_tft_rst}

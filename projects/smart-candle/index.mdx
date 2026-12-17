@@ -239,29 +239,30 @@ lights the candle the instant the ESP32 boots. If you use one, add
 
 ### ESPHome
 
-`bruh-candle.yaml` needs three things.
+`bruh-candle.yaml` needs two things.
 
 <Steps>
 
 1. **`secrets.yaml`** with `wifi_ssid`, `wifi_password` and `ota_password`.
+   The [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example)
+   on GitHub lists them.
 
-2. **`Roboto-Medium.ttf` next to the YAML.** The `font:` block loads it by
-   filename, and the compile fails without it.
-
-3. **The substitutions block at the top**, which holds every pin in the wiring
+2. **The substitutions block at the top**, which holds every pin in the wiring
    table.
 
 </Steps>
 
-Flash over USB the first time, then over WiFi. If the USB port does not
+The display font is Roboto Medium, which ESPHome downloads from Google Fonts
+while it compiles, so there is no font file to copy.
+
+Flash over USB the first time: in ESPHome Device Builder, select **Install** ›
+**Plug into this computer**. Later installs go over WiFi. If the USB port does not
 respond, hold the board's GPIO0 button while you reset it to enter download
 mode.
 
-:::caution
-**GPIO4 is claimed twice**, as the `backlight` GPIO switch and as the display's
-`backlight_pin`. Current ESPHome rejects that unless both carry
-`allow_other_uses: true`. Add that to both, or delete the switch.
-:::
+GPIO4 drives the backlight from two places, the `backlight` switch and the
+display's `backlight_pin`. Both carry `allow_other_uses: true`, which current
+ESPHome needs before it lets one pin be claimed twice.
 
 ### In Home Assistant
 
