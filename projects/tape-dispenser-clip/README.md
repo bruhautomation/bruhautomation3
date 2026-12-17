@@ -48,5 +48,5 @@ an FDM part is porous, so it stays outside the sterile field.
 
 ## Status
 
-Written up; the STLs are not in this folder yet, which is why the page is still
-marked pending.
+Written up. The clip is in `models/` (STL) and `cad/` (STEP and Fusion 360).
+The page is still hidden until it is checked over.

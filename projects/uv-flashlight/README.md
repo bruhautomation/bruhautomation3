@@ -15,12 +15,9 @@ carry the heat. No microcontroller, no firmware.
 
 ## What's in this folder
 
-Nothing yet — the write-up only.
-
-The parts list, the series arithmetic, the current-setting procedure and the
-thermal notes are all on the build page and are complete enough to build from.
-What is missing is the printed body: there is no STL or CAD here, which is why
-the page still carries `pending: true`.
+- `models/433_flashlight_v9.stl` — the printed body, 100 × 45 × 38 mm, a shell
+  around the 100 mm heatsink bar. Print it in PETG.
+- `cad/` — the same body as STEP and Fusion 360 (`.f3d`).
 
 This folder previously held `esphome/bruh-uv-sensor.yaml`, which was a copy of
 the [UV sensor's](../uv-sensor/) config and had nothing to do with a flashlight.
