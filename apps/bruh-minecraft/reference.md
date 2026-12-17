@@ -48,8 +48,8 @@ Configuration** (**Settings › Add-ons** before Home Assistant 2026.2). Entitie
 | `backup_interval_minutes` | `60` | 5–1440. |
 | `backup_keep_count` | `48` | 1–500. Archives past this number are deleted. Git snapshots past it are thinned, but snapshots taken during or around play, by hand, or before a restore are kept. |
 | `backup_use_git` | `true` | `true` = git snapshots storing only changes; `false` = `.tar.gz` archives. |
-| `auto_restart_on_crash` | `true` | Restart the server when it exits unexpectedly, including when the system kills it for memory. The wait grows from 10 seconds to 5 minutes, and it gives up after 10 restarts in an hour. Off, the header's **Restart** also leaves the server stopped. |
-| `auto_restart_schedule` | `""` | Reserved; currently has no effect. Schedule restarts with an automation on `bruh_minecraft.restart_server`. |
+| `auto_restart_on_crash` | `true` | Restart the server when it exits unexpectedly, including when the system kills it for memory. The wait grows from 10 seconds to 5 minutes, and it gives up after 10 restarts in an hour. A **Restart** you ask for brings it back either way (app 1.21.0 and later). |
+| `auto_restart_schedule` | `""` | A cron expression in Home Assistant's time zone, such as `0 4 * * *` for 4 AM daily. The server warns players in chat a minute and ten seconds ahead, saves, and restarts. Blank: no scheduled restarts. App 1.21.0 and later. |
 
 ### Connection handling
 
@@ -124,9 +124,9 @@ form and a copy button.
 
 | Option | Default | Notes |
 |--------|---------|-------|
-| `rcon_password` | `""` | The password for RCON on port 25575, which the panel and the integration use. Leave it blank and the app generates one and keeps it in `/data/panel/rcon.secret`. |
+| `rcon_password` | `""` | The password for RCON on port 25575, which the panel and the integration use. Leave it blank and the app generates a 32-character one and keeps it in `/data/panel/rcon.secret`. From app 1.21.0, RCON listens only on `127.0.0.1` on Paper, Purpur and Folia; on the other server types it is on your network. |
 | `enable_ha_integration` | `true` | Deploy the `bruh_minecraft` integration and its bridge. |
-| `announce_ha_events` | `true` | Reserved; currently has no effect. |
+| `announce_ha_events` | `true` | Lets Home Assistant post in chat with `bruh_minecraft.say`. Off, that service is refused and the sensors and other services keep working. App 1.21.0 and later. |
 | `log_level` | `info` | `trace` to `fatal`; the app's own log, not the server's. |
 
 ## Ports
