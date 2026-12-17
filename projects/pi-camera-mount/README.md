@@ -12,7 +12,8 @@ onto a 15 mm pipe, with a long ribbon running back to the Pi.
 
 ## What's in this folder
 
-- `models/` — `cam_pipe_clamp_v2.stl`, the print-ready clamp
+- `models/` — `cam_pipe_clamp_v2.stl`, the print-ready clamp, and
+  `bruh_pi_2_camera_mount_v2.stl`, the camera bracket (19 MB)
 - `cad/` — Fusion 360 sources (`.f3d`) and STEP exports. `cam_pipe_clamp_v2` is
   the clamp; `bruh_pi_2_camera_mount_v2` is the camera bracket, which is held in
   Fusion as a mesh body, so it has a `.f3d` and nothing else — a STEP export of

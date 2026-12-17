@@ -19,6 +19,8 @@ with the caveats in `index.mdx`.
 
 - `models/happy_bubbles_v12.stl` — both halves in one file, already arranged on
   the plate: base opening-up, lid face-down. Print as exported, no supports.
+- `cad/happy_bubbles_enclosure_v12_final.123dx` — the source, from Autodesk
+  123D Design (discontinued; Fusion 360 can import it).
 
 ## Features in the model
 

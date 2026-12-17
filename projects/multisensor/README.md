@@ -16,6 +16,9 @@ Room sensor — temperature, humidity, motion and light.
   `bruh-multisensor-esp32.yaml` (ESP32 with BME280 + TSL2561)
 - `arduino-legacy/` — pre-ESPHome MQTT sketches, kept for reference only
 - `fritzing/` — breadboard wiring diagrams
+- `cad/` — design sources: `bruh_multisensor_2_v2` (Fusion 360 and STEP) and
+  `bruh_multisensor_v2.123dx` (123D Design). They may be a later case than the
+  two STLs above.
 
 ## Hardware
 

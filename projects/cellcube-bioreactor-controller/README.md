@@ -20,6 +20,11 @@ peristaltic pump.
   brackets on the NEMA 23 bolt pattern, shaft adapters, limit-switch mounts and
   cams, tilt indicators, pinch valves, retainer clips and enclosures. Most files
   are revisions; the highest-numbered one is the one that shipped.
+- `cad/` — `cellcube_stand_v2_v22`, the whole 725 × 606 × 750 mm stand (frame,
+  tilting cradle, gear drive) as Fusion 360 and a 27 MB STEP, and
+  `transmission_assembly_v12`, the motor drive (NEMA 23 plate, flanged hub,
+  slotted shaft), with its STL in `models/`. The stand's full STL is 130 MB, too
+  big for GitHub, so export the parts you need from the STEP.
 - `laser-cut/` — DXF cut files for 1/4 in acrylic: the fluidics panel and its
   sides (with and without fan cutouts), the CellCube end cap, and the pump
   mounting profile. Note the filenames read `fludics`, not `fluidics`.
