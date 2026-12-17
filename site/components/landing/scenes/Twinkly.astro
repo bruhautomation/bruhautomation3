@@ -1,0 +1,207 @@
+---
+// BRUH Twinkly's hero: a tree trying three of the app's own looks, then the
+// first one sent to the lights' memory. The colours are the app's
+// (bruh-twinkly/panel/looks.py): WARM #FFA055, CLASSIC in sequence like old
+// C9 bulbs, and Northern Lights' four greens and blues glowing by height.
+//
+// Every look is its own layer of bulbs; trying a look fades its layer in.
+// Only opacity animates. Finished state (and reduced motion, and no script):
+// the warm white look, still, and the bar saying it is stored.
+const WARM = '#FFA055';
+const CLASSIC = ['#E5262B', '#1FA84F', '#2457D6', '#FF9F1C', '#F2C200'];
+const AURORA = ['#16C79A', '#1E90FF', '#7B2FF7', '#13A10E'];
+
+// Bulbs on a spiral strand around a cone: 9 turns, top to base.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const N = 150;
+const bulbs = Array.from({ length: N }, (_, i) => {
+	const t = i / (N - 1);
+	const turn = t * 9 * Math.PI * 2;
+	const half = 12 + t * 118; // the cone widens towards the base
+	const front = Math.sin(turn); // -1 behind the tree, 1 in front
+	return {
+		x: +(150 + Math.cos(turn) * half).toFixed(1),
+		y: +(34 + t * 290 + front * 6).toFixed(1),
+		r: +(2.4 + (front + 1) * 0.8).toFixed(1),
+		back: front < -0.2,
+		t,
+		d: (rnd() * 5).toFixed(2),
+		s: (3.5 + rnd() * 3).toFixed(2),
+	};
+});
+const LOOKS = [
+	{ id: 'warm', name: 'Twinkling Warm White', color: () => WARM, twinkle: true },
+	{ id: 'classic', name: 'Classic Multicolor', color: (_b, i) => CLASSIC[i % CLASSIC.length] },
+	{ id: 'aurora', name: 'Northern Lights', color: (b) => AURORA[Math.min(3, Math.floor(b.t * 4))], glow: true },
+];
+---
+
+<figure class="ld-panel tw" data-ld-scene="twinkly">
+	<div class="ld-panel__bar">
+		<span class="tw-dot" aria-hidden="true"></span>
+		<span>Living room</span>
+		<span class="tw-now" data-tw-now>Twinkling Warm White</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+	<svg class="tw-tree" viewBox="0 0 300 350" role="img" aria-labelledby="tw-cap">
+		<g class="tw-off">
+			{bulbs.map((b) => <circle cx={b.x} cy={b.y} r={b.r} class:list={{ 'is-back': b.back }} />)}
+		</g>
+		{LOOKS.map((look, k) => (
+			<g class:list={['tw-layer', `tw-${look.id}`, { 'is-twinkle': look.twinkle, 'is-glow': look.glow }]} data-look={look.name} data-k={k}>
+				{bulbs.map((b, i) => (
+					<g style={`color:${look.color(b, i)};--d:-${b.d}s;--s:${b.s}s;--t:${b.t.toFixed(2)}`} class:list={['tw-b', { 'is-back': b.back }]}>
+						<circle cx={b.x} cy={b.y} r={+(b.r * 3).toFixed(1)} fill="currentColor" fill-opacity="0.13" />
+						<circle cx={b.x} cy={b.y} r={b.r} fill="currentColor" />
+					</g>
+				))}
+			</g>
+		))}
+		<rect class="tw-trunk" x="142" y="326" width="16" height="16" rx="2" />
+	</svg>
+	<div class="tw-send">
+		<span class="tw-send__label" data-tw-send>Stored on these lights</span>
+		<span class="tw-send__track"><span class="tw-send__fill"></span></span>
+	</div>
+	<figcaption id="tw-cap" class="ld-sr">
+		An illustration: a Christmas tree of lights trying three looks in turn, Twinkling Warm White,
+		Classic Multicolor and Northern Lights, then Twinkling Warm White being written into the
+		lights' memory.
+	</figcaption>
+</figure>
+
+<style>
+	.tw {
+		max-width: 26rem;
+		margin-inline: auto;
+		background: radial-gradient(120% 80% at 50% 90%, #10182a, #070a12);
+		border-color: #1f2638;
+		color: #c9cfdb;
+	}
+	.tw .ld-panel__bar {
+		color: #c9cfdb;
+	}
+	.tw-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: #ffa055;
+	}
+	.tw-now {
+		color: #fff;
+		font-weight: 600;
+	}
+	.tw-tree {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.tw-off circle {
+		fill: #2a3142;
+	}
+	.tw-trunk {
+		fill: #3a2c22;
+	}
+	.is-back {
+		opacity: 0.45;
+	}
+
+	/* Without the script, or finished: the warm look, lit and still. */
+	.tw-layer {
+		opacity: 0;
+		transition: opacity 0.9s ease;
+	}
+	.tw-warm,
+	:global(.ld-motion) .tw .tw-layer.is-on {
+		opacity: 1;
+	}
+	:global(.ld-motion) .tw.is-playing .tw-layer:not(.is-on) {
+		opacity: 0;
+	}
+
+	/* Twinkle and glow: slow, and only while the scene plays on screen. */
+	.tw-b {
+		animation: none;
+	}
+	:global(.ld-motion) .tw.is-playing .is-twinkle .tw-b {
+		animation: tw-twinkle var(--s) ease-in-out var(--d) infinite;
+	}
+	:global(.ld-motion) .tw.is-playing .is-glow .tw-b {
+		animation: tw-glow 5s ease-in-out calc(var(--t) * -5s) infinite;
+	}
+	.tw.is-off .tw-b {
+		animation-play-state: paused !important;
+	}
+	@keyframes tw-twinkle {
+		0%, 100% { opacity: 1; }
+		50% { opacity: 0.35; }
+	}
+	@keyframes tw-glow {
+		0%, 100% { opacity: 0.45; }
+		50% { opacity: 1; }
+	}
+
+	.tw-send {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+	}
+	.tw-send__label {
+		flex: 0 0 11em;
+	}
+	.tw-send__track {
+		flex: 1;
+		height: 0.35rem;
+		border-radius: 99px;
+		background: #1f2638;
+		overflow: hidden;
+	}
+	.tw-send__fill {
+		display: block;
+		height: 100%;
+		background: #ffa055;
+		transform-origin: left;
+	}
+	:global(.ld-motion) .tw.is-playing:not(.is-sending) .tw-send__fill {
+		transform: scaleX(0);
+	}
+	:global(.ld-motion) .tw.is-sending .tw-send__fill {
+		transition: transform 1.8s linear;
+		transform: scaleX(1);
+	}
+	:global(.ld-motion) .tw.is-playing:not(.is-sending) .tw-send {
+		opacity: 0.5;
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="twinkly"]').forEach((el) => {
+		const layers = [...el.querySelectorAll<SVGGElement>('.tw-layer')];
+		const now = el.querySelector<HTMLElement>('[data-tw-now]')!;
+		const send = el.querySelector<HTMLElement>('[data-tw-send]')!;
+		const show = (k: number) => {
+			layers.forEach((l, i) => l.classList.toggle('is-on', i === k));
+			now.textContent = 'Trying ' + layers[k].dataset.look;
+		};
+		scene(el, async ({ wait, alive }) => {
+			el.classList.remove('is-sending');
+			send.textContent = 'Not saved';
+			for (const k of [0, 1, 2, 0]) {
+				show(k);
+				await wait(k === 0 ? 3200 : 4200);
+				if (!alive()) return;
+			}
+			now.textContent = 'Twinkling Warm White';
+			send.textContent = 'Sending to the tree…';
+			el.classList.add('is-sending');
+			await wait(2000);
+			if (!alive()) return;
+			send.textContent = 'Stored on these lights';
+			await wait(6000);
+		});
+	});
+</script>

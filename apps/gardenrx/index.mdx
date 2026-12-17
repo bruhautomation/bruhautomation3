@@ -2,133 +2,134 @@
 title: GardenRX
 description: A spray decision engine for a home orchard and garden, inside Home Assistant. A spray window from the forecast, a tank-mix planner built from product labels, pre-harvest intervals, stock and harvests, with dashboard cards and services.
 template: splash
-hero:
-  tagline: Knows what stage every tree is at, what the label allows, when the weather will let you spray, and when the fruit is safe to pick. Your orchard's spray record, in the Home Assistant sidebar.
-  actions:
-    - text: Quick Start
-      link: /gardenrx/quickstart/
-      icon: right-arrow
-    - text: Using GardenRX
-      link: /gardenrx/guide/
-      icon: open-book
-      variant: secondary
-    - text: Cards & Services
-      link: /gardenrx/home-assistant/
-      icon: puzzle
-      variant: minimal
-    - text: GitHub
-      link: https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/gardenrx
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Verdict from '../../site/components/landing/scenes/GardenRX.astro';
+import today from './images/today.webp';
+import weather from './images/weather.webp';
+import tankMix from './images/tank-mix.webp';
+import harvest from './images/harvest.webp';
+import cardsLight from './images/cards-light.webp';
 
-GardenRX tells you what needs spraying, when the weather allows it, what goes in the tank
-and when the fruit is safe to pick. It keeps the record of every spray, pick and bottle in
-your Home Assistant sidebar.
+{/* Checked against BRUH-HA-Apps gardenrx 0.2.25: config.yaml, app/seed/catalog.json (256 products), app/src/components/today/verdict-hero.tsx, app/src/components/today/spray-window-3day.tsx, app/src/lib/interlocks.ts, app/src/lib/weather.ts, custom_components/gardenrx (services.yaml: 12 services; sensor.py: 6 sensors; frontend: 3 cards). */}
 
-![GardenRX's Today page on a computer: an "All crops protected" banner with the temperature and wind, a "While the garden rests" list with a freeze warning, the apples and pears in post-harvest, blueberries dormant with bud break expected in late February, the last spray and the last pick, and a queued copper spray with its coverage](./images/today.webp)
+<Hero
+  eyebrow="GardenRX · a Home Assistant app · experimental"
+  sub="GardenRX knows what stage every tree is at, what the label allows, when the weather will let you spray, and when the fruit is safe to pick. It keeps the record of every spray, pick and bottle in your Home Assistant sidebar."
+  actions={[
+    { text: 'Quick Start', href: '/gardenrx/quickstart/', primary: true },
+    { text: 'Using GardenRX', href: '/gardenrx/guide/' },
+  ]}
+  facts={['256 products, read from their labels', 'Every daylight hour rated for spraying', 'Pre-harvest intervals counted for you']}
+  accent={{ dark: '#3db87c', light: '#006b41', ink: '#04140c' }}
+>
+  <Fragment slot="title">Spray on the right <span class="ld-ink">day.</span></Fragment>
+  <Verdict />
+</Hero>
 
-<Aside type="caution" title="Experimental">
-GardenRX changes often. Keep Home Assistant backups (your garden's data is in them) and
-read the [changelog](/gardenrx/changelog/) when you update.
-</Aside>
+<Section id="today" title="Today says what needs doing, in one line.">
+  <Split>
+    <Fragment slot="words">
+      <p>Open <strong>Today</strong> and the top line is the verdict: a spray that is due, <em>Hold off</em> with the reason and the next good window, a freeze tonight, <em>All crops protected</em>, or <em>The garden is resting</em>.</p>
+      <ul>
+        <li><strong>Needs attention</strong> lists the crops whose fungicide or insecticide cover has run out or is about to. Select one to plan its spray.</li>
+        <li>Every crop's growth stage follows the calendar and your hemisphere, from dormant through bloom to post-harvest.</li>
+        <li>In winter, <strong>While the garden rests</strong> shows a freeze warning, when each crop usually wakes, the last spray and the last pick.</li>
+      </ul>
+      <a href="/gardenrx/guide/#see-what-needs-doing">What Today shows →</a>
+    </Fragment>
+    <Shot src={today} label="Today" alt="GardenRX's Today page on a computer: an “All crops protected” banner with the temperature and wind, a “While the garden rests” list with a freeze warning, the apples and pears in post-harvest, blueberries dormant with bud break expected in late February, the last spray and the last pick, and a queued copper spray with its coverage" />
+  </Split>
+</Section>
 
-## What you can do
+<Section id="spray" title="The hour to spray, and what goes in the tank.">
+  <Split flip>
+    <Fragment slot="words">
+      <h3>Pick the hour</h3>
+      <p><strong>Weather</strong> rates every daylight hour of the next three days <em>Good to spray</em>, <em>Caution</em> or <em>Hold</em>, with the reason: below 40°, wind, rain.</p>
+      <ul>
+        <li>The banner names the next opening, such as <em>Next opening: tomorrow 5–6 pm</em>. It never calls the dark a good time to spray.</li>
+        <li>Below it: the 7-day forecast, rainfall for the week and the last 30 days, and watering advice.</li>
+      </ul>
+      <a href="/gardenrx/guide/#check-the-spray-window">How the window is rated →</a>
+    </Fragment>
+    <Shot src={weather} label="Weather" alt="The Weather page: Next opening tomorrow 5–6 pm, current conditions 33° and partly cloudy, the 3-day spray window grid with today greyed out, Wednesday mostly on hold for cold and wind with one green hour, Thursday on hold for wind and rain, and a 7-day forecast with rain totals" />
+  </Split>
+  <Split>
+    <Fragment slot="words">
+      <h3>Plan the mix from the labels</h3>
+      <p>Tick crops on <strong>Spray</strong> and it recommends a mix from the products labelled for them, using your own stock first, with the amount of each for <strong>your</strong> tank, the cost and the PPE.</p>
+      <ul>
+        <li>A mix the label forbids is blocked, with the rule: insecticides during bloom, incompatible products, sulfur in heat, high wind. Rotation and weather risks show as warnings.</li>
+        <li><strong>Queue This Spray</strong>, then <strong>Log Spray</strong> once you have sprayed: it goes into the history, the pre-harvest clock starts, and what you used comes out of stock.</li>
+      </ul>
+      <a href="/gardenrx/guide/#plan-queue-and-log-a-spray">Plan, queue and log a spray →</a>
+    </Fragment>
+    <Shot src={tankMix} label="Spray" alt="The Spray page's Plan a mix tab with Apples and Peaches ticked: their coverage status, and a recommended mix of Bonide Captan 50W (FRAC M4) and Thuricide BT (IRAC 11A) with rate sliders, “Add 4.3 fl oz to 4 gal tank”, a cost of $7.78, the PPE list, and a Queue This Spray button" />
+  </Split>
+</Section>
 
-### Know what needs doing
+<Section id="harvest" title="Pick safely. Count what you picked.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>Harvest's <strong>Do not harvest</strong> card names every crop inside a <strong>pre-harvest interval</strong>, with the days left and the date it clears. Today counts them.</p>
+      <ul>
+        <li>Log a pick by weight or count. The season total, its value at each crop's $/lb, the spray cost and the net update.</li>
+        <li><strong>Products</strong> holds 256 home-garden and orchard products: active ingredients with FRAC/IRAC groups, re-entry interval, rain-fast time, bee toxicity, PPE and the crops each is labelled for.</li>
+        <li><strong>Your stock</strong> gives every bottle and bag a level bar; anything at 20% or less turns red.</li>
+        <li><strong>Garden</strong> is a map of your beds and trees, with dated notes on any place.</li>
+      </ul>
+      <a href="/gardenrx/guide/#log-and-value-a-harvest">Log and value a harvest →</a>
+    </Fragment>
+    <Shot src={harvest} label="Harvest" alt="The Harvest page: a Season total of 67.4 lb worth $240.25, spray cost $9.89 and net $230.36, a cumulative value chart from June to October, and Value by Crop with apples split into Honeycrisp, Enterprise and Liberty" />
+  </Split>
+</Section>
 
-| You | GardenRX |
-|---|---|
-| Open **Today** | One line says it: a spray that is due, *Hold off* with the reason and the next good window, a freeze tonight, *All crops protected*, or *The garden is resting*. |
-| Look under **Needs attention** | Crops whose fungicide or insecticide cover has run out or is about to. Select one to plan its spray. |
-| Open it in winter | *While the garden rests* shows a freeze warning, when each crop usually wakes, the last spray and the last pick. |
-| Open **Crops** | Every crop's growth stage follows the calendar and your hemisphere, from dormant through bloom to post-harvest. |
+<Section id="home-assistant" title="Three cards, twelve services, six sensors.">
+  <Split>
+    <Fragment slot="words">
+      <p>Add the sprays, harvest and stock cards to any dashboard, with no resource to add. <strong>Mark sprayed</strong> and <strong>Log harvest</strong> on a card update the app's record, the same as doing it in the app.</p>
+      <ul>
+        <li>Call <code>gardenrx.log_harvest</code> from a button or a script. The services cover sprays, the queue, stock, crops, varieties and notes, and each answers with what it did.</li>
+        <li>Automate on <strong>Treatments running low</strong> to reorder before the morning you need it.</li>
+        <li>With <a href="/brain/">brAIn</a>, say <em>"log four and a half pounds of Liberty apples"</em> or <em>"I just sprayed copper on the peaches"</em>. GardenRX works without it.</li>
+      </ul>
+      <a href="/gardenrx/home-assistant/">Cards, sensors and services →</a>
+    </Fragment>
+    <Shot src={cardsLight} label="Dashboard cards" alt="The three GardenRX dashboard cards in Home Assistant's light theme: Last spray (3 days ago, a “Don't harvest yet” chip for peaches and a queued copper spray with Mark sprayed and Remove), Harvest 2026 (86.4 lb worth $248.60, bars by crop, a Log a harvest form and recent picks), and Stock (two products running low, red bars for captan and horticultural oil)" />
+  </Split>
+  <div class="gx-notes not-content" data-ld-reveal>
+    <Aside type="caution" title="Experimental">
+      GardenRX changes often. Keep Home Assistant backups (your garden's data is in them) and read the [changelog](/gardenrx/changelog/) when you update.
+    </Aside>
+    <Aside type="note" title="A decision aid, not a label">
+      GardenRX's catalog and rules are built from product labels and published guidance. The label on the product in your hand is the law. Read it before every spray.
+    </Aside>
+  </div>
+</Section>
 
-### Pick the hour to spray
+<Install app="GardenRX" quickstart="/gardenrx/quickstart/" needs="Home Assistant OS or Supervised 2024.1 or newer on a 64-bit machine (amd64, or aarch64 such as a Raspberry Pi 4 or 5), your home's location set under Settings › System › General because the forecast and the season use it, and internet for the Open-Meteo forecast. Your data stays in one file inside the app and is part of every Home Assistant backup. Every screen works on a phone and in light, medium and dark themes.">
+  <ul class="gx-links">
+    <li><a href="/gardenrx/quickstart/">Quick Start</a></li>
+    <li><a href="/gardenrx/guide/">Using GardenRX</a></li>
+    <li><a href="/gardenrx/home-assistant/">Cards, Sensors &amp; Services</a></li>
+    <li><a href="/gardenrx/changelog/">Changelog</a></li>
+    <li><a href="https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/gardenrx">GitHub</a></li>
+  </ul>
+</Install>
 
-| You | GardenRX |
-|---|---|
-| Open **Weather** | A **3-day spray window** rates every daylight hour *Good to spray*, *Caution* or *Hold*, with the reason ("below 40°", "wind", "rain"). |
-| Read the banner | It names the next opening, such as *"Next opening: tomorrow 5–6 pm"*. It never calls the dark a good time to spray. |
-| Scroll down | The 7-day forecast, rainfall for the week and the last 30 days, and watering advice. |
-
-![The Weather page: Next opening tomorrow 5–6 pm, current conditions 33° and partly cloudy, the 3-day spray window grid with today greyed out, Wednesday mostly on hold for cold and wind with one green hour, Thursday on hold for wind and rain, and a 7-day forecast with rain totals](./images/weather.webp)
-
-### Plan a tank mix from the labels
-
-| You | GardenRX |
-|---|---|
-| Tick crops on **Spray** | Recommends a mix from the products labelled for those crops, using your own stock first. |
-| Read the mix | The amount of each product for **your** tank ("Add 4.3 fl oz to 4 gal tank"), the cost and the PPE. |
-| Try a mix the label forbids | It is blocked, with the rule: insecticides during bloom, incompatible products, sulfur in heat, high wind. Rotation and weather risks show as warnings. |
-| Select **Queue This Spray**, then **Log Spray** once you have sprayed | The spray goes into the history, the pre-harvest clock starts, and what you used comes out of stock. |
-
-![The Spray page's Plan a mix tab with Apples and Peaches ticked: their coverage status, and a recommended mix of Bonide Captan 50W (FRAC M4) and Thuricide BT (IRAC 11A) with rate sliders, "Add 4.3 fl oz to 4 gal tank", a cost of $7.78, the PPE list, and a Queue This Spray button](./images/tank-mix.webp)
-
-### Pick safely and count the harvest
-
-| You | GardenRX |
-|---|---|
-| Wonder if the peaches can be picked | Harvest's **Do not harvest** card and the spray card name every crop inside a **pre-harvest interval**, with the days left and the date it clears. Today counts them. |
-| Log a pick by weight or count | The season total, its value at each crop's $/lb, the spray cost and the net update. |
-| Open **Harvest** | A running chart of the season's value and a breakdown by crop and variety. |
-
-![The Harvest page: a Season total of 67.4 lb worth $240.25, spray cost $9.89 and net $230.36, a cumulative value chart from June to October, and Value by Crop with apples split into Honeycrisp, Enterprise and Liberty](./images/harvest.webp)
-
-### Look up a label and keep stock
-
-| You | GardenRX |
-|---|---|
-| Search **Products** | 256 home-garden and orchard products: active ingredients with FRAC/IRAC groups, signal word, re-entry interval, rain-fast time, temperature range, bee toxicity, PPE, first aid, and the crops each is labelled for. |
-| Add what you own to **Your stock** | A level bar for every bottle and bag. Anything at 20% or less turns red, and the catalog marks what you have *In stock*. |
-| Draw your beds and trees on **Garden** | A map of the garden, with dated notes on any place. |
-
-### Use it from Home Assistant
-
-| You | GardenRX |
-|---|---|
-| Add a card to a dashboard | Three cards: sprays, harvest and stock. No resource to add. |
-| Select **Mark sprayed** or **Log harvest** on a card | The app's record updates, the same as doing it in the app. |
-| Call `gardenrx.log_harvest` from a button or script | The pick is logged and the service answers with what it did. Twelve services cover sprays, the queue, stock, crops, varieties and notes. |
-| Automate on the *Treatments running low* sensor | A reminder to reorder before the morning you need it. Six sensors in all. |
-
-![The three GardenRX dashboard cards in Home Assistant's light theme: Last spray (3 days ago, a "Don't harvest yet" chip for peaches and a queued copper spray with Mark sprayed and Remove), Harvest 2026 (86.4 lb worth $248.60, bars by crop, a Log a harvest form and recent picks), and Stock (two products running low, red bars for captan and horticultural oil)](./images/cards-light.webp)
-
-### Use it with brAIn
-
-GardenRX works without [brAIn](/brain/). With it:
-
-| You | brAIn |
-|---|---|
-| Ask *"how have the tomatoes done this year?"* | Answers from what it remembers of each crop's season: weight, picks, value and last pick. |
-| Say *"log four and a half pounds of Liberty apples"* or *"I just sprayed copper on the peaches"* | Calls the same `gardenrx.*` services an automation would. By voice it can log a pick, a spray or a note; the rest is for chat. |
-| Turn on the Morph dashboard | The three cards are copied into Morph, drawn in Morph's style. |
-| Do nothing | brAIn's development loop watches GardenRX's state and log, so a fault can be reported and fixed. |
-
-## What you need
-
-| | |
-|---|---|
-| **Home Assistant** | OS or Supervised, 2024.1 or newer |
-| **Machine** | 64-bit: `amd64` or `aarch64` (Raspberry Pi 4/5 and up) |
-| **Location** | Set under **Settings › System › General**. The forecast and the season use it. |
-| **Internet** | The forecast comes from Open-Meteo |
-
-Your data stays in one file inside the app and is part of every Home Assistant backup.
-Every screen works on a phone and in light, medium and dark themes.
-
-## Where to go next
-
-<CardGrid>
-  <LinkCard title="Quick Start" description="Install, add the integration, plan your first spray." href="/gardenrx/quickstart/" />
-  <LinkCard title="Using GardenRX" description="Every screen, task by task." href="/gardenrx/guide/" />
-  <LinkCard title="Cards, Sensors & Services" description="Card options, every service, automation recipes." href="/gardenrx/home-assistant/" />
-  <LinkCard title="Changelog" description="What changed in each release." href="/gardenrx/changelog/" />
-</CardGrid>
-
-<Aside type="note" title="A decision aid, not a label">
-GardenRX's catalog and rules are built from product labels and published guidance. The
-label on the product in your hand is the law. Read it before every spray.
-</Aside>
+<style>{`
+  .gx-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(2rem, 5vw, 3rem); }
+  .gx-notes .starlight-aside { margin: 0; }
+  .gx-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .gx-links li { margin: 0 !important; padding: 0; border: 0; counter-increment: none; }
+  .gx-links li::before { content: none; }
+  @media (max-width: 50rem) { .gx-notes { grid-template-columns: minmax(0, 1fr); } }
+`}</style>

@@ -1,0 +1,347 @@
+---
+// BRUH Cooking's hero: brAIn asked for a medium-rare steak, then the Joule's
+// water climbing to the target and holding it while the timer runs.
+//
+// Every word and value is the app's own:
+// - the preset: Steak, medium-rare, 56 °C for 1 h 30 min (presets.py,
+//   steak_medium_rare), cooked as 133 °F in a °F house (presets.applied_settings
+//   rounds to the whole degree shown);
+// - brAIn's tool and its answer: cooking_control action start / continue
+//   (brain/ha-mcp-server/ha_mcp_server.py), whose description tells brAIn to
+//   say a sous vide must be in water; "Started Joule." and "Pressed Continue
+//   on Joule." are services.py's _start / _continue messages;
+// - by default a Joule waits for the food after preheating
+//   (appliance.py: auto_start_timer False), so the timer starts on Continue;
+// - the status pill and rows are the panel's (frontend/src/i18n/en.json:
+//   status.preheating_pct, status.ready, status.cooking, info.water,
+//   info.now_of_target, info.cook_time, info.next, info.add_food,
+//   info.time_left, info.ends), coloured by its tones (styles.ts: warm
+//   #ff8a4c / #e8590c, green #43a047), counted down as formatCountdown does.
+//
+// Finished state (no script, reduced motion, and the end): the whole
+// conversation, the line at 133° and holding, Cooking with the timer running.
+// Only opacity and transform animate; every line's space is always reserved.
+
+const START = 68; // tap water, °F
+const TARGET = 133;
+const y = (t: number) => 128 - ((t - 60) / 80) * 112;
+const HEAT_END = 196; // x where the water reaches the target
+// The heating curve: steady, easing into the target. Then the hold, with the
+// tenth-of-a-degree wobble a real bath shows.
+const heat = Array.from({ length: 31 }, (_, i) => {
+	const p = i / 30;
+	const t = START + (TARGET - START) * (1 - Math.pow(1 - p, 1.7));
+	return [20 + p * (HEAT_END - 20), y(t)];
+});
+const hold = Array.from({ length: 13 }, (_, i) => [HEAT_END + (i + 1) * 9, y(TARGET + (i % 3 === 1 ? -0.4 : i % 4 === 0 ? 0.2 : 0))]);
+const line = [...heat, ...hold].map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`).join(' ');
+const ty = y(TARGET).toFixed(1);
+---
+
+<figure class="ld-panel ck" data-ld-scene="cooking">
+	<div class="ld-panel__bar">
+		<span class="ck-name">Joule</span>
+		<span class="ck-pill" data-ck-pill data-tone="warm">Cooking</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<ol class="ck-chat" aria-hidden="true">
+		<li class="ck-me" data-ck-step="1">Heat the Joule for a medium-rare steak.</li>
+		<li class="ck-brain" data-ck-step="2">
+			<span class="ck-tool">cooking_control · start · steak_medium_rare</span>
+			Started Joule on the Steak, medium-rare preset: 133 °F, then a 1 h 30 min timer. Make sure it's in the water. Tell me when the steak is in.
+		</li>
+		<li class="ck-me" data-ck-step="3">The food's in.</li>
+		<li class="ck-brain" data-ck-step="4">
+			<span class="ck-tool">cooking_control · continue</span>
+			Pressed Continue on Joule. It ends at 7:44 PM.
+		</li>
+	</ol>
+
+	<div class="ck-chart" aria-hidden="true">
+		<svg viewBox="0 0 320 140" preserveAspectRatio="none">
+			<defs>
+				<clipPath id="ck-clip">
+					<rect class="ck-clip" data-ck-clip x="0" y="0" width="320" height="140" />
+				</clipPath>
+				<linearGradient id="ck-fill" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="currentColor" stop-opacity="0.28" />
+					<stop offset="1" stop-color="currentColor" stop-opacity="0" />
+				</linearGradient>
+			</defs>
+			<line class="ck-target" x1="20" x2="314" y1={ty} y2={ty} />
+			<g clip-path="url(#ck-clip)">
+				<path class="ck-area" d={`${line} L314 132 L20 132 Z`} fill="url(#ck-fill)" />
+				<path class="ck-line" d={line} />
+			</g>
+			<line class="ck-axis" x1="20" x2="314" y1="132" y2="132" />
+		</svg>
+		<span class="ck-label ck-label--target" style={`top:${(Number(ty) / 140) * 100}%`}>Target 133°</span>
+		<span class="ck-label ck-label--start">5:52 PM</span>
+		<span class="ck-label ck-label--ready" style={`left:${(HEAT_END / 320) * 100}%`}>6:14 PM</span>
+	</div>
+
+	<dl class="ck-rows" aria-hidden="true">
+		<div><dt>Water</dt><dd data-ck-water>133.0° of 133.0°</dd></div>
+		<div><dt data-ck-label>Time left</dt><dd data-ck-value>1:29:56 · ends 7:44 PM</dd></div>
+	</dl>
+
+	<figcaption class="ld-sr">
+		An illustration: brAIn is asked to heat the Joule for a medium-rare steak and starts the
+		Steak, medium-rare preset at 133 °F with a 1 h 30 min timer. A chart shows the water
+		climbing from 68 °F to 133 °F while the status reads Preheating, then Ready for food. After
+		"The food's in", brAIn presses Continue, the status reads Cooking and the timer counts down,
+		ending at 7:44 PM.
+	</figcaption>
+</figure>
+
+<style>
+	.ck {
+		--ck-warm: #ff8a4c;
+		--ck-green: #6fcf73;
+		--ck-neutral: var(--sl-color-gray-2);
+		max-width: 34rem;
+		margin-inline: auto;
+	}
+	:global(:root[data-theme='light']) .ck {
+		--ck-warm: #c2410c;
+		--ck-green: #1f7a45;
+	}
+	.ck .ld-panel__bar {
+		min-height: 1.9rem;
+	}
+	.ck-name {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.ck-pill {
+		padding: 0.1rem 0.65rem;
+		border-radius: 99px;
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		color: var(--ck-tone);
+		background: color-mix(in srgb, var(--ck-tone) 16%, transparent);
+		white-space: nowrap;
+	}
+	.ck-pill[data-tone='warm'] { --ck-tone: var(--ck-warm); }
+	.ck-pill[data-tone='green'] { --ck-tone: var(--ck-green); }
+	.ck-pill[data-tone='neutral'] { --ck-tone: var(--ck-neutral); }
+
+	/* The conversation: every line keeps its place, so nothing below moves. */
+	.ck-chat {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0 0 1rem;
+		padding: 0;
+		list-style: none;
+		font-size: var(--sl-text-sm);
+		line-height: 1.45;
+	}
+	.ck-chat li {
+		margin: 0 !important;
+		max-width: 88%;
+		padding: 0.5rem 0.8rem;
+		border-radius: 0.9rem;
+	}
+	.ck-me {
+		justify-self: end;
+		border-bottom-right-radius: 0.3rem;
+		background: color-mix(in srgb, var(--ld-a) 20%, var(--ld-panel));
+		color: var(--sl-color-white);
+	}
+	.ck-brain {
+		justify-self: start;
+		border-bottom-left-radius: 0.3rem;
+		border: 1px solid var(--ld-line);
+		color: var(--sl-color-gray-1);
+	}
+	.ck-tool {
+		display: block;
+		margin-bottom: 0.25rem;
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-xs);
+		color: var(--ld-soft);
+	}
+
+	/* The water's chart, drawn like the panel's: a line, its fill, the target dashed. */
+	.ck-chart {
+		position: relative;
+		height: 9.5rem;
+		color: var(--ck-warm);
+	}
+	.ck-chart svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.ck-line {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linejoin: round;
+		vector-effect: non-scaling-stroke;
+	}
+	.ck-target {
+		stroke: var(--ld-soft);
+		stroke-dasharray: 4 4;
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+	}
+	.ck-axis {
+		stroke: var(--ld-line);
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+	}
+	.ck-label {
+		position: absolute;
+		font-size: var(--sl-text-xs);
+		color: var(--ld-soft);
+		white-space: nowrap;
+	}
+	.ck-label--target {
+		right: 0;
+		transform: translateY(-140%);
+	}
+	.ck-label--start {
+		left: 6%;
+		bottom: -1.4rem;
+	}
+	.ck-label--ready {
+		bottom: -1.4rem;
+		transform: translateX(-50%);
+	}
+
+	.ck-rows {
+		display: grid;
+		margin: 2rem 0 0;
+		font-size: var(--sl-text-sm);
+	}
+	.ck-rows div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.5rem 0;
+		border-top: 1px solid var(--ld-line);
+	}
+	.ck-rows dt {
+		color: var(--ld-soft);
+		white-space: nowrap;
+	}
+	.ck-rows dd {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* Start state, only once the script has taken over. */
+	.ck-chat li {
+		transition: opacity 0.45s var(--ld-ease), transform 0.45s var(--ld-ease);
+	}
+	:global(.ld-motion) .ck.is-playing .ck-chat li:not(.is-on) {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	.ck-pill {
+		transition: none;
+	}
+	.ck.is-flash .ck-pill {
+		animation: ck-flash 0.5s var(--ld-ease);
+	}
+	@keyframes ck-flash {
+		from { opacity: 0.2; transform: scale(0.92); }
+		to { opacity: 1; transform: none; }
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+
+	// The same curve the frontmatter draws, to move the reading with the line.
+	const START = 68;
+	const TARGET = 133;
+	const HEAT_END = 196;
+	const tempAt = (p: number) => START + (TARGET - START) * (1 - Math.pow(1 - p, 1.7));
+	const deg = (t: number) => `${t.toFixed(1)}°`;
+	const pad = (n: number) => String(n).padStart(2, '0');
+	const countdown = (s: number) => `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="cooking"]').forEach((el) => {
+		const steps = [...el.querySelectorAll<HTMLElement>('[data-ck-step]')];
+		const pill = el.querySelector<HTMLElement>('[data-ck-pill]')!;
+		const clip = el.querySelector<SVGRectElement>('[data-ck-clip]')!;
+		const water = el.querySelector<HTMLElement>('[data-ck-water]')!;
+		const label = el.querySelector<HTMLElement>('[data-ck-label]')!;
+		const value = el.querySelector<HTMLElement>('[data-ck-value]')!;
+
+		const say = (n: number) => steps.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.ckStep) <= n));
+		const status = (text: string, tone: string) => {
+			pill.textContent = text;
+			pill.dataset.tone = tone;
+			el.classList.remove('is-flash');
+			void el.offsetWidth;
+			el.classList.add('is-flash');
+		};
+		const row = (l: string, v: string) => {
+			label.textContent = l;
+			value.textContent = v;
+		};
+		// The line is shown up to x by scaling its clip from the left edge.
+		const reveal = (x: number) => clip.setAttribute('transform', `scale(${(x / 320).toFixed(4)} 1)`);
+
+		scene(el, async ({ wait, alive }) => {
+			say(0);
+			reveal(20);
+			status('Idle', 'neutral');
+			water.textContent = `${deg(START)} of ${deg(TARGET)}`;
+			row('Cook time', '1 h 30 min');
+			await wait(700);
+			if (!alive()) return;
+			say(1);
+			await wait(1300);
+			if (!alive()) return;
+			say(2);
+			status('Preheating 0%', 'warm');
+			await wait(900);
+			if (!alive()) return;
+
+			// The water heats: the line draws, the reading and the percent follow it.
+			const N = 48;
+			for (let i = 1; i <= N; i++) {
+				const p = i / N;
+				const t = tempAt(p);
+				reveal(20 + p * (HEAT_END - 20));
+				water.textContent = `${deg(t)} of ${deg(TARGET)}`;
+				pill.textContent = `Preheating ${Math.round(((t - START) / (TARGET - START)) * 100)}%`;
+				await wait(75);
+				if (!alive()) return;
+			}
+			water.textContent = `${deg(TARGET)} of ${deg(TARGET)}`;
+			status('Ready for food', 'green');
+			row('Next', 'Add the food, then press Continue');
+			await wait(2200);
+			if (!alive()) return;
+
+			say(3);
+			await wait(1100);
+			if (!alive()) return;
+			say(4);
+			status('Cooking', 'warm');
+
+			// The timer runs; the bath holds the target.
+			for (let s = 5400, i = 0; s >= 5396; s--, i++) {
+				row('Time left', `${countdown(s)} · ends 7:44 PM`);
+				reveal(HEAT_END + Math.min(118, (i + 1) * 26));
+				water.textContent = `${deg(i % 2 ? TARGET - 0.1 : TARGET)} of ${deg(TARGET)}`;
+				await wait(1000);
+				if (!alive()) return;
+			}
+			reveal(320);
+			water.textContent = `${deg(TARGET)} of ${deg(TARGET)}`;
+			await wait(3000);
+		});
+	});
+</script>

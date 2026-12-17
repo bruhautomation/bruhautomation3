@@ -1,0 +1,20 @@
+---
+// A screenshot in a plain window frame, through astro:assets. `phone` frames a
+// narrow shot (a card on a phone) at phone width.
+import { Image } from 'astro:assets';
+const { src, alt, label, caption, eager = false, phone = false } = Astro.props;
+---
+
+<figure class:list={['ld-shot not-content', { 'ld-shot--phone': phone }]} data-ld-reveal>
+	<div class="ld-shot__frame">
+		{label && <div class="ld-shot__bar"><span aria-hidden="true"></span>{label}</div>}
+		<Image
+			src={src}
+			alt={alt}
+			widths={phone ? [390, 780] : [640, 960, 1680]}
+			sizes={phone ? '24rem' : '(min-width: 72rem) 68rem, 100vw'}
+			loading={eager ? 'eager' : 'lazy'}
+		/>
+	</div>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>

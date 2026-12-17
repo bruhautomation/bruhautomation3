@@ -1,0 +1,514 @@
+---
+// BRUH Minecraft's hero: four people join one world from four kinds of
+// device, then one of them asks the family companion for a bridge in game
+// chat, and it is built block by block while its thought bubble says what it
+// is doing. The words are the app's and the companion's own:
+// - "4 of 20 online": the Dashboard's count (bruh-minecraft-server/panel/app.js,
+//   `${online} of ${max} online`; max-players defaults to 20 in
+//   scripts/setup-server-properties.sh).
+// - Bedrock players' names carry Floodgate's "." (Geyser + Floodgate,
+//   config.yaml `enable_bedrock_support`); Java players' do not.
+// - "working out what you said": the companion's first thought
+//   (brain/custom_components/brain/minecraft.py `_think`).
+// - "Done: {title}.": its line when a job ends (minecraft_rules.py CANNED).
+// - "What it did" with Undo: the Companion card (panel/app.js).
+// The companion is named "brAIn" when brAIn's Personality gives it no name.
+//
+// Only opacity and transform animate. Finished state (no script, reduced
+// motion): everyone on, the bridge built, the chat and Undo row shown.
+
+const T = 20; // half a tile's width on screen
+const ox = 190; // where (0, 0) lands
+const oy = 46;
+const P = (x: number, y: number, z: number) => [ox + (x - y) * T, oy + (x + y) * (T / 2) - z * T] as const;
+const poly = (pts: (readonly [number, number])[]) => pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+
+// A box from (x0,y0,z0) to (x1,y1,z1): its three faces seen from the front
+// right (top, +x side, +y side).
+const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => ({
+	top: poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)]),
+	right: poly([P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0), P(x1, y0, z0)]),
+	front: poly([P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), P(x0, y1, z0)]),
+});
+
+const W = 10;
+const D = 8;
+const river = (x: number) => x === 4 || x === 5;
+
+// Terrain, back to front. Water sits a little below the grass.
+const tiles = [];
+for (let s = 0; s <= W + D - 2; s++) {
+	for (let x = 0; x < W; x++) {
+		const y = s - x;
+		if (y < 0 || y >= D) continue;
+		const water = river(x);
+		const b = water ? box(x, y, -1, x + 1, y + 1, -0.2) : box(x, y, -1, x + 1, y + 1, 0);
+		tiles.push({
+			water,
+			...b,
+			// A side shows where nothing hides it: the edge, or the river.
+			showRight: x === W - 1 || (!water && river(x + 1)),
+			showFront: y === D - 1,
+		});
+	}
+}
+
+// Two oak trees at the back of the left bank, one on the right.
+const trees = [
+	[1, 1],
+	[7, 0],
+	[8, 2],
+].map(([x, y]) => ({
+	trunk: box(x + 0.35, y + 0.35, 0, x + 0.65, y + 0.65, 1.4),
+	leaves: box(x - 0.1, y - 0.1, 1.2, x + 1.1, y + 1.1, 2.2),
+}));
+
+// The people, each on their own device.
+const people = [
+	{ name: '.Sam', device: 'iPad', ed: 'Bedrock', at: [2.5, 4.4], shirt: '#3a8ee6' },
+	{ name: 'Alex', device: 'PC', ed: 'Java', at: [7.7, 5.9], shirt: '#d9534f' },
+	{ name: '.Mia', device: 'Xbox', ed: 'Bedrock', at: [1.4, 6.4], shirt: '#9b59d0' },
+	{ name: '.Leo', device: 'Phone', ed: 'Bedrock', at: [6.5, 7.3], shirt: '#e8a33d' },
+].map((p) => {
+	const [sx, sy] = P(p.at[0], p.at[1], 0);
+	// Those in front of the bridge are drawn after it.
+	return { ...p, sx, sy, front: p.at[0] + p.at[1] > 10 };
+});
+
+// The bridge: oak slabs across the river, then posts, then a rail each side.
+const deckOrder = [];
+for (let x = 3; x <= 6; x++) for (const y of [3, 4]) deckOrder.push(box(x, y, 0, x + 1, y + 1, 0.5));
+const posts = (y: number) => [3, 4, 5, 6, 7].map((x) => box(x - 0.08, y, 0.5, x + 0.08, y + 0.16, 1.25));
+const rail = (y: number) => box(3, y, 1.1, 7, y + 0.16, 1.25);
+const back = [...posts(3.02), rail(3.02)];
+const front = [...posts(4.82), rail(4.82)];
+const BLOCKS = deckOrder.length + back.length + front.length;
+
+// The allay hovers over the middle of the river, by the bridge.
+const [ax, ay] = P(5, 3.2, 2.7);
+---
+
+<figure class="ld-panel mc" data-ld-scene="minecraft" data-blocks={BLOCKS}>
+	<div class="ld-panel__bar">
+		<span class="mc-dot" aria-hidden="true"></span>
+		<span>Our World</span>
+		<span class="mc-count" data-mc-count>4 of 20 online</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+	<svg class="mc-world" viewBox="0 0 400 262" role="img" aria-labelledby="mc-cap">
+		<g class="mc-ground">
+			{tiles.map((t) => (
+				<g class:list={{ 'is-water': t.water }}>
+					{t.showRight && <polygon class="r" points={t.right} />}
+					{t.showFront && <polygon class="f" points={t.front} />}
+					<polygon class="t" points={t.top} />
+				</g>
+			))}
+		</g>
+		{trees.map((t) => (
+			<g class="mc-tree">
+				<polygon class="tr" points={t.trunk.right} />
+				<polygon class="tf" points={t.trunk.front} />
+				<polygon class="lt" points={t.leaves.top} />
+				<polygon class="lr" points={t.leaves.right} />
+				<polygon class="lf" points={t.leaves.front} />
+			</g>
+		))}
+		{people.map((p, i) => p.front ? null : (
+			<g class="mc-step mc-person" data-person={i} transform={`translate(${p.sx.toFixed(1)} ${p.sy.toFixed(1)})`}>
+				<ellipse cx="0" cy="0" rx="7" ry="3" class="sh" />
+				<rect x="-4" y="-12" width="8" height="12" class="legs" />
+				<rect x="-5" y="-24" width="10" height="13" fill={p.shirt} />
+				<rect x="-4.5" y="-33" width="9" height="9" class="head" />
+				<g class="tag">
+					<rect x={-p.name.length * 3.6 - 4} y="-50" width={p.name.length * 7.2 + 8} height="14" rx="1" />
+					<text x="0" y="-39.5">{p.name}</text>
+				</g>
+			</g>
+		))}
+		<g class="mc-bridge">
+			{[...deckOrder, ...back, ...front].map((b, i) => (
+				<g class="mc-step mc-block" data-block={i}>
+					<polygon class="r" points={b.right} />
+					<polygon class="f" points={b.front} />
+					<polygon class="t" points={b.top} />
+				</g>
+			))}
+		</g>
+		{people.map((p, i) => !p.front ? null : (
+			<g class="mc-step mc-person" data-person={i} transform={`translate(${p.sx.toFixed(1)} ${p.sy.toFixed(1)})`}>
+				<ellipse cx="0" cy="0" rx="7" ry="3" class="sh" />
+				<rect x="-4" y="-12" width="8" height="12" class="legs" />
+				<rect x="-5" y="-24" width="10" height="13" fill={p.shirt} />
+				<rect x="-4.5" y="-33" width="9" height="9" class="head" />
+				<g class="tag">
+					<rect x={-p.name.length * 3.6 - 4} y="-50" width={p.name.length * 7.2 + 8} height="14" rx="1" />
+					<text x="0" y="-39.5">{p.name}</text>
+				</g>
+			</g>
+		))}
+		<g class="mc-step mc-allay" data-mc-allay transform={`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`}>
+			<g class="mc-float">
+				<circle r="15" class="glow" />
+				<path d="M-3-2 L-15-9 L-12 3 Z" class="wing" />
+				<path d="M3-2 L15-9 L12 3 Z" class="wing" />
+				<rect x="-4" y="-2" width="8" height="10" rx="2" class="body" />
+				<rect x="-5" y="-11" width="10" height="9" rx="2" class="body" />
+				<rect x="-3" y="-8" width="2" height="2" class="eye" />
+				<rect x="1" y="-8" width="2" height="2" class="eye" />
+			</g>
+			<g class="mc-bubble" data-mc-bubble>
+				<rect x="-88" y="-60" width="176" height="36" rx="6" />
+				<path d="M-6-24 L0-16 L6-24 Z" />
+				<text x="0" y="-45" class="b1" data-mc-think>working out what you said</text>
+				<text x="0" y="-31" class="b2" data-mc-job>bridge over the river · 0%</text>
+			</g>
+		</g>
+	</svg>
+
+	<div class="mc-below">
+		<ol class="mc-chat" aria-hidden="true">
+			{people.map((p, i) => <li class="mc-step mc-join" data-join={i}>{p.name} joined the game</li>)}
+			<li class="mc-step" data-mc-ask>&lt;.Sam&gt; build a little bridge over the river</li>
+			<li class="mc-step" data-mc-done>&lt;brAIn&gt; Done: a little bridge over the river.</li>
+		</ol>
+		<ul class="mc-who" aria-hidden="true">
+			{people.map((p, i) => (
+				<li class="mc-step" data-who={i}>
+					<i style={`background:${p.shirt}`}></i>
+					<b>{p.name}</b>
+					<span>{p.device} · {p.ed}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+	<div class="mc-step mc-did" data-mc-did aria-hidden="true">
+		<span><b>What it did</b> Built a little bridge over the river</span>
+		<span class="mc-undo">Undo</span>
+	</div>
+	<figcaption id="mc-cap" class="ld-sr">
+		An illustration: a small block world with a river. Four people join it, .Sam on an iPad,
+		Alex on a PC, .Mia on an Xbox and .Leo on a phone. .Sam types "build a little bridge over
+		the river" in game chat; the companion, a small allay named brAIn, shows what it is thinking
+		while an oak bridge is placed block by block, then says "Done: a little bridge over the
+		river." The Companion card lists the build with an Undo button.
+	</figcaption>
+</figure>
+
+<style>
+	.mc {
+		max-width: 34rem;
+		margin-inline: auto;
+		background: linear-gradient(#141c26, #0f1419);
+		border-color: #253039;
+		color: #c9d3dc;
+	}
+	.mc .ld-panel__bar {
+		color: #c9d3dc;
+	}
+	.mc-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 2px;
+		background: #6fbf43;
+	}
+	.mc-count {
+		color: #6fbf43;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	.mc-world {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 0.6rem;
+		background: linear-gradient(#7fb6ff, #b9d8ff 70%);
+	}
+
+	/* Terrain: grass, dirt and water (Minecraft's own plains colours). */
+	.mc-ground .t {
+		fill: #8cbf56;
+	}
+	.mc-ground .r {
+		fill: #7a5235;
+	}
+	.mc-ground .f {
+		fill: #8d6142;
+	}
+	.mc-ground .is-water .t {
+		fill: #3f76e4;
+	}
+	.mc-ground .is-water .r,
+	.mc-ground .is-water .f {
+		fill: #2f5cb8;
+	}
+	.mc-ground polygon {
+		stroke: rgb(0 0 0 / 0.12);
+		stroke-width: 0.5;
+	}
+	.mc-tree .tr {
+		fill: #5a4228;
+	}
+	.mc-tree .tf {
+		fill: #6b5131;
+	}
+	.mc-tree .lt {
+		fill: #4f9a32;
+	}
+	.mc-tree .lr {
+		fill: #3a7a24;
+	}
+	.mc-tree .lf {
+		fill: #44882a;
+	}
+
+	/* Oak planks. */
+	.mc-block .t {
+		fill: #c29d62;
+	}
+	.mc-block .r {
+		fill: #8e7243;
+	}
+	.mc-block .f {
+		fill: #a6854f;
+	}
+	.mc-block polygon {
+		stroke: rgb(0 0 0 / 0.18);
+		stroke-width: 0.5;
+	}
+
+	.mc-person .sh {
+		fill: rgb(0 0 0 / 0.22);
+	}
+	.mc-person .legs {
+		fill: #2b3a67;
+	}
+	.mc-person .head {
+		fill: #e0b48a;
+	}
+	.mc-person .tag rect {
+		fill: rgb(0 0 0 / 0.55);
+	}
+	.mc-person .tag text {
+		fill: #fff;
+		font: 600 11px ui-monospace, Menlo, Consolas, monospace;
+		text-anchor: middle;
+	}
+
+	.mc-allay .glow {
+		fill: #8fe7ff;
+		opacity: 0.25;
+	}
+	.mc-allay .wing {
+		fill: #d6f6ff;
+		opacity: 0.8;
+	}
+	.mc-allay .body {
+		fill: #4fc3f7;
+	}
+	.mc-allay .eye {
+		fill: #0b3a52;
+	}
+	.mc-bubble rect,
+	.mc-bubble path {
+		fill: rgb(255 255 255 / 0.92);
+	}
+	.mc-bubble text {
+		text-anchor: middle;
+		font: 600 11px system-ui, sans-serif;
+		fill: #16202a;
+	}
+	.mc-bubble .b2 {
+		font-weight: 500;
+		fill: #2b7a1d;
+	}
+
+	.mc-below {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: 0.6rem;
+		margin-top: 0.6rem;
+	}
+	.mc-chat {
+		margin: 0;
+		padding: 0.55rem 0.7rem;
+		list-style: none;
+		border-radius: 0.5rem;
+		background: rgb(0 0 0 / 0.45);
+		font: 0.78rem/1.45 ui-monospace, Menlo, Consolas, monospace;
+		color: #f2f2f2;
+	}
+	.mc-chat li {
+		margin: 0 !important;
+	}
+	.mc-chat .mc-join {
+		color: #ffff55;
+	}
+	.mc-who {
+		display: grid;
+		align-content: start;
+		gap: 0.3rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--sl-text-xs);
+	}
+	.mc-who li {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0 !important;
+		padding: 0.3rem 0.5rem;
+		border-radius: 0.4rem;
+		background: #161c23;
+		border: 1px solid #253039;
+	}
+	.mc-who i {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 2px;
+		flex: none;
+	}
+	.mc-who b {
+		color: #e6edf3;
+		font-weight: 600;
+	}
+	.mc-who span {
+		margin-left: auto;
+		color: #8b949e;
+		white-space: nowrap;
+	}
+	.mc-did {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.6rem;
+		padding: 0.5rem 0.7rem;
+		border-radius: 0.5rem;
+		background: #161c23;
+		border: 1px solid #253039;
+		font-size: var(--sl-text-xs);
+	}
+	.mc-did b {
+		margin-right: 0.4rem;
+		color: #e6edf3;
+	}
+	.mc-undo {
+		margin-left: auto;
+		padding: 0.15rem 0.7rem;
+		border-radius: 0.4rem;
+		border: 1px solid #253039;
+		color: #e6edf3;
+		font-weight: 600;
+	}
+	@media (max-width: 30rem) {
+		.mc-below {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.mc-who {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.mc-who li {
+			flex-wrap: wrap;
+			gap: 0 0.45rem;
+		}
+		.mc-who span {
+			flex-basis: 100%;
+			margin-left: 1rem;
+		}
+	}
+
+	/* The start state, only while the scene plays. */
+	.mc-step {
+		transition: opacity 0.45s ease, transform 0.45s var(--ld-ease);
+	}
+	:global(.ld-motion) .mc:not(.is-done) .mc-step:not(.is-on) {
+		opacity: 0;
+	}
+	:global(.ld-motion) .mc:not(.is-done) .mc-block:not(.is-on) {
+		transform: translateY(-10px);
+	}
+	.mc-block {
+		transition-duration: 0.3s;
+	}
+
+	/* The bubble shows only while the companion is working. */
+	.mc-bubble {
+		opacity: 0;
+		transition: opacity 0.4s ease;
+	}
+	.mc.is-playing .mc-bubble.is-on {
+		opacity: 1;
+	}
+
+	/* The allay bobs, slowly, while the scene plays on screen. */
+	:global(.ld-motion) .mc.is-playing .mc-float {
+		animation: mc-bob 2.4s ease-in-out infinite;
+	}
+	.mc.is-off .mc-float {
+		animation-play-state: paused !important;
+	}
+	@keyframes mc-bob {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-4px);
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="minecraft"]').forEach((el) => {
+		const q = (s: string) => el.querySelector<SVGElement | HTMLElement>(s)!;
+		const all = (s: string) => [...el.querySelectorAll<SVGElement | HTMLElement>(s)];
+		const count = q('[data-mc-count]');
+		const bubble = q('[data-mc-bubble]');
+		const think = q('[data-mc-think]');
+		const job = q('[data-mc-job]');
+		const blocks = all('.mc-block');
+		const on = (n: Element, v = true) => n.classList.toggle('is-on', v);
+		scene(el, async ({ wait, alive }) => {
+			all('.mc-step').forEach((n) => on(n, false));
+			on(bubble, false);
+			count.textContent = '0 of 20 online';
+			await wait(500);
+			for (let i = 0; i < 4; i++) {
+				on(q(`[data-person="${i}"]`));
+				on(q(`[data-join="${i}"]`));
+				on(q(`[data-who="${i}"]`));
+				count.textContent = `${i + 1} of 20 online`;
+				await wait(750);
+				if (!alive()) return;
+			}
+			await wait(600);
+			if (!alive()) return;
+			on(q('[data-mc-ask]'));
+			await wait(700);
+			if (!alive()) return;
+			on(q('[data-mc-allay]'));
+			think.textContent = 'working out what you said';
+			job.textContent = 'bridge over the river · 0%';
+			on(bubble);
+			await wait(1800);
+			if (!alive()) return;
+			think.textContent = `placing ${blocks.length} oak blocks`;
+			for (let i = 0; i < blocks.length; i++) {
+				on(blocks[i]);
+				job.textContent = `bridge over the river · ${Math.round(((i + 1) / blocks.length) * 100)}%`;
+				await wait(260);
+				if (!alive()) return;
+			}
+			await wait(500);
+			if (!alive()) return;
+			on(bubble, false);
+			on(q('[data-mc-done]'));
+			await wait(700);
+			if (!alive()) return;
+			on(q('[data-mc-did]'));
+			await wait(5000);
+		});
+	});
+</script>

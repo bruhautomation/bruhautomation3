@@ -1,0 +1,75 @@
+---
+// The top of an app's overview: the real <h1>, what the app is in a sentence,
+// the actions, a few checkable facts, and the app's one animated scene in the
+// default slot (a component from ./scenes/).
+//
+// `accent` is the app's colour: { dark, light, ink } — `ink` is the text on an
+// accent button in the dark theme (light theme uses white). It is written once
+// as custom properties, so every landing piece on the page picks it up.
+//
+// The early script marks <html> with `ld-motion` before the scene is drawn, so
+// a start state is never flashed finished first. If no scene script takes over
+// within four seconds (`ld-ready`), the mark comes off and everything shows.
+import './landing.css';
+const {
+	eyebrow,
+	sub,
+	actions = [],
+	facts = [],
+	accent = { dark: '#5aa9ff', light: '#1f5fbf', ink: '#08111f' },
+} = Astro.props;
+const vars = `:root{--ld-a:${accent.dark};--ld-ink:${accent.ink}}:root[data-theme='light']{--ld-a:${accent.light};--ld-ink:#fff}`;
+---
+
+<style set:html={vars}></style>
+<script is:inline>
+	(() => {
+		const html = document.documentElement;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		html.classList.add('ld-motion');
+		setTimeout(() => html.classList.contains('ld-ready') || html.classList.remove('ld-motion'), 4000);
+	})();
+</script>
+
+<section class="ld-hero not-content ld-landing">
+	<div class="ld-hero__words">
+		{eyebrow && <p class="ld-eyebrow">{eyebrow}</p>}
+		<h1><slot name="title" /></h1>
+		{sub && <p class="ld-hero__sub">{sub}</p>}
+		{actions.length > 0 && (
+			<div class="ld-actions">
+				{actions.map((a) => (
+					<a class:list={['ld-btn', { 'ld-btn--primary': a.primary }]} href={a.href}>{a.text}</a>
+				))}
+			</div>
+		)}
+		{facts.length > 0 && (
+			<ul class="ld-facts">
+				{facts.map((f) => <li>{f}</li>)}
+			</ul>
+		)}
+	</div>
+	<div class="ld-hero__show"><slot /></div>
+</section>
+
+<script>
+	// Fade in on scroll, once, and only what was below the fold.
+	const root = document.documentElement;
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		root.classList.add('ld-ready');
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					e.target.classList.add('is-in');
+					io.unobserve(e.target);
+				}
+			},
+			{ rootMargin: '0px 0px -8% 0px' }
+		);
+		document.querySelectorAll<HTMLElement>('[data-ld-reveal]').forEach((el) => {
+			if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('is-in');
+			else io.observe(el);
+		});
+	}
+</script>

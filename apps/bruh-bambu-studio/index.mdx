@@ -2,113 +2,120 @@
 title: BRUH Bambu Studio
 description: Bambu Studio in your Home Assistant sidebar and your Bambu Lab printers under Home Assistant's control. Slice, print, watch the camera, catch failed prints and design parts with brAIn, all over your own network.
 template: splash
-hero:
-  tagline: Bambu Lab's own slicer in your sidebar, every Bambu printer on your network in Home Assistant, and, with brAIn, parts you describe in a sentence, designed, shown in 3D and printed.
-  image:
-    file: ./bruh-bambu-studio-icon.png
-  actions:
-    - text: Quick Start
-      link: /bruh-bambu-studio/quickstart/
-      icon: right-arrow
-    - text: Design with brAIn
-      link: /bruh-bambu-studio/design/
-      icon: rocket
-      variant: secondary
-    - text: GitHub
-      link: https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-bambu-studio
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Print from '../../site/components/landing/scenes/Bambu.astro';
+import printerCard from './images/printer-card.webp';
+import files from './images/files.webp';
+import design from './images/design.webp';
 
-BRUH Bambu Studio puts Bambu Lab's own slicer in your Home Assistant sidebar and connects
-your Bambu Lab printers to Home Assistant over your network. You slice, print, watch and
-automate from one panel, and nothing goes through Bambu's cloud.
+{/* Checked against BRUH-HA-Apps bruh-bambu-studio 0.5.16: config.yaml, panel/app.js, panel/design.js, panel/importer.py, panel/bambu/protocol.py, custom_components/bruh_bambu. */}
 
-![The Printers tab: a printer card with its camera, a progress ring with time left, temperatures, the AMS trays as spools, and failure detection showing a paused print with what brAIn saw beside what the print should look like](./images/printer-card.webp)
+<Hero
+  eyebrow="BRUH Bambu Studio · a Home Assistant app · experimental"
+  sub="Bambu Lab's own slicer in your sidebar, every Bambu Lab printer on your network in Home Assistant, and, with brAIn, parts you describe in a sentence, designed, shown in 3D and printed."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-bambu-studio/quickstart/', primary: true },
+    { text: 'Design with brAIn', href: '/bruh-bambu-studio/design/' },
+  ]}
+  facts={['Over your own network, not the cloud', 'X1, P1, P2S, A1 and H2', 'amd64 only']}
+  accent={{ dark: '#5ac4f2', light: '#0b6fa8', ink: '#0b1016' }}
+>
+  <Fragment slot="title">Say it. <span class="ld-ink">Print it.</span></Fragment>
+  <Print />
+</Hero>
 
-<Aside type="caution" title="Experimental">
-BRUH Bambu Studio works on the printers it has been tried on, but it is new. Keep Bambu
-Handy or the printer's own screen within reach the first few times you start a print from
-Home Assistant.
-</Aside>
+<Section id="print" title="Slice and print from Home Assistant.">
+  <Split>
+    <Fragment slot="words">
+      <p>Drop an STL, STEP or 3MF into <code>/share/bambu</code>, or select <strong>Upload</strong>. It appears on the <strong>Files</strong> tab with a picture and a <strong>Slice &amp; print</strong> button.</p>
+      <ul>
+        <li><strong>Slice &amp; print</strong> slices with Bambu Studio's own profiles for the printer you pick, uploads and starts it, on the AMS tray you choose.</li>
+        <li>Change layer height, walls, infill, supports, copies or the build plate in the dialog. Empty fields keep the profile.</li>
+        <li>Paste a Printables link and select <strong>Import</strong>: every model file on the page lands in <code>/share/bambu/imports/</code>.</li>
+        <li>The <strong>Studio</strong> tab is the real Bambu Studio, with a mouse on a computer or touch controls on a phone.</li>
+      </ul>
+      <a href="/bruh-bambu-studio/printing/">Printing &amp; Jobs →</a> · <a href="/bruh-bambu-studio/studio/">The Studio →</a>
+    </Fragment>
+    <Shot src={files} label="Files" alt="The Files tab: the import box, search, and each file with its format, whether it is sliced, the print time and grams, and a Slice & print or Print button" />
+  </Split>
+</Section>
 
-## What you can do
+<Section id="watch" title="Watch it, and catch it when it fails.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>The <strong>Printers</strong> tab shows each printer's live camera, stage, progress, time left, temperatures and AMS trays, on a computer or a phone. <strong>Pause</strong>, <strong>Resume</strong> and <strong>Stop</strong> are on the card, and Stop takes two presses.</p>
+      <ul>
+        <li>Switch on <strong>Failure detection</strong> and brAIn looks at the camera at the moments a print is most likely to fail.</li>
+        <li>A corner lifts: the printer is paused and your phone gets the picture, with <strong>Resume — not a failure</strong> and <strong>Stop print</strong>.</li>
+        <li>A dark chamber or a covered lens: the card says it cannot see, and offers <strong>Turn the light on</strong>.</li>
+        <li>Take the finished part off the plate and the card says <em>Ready</em> by itself.</li>
+      </ul>
+      <a href="/bruh-bambu-studio/failure-detection/">Failure detection →</a>
+    </Fragment>
+    <Shot src={printerCard} label="Printers" alt="The Printers tab: a printer card with its camera, a progress ring with time left, temperatures, the AMS trays as spools, and failure detection showing a paused print with what brAIn saw beside what the print should look like" />
+  </Split>
+</Section>
 
-### Print
+<Section id="design" title="Describe a part. brAIn designs it.">
+  <Split>
+    <Fragment slot="words">
+      <p>On the <strong>Design</strong> tab, say what the part is for and the sizes you know. brAIn designs it and shows it in a 3D view, in the colours it will print in.</p>
+      <ul>
+        <li><em>"Make the arm 10 mm longer."</em> Every change that builds is a new version, and the old one is kept.</li>
+        <li><strong>Measure</strong> between two points on the part, with the X, Y and Z legs.</li>
+        <li><strong>Auto print</strong> picks an idle printer and the AMS tray for each colour, says its plan and starts the print.</li>
+      </ul>
+      <a href="/bruh-bambu-studio/design/">Design with brAIn →</a>
+    </Fragment>
+    <Shot src={design} label="Design" alt="The Design tab: the parts list, a two-colour headphone hook in the 3D view with view buttons and Measure, and the conversation with brAIn beside it" />
+  </Split>
+</Section>
 
-| You do | What happens |
-|---|---|
-| Drop an STL, STEP or 3MF into `/share/bambu`, or select **Upload** | It appears on the **Files** tab with a picture and a **Slice & print** button |
-| Paste a Printables link and select **Import** | Every model file on the page lands in `/share/bambu/imports/` |
-| Select **Slice & print**, pick the printer and the AMS tray | The model is sliced with Bambu Studio's own profiles for that printer, uploaded and started |
-| Change layer height, walls, infill, supports, copies or the build plate in the dialog | The print uses them. Empty fields keep Bambu Studio's profile |
-| Open the **Studio** tab | The real Bambu Studio, with a mouse on a computer or touch controls on a phone |
+<Section id="home-assistant" title="Automations, and voice with limits.">
+  <Split flip>
+    <Fragment slot="words">
+      <ul>
+        <li>Trigger on <code>binary_sensor.&lt;printer&gt;_print_problem</code> to flash a light when a print has a problem.</li>
+        <li>Call <code>bruh_bambu.print_file</code> at 06:00 and a print starts on a schedule. A refusal says why in the automation trace.</li>
+        <li>Add the <em>BRUH Bambu printers</em> card to a dashboard: the same camera, progress and controls in Lovelace or Morph.</li>
+        <li>Ask a voice assistant <em>"how long is left on the print?"</em></li>
+      </ul>
+      <p>Voice can start a print of a file and design a part. It cannot stop a print, slice, send G-code, import a link or open Bambu Studio.</p>
+      <a href="/bruh-bambu-studio/home-assistant/">Home Assistant →</a> · <a href="/bruh-bambu-studio/voice/">Voice &amp; brAIn →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <Aside type="caution" title="Experimental">
+        BRUH Bambu Studio works on the printers it has been tried on, but it is new. Keep Bambu Handy or the printer's own screen within reach the first few times you start a print from Home Assistant.
+      </Aside>
+      <Aside type="note" title="amd64 only">
+        Bambu Lab publishes Bambu Studio for Linux only as an x86-64 AppImage, so the app does not install on a Raspberry Pi or another ARM machine.
+      </Aside>
+    </Fragment>
+  </Split>
+</Section>
 
-![The Files tab: the import box, search, and each file with its format, whether it is sliced, the print time and grams, and a Slice & print or Print button](./images/files.webp)
+<Install app="BRUH Bambu Studio" quickstart="/bruh-bambu-studio/quickstart/" needs="Home Assistant OS or Supervised 2024.7 or newer on an amd64 (x86-64) machine, and one or more Bambu Lab printers Home Assistant can reach (X1, P1, P2S, A1 and A1 mini, H2D and H2S), each with its access code. On recent firmware, turn on LAN-only mode and Developer mode. Bambu Studio downloads from Bambu Lab's GitHub releases on first start. brAIn, with its Automation tasks option on (the default), is optional: it adds the Design tab, brAIn's looks in failure detection, and chat and voice control.">
+  <ul class="bb-links">
+    <li><a href="/bruh-bambu-studio/quickstart/">Quick Start</a></li>
+    <li><a href="/bruh-bambu-studio/printing/">Printing &amp; Jobs</a></li>
+    <li><a href="/bruh-bambu-studio/design/">Design with brAIn</a></li>
+    <li><a href="/bruh-bambu-studio/failure-detection/">Failure detection</a></li>
+    <li><a href="/bruh-bambu-studio/reference/">Reference</a></li>
+    <li><a href="https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-bambu-studio">GitHub</a></li>
+  </ul>
+</Install>
 
-[Printing & Jobs →](/bruh-bambu-studio/printing/) · [The Studio →](/bruh-bambu-studio/studio/)
-
-### Watch and control
-
-| You do | What happens |
-|---|---|
-| Open the **Printers** tab, on a computer or a phone | Live camera, stage, progress ring, time left, finish time, temperatures and AMS trays |
-| Select **Pause**, **Resume** or **Stop**, or change the speed | The printer does it. Stop takes two presses |
-| Add the *BRUH Bambu printers* card to a dashboard | The same camera, progress and controls in Lovelace or Morph |
-| Take the finished part off the plate | The card says *Ready* by itself, so an automation knows the next print can start |
-
-### Catch failed prints
-
-| You do | What happens |
-|---|---|
-| Switch on **Failure detection** on a printer | brAIn looks at the camera at the moments the print is most likely to fail |
-| Nothing. A corner lifts and the part comes loose | The printer is paused and your phone gets the picture, with **Resume — not a failure** and **Stop print** on the notification |
-| Leave the chamber dark or cover the lens | The card says it cannot see, and offers **Turn the light on** |
-
-[Failure detection →](/bruh-bambu-studio/failure-detection/)
-
-### Design parts with brAIn
-
-| You say | What happens |
-|---|---|
-| *A wall hook for my headphones, 30 mm wide, with the tip in green.* | brAIn designs it and shows it in a 3D view, in the colours it will print in |
-| *Make the arm 10 mm longer.* | A new version. The old one is kept |
-| *Print two.* | brAIn picks the idle printer and the tray for each colour, says its plan and starts the print |
-
-![The Design tab: the parts list, a two-colour headphone hook in the 3D view with view buttons and Measure, and the conversation with brAIn beside it](./images/design.webp)
-
-[Design with brAIn →](/bruh-bambu-studio/design/)
-
-### Automate and ask
-
-| You do | What happens |
-|---|---|
-| Trigger on `binary_sensor.<printer>_print_problem` | Flash a light, or anything else, when a print has a problem |
-| Call `bruh_bambu.print_file` at 06:00 | A print starts on a schedule. A refusal says why in the automation trace |
-| Ask a voice assistant *how long is left on the print?* | It reads the progress and time left |
-| Say *design me a wall hook and print it* | brAIn designs it and prints it once it has built |
-
-Voice has limits on purpose. It can start a print of a file and design a part. It cannot
-stop a print, slice, send G-code, import a link or open Bambu Studio.
-
-[Home Assistant →](/bruh-bambu-studio/home-assistant/) · [Voice & brAIn →](/bruh-bambu-studio/voice/)
-
-## What you need
-
-| | |
-|---|---|
-| **Home Assistant** | Home Assistant OS or Supervised, 2024.7.0 or newer |
-| **Machine** | **amd64 (x86-64) only.** Bambu Lab publishes Bambu Studio for Linux only as an x86-64 AppImage, so it does not install on a Raspberry Pi or another ARM machine |
-| **Download** | About 220 MB from Bambu Lab's GitHub releases on first start |
-| **Printers** | One or more Bambu Lab printers Home Assistant can reach (X1, P1, P2S, A1 and A1 mini, H2D and H2S), each with its **access code** |
-| **Printer settings** | On recent firmware, **LAN-only mode** and **Developer mode** on |
-| **Optional** | [brAIn](/brain/) with its **Automation tasks** option on (the default), for the Design tab, brAIn's looks in failure detection, and chat and voice control |
-
-<CardGrid>
-  <LinkCard title="Quick Start" description="Install, restart once, add a printer, print." href="/bruh-bambu-studio/quickstart/" />
-  <LinkCard title="Printing & Jobs" description="The library, imports, print options and the printer card." href="/bruh-bambu-studio/printing/" />
-  <LinkCard title="Design with brAIn" description="Describe a part, measure it, change it, print it." href="/bruh-bambu-studio/design/" />
-  <LinkCard title="Reference" description="Every option, port, folder and supported printer." href="/bruh-bambu-studio/reference/" />
-</CardGrid>
+<style>{`
+  .bb-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .ld-install .bb-links li { margin: 0 !important; padding: 0; border: 0; counter-increment: none; }
+  .ld-install .bb-links li::before { content: none; }
+  #home-assistant .starlight-aside + .starlight-aside { margin-top: 1rem; }
+`}</style>

@@ -1,0 +1,510 @@
+---
+// BRight's hero: a show playing in the show editor. The song is drawn as the
+// editor draws it (bright/panel/app.js paintWave: section tints, the audio
+// in rgba(90,170,255,.75), drops as a red line), with the scene blocks named
+// by mood (director/choreographer.py _mood: intro→arrive, mid→roll,
+// peak→lift, outro→land) and the two moments the director puts on a drop
+// (drop build, 16 beats before; drop hit, every light, black for 400 ms
+// first). Above it, the room on the Light Map, lit in the "club" palette
+// (director/palettes.py: hues 210, 275, 180, 330) by the layers each
+// section runs (LAYER_PLAN), with the party light switched on at the drop
+// (drop aux). The "Now:" line is the editor's own (edNowNext).
+//
+// Only transform and opacity animate; colours snap, as bulbs do. Finished
+// state (and reduced motion, and no script): the playhead just past the
+// drop, in the lift, every light lit and still.
+const SONG = 192; // 3:12
+const BPM = 124;
+const SECTIONS = [
+	{ kind: 'intro', mood: 'arrive', start: 0, end: 28, tint: 'rgba(120,160,255,0.13)' },
+	{ kind: 'mid', mood: 'roll', start: 28, end: 76, tint: 'rgba(140,140,160,0.10)' },
+	{ kind: 'peak', mood: 'lift', start: 76, end: 150, tint: 'rgba(255,110,90,0.20)' },
+	{ kind: 'outro', mood: 'land', start: 150, end: 192, tint: 'rgba(120,160,255,0.10)' },
+];
+const DROP = 76;
+const BUILD = DROP - (16 * 60) / BPM; // 16 beats before the drop
+const pc = (t) => (t / SONG) * 100;
+
+// The song's envelope, made up but shaped like an analysed track: a quiet
+// intro, a verse, a rising build, the drop, a loud stretch, a fade.
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const COLS = 120;
+const env = Array.from({ length: COLS }, (_, i) => {
+	const t = ((i + 0.5) / COLS) * SONG;
+	let e;
+	if (t < 28) e = 0.22;
+	else if (t < BUILD) e = 0.48;
+	else if (t < DROP) e = 0.45 + ((t - BUILD) / (DROP - BUILD)) * 0.3;
+	else if (t < 150) e = 0.86;
+	else e = 0.45 - ((t - 150) / 42) * 0.35;
+	return Math.max(0.05, Math.min(0.98, e + (rnd() - 0.5) * 0.16));
+});
+
+// The room. Roles and glyphs are the Light Map's (app.js ROLE_GLYPH).
+const F = [
+	{ id: 'sofa', name: 'Sofa lamp', role: 'lamp', glyph: '◉', x: 92, y: 148 },
+	{ id: 'window', name: 'Window lamp', role: 'lamp', glyph: '◉', x: 388, y: 148 },
+	{ id: 'dl1', name: 'Downlight 1', role: 'downlight', glyph: '▽', x: 168, y: 62 },
+	{ id: 'dl2', name: 'Downlight 2', role: 'downlight', glyph: '▽', x: 312, y: 62 },
+	{ id: 'candle', name: 'Candle', role: 'candle', glyph: '🕯', x: 240, y: 116 },
+	{ id: 'strip', name: 'TV strip', role: 'strip', glyph: '▬', x: 240, y: 192 },
+];
+// What the finished picture shows: the lift, just after the drop.
+const LIFT = {
+	sofa: ['#b65cf0', 0.9],
+	window: ['#3d9cf0', 1],
+	dl1: ['#ee3f95', 1],
+	dl2: ['#ee3f95', 1],
+	candle: ['#ee3f95', 0.42],
+	strip: ['#3d9cf0', 1],
+};
+---
+
+<figure class="ld-panel br" data-ld-scene="bright">
+	<div class="ld-panel__bar">
+		<span class="br-dot" aria-hidden="true"></span>
+		<span class="br-title">The show</span>
+		<span class="br-note">{BPM} bpm · 4 sections · 1 drop</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<svg class="br-floor" viewBox="0 0 480 236" aria-hidden="true">
+		<defs>
+			<pattern id="br-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+				<path d="M24 0H0V24" fill="none" stroke="#1f2c3a" stroke-width="1" />
+			</pattern>
+		</defs>
+		<rect width="480" height="236" rx="8" fill="#0B1016" />
+		<rect width="480" height="236" rx="8" fill="url(#br-grid)" />
+		<g class="br-party" transform="translate(428 40)">
+			<g class="br-party__rays">
+				{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+					<path d={`M${(Math.cos((a * Math.PI) / 180) * 18).toFixed(1)} ${(Math.sin((a * Math.PI) / 180) * 18).toFixed(1)} L${(Math.cos((a * Math.PI) / 180) * 32).toFixed(1)} ${(Math.sin((a * Math.PI) / 180) * 32).toFixed(1)}`} />
+				))}
+			</g>
+			<circle r="12" class="br-party__ball" />
+			<text y="4" text-anchor="middle" class="br-glyph">✦</text>
+		</g>
+		{F.map((f) => (
+			<g class="br-f" data-f={f.id} style={`color:${LIFT[f.id][0]};--lv:${LIFT[f.id][1]}`} transform={`translate(${f.x} ${f.y})`}>
+				<g class="br-glow">
+					<g class="br-pulse">
+						{f.role === 'strip' ? (
+							<>
+								<rect x="-62" y="-16" width="124" height="32" rx="16" fill="currentColor" fill-opacity="0.3" />
+								<rect x="-44" y="-5" width="88" height="10" rx="5" fill="currentColor" />
+							</>
+						) : (
+							<>
+								<circle r={f.role === 'candle' ? 26 : 44} fill="currentColor" fill-opacity="0.16" />
+								<circle r={f.role === 'candle' ? 15 : 24} fill="currentColor" fill-opacity="0.38" />
+								<circle r={f.role === 'candle' ? 7 : 11} fill="currentColor" />
+							</>
+						)}
+					</g>
+				</g>
+				{f.role !== 'strip' && <circle class="br-ring" r={f.role === 'candle' ? 10 : 14} />}
+			</g>
+		))}
+		{F.concat([{ id: 'party', name: 'Disco ball', glyph: '✦', x: 428, y: 40 }]).map((f) => {
+			const w = f.name.length * 6.6 + 14;
+			const party = f.id === 'party';
+			const y = party ? f.y - 8.5 : f.y + (f.id === 'candle' ? 15 : f.id === 'strip' ? 14 : 22);
+			const x = party ? f.x - 40 - w / 2 : Math.min(480 - w / 2 - 4, Math.max(w / 2 + 4, f.x));
+			return (
+				<g class="br-name" transform={`translate(${x} ${y})`}>
+					<rect x={-w / 2} y="0" width={w} height="17" rx="5" />
+					<text x="0" y="12.5" text-anchor="middle">{f.name}</text>
+				</g>
+			);
+		})}
+	</svg>
+
+	<div class="br-tl">
+		<div class="br-scenes">
+			{SECTIONS.map((s) => (
+				<span class="br-scene" data-mood={s.mood} style={`left:${pc(s.start)}%;width:${pc(s.end - s.start)}%`}>{s.mood}</span>
+			))}
+			<span class="br-moment" style={`left:${pc(BUILD)}%`} title="drop build">◆</span>
+			<span class="br-moment" style={`left:${pc(DROP)}%`} title="drop hit">◆</span>
+		</div>
+		<svg class="br-wave" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+			{SECTIONS.map((s) => (
+				<rect x={pc(s.start) * 10} y="0" width={pc(s.end - s.start) * 10} height="64" fill={s.tint} />
+			))}
+			{env.map((e, i) => (
+				<rect x={(i * 1000) / COLS} y={32 - e * 29} width={1000 / COLS - 2} height={e * 58} fill="rgba(90,170,255,0.75)" />
+			))}
+			<rect x={pc(DROP) * 10 - 2} y="0" width="4" height="64" fill="rgba(255,90,90,0.95)" />
+		</svg>
+		<div class="br-head" data-br-head style={`transform:translateX(${pc(118).toFixed(2)}%)`}><i></i></div>
+	</div>
+
+	<p class="br-now" data-br-now>Now: kick, snare, the tune, the beat, ground breath</p>
+	<div class="br-transport" aria-hidden="true">
+		<span class="br-play">▶ Play</span>
+		<span class="br-clock" data-br-clock>1:58 / 3:12</span>
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration: BRight's show editor playing a 3:12 song analysed into four sections, arrive,
+		roll, lift and land, with one drop. A room of six lights follows it: dim and slow in the intro,
+		the beat on the lamps, a build that brightens the room from the middle out, every light black
+		for a moment and then on at the drop, and the party light switching on.
+	</figcaption>
+</figure>
+
+<style>
+	.br {
+		max-width: 34rem;
+		margin-inline: auto;
+		background: #121a24;
+		border-color: #1f2c3a;
+		color: #8fa3b5;
+	}
+	.br .ld-panel__bar {
+		color: #8fa3b5;
+	}
+	.br .ld-again {
+		color: #8fa3b5;
+		border-color: #1f2c3a;
+	}
+	.br-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: #1e9fe0;
+	}
+	.br-title {
+		color: #f4f8fb;
+		font-weight: 600;
+	}
+	.br-floor {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 8px;
+		border: 1px solid #1f2c3a;
+	}
+	.br-ring {
+		fill: none;
+		stroke: #1e9fe0;
+		stroke-width: 2;
+		stroke-opacity: 0.7;
+	}
+	.br-name rect {
+		fill: rgb(11 16 22 / 0.92);
+	}
+	.br-name text {
+		fill: #f4f8fb;
+		font-size: 11px;
+	}
+	.br-glyph {
+		fill: #f4f8fb;
+		font-size: 13px;
+	}
+	.br-glow {
+		opacity: var(--lv);
+		transition: opacity 0.25s ease;
+	}
+
+	/* The party light: a switch, so it is off or on. */
+	.br-party__ball {
+		fill: rgb(30 159 224 / 0.12);
+		stroke: #1e9fe0;
+		stroke-width: 2;
+	}
+	.br-party__rays path {
+		stroke: #fff;
+		stroke-width: 3;
+		stroke-linecap: round;
+		opacity: 0.55;
+	}
+	.br-party__rays {
+		transition: opacity 0.15s;
+	}
+	:global(.ld-motion) .br.is-playing:not(.is-party) .br-party__rays,
+	:global(.ld-motion) .br:not(.is-playing):not(.is-done) .br-party__rays {
+		opacity: 0;
+	}
+
+	/* The timeline: scene blocks over the song, one playhead across both. */
+	.br-tl {
+		position: relative;
+		margin-top: 0.75rem;
+		overflow: hidden;
+		border: 1px solid #1f2c3a;
+		border-radius: 8px;
+		background: #0b1016;
+	}
+	.br-scenes {
+		position: relative;
+		height: 2rem;
+		border-bottom: 1px solid #1f2c3a;
+	}
+	.br-scene {
+		position: absolute;
+		top: 4px;
+		bottom: 4px;
+		display: flex;
+		align-items: center;
+		padding: 0 0.45rem;
+		overflow: hidden;
+		white-space: nowrap;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #f4f8fb;
+		background: rgb(90 196 242 / 0.16);
+		border: 1px solid rgb(90 196 242 / 0.5);
+		border-radius: 6px;
+	}
+	.br-scene::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: rgb(90 196 242 / 0.3);
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+	.br-scene.is-now::after {
+		opacity: 1;
+	}
+	.br-moment {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		translate: -50% 0;
+		font-size: 0.75rem;
+		color: #e8b23a;
+	}
+	.br-wave {
+		display: block;
+		width: 100%;
+		height: 4rem;
+	}
+	.br-head {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.br-head i {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -1px;
+		width: 2px;
+		background: rgb(255 255 255 / 0.9);
+	}
+	:global(.ld-motion) .br:not(.is-playing):not(.is-done) .br-head {
+		transform: translateX(0) !important;
+	}
+	:global(.ld-motion) .br:not(.is-playing):not(.is-done) .br-glow {
+		opacity: 0.08;
+	}
+
+	.br-now {
+		margin: 0.6rem 0 0;
+		min-height: 1.5em;
+		font-size: var(--sl-text-xs);
+		color: #8fa3b5;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.br-transport {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.4rem;
+		font-size: var(--sl-text-xs);
+	}
+	.br-play {
+		padding: 0.25rem 0.7rem;
+		border-radius: 6px;
+		border: 1px solid #1f2c3a;
+		color: #f4f8fb;
+	}
+	.br-clock {
+		margin-left: auto;
+		font-variant-numeric: tabular-nums;
+		color: #f4f8fb;
+	}
+
+	/* The layers, while the show plays: a beat is 60/124 s. */
+	.br-pulse {
+		animation: none;
+	}
+	:global(.ld-motion) .br.is-playing .fx-beat .br-pulse {
+		animation: br-hit 0.484s ease-out infinite;
+	}
+	:global(.ld-motion) .br.is-playing .fx-back .br-pulse {
+		animation: br-hit 0.968s ease-out 0.484s infinite;
+	}
+	:global(.ld-motion) .br.is-playing .fx-tune .br-pulse {
+		animation: br-tune 1.94s ease-in-out infinite;
+	}
+	:global(.ld-motion) .br.is-playing .fx-breathe .br-pulse {
+		animation: br-breathe 3.87s ease-in-out infinite;
+	}
+	:global(.ld-motion) .br.is-playing.is-party .br-party__rays {
+		animation: br-spin 6s linear infinite;
+	}
+	.br.is-off * {
+		animation-play-state: paused !important;
+	}
+	@keyframes br-hit {
+		0% { opacity: 1; }
+		60%, 100% { opacity: 0.3; }
+	}
+	@keyframes br-tune {
+		0%, 100% { opacity: 1; }
+		30% { opacity: 0.55; }
+		55% { opacity: 0.9; }
+		80% { opacity: 0.45; }
+	}
+	@keyframes br-breathe {
+		0%, 100% { opacity: 1; }
+		50% { opacity: 0.7; }
+	}
+	@keyframes br-spin {
+		to { transform: rotate(360deg); }
+	}
+
+	@media (max-width: 30rem) {
+		.br-note {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+
+	// The club palette (director/palettes.py), as the bulbs show it.
+	const C = { blue: '#3d9cf0', violet: '#b65cf0', teal: '#2fd6d6', pink: '#ee3f95', white: '#ffffff' };
+	type Look = [string, number, string?]; // colour, level, which layer moves it
+	type Phase = Record<string, Look>;
+	// One row per section: which layer each light carries (LAYER_PLAN), at the
+	// section's level (SECTION_LEVELS: intro 0.30, mid 0.55, peak 0.85).
+	const ARRIVE: Phase = {
+		sofa: [C.blue, 0.6, 'tune'],
+		window: [C.violet, 0.6, 'beat'],
+		dl1: [C.teal, 0.4],
+		dl2: [C.teal, 0.4],
+		candle: [C.pink, 0.45, 'breathe'],
+		strip: [C.blue, 0.4],
+	};
+	const ROLL: Phase = {
+		sofa: [C.violet, 0.8, 'tune'],
+		window: [C.blue, 0.75, 'beat'],
+		dl1: [C.teal, 0.6],
+		dl2: [C.teal, 0.6],
+		candle: [C.violet, 0.45, 'breathe'],
+		strip: [C.blue, 0.85, 'beat'],
+	};
+	const LIFT: Phase = {
+		sofa: [C.violet, 0.9, 'tune'],
+		window: [C.blue, 1, 'beat'],
+		dl1: [C.pink, 1, 'back'],
+		dl2: [C.pink, 1, 'back'],
+		candle: [C.pink, 0.42, 'breathe'],
+		strip: [C.blue, 1, 'beat'],
+	};
+	const SONG = 192;
+	const DROP = 76;
+	const BUILD = DROP - (16 * 60) / 124;
+	const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="bright"]').forEach((el) => {
+		const lights = new Map([...el.querySelectorAll<SVGGElement>('.br-f')].map((g) => [g.dataset.f!, g]));
+		const head = el.querySelector<HTMLElement>('[data-br-head]')!;
+		const now = el.querySelector<HTMLElement>('[data-br-now]')!;
+		const clk = el.querySelector<HTMLElement>('[data-br-clock]')!;
+		const scenes = [...el.querySelectorAll<HTMLElement>('.br-scene')];
+		let at = 0;
+
+		const set = (id: string, [colour, level, fx]: Look) => {
+			const g = lights.get(id)!;
+			g.style.color = colour;
+			g.style.setProperty('--lv', String(level));
+			g.classList.remove('fx-beat', 'fx-back', 'fx-tune', 'fx-breathe');
+			if (fx) g.classList.add('fx-' + fx);
+		};
+		const phase = (p: Phase) => Object.entries(p).forEach(([id, look]) => set(id, look));
+		const mood = (m: string) => scenes.forEach((s) => s.classList.toggle('is-now', s.dataset.mood === m));
+
+		scene(el, async ({ wait, alive }) => {
+			// The playhead runs from `at` to `to` (song seconds) in `ms`,
+			// and the clock follows it.
+			const run = async (to: number, ms: number) => {
+				const from = at;
+				head.style.transition = `transform ${ms}ms linear`;
+				head.style.transform = `translateX(${(to / SONG) * 100}%)`;
+				const t0 = performance.now();
+				for (let left = ms; left > 0; left -= 200) {
+					await wait(Math.min(200, left));
+					if (!alive()) return;
+					const k = Math.min(1, (performance.now() - t0) / ms);
+					clk.textContent = `${clock(from + (to - from) * k)} / 3:12`;
+				}
+				at = to;
+				clk.textContent = `${clock(to)} / 3:12`;
+			};
+
+			el.classList.remove('is-party');
+			at = 0;
+			head.style.transition = 'none';
+			head.style.transform = 'translateX(0%)';
+			clk.textContent = '0:00 / 3:12';
+
+			mood('arrive');
+			phase(ARRIVE);
+			now.textContent = 'Now: scene colour, chord colour, the tune, the beat';
+			await run(28, 2400);
+			if (!alive()) return;
+
+			mood('roll');
+			phase(ROLL);
+			now.textContent = 'Now: scene colour, the tune, chord colour, kick, the beat';
+			await run(BUILD, 2600);
+			if (!alive()) return;
+
+			// The build: every mover brightens, from the middle of the room out.
+			now.textContent = 'Now: drop build · next: drop hit in 7.7s';
+			for (const [ids, level] of [
+				[['strip'], 0.5],
+				[['dl1', 'dl2'], 0.6],
+				[['sofa', 'window'], 0.6],
+				[['strip'], 0.75],
+				[['dl1', 'dl2'], 0.85],
+				[['sofa', 'window'], 0.9],
+			] as [string[], number][]) {
+				for (const id of ids) set(id, [C.white, level]);
+				await run(at + (DROP - BUILD) / 6, 330);
+				if (!alive()) return;
+			}
+
+			// The drop: every light black for 400 ms, then every light on.
+			phase(Object.fromEntries([...lights.keys()].map((id) => [id, [C.white, 0] as Look])));
+			await wait(400);
+			if (!alive()) return;
+			at = DROP;
+			mood('lift');
+			phase(Object.fromEntries([...lights.keys()].map((id) => [id, [C.white, 1] as Look])));
+			el.classList.add('is-party');
+			now.textContent = 'Now: drop hit, drop aux';
+			await wait(500);
+			if (!alive()) return;
+
+			phase(LIFT);
+			now.textContent = 'Now: kick, snare, the tune, the beat, ground breath';
+			await run(118, 4200);
+			if (!alive()) return;
+			mood('');
+			// Finished: hold the lift, still.
+		});
+	});
+</script>

@@ -2,99 +2,156 @@
 title: BRUH Books
 description: A bookshelf for the books your family makes, read on any tablet at home. Read-aloud video storybooks that wait for you to turn the page, picture-book PDFs with pages that turn, and a novel reader, served from Home Assistant.
 template: splash
-hero:
-  tagline: The books your family makes, on every tablet in the house. Video storybooks that wait for the page turn, picture books, and novels.
-  actions:
-    - text: Quick Start
-      link: /bruh-books/quickstart/
-      icon: right-arrow
-    - text: Reading & the Shelf
-      link: /bruh-books/guide/
-      icon: open-book
-      variant: secondary
-    - text: Make a Book
-      link: /bruh-books/make-a-book/
-      icon: pencil
-      variant: minimal
-    - text: GitHub
-      link: https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-books
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
-import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
+import { Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Storybook from '../../site/components/landing/scenes/Books.astro';
 
-{/* Checked against BRUH-HA-Apps bruh-books 0.1.7: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/ingest.py, docs/notes/books.md. */}
+{/* Checked against BRUH-HA-Apps bruh-books 0.1.7: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/ingest.py, panel/server.py, docs/notes/books.md. */}
 
-BRUH Books is a bookshelf for books you made yourself: a read-aloud video of a picture book,
-a PDF you laid out for the kids, a novel you wrote. You drop the file in, and it becomes a
-book on a shelf that any tablet or phone at home can open at
-`http://homeassistant.local:8109`. Nothing leaves your home network.
+<Hero
+  eyebrow="BRUH Books · a Home Assistant app · experimental"
+  sub="A bookshelf for books you made yourself: a read-aloud video of a picture book, a PDF you laid out for the kids, a novel you wrote. Drop the file in, and any tablet or phone at home opens it at http://homeassistant.local:8109. Nothing leaves your home network."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-books/quickstart/', primary: true },
+    { text: 'Reading & the Shelf', href: '/bruh-books/guide/' },
+  ]}
+  facts={['Video, PDF, EPUB, comics and Markdown', "A kids' shelf and a grown-ups' shelf", 'No sign-in on the tablet']}
+  accent={{ dark: '#ffd166', light: '#9a6400', ink: '#1b2150' }}
+>
+  <Fragment slot="title">Storytime that waits for the <span class="ld-ink">page turn.</span></Fragment>
+  <Storybook />
+</Hero>
 
-<ImagePlaceholder alt="BRUH Books' shelf on a tablet: a night-sky background, a banner for the book being read with a Keep going button, and rows of book covers standing on wooden shelves">
-  The shelf at tablet width (1180 × 820) with five or six demo books: the **Keep reading**
-  banner at the top, one series shelf with three numbered books, and a **Picture books**
-  shelf. One cover with a gold star, one with a progress bar. Demo books only, never a real
-  family's.
-</ImagePlaceholder>
+<Section id="video-storybooks" title="A video storybook reads one page, then waits for you.">
+  <Split>
+    <Fragment slot="words">
+      <p>BRUH Books finds where the pages turn when you add the video. Then it reads like a book in your lap, not like a film.</p>
+      <ul>
+        <li><strong>Watch and read</strong> plays the first page and stops before the page turns, showing <strong>Turn the page</strong>.</li>
+        <li><strong>Turn the page</strong>, a tap anywhere or a swipe turns it, and the next page is read.</li>
+        <li>The ∞ button, <strong>Keep reading without stopping</strong>, plays it straight through like an ordinary video.</li>
+      </ul>
+      <p>If it stops in the wrong place, move the stops by hand with <strong>Page turns</strong> on the book in <strong>Add books</strong>.</p>
+      <a href="/bruh-books/guide/#when-a-video-stops-in-the-wrong-place">Fixing page turns →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <div class="bk-turns not-content" data-ld-reveal>
+        <p class="bk-turns__head">Where the pages turn</p>
+        <p class="bk-turns__note">The book stops just before each of these moments and waits for “Turn the page”.</p>
+        <ol>
+          <li><span>Page 1 <i>0:00.0</i></span></li>
+          <li><span>Page 2 <i>0:41.2</i></span><span class="bk-turns__nudge">−0.2s +0.2s</span></li>
+          <li><span>Page 3 <i>1:18.6</i></span><span class="bk-turns__nudge">−0.2s +0.2s</span></li>
+          <li><span>Page 4 <i>2:02.4</i></span><span class="bk-turns__nudge">−0.2s +0.2s</span></li>
+          <li><span>Page 5 <i>2:47.0</i></span><span class="bk-turns__nudge">−0.2s +0.2s</span></li>
+        </ol>
+        <p class="bk-turns__foot"><span class="bk-turns__add">+ Add a page turn here</span> <span>Find them again: Fewer · Normal · More</span></p>
+      </div>
+    </Fragment>
+  </Split>
+</Section>
 
-<Aside type="caution" title="Experimental">
-BRUH Books is marked **experimental** in the app store. It has been used on one iPad and
-tested in a desktop browser. If something does not work on your tablet,
-[open an issue](https://github.com/bruhautomation/BRUH-HA-Apps/issues) with the device and
-its operating system version.
-</Aside>
+<Section id="picture-books-and-novels" title="Picture books turn like paper. Novels are set like print.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>A PDF or a comic archive opens as a book: two pages side by side on a wide screen, one page when the tablet is held upright, and a page that turns like paper. Pinch to enlarge a page. A PDF made for printing as a folded booklet is put back in reading order for you.</p>
+      <p>An EPUB or a Markdown manuscript is set like a printed page, with <strong>Paper</strong>, <strong>Sepia</strong> and <strong>Night</strong> themes, seven letter sizes and a list of chapters.</p>
+      <p>In a novel, and in a picture book made from a PDF, press and hold a word. It lights up, is shown large, and the tablet says it out loud with its own voice.</p>
+      <a href="/bruh-books/make-a-book/#files-it-reads">Every file type it reads →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <div class="bk-themes not-content" data-ld-reveal>
+        <div class="bk-theme bk-theme--paper"><b>Paper</b><p>It was the last night of the year, and the snow had not stopped.</p></div>
+        <div class="bk-theme bk-theme--sepia"><b>Sepia</b><p>It was the last night of the year, and the snow had not stopped.</p></div>
+        <div class="bk-theme bk-theme--night"><b>Night</b><p>It was the last night of the year, and the snow had not stopped.</p></div>
+      </div>
+    </Fragment>
+  </Split>
+</Section>
 
-## What you can do
+<Section id="the-shelf" title="The kids' shelf is for kids.">
+  <Split>
+    <Fragment slot="words">
+      <p>Every book is on the kids' shelf or the grown-ups' shelf. A tablet starts on the kids' shelf and shows only those books; leaving it takes a times-table sum.</p>
+      <ul>
+        <li>Books in the same series share a shelf, in order.</li>
+        <li>Finished books get a star.</li>
+        <li>A book started on one tablet carries on from another.</li>
+      </ul>
+      <a href="/bruh-books/guide/#the-shelf">The shelf, and adding books →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <ol class="bk-shelves not-content" data-ld-reveal>
+        <li>Keep reading</li>
+        <li>Each series, in order <span>3 books</span></li>
+        <li>Stories that read themselves</li>
+        <li>Picture books</li>
+        <li>Chapter books</li>
+        <li class="bk-shelves__grown">The grown-ups’ shelf</li>
+      </ol>
+    </Fragment>
+  </Split>
+</Section>
 
-### Read a video storybook one page at a time
+<Section id="what-you-need" title="What you need">
+  <Split>
+    <Fragment slot="words">
+      <dl class="bk-needs not-content">
+        <dt>Home Assistant</dt>
+        <dd>OS or Supervised, 2023.6 or newer, on a 64-bit machine (<code>amd64</code> or <code>aarch64</code>).</dd>
+        <dt>A tablet, phone or computer</dt>
+        <dd>On the same network as Home Assistant. Safari on iPad and iPhone, Chrome on Android, or any current desktop browser.</dd>
+        <dt>Books</dt>
+        <dd>A video (<code>.mp4</code> and others), a <code>.pdf</code>, an <code>.epub</code>, a <code>.cbz</code>, or a Markdown file. <a href="/bruh-books/make-a-book/#files-it-reads">Every file type →</a></dd>
+        <dt>An admin account</dt>
+        <dd>Books only appears in the sidebar for administrators, and that is where books are added. Reading needs no account.</dd>
+        <dt>Room for the books</dt>
+        <dd>They are kept in Home Assistant's media folder. A five-minute video storybook is about 80 MB.</dd>
+      </dl>
+    </Fragment>
+    <Fragment slot="default">
+      <Aside type="caution" title="Experimental">
+        BRUH Books is marked **experimental** in the app store. It has been used on one iPad and tested in a desktop browser. If something does not work on your tablet, [open an issue](https://github.com/bruhautomation/BRUH-HA-Apps/issues) with the device and its operating system version.
+      </Aside>
+    </Fragment>
+  </Split>
+</Section>
 
-| You do | What happens |
-|---|---|
-| Tap a video book, then **Watch and read** | The video reads the first page aloud, then stops before the page turns and shows **Turn the page**. |
-| Tap **Turn the page**, tap anywhere, or swipe | The page turns and the next one is read. |
-| Tap the ∞ button | It keeps reading without stopping, like an ordinary video. |
+<Install app="BRUH Books" quickstart="/bruh-books/quickstart/" needs="Home Assistant OS or Supervised 2023.6 or newer on a 64-bit machine (amd64 or aarch64), a tablet, phone or computer on the same network, and an admin account to add books.">
+  <p class="bk-next">
+    Then: <a href="/bruh-books/guide/">Reading &amp; the Shelf</a> · <a href="/bruh-books/make-a-book/">Make a Book</a>, including the <code>.bruhbook</code> format for a video whose music keeps playing · <a href="https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-books">GitHub</a>
+  </p>
+</Install>
 
-BRUH Books finds where the pages turn when you add the video. If it stops in the wrong place
-you can move the stops by hand. [Fixing page turns →](/bruh-books/guide/#when-a-video-stops-in-the-wrong-place)
-
-### Turn the pages of a picture book
-
-A PDF or a comic archive opens as a book: two pages side by side on a wide screen, one page
-when the tablet is held upright, and a page that turns like paper. Pinch to enlarge a page.
-A PDF made for printing as a folded booklet is put back in reading order for you.
-
-### Read a novel
-
-An EPUB or a Markdown manuscript is set like a printed page, with **Paper**, **Sepia** and
-**Night** themes, seven letter sizes and a list of chapters.
-
-### Hold a word to hear it
-
-In a novel, and in a picture book made from a PDF, press and hold a word. It lights up, is
-shown large, and the tablet says it out loud with its own voice.
-
-### Keep the kids' shelf for kids
-
-Every book is on the kids' shelf or the grown-ups' shelf. A tablet starts on the kids' shelf
-and shows only those books. Books in the same series share a shelf in order, finished books
-get a star, and a book started on one tablet carries on from another.
-
-## What you need
-
-| | |
-|---|---|
-| **Home Assistant** | OS or Supervised, 2023.6 or newer, on a 64-bit machine (`amd64` or `aarch64`) |
-| **A tablet, phone or computer** | On the same network as Home Assistant. Safari on iPad and iPhone, Chrome on Android, or any current desktop browser. |
-| **Books** | A video (`.mp4` and others), a `.pdf`, an `.epub`, a `.cbz`, or a Markdown file. [Every file type →](/bruh-books/make-a-book/#files-it-reads) |
-| **An admin account** | Books only appears in the sidebar for administrators, and that is where books are added. Reading needs no account. |
-| **Room for the books** | They are kept in Home Assistant's media folder. A five-minute video storybook is about 80 MB. |
-
-## Next
-
-<CardGrid>
-  <LinkCard title="Quick Start" description="Install it, add a first book and open the shelf on a tablet." href="/bruh-books/quickstart/" />
-  <LinkCard title="Reading & the Shelf" description="Adding and removing books, the two shelves, each kind of book, and fixing a video's page turns." href="/bruh-books/guide/" />
-  <LinkCard title="Make a Book" description="The files it reads, and the .bruhbook format for a video whose music keeps playing." href="/bruh-books/make-a-book/" />
-</CardGrid>
+<style>{`
+  .bk-turns { padding: 1.4rem 1.5rem; border-radius: var(--ld-radius); border: 1px solid var(--ld-line); background: var(--ld-panel); color: var(--ld-soft); }
+  .bk-turns__head { margin: 0; font-weight: 700; color: var(--sl-color-white); font-size: var(--sl-text-lg); }
+  .bk-turns__note { margin: 0.4rem 0 1rem; line-height: 1.5; }
+  .bk-turns ol { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+  .bk-turns li { display: flex; justify-content: space-between; margin: 0 !important; padding: 0.6rem 0.9rem; border-radius: 0.6rem; border: 1px solid var(--ld-line); color: var(--sl-color-gray-1); font-variant-numeric: tabular-nums; }
+  .bk-turns i { margin-left: 0.5rem; font-style: normal; color: var(--ld-soft); }
+  .bk-turns__nudge { color: var(--ld-soft); font-size: var(--sl-text-sm); }
+  .bk-turns__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 1rem 0 0; font-size: var(--sl-text-sm); }
+  .bk-turns__add { display: inline-block; padding: 0.5rem 1rem; border-radius: 99px; background: var(--ld-a); color: var(--ld-ink); font-weight: 700; }
+  .bk-themes { display: grid; gap: 0.9rem; }
+  .bk-theme { padding: 1rem 1.2rem; border-radius: 0.7rem; border: 1px solid var(--ld-line); font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; }
+  .bk-theme b { display: block; margin-bottom: 0.3rem; font-family: var(--sl-font); font-size: var(--sl-text-sm); }
+  .bk-theme p { margin: 0; font-size: 1.1rem; line-height: 1.6; }
+  .bk-theme--paper { background: #fbf7ee; color: #2a2622; }
+  .bk-theme--sepia { background: #f1e4c8; color: #43331e; }
+  .bk-theme--night { background: #0f1115; color: #c9c4b8; }
+  .bk-shelves { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .bk-shelves li { display: flex; justify-content: space-between; gap: 1rem; margin: 0 !important; padding: 0.8rem 1rem; border-radius: 0.6rem 0.6rem 0.2rem 0.2rem; background: var(--ld-panel); border: 1px solid var(--ld-line); border-bottom: 5px solid #9a6238; color: var(--sl-color-white); font-weight: 700; }
+  .bk-shelves span { color: var(--ld-soft); font-weight: 400; }
+  .bk-shelves__grown { margin-top: 0.6rem !important; }
+  .bk-needs { margin: 0; }
+  .bk-needs dt { margin: 0; font-weight: 700; color: var(--sl-color-white); }
+  .bk-needs dd { margin: 0.2rem 0 1rem; color: var(--ld-soft); line-height: 1.55; }
+  .bk-next { margin: 1.5rem 0 0; color: var(--ld-soft); }
+`}</style>

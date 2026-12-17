@@ -1,0 +1,434 @@
+---
+// BRUH Browser's hero: brAIn is asked for "my usual order plus oat milk", the
+// errand fills a cart in a real browser one item at a time, and stops at the
+// store's review page. The panel then shows the cart with Buy this and Don't
+// buy, and brAIn reads the cart back: a purchase is always a second errand.
+//
+// The words are the app's own (bruh-browser/panel/app.js): the errand states
+// Working / Done (line 13), "Cart only, no purchase", "asked by brAIn", the
+// "In the cart: read back from the store's cart page." line, and the buy box's
+// "Nothing has been bought. …" with Buy this / Don't buy. Its colours are the
+// panel's tokens (style.css: accent #5ac4f2 / #0c75b5, good #6fd29b / #1f7a45).
+// The errand never presses an order-placing control without an approval
+// (purchase_hook.py) and stops on the review page (system_prompt.md).
+//
+// The store is made up (`grocer.example`), and so are the products: no real
+// store's name or brand appears here. The prices add up to the total.
+//
+// Finished state (no script, reduced motion, and the end): the whole cart, the
+// stop at Place order, the buy box and brAIn's answer. Only opacity and
+// transform animate; every row's space is reserved.
+const ITEMS = [
+	{ name: 'Oat milk, unsweetened, 64 fl oz', qty: 2, price: '7.96' },
+	{ name: 'Bananas, bunch', qty: 1, price: '1.62' },
+	{ name: 'Large white eggs, 18 count', qty: 1, price: '4.12' },
+	{ name: 'Sourdough loaf', qty: 1, price: '5.48' },
+];
+// 7.96 + 1.62 + 4.12 + 5.48 + 7.95 delivery + 3.24 tax = 30.37
+---
+
+<figure class="ld-panel bb" data-ld-scene="browser">
+	<div class="ld-panel__bar">
+		<span class="bb-brand"><b>BRUH</b> Browser</span>
+		<span class="bb-pill" data-bb-pill data-tone="done">Done</span>
+		<span class="bb-steps" data-bb-steps>38 steps</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<p class="bb-ask" data-bb-step="ask" aria-hidden="true">Add my usual order plus oat milk.</p>
+
+	<div class="bb-window" aria-hidden="true">
+		<div class="bb-chrome">
+			<span class="bb-dots"><i></i><i></i><i></i></span>
+			<span class="bb-url" data-bb-url>grocer.example/checkout/review</span>
+		</div>
+		<div class="bb-page">
+			<p class="bb-head" data-bb-head>Review your order</p>
+			<ul class="bb-cart">
+				{ITEMS.map((it, i) => (
+					<li data-bb-item={i}>
+						<span class="bb-name">{it.name}</span>
+						<span class="bb-qty">× {it.qty}</span>
+						<span class="bb-price">{it.price}</span>
+					</li>
+				))}
+				<li class="bb-out" data-bb-item="out">
+					<span class="bb-name">Blueberries</span>
+					<span class="bb-price">out of stock</span>
+				</li>
+				<li class="bb-fees" data-bb-step="sum">
+					<span class="bb-name">Delivery 7.95 · Tax 3.24</span>
+					<span class="bb-qty"></span>
+					<span class="bb-price">11.19</span>
+				</li>
+			</ul>
+			<div class="bb-place" data-bb-step="sum">
+				<span class="bb-order">Place order</span>
+				<span class="bb-stop">Stopped here.</span>
+				<strong class="bb-total">30.37 USD</strong>
+			</div>
+			<svg class="bb-cursor" data-bb-cursor viewBox="0 0 16 20" width="16" height="20">
+				<path d="M1 1 L1 16 L5 12 L8 19 L11 17.6 L8 11 L14 11 Z" />
+			</svg>
+		</div>
+	</div>
+
+	<div class="bb-after" aria-hidden="true">
+		<div class="bb-buy" data-bb-step="buy">
+			<p>Nothing has been bought. Buy it here, or tell brAIn; either way the order is placed only if the checkout still matches this cart.</p>
+			<span class="bb-btn bb-btn--go">Buy this</span>
+			<span class="bb-btn">Don't buy</span>
+		</div>
+		<p class="bb-brain" data-bb-step="brain">
+			<span>brAIn</span>
+			The cart is ready: 30.37 USD, delivery tomorrow 8–9 am. Blueberries were out of stock. Shall I buy it?
+		</p>
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration: brAIn is asked to add the usual order plus oat milk. In a browser, an errand
+		adds oat milk, bananas, eggs and a sourdough loaf to a made-up store's cart one by one,
+		notes that blueberries are out of stock, and stops on the review page at a total of 30.37 USD
+		without pressing Place order. BRUH Browser shows that nothing has been bought, with Buy this
+		and Don't buy, and brAIn reads the cart back and asks before buying.
+	</figcaption>
+</figure>
+
+<style>
+	.bb {
+		--bb-a: #5ac4f2;
+		--bb-good: #6fd29b;
+		--bb-good-bg: #13301f;
+		--bb-run: #8fcaf5;
+		--bb-run-bg: #12283a;
+		max-width: 34rem;
+		margin-inline: auto;
+		font-size: var(--sl-text-sm);
+	}
+	:global(:root[data-theme='light']) .bb {
+		--bb-a: #0c75b5;
+		--bb-good: #1f7a45;
+		--bb-good-bg: #e6f4ec;
+		--bb-run: #155e9c;
+		--bb-run-bg: #e5f1fb;
+	}
+	.bb .ld-panel__bar {
+		min-height: 1.9rem;
+	}
+	.bb-brand {
+		color: var(--sl-color-white);
+	}
+	.bb-brand b {
+		font-weight: 700;
+	}
+	.bb-pill {
+		padding: 0.1rem 0.6rem;
+		border-radius: 99px;
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		color: var(--bb-good);
+		background: var(--bb-good-bg);
+	}
+	.bb-pill[data-tone='run'] {
+		color: var(--bb-run);
+		background: var(--bb-run-bg);
+	}
+	.bb-steps {
+		font-size: var(--sl-text-xs);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.bb-ask {
+		width: fit-content;
+		margin: 0 0 0.6rem auto;
+		padding: 0.5rem 0.8rem;
+		border-radius: 0.9rem 0.9rem 0.3rem 0.9rem;
+		background: color-mix(in srgb, var(--bb-a) 20%, var(--ld-panel));
+		color: var(--sl-color-white);
+	}
+
+	/* The browser: a plain window, the store's page inside it. */
+	.bb-window {
+		overflow: hidden;
+		border-radius: 0.7rem;
+		border: 1px solid var(--ld-line);
+		background: var(--sl-color-black);
+	}
+	.bb-chrome {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.45rem 0.7rem;
+		border-bottom: 1px solid var(--ld-line);
+	}
+	.bb-dots {
+		display: flex;
+		gap: 0.3rem;
+	}
+	.bb-dots i {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--ld-line);
+	}
+	.bb-url {
+		flex: 1;
+		min-width: 0;
+		padding: 0.15rem 0.7rem;
+		border-radius: 99px;
+		background: color-mix(in srgb, var(--ld-line) 45%, transparent);
+		color: var(--ld-soft);
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-xs);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.bb-page {
+		position: relative;
+		padding: 0.6rem 0.9rem 0.75rem;
+	}
+	.bb-head {
+		margin: 0 0 0.2rem;
+		color: var(--sl-color-white);
+		font-weight: 700;
+	}
+	.bb-cart {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.bb-cart li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto 3.5rem;
+		gap: 0.75rem;
+		margin: 0 !important;
+		padding: 0.22rem 0;
+		border-bottom: 1px solid var(--ld-line);
+		color: var(--sl-color-gray-1);
+		font-variant-numeric: tabular-nums;
+	}
+	.bb-name {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.bb-qty {
+		color: var(--ld-soft);
+	}
+	.bb-price {
+		text-align: right;
+	}
+	.bb-cart .bb-out {
+		grid-template-columns: minmax(0, 1fr) auto;
+		color: var(--ld-soft);
+	}
+	.bb-out .bb-name {
+		text-decoration: line-through;
+	}
+	.bb-out .bb-price {
+		font-size: var(--sl-text-xs);
+	}
+	.bb-cart .bb-fees {
+		color: var(--ld-soft);
+	}
+	.bb-place {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding-top: 0.6rem;
+	}
+	.bb-total {
+		margin-left: auto;
+		color: var(--sl-color-white);
+		white-space: nowrap;
+	}
+	.bb-order {
+		padding: 0.25rem 0.8rem;
+		white-space: nowrap;
+		border-radius: 0.5rem;
+		border: 1px dashed var(--ld-line);
+		color: var(--ld-soft);
+		font-weight: 600;
+	}
+	.bb-stop {
+		color: var(--bb-good);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+	.bb-cursor {
+		position: absolute;
+		left: 0;
+		top: 0;
+		fill: var(--sl-color-white);
+		stroke: var(--sl-color-black);
+		stroke-width: 1.2;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* The panel's buy box, and brAIn reading the cart back. */
+	.bb-after {
+		display: grid;
+		gap: 0.5rem;
+		margin-top: 0.6rem;
+	}
+	.bb-buy {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.55rem 0.75rem;
+		border-radius: 0.6rem;
+		background: var(--bb-good-bg);
+	}
+	.bb-buy p {
+		flex-basis: 100%;
+		margin: 0 0 0.2rem;
+		color: var(--bb-good);
+		font-size: var(--sl-text-xs);
+		line-height: 1.45;
+	}
+	.bb-btn {
+		padding: 0.2rem 0.8rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--ld-line);
+		background: var(--ld-panel);
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+	.bb-btn--go {
+		border-color: transparent;
+		background: var(--bb-a);
+		color: var(--sl-color-black);
+	}
+	:global(:root[data-theme='light']) .bb-btn--go {
+		color: #fff;
+	}
+	.bb-brain {
+		margin: 0;
+		max-width: 92%;
+		padding: 0.5rem 0.8rem;
+		border-radius: 0.9rem 0.9rem 0.9rem 0.3rem;
+		border: 1px solid var(--ld-line);
+		color: var(--sl-color-gray-1);
+		line-height: 1.45;
+	}
+	.bb-brain span {
+		display: block;
+		color: var(--ld-soft);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+
+	/* Start state, only once the script has taken over. */
+	[data-bb-step],
+	[data-bb-item] {
+		transition: opacity 0.45s var(--ld-ease), transform 0.45s var(--ld-ease);
+	}
+	:global(.ld-motion) .bb.is-playing [data-bb-step]:not(.is-on),
+	:global(.ld-motion) .bb.is-playing [data-bb-item]:not(.is-on) {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	:global(.ld-motion) .bb.is-playing [data-bb-item].is-new {
+		animation: bb-new 0.9s var(--ld-ease);
+	}
+	@keyframes bb-new {
+		from { opacity: 0; transform: translateX(-10px); }
+		to { opacity: 1; transform: none; }
+	}
+	:global(.ld-motion) .bb.is-playing .bb-cursor {
+		opacity: 1;
+		transition: transform 0.6s var(--ld-ease), opacity 0.3s;
+	}
+	.bb-cursor.is-press {
+		animation: bb-press 0.25s ease-out;
+	}
+	@keyframes bb-press {
+		50% { opacity: 0.5; }
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="browser"]').forEach((el) => {
+		const on = (sel: string, yes: boolean) => el.querySelectorAll<HTMLElement>(sel).forEach((n) => n.classList.toggle('is-on', yes));
+		const pill = el.querySelector<HTMLElement>('[data-bb-pill]')!;
+		const steps = el.querySelector<HTMLElement>('[data-bb-steps]')!;
+		const url = el.querySelector<HTMLElement>('[data-bb-url]')!;
+		const head = el.querySelector<HTMLElement>('[data-bb-head]')!;
+		const cursor = el.querySelector<SVGElement>('[data-bb-cursor]')!;
+		const page = el.querySelector<HTMLElement>('.bb-page')!;
+		const items = [...el.querySelectorAll<HTMLElement>('[data-bb-item]')];
+		const order = el.querySelector<HTMLElement>('.bb-order')!;
+
+		let count = 0;
+		const step = (n: number) => {
+			count += n;
+			steps.textContent = `${count} steps`;
+		};
+		// Move the pointer to the right end of an element inside the page.
+		const point = (target: HTMLElement, dx = -24, dy = 4) => {
+			const p = page.getBoundingClientRect();
+			const r = target.getBoundingClientRect();
+			cursor.style.transform = `translate(${r.right - p.left + dx}px, ${r.top - p.top + dy}px)`;
+		};
+		const press = () => {
+			cursor.classList.remove('is-press');
+			void cursor.getBoundingClientRect();
+			cursor.classList.add('is-press');
+		};
+
+		scene(el, async ({ wait, alive }) => {
+			count = 0;
+			step(0);
+			pill.textContent = 'Working';
+			pill.dataset.tone = 'run';
+			on('[data-bb-step], [data-bb-item]', false);
+			items.forEach((i) => i.classList.remove('is-new'));
+			url.textContent = 'grocer.example';
+			head.textContent = 'Your cart';
+			cursor.style.transform = `translate(${page.clientWidth / 2}px, 40px)`;
+			await wait(600);
+			if (!alive()) return;
+			on('[data-bb-step="ask"]', true);
+			await wait(1300);
+			if (!alive()) return;
+
+			// One item at a time: search, add, see it in the cart.
+			const searches = ['oat+milk', 'bananas', 'eggs', 'sourdough', 'blueberries'];
+			for (let i = 0; i < items.length; i++) {
+				url.textContent = `grocer.example/search?q=${searches[i]}`;
+				step(4 + (i % 3));
+				point(items[i], -30, 6);
+				await wait(900);
+				if (!alive()) return;
+				press();
+				items[i].classList.add('is-on', 'is-new');
+				step(2);
+				await wait(900);
+				if (!alive()) return;
+			}
+
+			// To the review page; it stops short of Place order.
+			url.textContent = 'grocer.example/checkout/review';
+			head.textContent = 'Review your order';
+			step(6);
+			on('[data-bb-step="sum"]', true);
+			point(order, 8, 26);
+			await wait(1500);
+			if (!alive()) return;
+			pill.textContent = 'Done';
+			pill.dataset.tone = 'done';
+			step(38 - count);
+			on('[data-bb-step="buy"]', true);
+			await wait(1100);
+			if (!alive()) return;
+			on('[data-bb-step="brain"]', true);
+			await wait(4000);
+		});
+	});
+</script>

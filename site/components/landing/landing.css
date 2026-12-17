@@ -1,0 +1,384 @@
+/* The shared look of every BRUH app's overview (Hero, Section, Split, Shot,
+   Install, and the .ld-panel a scene draws in). Imported by Hero, so it ships
+   only on pages that use it; every rule is under an `ld-` class.
+
+   Colour: Starlight's variables plus one accent per app, `--ld-a`, which Hero
+   writes for the dark and light themes (and `--ld-ink`, the text on an accent
+   button). A scene may add its own colours in its own component.
+
+   Motion: nothing is hidden unless `ld-motion` is on <html>; only transform
+   and opacity animate; hover lives inside (hover: hover). */
+
+:root {
+	--ld-panel: color-mix(in srgb, var(--sl-color-gray-6) 70%, var(--sl-color-black));
+	--ld-line: color-mix(in srgb, var(--sl-color-gray-5) 80%, transparent);
+	--ld-soft: var(--sl-color-gray-2);
+	--ld-radius: 1rem;
+	--ld-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-theme='light'] {
+	--ld-panel: #fff;
+	--ld-line: var(--sl-color-gray-5);
+}
+
+.ld-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ─── The page takes the full width; its hero holds the real <h1> ─── */
+
+main:has(.ld-landing) > .content-panel:first-of-type:has(h1#_top) {
+	display: none;
+}
+main:has(.ld-landing) .content-panel {
+	border-top: 0;
+	padding-top: 0;
+}
+main:has(.ld-landing) .sl-container {
+	max-width: 70rem;
+}
+main:has(.ld-landing) {
+	overflow-x: clip;
+}
+main:has(.ld-landing) .sl-markdown-content > * + * {
+	margin-top: 0;
+}
+
+/* ─── Shared pieces ─── */
+
+.ld-eyebrow {
+	margin: 0 0 0.75rem;
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+	color: var(--ld-a);
+}
+.ld-ink {
+	color: var(--ld-a);
+}
+.ld-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1.75rem;
+}
+.ld-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.75rem 1.3rem;
+	border-radius: 0.7rem;
+	border: 1px solid var(--ld-line);
+	background: var(--ld-panel);
+	color: var(--sl-color-white);
+	font-weight: 600;
+	text-decoration: none;
+	transition: transform 0.2s var(--ld-ease), border-color 0.2s;
+}
+.ld-btn--primary {
+	border-color: transparent;
+	background: var(--ld-a);
+	color: var(--ld-ink);
+}
+@media (hover: hover) {
+	.ld-btn:hover {
+		transform: translateY(-2px);
+		border-color: var(--ld-a);
+	}
+}
+.ld-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.25rem;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--sl-text-sm);
+	color: var(--ld-soft);
+}
+.ld-facts li {
+	margin: 0 !important;
+}
+.ld-facts li::before {
+	content: '';
+	display: inline-block;
+	width: 0.45rem;
+	height: 0.45rem;
+	margin-right: 0.5em;
+	border-radius: 50%;
+	background: var(--ld-a);
+	vertical-align: 0.1em;
+}
+
+/* A scene's frame: the app-ish window a scene draws in. Under :where(), so a
+   scene's own rules win whatever order the build puts the stylesheets in. */
+:where(.ld-panel) {
+	position: relative;
+	margin: 0;
+	padding: 1rem;
+	border-radius: var(--ld-radius);
+	border: 1px solid var(--ld-line);
+	background: var(--ld-panel);
+	box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.8);
+}
+:where(.ld-panel__bar) {
+	display: flex;
+	align-items: center;
+	min-height: 1.75rem; /* room for Play again, so the bar never grows */
+	gap: 0.6rem;
+	margin-bottom: 0.8rem;
+	font-size: var(--sl-text-sm);
+	color: var(--ld-soft);
+}
+:where(.ld-again) {
+	display: none;
+	margin-left: auto;
+	padding: 0.2rem 0.7rem;
+	border-radius: 99px;
+	/* The bar's own colour, so it reads on a dark stage in the light theme too. */
+	border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+	background: transparent;
+	color: inherit;
+	white-space: nowrap;
+	font: inherit;
+	font-size: var(--sl-text-xs);
+	cursor: pointer;
+}
+.ld-motion .is-done .ld-again {
+	display: inline-block;
+}
+@media (hover: hover) {
+	.ld-again:hover {
+		border-color: var(--ld-a);
+	}
+}
+
+/* ─── Hero ─── */
+
+.ld-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+	gap: clamp(2rem, 5vw, 3.5rem);
+	align-items: center;
+	padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3rem);
+}
+.ld-hero h1 {
+	margin: 0;
+	font-size: clamp(2.4rem, 6vw, 4.2rem);
+	line-height: 1.02;
+	letter-spacing: -0.04em;
+	font-weight: 800;
+	color: var(--sl-color-white);
+}
+.ld-hero__sub {
+	margin: 1.25rem 0 0;
+	font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+	line-height: 1.6;
+	color: var(--ld-soft);
+}
+
+/* ─── Sections ─── */
+
+.ld-section {
+	padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+.ld-section__head {
+	max-width: 44rem;
+	margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+.ld-section--center .ld-section__head {
+	margin-inline: auto;
+	text-align: center;
+}
+.ld-section h2,
+.ld-install h2 {
+	margin: 0;
+	font-size: clamp(1.8rem, 4.4vw, 2.8rem);
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	color: var(--sl-color-white);
+}
+.ld-section__lead {
+	margin: 1rem 0 0;
+	font-size: clamp(1rem, 1.8vw, 1.15rem);
+	line-height: 1.6;
+	color: var(--ld-soft);
+}
+.ld-section a:not(.ld-btn),
+.ld-install a:not(.ld-btn),
+.ld-more {
+	color: var(--ld-a);
+	font-weight: 600;
+	text-decoration: none;
+}
+.ld-more {
+	display: inline-block;
+	margin-top: 1.25rem;
+}
+@media (hover: hover) {
+	.ld-section a:not(.ld-btn):hover,
+	.ld-install a:not(.ld-btn):hover {
+		text-decoration: underline;
+	}
+}
+
+.ld-split {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: clamp(1.5rem, 4vw, 3.5rem);
+	align-items: center;
+}
+.ld-split--flip {
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.ld-split--flip .ld-split__words {
+	order: 2;
+}
+.ld-split__words h3 {
+	margin: 0 0 0.75rem;
+	font-size: clamp(1.4rem, 3vw, 1.8rem);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	color: var(--sl-color-white);
+}
+.ld-split__words p {
+	margin: 0 0 0.9rem;
+	color: var(--ld-soft);
+	line-height: 1.65;
+}
+.ld-split__words ul {
+	display: grid;
+	gap: 0.55rem;
+	margin: 0 0 1rem;
+	padding: 0;
+	list-style: none;
+	color: var(--sl-color-gray-1);
+}
+.ld-split__words li {
+	position: relative;
+	margin: 0 !important;
+	padding-left: 1.4rem;
+	line-height: 1.5;
+}
+.ld-split__words li::before {
+	content: '';
+	position: absolute;
+	left: 0.1rem;
+	top: 0.5em;
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 2px;
+	border: 2px solid var(--ld-a);
+}
+.ld-split + .ld-split {
+	margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+/* ─── Screenshots ─── */
+
+.ld-shot {
+	margin: 0;
+}
+.ld-shot--phone {
+	max-width: 24rem;
+	margin-inline: auto;
+}
+.ld-shot__frame {
+	overflow: hidden;
+	border-radius: var(--ld-radius);
+	border: 1px solid var(--ld-line);
+	background: #0f1320;
+	box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.8);
+}
+.ld-shot__bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.9rem;
+	font-size: var(--sl-text-xs);
+	color: #c9cfdb;
+	border-bottom: 1px solid #262c3d;
+}
+.ld-shot__bar span {
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 50%;
+	background: var(--ld-a);
+}
+.ld-shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.ld-shot figcaption {
+	margin-top: 0.75rem;
+	text-align: center;
+	font-size: var(--sl-text-sm);
+	color: var(--ld-soft);
+}
+
+/* ─── Install ─── */
+
+.ld-install {
+	margin-block: clamp(2rem, 6vw, 4rem) clamp(3rem, 8vw, 5rem);
+	padding: clamp(1.5rem, 4vw, 2.5rem);
+	border-radius: var(--ld-radius);
+	border: 1px solid var(--ld-line);
+	background: color-mix(in srgb, var(--ld-a) 7%, var(--ld-panel));
+}
+.ld-install__needs {
+	margin: 0.75rem 0 0;
+	color: var(--ld-soft);
+}
+.ld-install > ol {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: ld-step;
+}
+.ld-install > ol > li {
+	margin: 0 !important;
+	padding-top: 0.9rem;
+	border-top: 2px solid var(--ld-a);
+	color: var(--sl-color-gray-1);
+	counter-increment: ld-step;
+}
+.ld-install > ol > li::before {
+	content: counter(ld-step) '. ';
+	color: var(--ld-a);
+	font-weight: 700;
+}
+
+/* ─── Reveal on scroll: short, small, once ─── */
+
+.ld-motion [data-ld-reveal]:not(.is-in) {
+	opacity: 0;
+	transform: translateY(12px);
+}
+.ld-motion [data-ld-reveal] {
+	transition: opacity 0.6s var(--ld-ease), transform 0.6s var(--ld-ease);
+}
+
+/* ─── Small screens ─── */
+
+@media (max-width: 60rem) {
+	.ld-hero,
+	.ld-split,
+	.ld-split--flip {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.ld-split--flip .ld-split__words {
+		order: 0;
+	}
+}
+@media (max-width: 40rem) {
+	.ld-install > ol {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

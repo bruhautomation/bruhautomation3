@@ -2,102 +2,127 @@
 title: BRUH Task Manager
 description: Task Manager for Home Assistant OS. See what is using your machine's CPU, memory, network and disk, app by app or process by process. Restart or stop what runs too hard, and get a sensor when an app runs away.
 template: splash
-hero:
-  tagline: See what is using your Home Assistant machine, live, in the sidebar. Restart or stop it knowing what that costs.
-  actions:
-    - text: Quick Start
-      link: /bruh-task-manager/quickstart/
-      icon: right-arrow
-    - text: Guide & Reference
-      link: /bruh-task-manager/guide/
-      icon: open-book
-      variant: secondary
-    - text: Changelog
-      link: /bruh-task-manager/changelog/
-      icon: list-format
-      variant: minimal
-    - text: GitHub
-      link: https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-task-manager
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Apps from '../../site/components/landing/scenes/TaskManager.astro';
+import appsPhone from './images/apps-phone.webp';
+import stopDialog from './images/stop-dialog.webp';
+import processes from './images/processes.webp';
 
-BRUH Task Manager is the Task Manager your PC has, for Home Assistant OS. It lists every app
-busiest first, with its CPU, memory, network and disk, and lets you restart or stop the one
-that is slowing the machine down.
+{/* Checked against BRUH-HA-Apps bruh-task-manager 0.2.0: config.yaml (options, host_pid, hassio_role manager, stage experimental), panel/index.html, panel/app.js, panel/apps.py (actions_for, impact), panel/policy.py, panel/runaway.py, apparmor.txt, custom_components/bruh_task_manager (binary_sensor.py, sensor.py). */}
 
-![BRUH Task Manager's Apps tab: four meters across the top (CPU 39%, Memory 62% — 2.3 GB of 3.7 GB, Load 1.42 on 4 CPUs, Up 4 days 13 hours), then Studio Code Server at 84% CPU marked "high CPU for under a minute", Home Assistant at 9.2%, the Supervisor, BRUH Task Manager itself and Mosquitto, each with memory, network and disk rates and Processes, Restart and Stop buttons](./images/apps.webp)
+<Hero
+  eyebrow="BRUH Task Manager · a Home Assistant app · experimental"
+  sub="The Task Manager your PC has, for Home Assistant OS. Every app busiest first, with its CPU, memory, network and disk, and Restart or Stop for the one slowing the machine down, with what that costs said before you confirm."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-task-manager/quickstart/', primary: true },
+    { text: 'Guide & Reference', href: '/bruh-task-manager/guide/' },
+  ]}
+  facts={['Measured every 5 seconds', 'Runaway: 80% CPU for 10 minutes', 'Never stops anything by itself']}
+  accent={{ dark: '#64b5f6', light: '#1565c0', ink: '#0a1a2a' }}
+>
+  <Fragment slot="title">What is slowing the <span class="ld-ink">house?</span></Fragment>
+  <Apps />
+</Hero>
 
-<Aside type="caution" title="Experimental">
-BRUH Task Manager is marked **experimental** in the app store.
-</Aside>
+<Section id="see" title="Every app, busiest first.">
+  <Split>
+    <Fragment slot="words">
+      <p>Open <strong>Task Manager</strong> in the sidebar. Four meters show the whole machine: <strong>CPU</strong>, <strong>Memory</strong>, <strong>Load</strong> and <strong>Up</strong>.</p>
+      <ul>
+        <li>The <strong>Apps</strong> tab lists every app, Home Assistant, the Supervisor and its plugins. Each row has CPU, memory, network and disk, and a line for the last few minutes.</li>
+        <li>CPU is a share of the <strong>whole machine</strong>: 50% on a four-core machine is two cores' worth.</li>
+        <li>Search, or sort by CPU, memory or name. On a phone the meters scroll away and the tabs stay.</li>
+      </ul>
+      <a href="/bruh-task-manager/guide/#find-what-is-using-the-machine">Every column and label →</a>
+    </Fragment>
+    <Shot src={appsPhone} phone label="Apps" alt="BRUH Task Manager's Apps tab on a phone: the CPU, Memory, Load and Up meters in two rows, then each app as a card with its CPU bar and memory. Studio Code Server is first at 89% CPU, marked high CPU for under a minute, with Processes, Restart and Stop buttons; Home Assistant and the Supervisor have Processes and Restart" />
+  </Split>
+</Section>
 
-## What you can do
+<Section id="restart" title="It says what Restart costs before you press it.">
+  <Split flip>
+    <Fragment slot="words">
+      <p><strong>Restart</strong>, <strong>Stop</strong> and <strong>Start</strong> on an app each ask first: which Home Assistant integrations go unavailable while it is down, whether its sidebar panel stops opening, and whether it starts again at boot.</p>
+      <ul>
+        <li>Home Assistant and the Supervisor can be restarted, never stopped. It never offers to stop itself.</li>
+        <li><strong>End</strong> on a process inside an app asks the process to stop. <strong>Force end</strong> is offered only if it is still running five seconds later.</li>
+        <li>A name in <strong>Never end these</strong> is never offered End.</li>
+      </ul>
+      <a href="/bruh-task-manager/guide/#restart-stop-or-start-an-app">Restart, stop or start an app →</a>
+    </Fragment>
+    <Shot src={stopDialog} label="Stop Mosquitto broker?" alt="The question before stopping Mosquitto broker: it stays stopped until you start it again or Home Assistant restarts, Home Assistant integrations that talk to it (mqtt) show as unavailable while it is down, and its watchdog does not restart an app you stopped yourself. Cancel and Stop buttons" />
+  </Split>
+</Section>
 
-### See what is using the machine
+<Section id="levels" title="Every process, only when you allow it.">
+  <Split>
+    <Fragment slot="words">
+      <p><strong>Level 1</strong> is on from install: every app, as the Supervisor measures it. <strong>Level 2</strong> shows every process on the machine, grouped by the app it belongs to, with its pid and command line.</p>
+      <ul>
+        <li>Level 2 needs <strong>Show every process</strong> on, Protection mode off on this app's Info page, and a restart. Only you can turn Protection mode off.</li>
+        <li><strong>End process</strong> is a third switch, <strong>Allow ending processes</strong>, off by default and needing Level 2.</li>
+        <li>End is never offered for Home Assistant, the Supervisor, its plugins, the operating system, the kernel, itself, an app's process supervisor, or a container it can't name.</li>
+      </ul>
+      <a href="/bruh-task-manager/guide/#see-every-process-level-2">See every process (Level 2) →</a>
+    </Fragment>
+    <Shot src={processes} label="Processes" alt="The Processes tab: 19 processes grouped by app. Studio Code Server's group (27%, 1.2 GB, 3 processes) shows two node processes with End buttons and its s6-svscan supervisor, which explains that ending it stops the whole app. Home Assistant's group says to use Restart instead and lists python3, an ffmpeg camera stream and s6-svscan" />
+  </Split>
+</Section>
 
-| You do | What happens |
-|---|---|
-| Open **Task Manager** in the sidebar | Four meters show the whole machine: **CPU**, **Memory**, **Load** and **Up**. |
-| Look at the **Apps** tab | Every app, Home Assistant, the Supervisor and its plugins, busiest first. Each row has CPU, memory, network and disk, and a line for the last few minutes. |
-| Search, or sort by CPU, memory or name | The list narrows or reorders. |
-| Turn on Level 2 and open **Processes** | Every process on the machine, grouped by the app it belongs to, with its pid and command line. |
+<Section id="runaway" title="A runaway app becomes a sensor, not a surprise.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>An app above <strong>80%</strong> of the CPU for <strong>10 minutes</strong> is marked on the panel and the <strong>Runaway app</strong> binary sensor turns on. It is a streak, not an average: one reading below the threshold ends it, so an update or a backup doesn't count. Both numbers are options.</p>
+      <ul>
+        <li>An automation on <strong>Runaway app</strong> can restart that app with <code>hassio.addon_restart</code> and tell you which one. <a href="/bruh-task-manager/guide/#restart-a-runaway-app">Copy the YAML</a>.</li>
+        <li>The <strong>CPU</strong>, <strong>Memory used</strong>, <strong>Busiest app</strong> and <strong>Busiest app CPU</strong> sensors put the machine's load beside the rest of your house.</li>
+      </ul>
+      <a href="/bruh-task-manager/guide/#act-on-a-runaway-app">Act on a runaway app →</a>
+    </Fragment>
+    <div class="tmx-never not-content" data-ld-reveal>
+      <p class="tmx-never__head">What it never does</p>
+      <ul>
+        <li><strong>Stop anything by itself.</strong> A runaway app is marked and reported. What happens next is up to you or your automation.</li>
+        <li><strong>Read other apps' passwords or tokens.</strong> Its AppArmor profile blocks reading another process's environment and memory, with Level 2 on or off.</li>
+        <li><strong>Open a network port.</strong></li>
+      </ul>
+      <p class="tmx-never__note">The app store rates it 5, not 6, because it asks for the machine's process list. The rating is the same with Protection mode on or off, and brAIn's security check does not flag it.</p>
+    </div>
+  </Split>
+  <div class="tmx-aside not-content" data-ld-reveal>
+    <Aside type="caution" title="Experimental">
+      BRUH Task Manager is marked **experimental** in the app store.
+    </Aside>
+  </div>
+</Section>
 
-![The Processes tab: 19 processes grouped by app. Studio Code Server's group (27%, 1.2 GB, 3 processes) shows two node processes with End buttons and its s6-svscan supervisor, which explains that ending it stops the whole app. Home Assistant's group says to use Restart instead and lists python3, an ffmpeg camera stream and s6-svscan](./images/processes.webp)
+<Install app="BRUH Task Manager" quickstart="/bruh-task-manager/quickstart/" needs="Home Assistant OS or Supervised 2023.6 or newer on a 64-bit machine (amd64 or aarch64), and an admin account: Task Manager only shows in the sidebar for administrators. Level 2 also needs Protection mode off on this one app while you look.">
+  <ul class="tmx-links">
+    <li><a href="/bruh-task-manager/quickstart/">Quick Start</a></li>
+    <li><a href="/bruh-task-manager/guide/">Guide &amp; Reference</a></li>
+    <li><a href="/bruh-task-manager/changelog/">Changelog</a></li>
+    <li><a href="https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-task-manager">GitHub</a></li>
+  </ul>
+</Install>
 
-### Stop what is running too hard
-
-| You do | What happens |
-|---|---|
-| Select **Restart**, **Stop** or **Start** on an app | It asks first and says what it costs: which integrations go unavailable, and whether the app starts again at boot. |
-| Select **End** on a process inside an app | The process is asked to stop. **Force end** is offered only if it is still running five seconds later. |
-| Add a name to **Never end these** | **End** is never offered for that process or app. |
-
-![The question before stopping Mosquitto broker: it stays stopped until you start it again or Home Assistant restarts, Home Assistant integrations that talk to it (mqtt) show as unavailable while it is down, and its watchdog does not restart an app you stopped yourself. Cancel and Stop buttons](./images/stop-dialog.webp)
-
-### Catch a runaway app
-
-| You set up | What happens |
-|---|---|
-| Nothing | An app above 80% CPU for 10 minutes is marked on the panel, and the **Runaway app** binary sensor turns on. |
-| An automation on **Runaway app** | It restarts that app with `hassio.addon_restart` and tells you which one. [Copy the YAML](/bruh-task-manager/guide/#restart-a-runaway-app). |
-| The **CPU**, **Memory used** and **Busiest app** sensors on a dashboard | The machine's load sits beside the rest of your house. |
-
-## Two levels, three switches
-
-| | What it shows or does | How you turn it on |
-|---|---|---|
-| **Level 1** | Every app, as the Supervisor measures it | On from install. Nothing to set. |
-| **Level 2** | Every process on the machine | **Show every process**, then Protection mode off on this app's Info page, then a restart. |
-| **End process** | **End** on processes inside apps | **Allow ending processes**. Needs Level 2. Off by default. |
-
-## What it never does
-
-- **Stop anything by itself.** A runaway app is marked and reported. What happens next is up to you or your automation.
-- **Offer End** for Home Assistant, the Supervisor, its plugins, the operating system, the kernel, itself, an app's process supervisor, or a container it can't name.
-- **Stop Home Assistant or the Supervisor.** They can be restarted, not stopped. It never offers to stop itself.
-- **Read other apps' passwords or tokens.** Its AppArmor profile blocks reading another process's environment and memory, with Level 2 on or off.
-- **Open a network port.**
-
-## What you need
-
-| | |
-|---|---|
-| **Home Assistant** | Home Assistant OS or Supervised, 2023.6 or newer |
-| **Machine** | 64-bit: `amd64` or `aarch64` |
-| **For Level 2** | Protection mode off on this one app while you look |
-
-<Aside type="note" title="Security rating 5">
-The app store rates this app 5, not 6, because it asks for the machine's process list. The
-rating is the same with Protection mode on or off. brAIn's security check does not flag Task
-Manager's Protection mode as a fault.
-</Aside>
-
-## Next
-
-<CardGrid>
-  <LinkCard title="Quick Start" description="Install, open, add the sensors, and turn on Level 2 if you need it." href="/bruh-task-manager/quickstart/" />
-  <LinkCard title="Guide & Reference" description="Restart and Stop, End process and its limits, runaway apps, every option and sensor, an automation, troubleshooting." href="/bruh-task-manager/guide/" />
-</CardGrid>
+<style>{`
+  .tmx-never { padding: 1.4rem 1.5rem; border-radius: var(--ld-radius); border: 1px solid var(--ld-line); background: var(--ld-panel); color: var(--ld-soft); line-height: 1.6; }
+  .tmx-never p { margin: 0; }
+  .tmx-never__head { color: var(--ld-a) !important; font-weight: 700; margin-bottom: 0.6rem !important; }
+  .tmx-never ul { display: grid; gap: 0.6rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+  .tmx-never li { margin: 0 !important; }
+  .tmx-never strong { color: var(--sl-color-white); }
+  .tmx-never__note { font-size: var(--sl-text-sm); padding-top: 0.9rem; border-top: 1px solid var(--ld-line); }
+  .tmx-aside { max-width: 44rem; margin-top: clamp(2rem, 5vw, 3rem); }
+  .tmx-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .tmx-links li { margin: 0 !important; padding: 0; border: 0; counter-increment: none; }
+  .tmx-links li::before { content: none; }
+`}</style>
