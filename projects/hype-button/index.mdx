@@ -47,6 +47,33 @@ Trigger your automations on the **transition to** a value, not on the value bein
 present. The string is only there for a second.
 :::
 
+## How it got here
+
+The button on this page is the latest of several. Each one kept the idea of one
+big button for the whole room and changed what sat behind it.
+
+**January 2016: the party button.** An ESP8266 (NodeMCU) in a control box with
+the big button, two toggle switches and an RGB LED. The toggles pick what the
+button sends: `PARTY TIME`, `ALARM`, `Restart HA` or one more. The sketch
+publishes that string over MQTT with the Adafruit MQTT library, and Home
+Assistant sets the LED's colour.
+
+**December 2016: PubSubClient.** The same box and pins, rewritten on the
+PubSubClient library, with topics under `bruh/partybutt/`.
+
+**2018: modes in Home Assistant.** The button joined Home Assistant through MQTT
+discovery as `bruh_button_1`, with its LED as an RGB light and the toggles and
+button as binary sensors. An `input_select` called Party Button Status picked
+what a press did: `Emergency`, `Spotify` or `BRUH`.
+
+**2021: wireless.** A 433 MHz radio button with no WiFi board inside. The
+[Sonoff RF Bridge](/projects/sonoff-rf-bridge/), flashed with ESPHome, hears its
+code and Home Assistant toggles living room party mode.
+
+**Now: one button, six presses.** An ESP32 on ESPHome that counts clicks
+instead of reading toggles, with eight pixels in place of the single LED. The
+rest of this page builds it.
+
 ## How I made it
 
 ### Parts
