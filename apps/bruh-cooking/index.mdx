@@ -2,132 +2,122 @@
 title: BRUH Cooking
 description: Breville+ and Sage cooking appliances (the ChefSteps Joule, Joule Turbo and Joule Oven Air Fryer Pro) in Home Assistant and brAIn. Start, stop and watch a cook by voice, chat, automation or a sidebar panel that draws each appliance.
 template: splash
-hero:
-  tagline: "\"Heat the Joule for a medium-rare steak.\" Your sous vide and countertop oven in Home Assistant, driven by brAIn."
-  actions:
-    - text: Quick Start
-      link: /bruh-cooking/quickstart/
-      icon: right-arrow
-    - text: Cooking with it
-      link: /bruh-cooking/guide/
-      icon: open-book
-      variant: secondary
-    - text: Entities & Services
-      link: /bruh-cooking/reference/
-      icon: puzzle
-      variant: minimal
-    - text: GitHub
-      link: https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-cooking
-      icon: external
-      variant: minimal
+tableOfContents: false
 ---
 
-import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Cook from '../../site/components/landing/scenes/Cooking.astro';
+import overview from './images/overview.webp';
+import oven from './images/oven.webp';
+import joule from './images/joule.webp';
 
-BRUH Cooking puts your Breville+ and Sage cooking appliances into Home Assistant and hands
-them to [brAIn](/brain/). You start, stop and watch a cook by voice, in chat, from an
-automation, or from a sidebar panel that draws each appliance as it is.
+{/* Checked against BRUH-HA-Apps bruh-cooking 0.2.21: config.yaml, run.sh, custom_components/bruh_cooking (presets.py, services.py, strings.json, appliance.py), frontend/src/i18n/en.json, and brAIn's cooking_status / cooking_control in brain/ha-mcp-server/ha_mcp_server.py. */}
 
-![The BRUH Cooking panel's overview: a Kitchen Oven drawn mid air-fry with fries on the rack, its display reading 7:48 and Air fry 400°, and a Joule sous vide clipped in a clear container of water holding a bagged steak at 132.4° of 132.8°, both marked Cooking with the time left and when they finish](./images/overview.webp)
+<Hero
+  eyebrow="BRUH Cooking · a Home Assistant app · experimental · requires brAIn"
+  sub="Your Breville+ or Sage sous vide and countertop oven in Home Assistant, handed to brAIn. Start, stop and watch a cook by voice, in chat, from an automation, or from a sidebar panel that draws each appliance as it is."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-cooking/quickstart/', primary: true },
+    { text: 'Cooking with it', href: '/bruh-cooking/guide/' },
+  ]}
+  facts={['Joule, Joule Turbo, Joule Oven', '28 built-in presets', 'Stop always works']}
+  accent={{ dark: '#ff8a4c', light: '#c2410c', ink: '#1d0b02' }}
+>
+  <Fragment slot="title">Dinner, <span class="ld-ink">asked for.</span></Fragment>
+  <Cook />
+</Hero>
 
-<Aside type="caution" title="Experimental · requires brAIn">
-The app **won't start without brAIn installed**. It uses Breville's cloud, the same one the
-Breville+ Cooking app uses. It is unofficial and isn't affiliated with or endorsed by
-Breville.
-</Aside>
+<Section id="ask-brain" title="Say what you are cooking. brAIn starts it.">
+  <Split>
+    <Fragment slot="words">
+      <p>These work in brAIn's chat and terminal, and by voice.</p>
+      <ul>
+        <li><em>"Heat the Joule for a medium-rare steak."</em> brAIn starts that preset and tells you what it started.</li>
+        <li><em>"Set the oven to air fry at 400 for 20 minutes."</em> The cook is sent. The oven waits for <strong>Start</strong> on its own panel before it heats.</li>
+        <li><em>"How long is left on the oven?"</em> The time left and when it finishes.</li>
+        <li><em>"The food's in."</em> Continue is pressed and the timer starts.</li>
+        <li><em>"What can I make in the Joule?"</em> The presets that appliance can cook, with temperatures and times in your unit.</li>
+        <li><em>"Stop the oven."</em> The cook stops.</li>
+      </ul>
+      <a href="/bruh-cooking/guide/#ask-brain">Everything you can ask</a>
+    </Fragment>
+    <Shot src={joule} alt="A Joule's full view mid-cook: the drawing of the Joule in its water bath with a bagged steak at 132.4°, the Cook card with water temperature, target, 1:12:00 left ending 7:12 PM and a red Stop button, This cook with the target and cook time, and the built-in presets, Steak, medium-rare at 133 °F for 1 h 30 min among them" label="BRUH Cooking · Joule" />
+  </Split>
+</Section>
 
-## What you can do
+<Section id="panel" title="A sidebar panel that draws each appliance as it is.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>Open <strong>BRUH Cooking</strong> in the sidebar. The Joule's water circulates with the bag in it; the oven shows its display, rack, elements and fan.</p>
+      <ul>
+        <li><strong>Open an appliance</strong> for <strong>Stop</strong>, <strong>Continue</strong>, the cook's settings, a temperature chart and presets.</li>
+        <li><strong>Pick a preset and select Start.</strong> Built-in sous vide and oven presets fill in the settings. Administrators can save their own.</li>
+        <li>The Joule Oven Air Fryer Pro's 15 modes, from <strong>Bake</strong> and <strong>Air fry</strong> to <strong>Dehydrate</strong>.</li>
+      </ul>
+      <a href="/bruh-cooking/guide/#use-the-panel">The panel, step by step</a>
+    </Fragment>
+    <Shot src={overview} alt="The BRUH Cooking panel's overview: a Kitchen Oven drawn mid air-fry with fries on the rack, its display reading 7:48 and Air fry 400°, and a Joule sous vide clipped in a clear container of water holding a bagged steak at 132.4°, both marked Cooking with the time left and when they finish" label="BRUH Cooking" />
+  </Split>
+  <Split>
+    <Fragment slot="words">
+      <h3>Automate it like any device.</h3>
+      <p>Every appliance is a Home Assistant device with <strong>Status</strong>, <strong>Temperature</strong>, <strong>Time remaining</strong>, <strong>Cook end</strong>, a <strong>Preset</strong> select, a <strong>Cook</strong> switch and a <strong>Continue</strong> button.</p>
+      <ul>
+        <li>At 5:30 pm, <code>bruh_cooking.start_cook</code> heats the Joule to 57 °C and holds it until you get home.</li>
+        <li>When Status changes to <strong>Ready for food</strong>, your phone says to add the food and press Continue.</li>
+        <li>Ten minutes before <strong>Cook end</strong>, start the sides.</li>
+      </ul>
+      <a href="/bruh-cooking/reference/">Entities, services and YAML</a>
+    </Fragment>
+    <Shot src={oven} alt="The oven's full view: the drawing beside the Cook card (oven temperature 370 °F, which it holds below the setpoint, mode Air fry 400°, 7:48 left ending 6:07 PM, door closed, a red Stop button) and This cook, locked while it runs, with the oven's fifteen modes, temperature and cook time" label="BRUH Cooking · Kitchen Oven" />
+  </Split>
+</Section>
 
-### Ask brAIn
+<Section id="safety" title="It heats food, so it asks the appliance too.">
+  <Split>
+    <Fragment slot="words">
+      <ul>
+        <li><strong>The Joule Oven waits for Start on its own panel</strong> before it heats after a remote start.</li>
+        <li><strong>UL-certified Joules wait for their top button</strong> before cooks above 85 °C.</li>
+        <li><strong>Unattended brAIn runs can read but never start, stop or continue a cook.</strong> In chat, a start or stop passes brAIn's <a href="/brain/safety/">action gate</a>.</li>
+        <li><strong>brAIn never replaces a running cook.</strong> Its start over one is refused.</li>
+        <li><strong>Untested models are monitor-only</strong> until you allow control. Stop still works.</li>
+      </ul>
+      <p>When an appliance goes offline, Status says why, since when, and one thing to try. Readings keep their last value, marked as old, and after 10 minutes the <strong>Problem</strong> sensor turns on.</p>
+      <a href="/bruh-cooking/guide/#safety">Safety and offline, in full</a>
+    </Fragment>
+    <Fragment slot="default">
+      <table class="ck-models not-content" data-ld-reveal>
+        <thead><tr><th>Appliance</th><th>Model</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>ChefSteps Joule Sous Vide</td><td>CSJ100</td><td>Tested on a real appliance</td></tr>
+          <tr><td>Joule Turbo Sous Vide</td><td>BSV600</td><td>Built from the app's code and untested. Monitor-only until you allow control.</td></tr>
+          <tr><td>Joule Oven Air Fryer Pro</td><td>BOV950</td><td>Tested on a real oven. All 15 modes start. Cooks started on the oven itself show up and can be stopped.</td></tr>
+        </tbody>
+      </table>
+      <p class="ck-note">Sage-branded appliances (UK, Europe and the UAE) are supported the same way, but nobody has tried a Sage account yet. Other appliances on the account are ignored. For espresso machines, use the <a href="https://github.com/simonjgreen/sageha">Sage Coffee</a> integration.</p>
+    </Fragment>
+  </Split>
+</Section>
 
-These work in brAIn's chat and terminal, and by voice.
+<Install app="BRUH Cooking" quickstart="/bruh-cooking/quickstart/" needs="brAIn installed and running first (BRUH Cooking won't start without it), Home Assistant 2026.2 or newer on a 64-bit machine (amd64 or aarch64), your Breville+ or Sage account without multi-factor authentication, and the appliance on Wi-Fi: a Joule set to Bluetooth only can't be reached.">
+  <Aside type="caution" title="Experimental · unofficial">
+  BRUH Cooking uses Breville's cloud, the same one the Breville+ Cooking app uses. It is unofficial and isn't affiliated with or endorsed by Breville.
+  </Aside>
+  <p class="ck-credits">The integration, sidebar panel and protocol notes are derived from <a href="https://github.com/kedube/ha-breville-cooking">kedube/ha-breville-cooking</a> by kedube, who recovered the protocol from the Breville+ Cooking app. Like the original, BRUH Cooking is licensed under the GNU GPL v3.0, and the app's folder carries the <a href="https://github.com/bruhautomation/BRUH-HA-Apps/blob/main/bruh-cooking/LICENSE">licence</a>. It uses the <code>bruh_cooking</code> domain, so it can sit beside a HACS install of the original; use one or the other for an account, not both. Breville, Breville+, Sage, ChefSteps and Joule are trademarks of their owners, used only to say which appliances it works with. See also the <a href="/bruh-cooking/changelog/">changelog</a> and the <a href="https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/bruh-cooking">source on GitHub</a>.</p>
+</Install>
 
-| You say | What happens |
-|---|---|
-| *"Heat the Joule for a medium-rare steak."* | brAIn starts that preset and tells you what it started. |
-| *"Set the oven to air fry at 400 for 20 minutes."* | The cook is sent. The oven waits for **Start** on its own panel before it heats. |
-| *"Is the water ready?"* / *"How long is left on the oven?"* | *"Twelve minutes; it finishes at 6:42."* |
-| *"The food's in."* | Continue is pressed and the timer starts. |
-| *"What can I make in the Joule?"* | brAIn reads the presets that appliance can cook, with temperatures and times in your unit. |
-| *"Stop the oven."* | The cook stops. Stop always works. |
-
-### Use the panel
-
-| You do | What happens |
-|---|---|
-| Open **BRUH Cooking** in the sidebar | Each appliance is drawn doing what it is doing: water circulating, the bag in, the oven's display, rack, elements and fan. |
-| Open an appliance | **Stop**, **Continue**, the settings for the cook, a temperature chart and presets. |
-| Pick a preset and select **Start** | Built-in sous vide and oven presets fill in the settings. Administrators can save their own. |
-
-![The oven's full view: the drawing beside the Cook card (oven temperature 370 °F, which it holds below the setpoint, mode Air fry 400°, 7:48 left ending 6:07 PM, door closed, a red Stop button) and This cook, locked while it runs, with the oven's fifteen modes, temperature and cook time](./images/oven.webp)
-
-### Automate
-
-Every appliance is a Home Assistant device with status, temperature, time left, cook end,
-a **Preset** select, a **Cook** switch and a **Continue** button. The [reference](/bruh-cooking/reference/) has
-the YAML for each of these.
-
-| You set up | What happens |
-|---|---|
-| A 5:30 pm automation calling `bruh_cooking.start_cook` | The Joule heats to 57 °C and holds it until you get home. |
-| A trigger on Status changing to *Ready for food* | Your phone says *"The water is at temperature. Add the food and press Continue."* |
-| A trigger ten minutes before **Cook end** | The sides are ready when the steak is. |
-| A reminder when **Cooking** has been on for six hours | Someone decides whether the bath was meant to be left running. |
-
-### Know when something is wrong
-
-When an appliance goes offline, Status says why, since when, and one thing to try. Readings
-keep their last value, marked as old. Controls go unavailable, and Status lists which. After
-10 minutes the **Problem** sensor turns on.
-
-## Safety limits
-
-- **The Joule Oven waits for Start on its own panel** before it heats after a remote start.
-- **UL-certified Joules wait for their top button** before cooks above 85 °C.
-- **Unattended brAIn runs can read but never start, stop or continue a cook.** In chat, a start or stop passes brAIn's [action gate](/brain/safety/).
-- **brAIn never replaces a running cook.** Its start over one is refused.
-- **Untested models are monitor-only** until you allow control. Stop still works.
-
-## Supported appliances
-
-| Appliance | Model | Status |
-|---|---|---|
-| ChefSteps Joule Sous Vide | CSJ100 | Tested on a real appliance |
-| Joule Turbo Sous Vide | BSV600 | Built from the app's code and untested. Monitor-only until you allow control. |
-| Joule Oven Air Fryer Pro | BOV950 | Tested on a real oven. All 15 modes start. Bake, air fry and broil run to the end, with Continue after preheating and Keep warm. Cooks started on the oven itself show up and can be stopped. |
-
-Sage-branded appliances (UK, Europe and the UAE) are supported the same way, but nobody has
-tried a Sage account yet. Other appliances on the account are ignored. For espresso
-machines, use the [Sage Coffee](https://github.com/simonjgreen/sageha) integration.
-
-## What you need
-
-| | |
-|---|---|
-| **[brAIn](/brain/)** | Installed and running. Install it first. |
-| **Home Assistant** | 2026.2 or newer, on a 64-bit machine (`amd64` or `aarch64`) |
-| **Account** | Your Breville+ or Sage account, the one you use in the Breville+ Cooking app. Accounts with multi-factor authentication aren't supported. |
-| **Appliance** | On Wi-Fi, set up in the app. A Joule set to "Bluetooth only" can't be reached. |
-
-## Next
-
-<CardGrid>
-  <LinkCard title="Quick Start" description="Install brAIn and BRUH Cooking, add your account, start a first cook." href="/bruh-cooking/quickstart/" />
-  <LinkCard title="Cooking with it" description="brAIn and voice, the panel, presets, a sous vide and an oven cook step by step, offline, safety." href="/bruh-cooking/guide/" />
-  <LinkCard title="Entities & Services" description="Every entity, service and option, automations, limitations and troubleshooting." href="/bruh-cooking/reference/" />
-  <LinkCard title="Changelog" description="What changed in each release." href="/bruh-cooking/changelog/" />
-</CardGrid>
-
-## Credits
-
-BRUH Cooking's integration, sidebar panel and protocol notes are derived from
-[kedube/ha-breville-cooking](https://github.com/kedube/ha-breville-cooking) by kedube, who
-recovered the protocol from the Breville+ Cooking app. Like the original, BRUH Cooking is
-licensed under the **GNU GPL v3.0**, and the app's folder carries the
-[licence](https://github.com/bruhautomation/BRUH-HA-Apps/blob/main/bruh-cooking/LICENSE).
-
-It uses the `bruh_cooking` domain, so it can sit beside a HACS install of the original. Use
-one or the other for an account, not both.
-
-Breville, Breville+, Sage, ChefSteps and Joule are trademarks of their owners, used only to
-say which appliances it works with. Breville's logos are not used.
+<style>{`
+  .ck-models { width: 100%; border-collapse: collapse; font-size: var(--sl-text-sm); border: 1px solid var(--ld-line); border-radius: var(--ld-radius); background: var(--ld-panel); overflow: hidden; display: table; }
+  .ck-models th, .ck-models td { padding: 0.7rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ld-line); color: var(--ld-soft); line-height: 1.5; }
+  .ck-models th { color: var(--sl-color-white); font-weight: 600; }
+  .ck-models td:first-child { color: var(--sl-color-white); }
+  .ck-models tr:last-child td { border-bottom: 0; }
+  .ck-note { margin: 1rem 0 0; color: var(--ld-soft); font-size: var(--sl-text-sm); line-height: 1.6; }
+  .ck-credits { margin: 1.5rem 0 0; color: var(--ld-soft); font-size: var(--sl-text-sm); line-height: 1.6; }
+`}</style>
