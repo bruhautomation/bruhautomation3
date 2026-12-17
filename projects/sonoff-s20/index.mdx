@@ -92,8 +92,8 @@ substitutions:
   device_id: "fish-tank"
 ```
 
-`secrets.yaml` needs `wifi_ssid`, `wifi_password` and `ota_password`. The repo's
-`secrets.yaml.example` lists every key.
+`secrets.yaml` needs `wifi_ssid`, `wifi_password` and `ota_password`. The
+[`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key.
 
 | Function | GPIO | Notes |
 |---|---|---|
@@ -103,25 +103,27 @@ substitutions:
 
 - **Leave `board_flash_mode: dout`.** Flashed in the wrong mode the plug
   boot-loops and has to be redone over serial.
-- **The board is an `esp01_1m`**: 1 MB of flash, half of which stays free for
-  an OTA image. That is why the config is short.
+- **The board is an `esp01_1m`**: 1 MB of flash, and an update over WiFi needs
+  room for the new image beside the running one. Keep the config small:
+  `web_server:` is what usually pushes a plug like this over.
 - **No `ap:` block and no API encryption.** For a recovery access point, add
   `ap:` under `wifi:` with `ap_password`. For an encrypted link, add
   `encryption: key: !secret api_key` under `api:`. Both keys are in the secrets
   example.
-- **GPIO13 is claimed twice**, by the `led` light's PWM output and by
-  `status_led` at the bottom of the file. Keep `status_led` on the bench, where
-  the LED shows WiFi and API state. Delete the `status_led:` block once the plug
-  is in use to drive the LED from automations.
+- **The LED is a light you control**, not a status light. ESPHome will not let
+  GPIO13 be both, so the config has no `status_led:`. The status sensor reports
+  the connection instead.
 - **The LED only follows the relay when you press the button.** To lock them
   together, put `light.turn_on` / `light.turn_off` on the relay's `on_turn_on`
   and `on_turn_off` and remove them from the button.
 
 :::caution
-`restore_mode: RESTORE_DEFAULT_ON` means the plug comes back **on** after a power
-cut if it has never stored a state. That is right for a fridge and wrong for a
-space heater. Change it to `RESTORE_DEFAULT_OFF` on anything you would not want
-switching itself on while you are away.
+`restore_mode: RESTORE_DEFAULT_ON` means the plug comes back **on** after every
+power cut. An ESP8266 keeps the relay's last state across a restart, but not
+across a power cut unless you add `restore_from_flash: true` under `esp8266:`.
+On is right for a fridge and wrong for a space heater. Change it to
+`RESTORE_DEFAULT_OFF` on anything you would not want switching itself on while
+you are away.
 :::
 
 ### Flash
@@ -140,8 +142,10 @@ switching itself on while you are away.
    GPIO0, which selects flash mode when low at power-up. Keep holding for a
    second after. The plug gives no sign that it worked.
 
-5. **Flash the config**, then unplug, reassemble, and plug the closed plug into a
-   socket. Every flash after this one is over WiFi.
+5. **Flash the config.** In ESPHome Device Builder, open it and select
+   **Install** › **Plug into this computer**, then pick the adapter's serial
+   port. Then unplug, reassemble, and plug the closed plug into a socket. Every
+   flash after this one is over WiFi.
 
 </Steps>
 
@@ -152,7 +156,7 @@ switching itself on while you are away.
 | ESPHome never finds the device | Hold the button as power arrives, not after. Unplug USB, hold the button, plug back in and keep holding. Then check TX and RX are crossed |
 | It flashes, then never joins WiFi | The ESP8266 is 2.4 GHz only. A router with both bands under one SSID is the usual cause. Check the WiFi signal sensor too |
 | The relay clicks but the socket is dead | A mains-side fault, not firmware. Unplug it and check your work before anything else goes into that socket |
-| The LED does something you didn't ask for | GPIO13 is claimed twice. See the `status_led` note under [ESPHome](#esphome) |
+| ESPHome says "Pin 13 is used in multiple places" | A `status_led:` was added on GPIO13, which the LED light already uses. Remove one of them |
 
 ## Files & downloads
 

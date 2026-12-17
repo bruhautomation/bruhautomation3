@@ -27,7 +27,7 @@ For the same plug with real power monitoring, see `sonoff-s31/`.
 | Function | GPIO | Notes |
 |---|---|---|
 | Relay | GPIO12 | Switch entity |
-| LED | GPIO13 | Inverted, PWM output (also claimed by `status_led`) |
+| LED | GPIO13 | Inverted, PWM output behind the LED light |
 | Button | GPIO0 | Inverted, `INPUT_PULLUP`; also the flash-mode button |
 
 ## Secrets
@@ -37,11 +37,11 @@ Reads `wifi_ssid`, `wifi_password` and `ota_password` from `secrets.yaml`. See
 
 ## Notes
 
-- GPIO13 is used by both the `led` PWM output and the `status_led` block. Delete
-  `status_led:` once the device is deployed if you want the LED driven from Home
-  Assistant.
+- There is no `status_led:`: GPIO13 is the LED light, and ESPHome will not let
+  one pin be both.
 - The button's `on_press` toggles the relay and the LED together; switching the
   relay from Home Assistant does not change the LED.
-- `restore_mode: RESTORE_DEFAULT_ON` — the plug powers up on after a power cut
-  if no state is stored. Change to `RESTORE_DEFAULT_OFF` for loads that should
-  stay off.
+- `restore_mode: RESTORE_DEFAULT_ON` — the plug powers up on after every power
+  cut (the ESP8266 keeps the last state only across a restart, unless
+  `restore_from_flash: true`). Change to `RESTORE_DEFAULT_OFF` for loads that
+  should stay off.
