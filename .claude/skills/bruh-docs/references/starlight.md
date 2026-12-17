@@ -31,6 +31,25 @@ content collection reads three roots (`site/content.config.ts`):
   frontmatter, downloads). `hero: images/<file>` in the README picks the library card's photo.
   After adding or changing a part's STL, run `node site/scripts/build-part-renders.mjs
   <folder>` and commit the `render/` pictures it writes.
+- `archive:` in a project page's frontmatter marks a project kept as a record, not as a
+  build to copy, because the hardware it uses has moved on. The page opens with an orange
+  "Archived project" notice, the library card gets an **Archived** pill, and the library's
+  **Archived** filter lists it. Archived projects sort after current ones. `archive: true`
+  is enough; the object form adds a sentence on what dated it and a "Better options today"
+  box before the write-up:
+
+  ```yaml
+  archive:
+    note: The NodeMCU and the DHT22 are both long superseded.
+    instead:
+      - title: An ESP32 with an mmWave presence sensor
+        href: /projects/some-page/   # optional; root-relative or https
+        note: sees people who are sitting still.
+  ```
+
+  Archiving is the owner's call, page by page: propose it, do not add it. An archived page
+  stays published and keeps its URL. Its own text should not still call it "the one to
+  build today".
 - Imports in a page are relative to the page: `../../site/components/…` from
   `apps/<app>/x.mdx`, one more `../` for each folder deeper.
 
