@@ -25,14 +25,16 @@ on its own dimmer plus 54 addressable RGBW pixels around the roof.
 
 - **Mono: one dimmable light.** One light entity with pulse, fast pulse, slow
   pulse, strobe and random effects.
-- **Mono: an alert that keeps its colour.** `Fade Alert` breathes between 100%
-  and 75% on a two-second cycle. Trigger it from an automation.
+- **Mono: a fade alert.** `Fade Alert` breathes between 100% and 75%
+  brightness on a two-second cycle. Turn it on from an automation.
 - **Mono: comes back on after a power cut.** `restore_mode: restore_default_on`.
 - **RGB: three lights.** The warm bulb, the 54-pixel fill strip, and the board's
   onboard pixel, which works as a "did it boot" indicator.
-- **RGB: effects.** The ESPHome addressable set plus `Color Wipe Mist`, `Police`,
-  `Fireworks Custom`, `Twinkle BRUH`, `Flicker BRUH` and `Strobe Custom`. A
-  `wled:` entry lets anything that drives a WLED device take the strip over
+- **RGB: effects.** ESPHome's color wipe, fireworks, flicker, rainbow,
+  twinkle, random twinkle, scan, random and strobe, plus my own `Color Wipe
+  Mist`, `Color Wipe Custom`, `Police`, `Fireworks Custom`, `Addressable Flicker
+  BRUH`, `Twinkle BRUH`, `Flicker BRUH` and `Strobe Custom`. The `WLED` effect
+  lets an app or device that sends WLED's realtime protocol take the strip over
   across the network.
 
 Both are discovered by Home Assistant and update over WiFi after the first
@@ -97,8 +99,12 @@ terminals, the strip on its output terminals. The buck taps the same 24 V.
 |---|---|---|
 | Bulb PWM | **GPIO20** | MOSFET module signal input → 12 V G4 bulb |
 | Pixel data | **GPIO21** | SK6812 strip `DIN`, through 330 Ω |
-| Board LED | **GPIO48** | The DevKitC-1's onboard addressable LED. Nothing to wire |
+| Board LED | **GPIO48** | The DevKitC-1's onboard addressable LED. Nothing to wire. On a v1.1 board it is **GPIO38**: change the `board_light` pin |
 | Strip power | **5V** / **GND** | 5 V rail from the MP1495, shared ground with the board |
+
+GPIO20 is also the S3's native USB data line. Power and flash the board through
+the USB port marked **UART**, not the one marked **USB**, or the bulb and the
+USB port fight over the pin.
 
 Put the 330 Ω resistor at the ESP32 end and keep that lead short. The 12 V
 negative, the 5 V negative and the board's GND are one net. The strip does
@@ -111,8 +117,12 @@ nothing without it.
 
 ### ESPHome
 
-Both configs read from `secrets.yaml`: `wifi_ssid`, `wifi_password`,
-`ota_password`, and `api_key` for the RGB one.
+There are two configs under [Files & downloads](#files--downloads):
+`bruh-nightlight.yaml` for the mono build and `bruh-nightlight-rgb.yaml` for
+the RGB one. Both read from `secrets.yaml`: `wifi_ssid`, `wifi_password`,
+`ota_password`, and `api_key` for the RGB one. The
+[`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key. Home Assistant asks for that same key when it
+discovers the RGB light.
 
 In `bruh-nightlight.yaml` (mono), change the two substitutions at the top:
 
@@ -124,8 +134,9 @@ substitutions:
 
 In `bruh-nightlight-rgb.yaml`, change `name:` and `friendly_name:`, and set
 `num_leds: 54` on the `led_strip_roof` light to the number of pixels you cut.
-Leave `is_rgbw: true`. If red and green come out swapped, change
-`rgb_order: GRB`.
+Leave the fourth letter of `channel_colors: GRBW`: it is the white chip. If red
+and green come out swapped, change it to `RGBW`. The `wled:` line near the top
+is what the `WLED` effect needs; delete both if you will not use it.
 
 - **Give the mono config an API key.** Its `api:` block has no encryption key.
   The RGB config has one.
@@ -143,16 +154,20 @@ Leave `is_rgbw: true`. If red and green come out swapped, change
    5 V pin is a dead board.
 
 2. **Cut and re-terminate the strip.** Cut on the copper pads, tin them, and
-   solder on a JST-SM pigtail. Check the arrows on the strip. A strip wired
+   solder on the wire. On the RGB build that is a JST-SM pigtail, so the shade
+   unplugs from the base. Check the arrows on the strip. A strip wired
    backwards is silent, not dim.
 
 3. **Wire the MOSFET module**: supply in, load out, signal from the GPIO. Then
    bench-test it with the board on USB.
 
-4. **Flash it and confirm the entities** appear in Home Assistant, then close
-   the box.
+4. **Flash it over USB and confirm the entities** appear in Home Assistant. In
+   ESPHome Device Builder, open the config and select **Install** › **Plug into
+   this computer**. Every flash after this one is over WiFi.
 
-5. **Mount the mono strip in its channel** before sticking the channel down.
+5. **Close up the electronics** in whatever base or enclosure you have.
+
+6. **Mount the mono strip in its channel** before sticking the channel down.
    Peel, press, cap the ends, then fix the channel under the counter.
 
 </Steps>
@@ -162,10 +177,10 @@ Leave `is_rgbw: true`. If red and green come out swapped, change
 | Problem | Fix |
 |---|---|
 | The pixel strip does nothing, or only the first pixel lights | In order: ground not shared between the 5 V rail and the board, data soldered to the output end of the strip, or 3.3 V data the first pixel is not reading cleanly. For the third, a [TXS0108E level shifter](https://www.amazon.com/dp/B088LMJR5K?tag=brau01-20) on the data line fixes it, though a short lead and the 330 Ω resistor usually make it unnecessary |
-| White looks pink, or red and green are swapped | `rgb_order` and `is_rgbw`. A GRB strip declared as RGB swaps two channels. An RGBW strip declared as RGB throws away the white chip |
+| White looks pink, or red and green are swapped | `channel_colors`. A GRB strip declared as RGB swaps two channels. An RGBW strip declared without the `W` throws away the white chip |
 | The strip browns out or shifts colour at high brightness | 54 RGBW pixels at full white pull well over 3 A, more than the MP1495 gives. Cap the brightness in Home Assistant, or feed the strip from its own 5 V supply |
 | The bulb whines at low brightness | Raise `frequency:` on the `ledc` output. 20000 Hz is above hearing but loses resolution at the bottom of the dimming range. Try 5000 Hz first |
-| ESPHome rejects `rmt_channel:` | That key belongs to the older RMT driver. Leave `framework: type: arduino` alone. If a newer ESPHome still refuses the key, delete both `rmt_channel:` lines |
+| ESPHome rejects `channel_colors:` | Your ESPHome is older than the config. Update it. The config was checked with ESPHome 2026.12 |
 
 ## Files & downloads
 

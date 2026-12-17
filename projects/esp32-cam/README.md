@@ -36,8 +36,8 @@ The camera's SCCB bus and the OLED's I2C bus are separate on purpose.
 
 - PSRAM is required for the 640x480 framebuffer, which is why this has to be a
   WROVER-class module.
-- `Roboto-Medium.ttf` must sit beside the YAML — the `font:` block references it
-  by bare filename, and a missing font fails the compile.
+- The `font:` block fetches Roboto Medium from Google Fonts on the first build,
+  so the machine running ESPHome needs internet once.
 - Secrets used: `wifi_ssid`, `wifi_password`, `api_key`, `ota_password`,
   `ap_password`.
 - The display lambda prints `"Hello World!"` — a placeholder to replace with

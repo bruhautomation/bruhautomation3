@@ -58,7 +58,7 @@ behind a switch.
 <AffiliateDisclosure />
 
 - [Sonoff S31, 2-pack](https://www.amazon.com/dp/B07BTLHWFM?tag=brau01-20) — the plain **S31**, not the Lite
-- [FT232RL USB-to-TTL serial adapter](https://www.amazon.com/dp/B00IJXZQ7C?tag=brau01-20) — **move its voltage jumper to 3.3 V before you plug anything in.** 5 V kills the ESP8285
+- [FT232RL USB-to-TTL serial adapter](https://www.amazon.com/dp/B00IJXZQ7C?tag=brau01-20) — **move its voltage jumper to 3.3 V before you plug anything in.** 5 V kills the ESP8266
 - [2.54 mm header pins](https://www.amazon.com/dp/B07CK3RCKS?tag=brau01-20) — a four-pin strip. The kit is mostly perfboard
 - [Female-to-female Dupont jumpers](https://www.amazon.com/dp/B07GCZBH51?tag=brau01-20) — four
 - Tools: a [soldering station](https://www.amazon.com/dp/B0DMFBGPWB?tag=brau01-20), [lead-free solder](https://www.amazon.com/dp/B07QZX9LG2?tag=brau01-20), [liquid flux](https://www.amazon.com/dp/B0FR3SKG1W?tag=brau01-20), a [precision screwdriver set](https://www.amazon.com/dp/B0747HLF1P?tag=brau01-20) and [plastic pry tools](https://www.amazon.com/dp/B07R44VJHN?tag=brau01-20)
@@ -82,8 +82,8 @@ substitutions:
   device_id: "dryer-plug"
 ```
 
-`secrets.yaml` needs `wifi_ssid`, `wifi_password` and `ota_password`. The repo's
-`secrets.yaml.example` lists every key.
+`secrets.yaml` needs `wifi_ssid`, `wifi_password` and `ota_password`. The
+[`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key.
 
 | Function | Pin | Entity |
 |---|---|---|
@@ -92,32 +92,24 @@ substitutions:
 | Button | **GPIO0** | Binary sensor, pulled up and inverted — also the flash-mode button |
 | CSE7766 | **RX** | Voltage, current and power sensors, each averaged over 5 s |
 
-The config also sets up SNTP time. Leave `board_flash_mode: dout`: the S31's
-ESP8285 only speaks DOUT, and without that line the board boot-loops.
+The config also sets up SNTP time, and leaves `board_flash_mode: dout` as it is.
 
-**Make three edits before the first flash.**
+- **The serial logger is off** (`logger: baud_rate: 0`). The CSE7766 sends its
+  readings in on `RX`, the same UART the logger would write to. Logs over WiFi
+  still work.
+- **The LED is a light you control**, not a status light. ESPHome will not let
+  GPIO13 be both, so there is no `status_led:`. The status sensor reports the
+  connection instead.
 
-1. **Silence the serial logger.** The CSE7766 sends its readings in on `RX`,
-   the same UART the logger writes to by default. Add this at the top of the
-   file. Logs over WiFi still work.
+**Decide what the button does before the first flash.** As shipped, it toggles
+the LED, not the outlet. To make it switch the load, replace its `on_press:`
+with:
 
-   ```yaml
-   logger:
-     baud_rate: 0
-   ```
-
-2. **Pick one owner for GPIO13.** The config declares it as the `esp8266_pwm`
-   output behind the light and again in `status_led:`. Delete `status_led:`.
-   The `platform: status` binary sensor already reports connection health.
-
-3. **Decide what the button does.** As shipped, the button toggles the LED,
-   not the outlet. To make it switch the load:
-
-   ```yaml
-       on_press:
-         then:
-           - switch.toggle: relay
-   ```
+```yaml
+    on_press:
+      then:
+        - switch.toggle: relay
+```
 
 **Worth adding:**
 
@@ -127,18 +119,35 @@ ESP8285 only speaks DOUT, and without that line the board boot-loops.
 - **API encryption.** Add `encryption:` with `key: !secret api_key` under
   `api:`.
 - **Energy.** The config reports power in watts, and the Energy dashboard wants
-  kilowatt-hours. Give the CSE7766's power sensor an `id:`, then add a
-  `total_daily_energy` sensor pointing at it with `unit_of_measurement: kWh`.
+  kilowatt-hours. Give the CSE7766's power sensor an `id:`, then add a daily
+  total under `sensor:`. It needs the `sntp_time` clock the config already has.
 
-Keep it lean beyond that. `esp01_1m` is 1 MB of flash, and an over-the-air
-update needs room for the new image beside the running one. `web_server` is
-usually what pushes an S31 past that.
+  ```yaml
+      power:
+        name: "${device_name} Outlet Power"
+        id: outlet_power
+        filters:
+          - throttle_average: 5s
+
+    - platform: total_daily_energy
+      name: "${device_name} Energy Today"
+      power_id: outlet_power
+      unit_of_measurement: kWh
+      filters:
+        - multiply: 0.001
+  ```
+
+Keep it lean beyond that. The config builds for `esp01_1m`, 1 MB of flash, and
+an over-the-air update needs room for the new image beside the running one.
+`web_server` is usually what pushes it past that. ESPHome's own S31 page builds
+it as `board: esp12e` to use the full 4 MB instead.
 
 :::caution
-The relay's `restore_mode` is `RESTORE_DEFAULT_ON`, so after a power cut it
-returns to its last state and defaults to on if it cannot tell. That is right
-for a fridge and wrong for a space heater. Change it to `RESTORE_DEFAULT_OFF`
-for anything that gets hot.
+The relay's `restore_mode` is `RESTORE_DEFAULT_ON`, so it comes back **on**
+after every power cut. An ESP8266 keeps the last state across a restart, but not
+across a power cut unless you add `restore_from_flash: true` under `esp8266:`.
+On is right for a fridge and wrong for a space heater. Change it to
+`RESTORE_DEFAULT_OFF` for anything that gets hot.
 :::
 
 ### Flash
@@ -155,7 +164,9 @@ for anything that gets hot.
    low at boot puts the ESP8285 into flash mode. Keep holding for a second or
    two after power arrives.
 
-4. **Flash `sonoff-s31.yaml`** from ESPHome, over the serial port.
+4. **Flash `sonoff-s31.yaml`.** In ESPHome Device Builder, open it and select
+   **Install** › **Plug into this computer**, then pick the adapter's serial
+   port.
 
 5. **Confirm it appears in Home Assistant** while still on USB power. The
    switch, the LED and the WiFi signal sensor all work on 3.3 V alone.
@@ -182,9 +193,9 @@ tolerance varies unit to unit.
 |---|---|
 | The flash never starts | Hold the button as USB power arrives, not after, and for two more seconds. Then check the adapter is on 3.3 V and TX and RX are crossed |
 | It flashes but the power readings are zero | Either it is an S31 Lite, where the relay and button work but nothing meters, or it is running on the adapter's 3.3 V. The chip measures mains |
-| The logs are garbage, or the sensors update erratically | The logger and the CSE7766 are sharing the UART. Set `logger:` to `baud_rate: 0` |
+| The sensors update erratically | Something is writing to the UART the CSE7766 reads. Check `logger:` still has `baud_rate: 0` |
 | It flashes, then won't join WiFi | Check the signal at that socket with a phone. If it went quiet when it left the bench, the credentials are wrong and there is no fallback AP |
-| The LED does nothing, or fights itself | GPIO13 is claimed twice in the shipped config. Delete `status_led:` |
+| ESPHome says "Pin 13 is used in multiple places" | A `status_led:` was added on GPIO13, which the LED light already uses. Remove one of them |
 
 ## Files & downloads
 

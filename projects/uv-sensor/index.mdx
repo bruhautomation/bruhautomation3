@@ -39,7 +39,7 @@ three I2C modules, and no soldering if you use jumpers.
 <AffiliateDisclosure />
 
 - [ESP32 dev board, 38-pin ESP-WROOM-32, 2-pack](https://www.amazon.com/dp/B07QCP2451?tag=brau01-20) — matches `board: esp32dev`. **Get the WROOM version, not a WROVER.** WROVER modules use GPIO16 and GPIO17 for PSRAM, and those are the second I2C bus here. For several nodes, [the 6-pack of ESP32-WROOM-32D boards](https://www.amazon.com/dp/B08MFBQ8LV?tag=brau01-20)
-- [LTR390-UV module, I2C](https://www.amazon.com/dp/B09FDGTKLX?tag=brau01-20) — the config sets no address, so leave the board's address strap alone
+- [LTR390-UV module, I2C](https://www.amazon.com/dp/B09FDGTKLX?tag=brau01-20) — it has one fixed address, `0x53`, so it shares a bus with the OLED without any setting
 - [BME280 module, 2-pack](https://www.amazon.com/dp/B07KR24P6P?tag=brau01-20) — at `0x76`, the default on these purple boards
 - [SSD1306 0.96 in OLED, 128×64 I2C, 3-pack](https://www.amazon.com/dp/B076PDVFQD?tag=brau01-20) — the four-pin I2C version at `0x3C`, not the seven-pin SPI one
 - [Dupont jumpers](https://www.amazon.com/dp/B077X99KX1?tag=brau01-20) — female-to-female, or solder it on [perfboard, headers and terminal blocks](https://www.amazon.com/dp/B07CK3RCKS?tag=brau01-20)
@@ -90,26 +90,27 @@ Copy `bruh-uv-sensor.yaml` from the download section into your ESPHome folder.
 
 <Steps>
 
-1. **Put `Roboto-Medium.ttf` next to the YAML.** The `font:` block names it by
-   relative path and the build fails without it. Roboto is a free download from
-   Google Fonts.
+1. **Fill in `secrets.yaml`**: `wifi_ssid`, `wifi_password`, `ota_password`,
+   `ap_password` and `api_key`. The
+   [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key.
+   Home Assistant asks for the same `api_key` when it discovers the sensor.
 
-2. **Fill in `secrets.yaml`**: `wifi_ssid`, `wifi_password`, `ota_password`,
-   `ap_password` and `api_key`. There is a `secrets.yaml.example` in the repo.
-
-3. **Rename it for a second node.** There is no `substitutions:` block. The
+2. **Rename it for a second node.** There is no `substitutions:` block. The
    device is `bruh-uv-sensor-1` and the fallback hotspot is `Bruh-Uv-Sensor-1`.
    Edit `esphome.name`, `friendly_name` and the AP `ssid`.
 
-4. **Flash over USB the first time.** After that it updates over WiFi, and the
-   fallback AP with `captive_portal` gets you back in if it loses the network.
+3. **Flash over USB the first time.** In ESPHome Device Builder, select
+   **Install** › **Plug into this computer**. The first build downloads Roboto
+   from Google Fonts for the display, so the machine running ESPHome needs
+   internet. After that it updates over WiFi, and the fallback AP with
+   `captive_portal` gets you back in if it loses the network.
 
 </Steps>
 
-The display repaints when the lux reading changes by a whole lux (`on_value`
-behind a `delta: 1` filter). For a fixed cadence, add an `update_interval:` to
-the `display:` block and drop the `on_value`. `rotation: 180` is set. Change
-that key if the screen is upside down in your box.
+The display redraws every second, ESPHome's default, and straight away when
+the lux reading moves by a whole lux (`on_value` behind a `delta: 1` filter).
+`rotation: 180` is set. Change that key if the screen is upside down in your
+box.
 
 ### Assemble
 
@@ -144,7 +145,7 @@ that key if the screen is upside down in your box.
 
 | Problem | Fix |
 |---|---|
-| The build fails before it flashes | `Roboto-Medium.ttf` is not beside the YAML |
+| The build fails on the `font:` block | The first build fetches Roboto from Google Fonts. Give the machine running ESPHome internet, or download `Roboto-Medium.ttf`, put it beside the YAML and set `file: "Roboto-Medium.ttf"` |
 | The screen is dark and no UV entities appear | Both are on `bus_a`. Set `scan: true`, reflash and read the log. No addresses means GPIO5 and GPIO4 are swapped or unpowered |
 | Temperature, humidity and pressure are missing | Check the boot log's scan of `bus_b`. A BME280 clone at `0x77` needs the `address:` line under `bme280_i2c` changed |
 | The screen says `nan` | No reading yet. The LTR390 updates every 10 seconds. Still `nan` after a minute means the bus |

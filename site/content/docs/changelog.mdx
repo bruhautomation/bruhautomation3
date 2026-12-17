@@ -10,7 +10,7 @@ import Changes from '../../components/changelog/Changes.astro';
 
 <Changelog>
 
-<Release version="1.36.0" date="December 17, 2026" latest>
+<Release version="1.37.0" date="December 17, 2026" latest>
 
 Project photos are cleaner: the same builds, on a plain background with even light.
 
@@ -19,6 +19,26 @@ Project photos are cleaner: the same builds, on a plain background with even lig
 - **Cleaner hero photo on the [Smart Candle](/projects/smart-candle/).** It's the same candle with the desk behind it taken out.
 - **New hero photos for eight pages that aren't published yet:** the sourdough monitor, the playhouse panel, the Peltier bottle warmer, the multisensor, the hype button, the 50 mL tube mixer, the UV flashlight and the Happy Bubbles enclosure. Each is the original photo with the clutter behind the build taken out. The build itself is unchanged.
 - **The hype button's history has pictures.** The 2016 party button has a photo, and the 2021 wireless HYPE button has a short clip of one press turning the living room into party lights.
+
+</Changes>
+
+</Release>
+
+<Release version="1.35.0" date="December 17, 2026">
+
+The ESPHome configs behind twelve unfinished build write-ups are checked against current ESPHome, and the write-ups against their configs.
+
+<Changes type="fixed">
+
+- **Seven configs that current ESPHome refused now build.** Checked with ESPHome 2026.12:
+  - The Sonoff S20 and S31 plugs used GPIO13 for both the LED light and the status LED. The status LED is gone, and the S31 has its serial logger off so it does not talk over the power-metering chip.
+  - The RGB nightlight lost two `rmt_channel:` lines, gained the `wled:` line its WLED effect needs, and uses `channel_colors:` in place of `rgb_order:` and `is_rgbw:`, which ESPHome drops in March 2027.
+  - The UV sensor's `ota:` block names its platform, and its display font downloads from Google Fonts, so there is no font file to find first. The ESP32 camera gets the same fixes, and its camera and display each have their own I2C bus.
+  - The desk controller no longer needs a custom component, which ESPHome removed. It reads the desk's height in the config itself, reports it in inches, which is what the numbers always were, and drops a plant sensor that had nothing to do with the desk.
+- **The desk's `move_desk` time is in milliseconds**, as it always was. The page said seconds.
+- **The irrigation controller's zone 5 and 6 flow meters are named for the pins they read.** They were crossed in the file. The pins are unchanged.
+- **The 433 MHz bridge's codes match.** Codes arrive as eight hex characters with leading zeros, and the examples now show that. Two bridges are told apart by the `device_id` Home Assistant adds to each event.
+- **What happens after a power cut is described correctly.** A Sonoff plug set to `RESTORE_DEFAULT_ON` always comes back on after a power cut, because an ESP8266 keeps the relay's state only across a restart.
 
 </Changes>
 

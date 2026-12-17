@@ -135,8 +135,8 @@ Every pin is set in `substitutions:` at the top of `bruh-pump.yaml`.
 | Zone 2 flow pulse | **GPIO17** |
 | Zone 3 flow pulse | **GPIO27** |
 | Zone 4 flow pulse | **GPIO23** |
-| Zone 5 flow pulse (`zone_5_pulse`) | **GPIO14** |
-| Zone 6 flow pulse (`zone_6_pulse`) | **GPIO13** |
+| Zone 5 flow pulse | **GPIO13** |
+| Zone 6 flow pulse | **GPIO14** |
 | Zone 7 flow pulse | **GPIO26** |
 | Box light PWM | **GPIO18** |
 
@@ -158,13 +158,6 @@ are all `inverted: true`, for a low-level-trigger relay board.
 | **A0** | Manifold pressure transducer |
 | **A1** | TDS probe |
 | **A2** | Thermistor divider |
-
-:::caution
-**Two flow inputs are crossed in the file.** `Z5 Flow` reads `${zone_6_pulse}`
-(GPIO13) and `Z6 Flow` reads `${zone_5_pulse}` (GPIO14). The zone switches are
-not crossed, so as shipped, opening Zone 5 makes Zone 6's meter spin. Swap the
-two wires or the two substitution references.
-:::
 
 :::caution
 **The ADS1115 has to run at 5 V here.** The transducer swings to 4.5 V, which is
@@ -195,7 +188,9 @@ level shifter on the bus.
 6. **Power the box in stages.** 24 V rail first with the valve outputs
    disconnected, confirm the buck is putting out 5 V, then plug in the ESP32.
 
-7. **Flash and check the I2C scan** in the ESPHome log. `scan: true` is already
+7. **Flash and check the I2C scan** in the ESPHome log. The first flash is over
+   USB: in ESPHome Device Builder, select **Install** › **Plug into this
+   computer**. `scan: true` is already
    set. Look for 0x27 and 0x48.
 
 </Steps>
@@ -204,7 +199,8 @@ level shifter on the bus.
 
 Copy `bruh-pump.yaml` into your ESPHome directory and fill in `secrets.yaml`
 with `wifi_ssid`, `wifi_password`, `ota_password`, `api_key` and `ap_password`.
-There is a `secrets.yaml.example` in the repo. The device name, both I2C pins,
+The [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example)
+on GitHub lists every key. The device name, both I2C pins,
 the light pin and all ten pulse pins are in `substitutions:`.
 
 :::note
@@ -217,8 +213,9 @@ Home Assistant, or point the `name:` fields at the substitutions. Also unused:
 
 A second config, `bruh-pump-s3.yaml`, is for an
 [ESP32-S3-DevKitC-1](https://www.amazon.com/dp/B09D3S7T3M?tag=brau01-20).
-It has the same I2C addresses and the same nine relay outputs on different pins,
-but only the manifold and the two EZ-Flo meters: no per-zone flow, pressure,
+It has the same I2C addresses and the same nine relay outputs on the expander,
+with its own S3 pins for I2C and the meters, but only the manifold and the two
+EZ-Flo meters: no per-zone flow, pressure,
 temperature or TDS.
 
 ### Calibrate
@@ -243,9 +240,9 @@ filters:
 Take two real readings with the test gauge, one at rest and one at working
 pressure, and replace both points.
 
-**TDS.** The chain is raw voltage → temperature compensation at 2% per °C off
-25 °C → a conversion lambda → a two-point `calibrate_linear` (22 → 22 and
-1040 → 700) → a 5-sample moving average. Calibrate with a bottled solution of
+**TDS.** The chain is raw voltage, then temperature compensation at 2% per °C off
+25 °C, then a conversion lambda, then a two-point `calibrate_linear` (22 to 22
+and 1040 to 700), then a 5-sample moving average. Calibrate with a bottled solution of
 known ppm and plain RO water, and replace both points.
 
 :::caution

@@ -6,7 +6,7 @@
 #
 # Hardware:
 #   - Board: ESP32
-#   - Sensor: Custom UART desk height sensor
+#   - Sensor: desk height read off the handset's serial line (UART)
 #   - Control: GPIO relays for up/down movement
 # ────────────────────────────────────────────────────────────
 
@@ -16,10 +16,9 @@ substitutions:
 
 esphome:
   name: ${device_id}
-  platform: ESP32
+
+esp32:
   board: nodemcu-32s
-  includes:
-    - table_height_sensor.h
 
 wifi:
   ssid: !secret wifi_ssid
@@ -62,36 +61,41 @@ uart:
   rx_pin: 17
   baud_rate: 9600
 
+# The control box sends one byte per height step. Bytes of 5 or below and
+# 170 (0xAA) are framing; the rest are (byte + 256) / 10 inches.
+globals:
+  - id: desk_height_raw
+    type: float
+    initial_value: 'NAN'
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          uint8_t in;
+          while (id(uart_bus).available() > 0 && id(uart_bus).read_byte(&in)) {
+            if (in > 5 && in != 170) {
+              id(desk_height_raw) = (in + 256.0f) / 10.0f;
+            }
+          }
+
 sensor:
-  - platform: custom
-    lambda: |-
-      auto height_sensor = new TableHeightSensor(id(uart_bus));
-      App.register_component(height_sensor);
-      return {height_sensor};
-    sensors:
-      name: "${device_name} height"
-      unit_of_measurement: cm
-      id: bruh_desk_height
-      accuracy_decimals: 1
+  - platform: template
+    name: "${device_name} height"
+    id: bruh_desk_height
+    unit_of_measurement: in
+    accuracy_decimals: 1
+    update_interval: 1s
+    lambda: 'return id(desk_height_raw);'
+    filters:
+      - filter_out: nan
+      - delta: 0.05
 
   - platform: homeassistant
     id: bruh_desk_set_height
     name: "${device_name} Set Height"
     entity_id: input_number.bruh_desk_height
     internal: true
-
-  - platform: xiaomi_hhccjcy01
-    mac_address: "DC:23:4D:E5:62:8C"
-    temperature:
-      name: "Yard 1 Temperature"
-    moisture:
-      name: "Yard 1 Moisture"
-    illuminance:
-      name: "Yard 1 Illuminance"
-    conductivity:
-      name: "Yard 1 Soil Conductivity"
-    battery_level:
-      name: "Yard 1 Battery Level"
 
   - platform: wifi_signal
     name: "${device_name} WiFi Signal"
@@ -120,7 +124,3 @@ switch:
 
   - platform: restart
     name: "${device_name} Restart"
-
-esp32_ble_tracker:
-  scan_parameters:
-    active: false

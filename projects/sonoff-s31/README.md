@@ -21,7 +21,7 @@ bought.
 ## Hardware
 
 - Sonoff S31 (not the S31 Lite)
-- ESP8285 on the `esp01_1m` board profile, `board_flash_mode: dout`
+- ESP8266 on the `esp01_1m` board profile, `board_flash_mode: dout`
 - CSE7766 power metering, read over the hardware UART on `RX` at 4800 baud, even parity
 - Relay on GPIO12, LED on GPIO13 (inverted, PWM), button on GPIO0
 - 3.3 V USB-to-TTL serial adapter, for the first flash only
@@ -29,8 +29,10 @@ bought.
 ## Notes
 
 - The button toggles the LED in this config, not the relay.
-- GPIO13 is declared twice — as the PWM output and as `status_led:`. Delete one.
-- Add `logger: baud_rate: 0`; the logger and the CSE7766 both want the UART.
+- There is no `status_led:`: GPIO13 is the LED light, and ESPHome will not let
+  one pin be both.
+- `logger: baud_rate: 0` keeps the logger off the UART the CSE7766 reads. Logs
+  over WiFi still work.
 - Power is reported, energy is not. Add a `total_daily_energy` sensor for the
   Energy dashboard.
 

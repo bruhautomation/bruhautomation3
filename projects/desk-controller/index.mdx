@@ -27,7 +27,7 @@ have a stock desk again.
   and published only when it changes.
 - **Moves the desk.** **Up** and **Down** are two switches. `interlock` stops
   both being on together, and both are off after a reboot or a power cut.
-- **Moves toward a setpoint.** The `esphome.bruh_desk_move_desk` service
+- **Moves toward a setpoint.** The `esphome.bruh_desk_move_desk` action
   compares the height with an `input_number` and pulses the matching relay.
 - **Works in automations.** The desk can stand itself up after two hours of
   sitting, or drop to your seated preset when the morning alarm goes off.
@@ -96,18 +96,27 @@ held down, and `interlock` does not prevent it.
 
 1. **Find the height line.** Open the handset and look for the wire carrying data
    from the control box. Connect ground first, put the ESP32 on the wire at
-   9600 baud with a `debug:` block under `uart:`, and raise the desk by hand.
-   The right line is the one whose bytes climb as the desk does.
+   9600 baud, and add this under `uart:` so the log shows every byte. Raise the
+   desk with the handset. The right line is the one whose bytes climb as the
+   desk does. Remove `debug:` once it works.
+
+   ```yaml
+   uart:
+     # ...the existing lines...
+     debug:
+       direction: RX
+   ```
 
 2. **Tap the two buttons.** Solder a pair of wires to each of the up and down
    button pads inside the handset and bring them out to the relay's normally-open
    contacts.
 
 3. **Build the board.** ESP32 and relay module on perfboard, with screw terminals
-   for the three wires that leave the box. Solder the tap wires last.
+   for the wires that leave the box: ground, the height line, and the two
+   button pairs. Solder the tap wires last.
 
-4. **Flash and test with the desk clear.** Toggle the up and down switches from
-   the ESPHome web view, and check the height sensor tracks in both directions.
+4. **Flash and test with the desk clear.** Toggle the Up and Down switches in
+   Home Assistant, and check the height sensor tracks in both directions.
 
 5. **Close it up and stick it on.** VHB tape under the desktop, glands facing the
    handset. Leave enough slack in the tap cable for a full travel from sitting
@@ -117,17 +126,18 @@ held down, and `interlock` does not prevent it.
 
 ### ESPHome
 
-`bruh-desk.yaml` and `table_height_sensor.h` have to sit in the same folder. The
-header is a custom component that decodes the height: it drops any byte of 5 or
-below and the value 170 (`0xAA`), and turns the rest into a height with
-`(byte + 256) / 10`.
+`bruh-desk.yaml` decodes the height itself, with no custom component. Every
+20 ms it reads what the control box sent, drops any byte of 5 or below and the
+value 170 (`0xAA`), and turns the rest into a height with `(byte + 256) / 10`.
+That spans 26.2 to 51.1, a sit-stand desk's travel in inches, so the sensor
+reports inches.
 
 <Steps>
 
-1. Drop both files into your ESPHome folder.
+1. Drop `bruh-desk.yaml` into your ESPHome folder.
 
 2. Fill in `secrets.yaml` with `wifi_ssid`, `wifi_password` and `ota_password`.
-   There is a `secrets.yaml.example` in the repo.
+   The [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists every key.
 
 3. Change the two substitutions at the top:
 
@@ -137,50 +147,52 @@ below and the value 170 (`0xAA`), and turns the rest into a height with
      device_id: "office-desk"
    ```
 
-4. Change `unit_of_measurement: cm` on the height sensor to `in`.
-
-5. Flash over USB the first time. Everything after that goes over the air.
+4. Flash over USB the first time: in ESPHome Device Builder, select
+   **Install** › **Plug into this computer**. Everything after that goes over
+   the air.
 
 </Steps>
-
-:::caution
-**The sensor says `cm` and the number is inches.** `(byte + 256) / 10` spans 26.2
-to 51.1, which is a sit-stand desk's travel in inches. Nothing breaks, because
-`move_desk` compares sensor and setpoint in the same raw units, but Home
-Assistant labels the graph wrong until you change the unit.
-:::
 
 ### Home Assistant
 
 Create an `input_number` helper with the entity id
 `input_number.bruh_desk_height`, and set its min and max to your desk's travel in
-the unit the sensor reports. That helper is the setpoint. Its entity id is
+inches, such as 26 to 51. That helper is the setpoint. Its entity id is
 written out in full in the config and does not follow the substitutions, so
 either keep that name or change the `entity_id:` line.
 
-The service name is built from `device_id`, so renaming the device renames it.
-It takes one variable, `delay_time`, in seconds.
+The action name is built from `device_id`, so renaming the device renames it:
+`office-desk` gives `esphome.office_desk_move_desk`. The example below uses the
+default name.
+It takes one variable, `delay_time`, in **milliseconds**: `1000` is one second.
 
-**`move_desk` is open-loop.** It moves in the right direction for the seconds
-you hand it, then stops. It does not drive to the setpoint. Call it repeatedly
-with a `delay_time` of a second or less and re-check the height between calls.
-One long pulse overshoots.
+**`move_desk` is open-loop.** It moves in the right direction for the time you
+hand it, then stops. It does not drive to the setpoint. Call it repeatedly with
+a `delay_time` of 1000 or less and re-check the height between calls. One long
+pulse overshoots.
 
-### The plant sensor in the config
-
-`bruh-desk.yaml` also carries a `xiaomi_hhccjcy01` block and an
-`esp32_ble_tracker` for a plant sensor named "Yard 1". It has nothing to do with
-the desk. Delete both blocks, or put your own sensor's MAC in `mac_address:`.
+```yaml
+actions:
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.bruh_desk_height
+    data:
+      value: 42
+  - action: esphome.bruh_desk_move_desk
+    data:
+      delay_time: 1000
+```
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | The height sensor never publishes | Nothing is arriving: wrong wire or wrong baud rate. A missing ground shows up as a jumping height, not silence |
-| The height jumps to a wildly wrong number | Another byte on the bus is getting through the filter. Add a `debug:` block under `uart:` and read what else the control box sends |
+| The height jumps to a wildly wrong number | Another byte on the bus is getting through the filter. Add a `debug:` block under `uart:` and read what else the control box sends, then add that byte to the `if` in the `interval:` lambda |
 | Both relays click at boot | High-level-trigger relay board. Swap it for a low-level-trigger one or remove `inverted: true` from both switches, before the desk is loaded |
 | The desk moves the wrong way | The relays are on the wrong buttons. Swap the `pin:` values between the two `switch:` blocks and leave `interlock:` alone |
 | It overshoots every preset | `delay_time` is too long. Use short pulses and re-check between each |
+| The desk barely twitches | `delay_time` is in milliseconds. `1` is a thousandth of a second |
 
 ## Files & downloads
 
