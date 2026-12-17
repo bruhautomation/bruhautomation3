@@ -200,6 +200,17 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 </script>
 
 <style>
+	/* The library is a gallery, not prose: on a wide screen it takes the
+	   width the hidden table of contents would have used, which is room for
+	   three cards a row instead of two. Only <main> changes, so the header's
+	   search box stays where it is on every other page. The words above the
+	   grid keep a reading width. */
+	:global(main:has([data-parts])) {
+		--sl-content-width: 72rem;
+	}
+	:global(main:has([data-parts]) .sl-markdown-content > p) {
+		max-width: 45rem;
+	}
 	.parts {
 		--parts-gap: 1.1rem;
 	}
@@ -325,16 +336,23 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-3);
 	}
+	/* One pill on every card. On a render's dark stage a pill the colour of
+	   the page vanished and the label read as loose text; a border and a
+	   lifted surface make it the same pill on a photo and on a render. */
 	.part-card__type,
 	.part-card__draft {
 		position: absolute;
-		top: 0.6rem;
-		left: 0.6rem;
-		padding: 0.1rem 0.55rem;
+		top: 0.65rem;
+		left: 0.65rem;
+		padding: 0.12rem 0.6rem;
+		border: 1px solid color-mix(in srgb, var(--sl-color-gray-4) 45%, transparent);
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--sl-color-bg) 80%, transparent);
+		background: color-mix(in srgb, var(--sl-color-gray-6) 82%, transparent);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
 		font-size: var(--sl-text-xs);
-		color: var(--sl-color-gray-2);
+		line-height: 1.5;
+		color: var(--sl-color-gray-1);
 	}
 	.part-card__draft {
 		left: auto;
@@ -342,6 +360,9 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		color: var(--sl-color-orange-high, orange);
 	}
 	.part-card__body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
 		padding: 0.85rem 1rem 1rem;
 	}
 	.part-card__body h2 {
@@ -360,9 +381,12 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		line-height: 1.45;
 		color: var(--sl-color-gray-2);
 	}
+	/* Pinned to the card's foot, so the meta lines of a row of cards sit on
+	   one line whatever the length of the titles above them. */
 	.part-card__body p.part-card__meta {
 		display: block;
-		margin-top: 0.55rem;
+		margin-top: auto;
+		padding-top: 0.55rem;
 		font-size: var(--sl-text-xs);
 		color: var(--sl-color-gray-3);
 	}
@@ -474,6 +498,13 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		}
 		.part-card a:hover :global(img.part-card__still) {
 			transform: none;
+		}
+	}
+	/* A phone shows one card a row; a 16:10 stage keeps each card from
+	   taking the whole screen. */
+	@media (max-width: 40rem) {
+		.part-card__stage {
+			aspect-ratio: 16 / 10;
 		}
 	}
 </style>

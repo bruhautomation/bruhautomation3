@@ -150,9 +150,11 @@ const specs = [
 		line-height: 1.5;
 		color: var(--sl-color-white);
 	}
+	/* Flex, not grid: the cells of a short last row grow to fill it, so the
+	   1px rules never leave an empty grey block after the last setting. */
 	.part-sheet__specs {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		gap: 1px;
 		margin: 0 0 1.1rem;
 		border: 1px solid var(--sl-color-gray-5);
@@ -161,8 +163,14 @@ const specs = [
 		background: var(--sl-color-gray-5);
 	}
 	.part-sheet__specs div {
+		flex: 1 1 8.5rem;
 		padding: 0.55rem 0.75rem;
 		background: var(--sl-color-bg);
+	}
+	/* The size is the longest value ("206 × 93 × 141 mm, main part"); a
+	   wider cell keeps it on one line. */
+	.part-sheet__specs div:first-child {
+		flex-basis: 14rem;
 	}
 	.part-sheet__specs dt {
 		font-size: var(--sl-text-xs);
