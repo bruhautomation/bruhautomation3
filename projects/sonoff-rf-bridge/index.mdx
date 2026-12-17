@@ -111,7 +111,7 @@ substitutions:
 ```
 
 Change both if you will run a second bridge. `secrets.yaml` needs `wifi_ssid`,
-`wifi_password` and `ota_password`. The repo's `secrets.yaml.example` lists
+`wifi_password` and `ota_password`. The [`secrets.yaml.example`](https://github.com/bruhautomation/bruhautomation3/blob/main/projects/secrets.yaml.example) on GitHub lists
 every key.
 
 GPIO1 and GPIO3 are also where the logger writes by default, so the config
@@ -126,7 +126,7 @@ It turns off logging on the serial pins only. Logs over WiFi still work. Turn
 serial logging back on and the bridge stops hearing anything.
 
 The config has no `ap:` block and no API encryption. Both are worth adding, and
-`secrets.yaml.example` already has an `api_key`. Keep additions small:
+the secrets example already has an `api_key`. Keep additions small:
 `esp01_1m` is 1 MB of flash, and an over-the-air update needs room for the new
 image beside the running one.
 
@@ -146,25 +146,30 @@ image beside the running one.
    a pad you bridge to ground. Hold it as you plug the adapter into USB and for
    a second or two after.
 
-5. **Flash `sonoff-rf-bridge.yaml`** over the serial port. Every flash after
-   this one is over WiFi.
+5. **Flash `sonoff-rf-bridge.yaml`** over the serial port. In ESPHome Device
+   Builder, open it and select **Install** › **Plug into this computer**, then
+   pick the adapter's port. Every flash after this one is over WiFi.
 
 </Steps>
 
 ### Learn a code
 
-The bridge reports every code it decodes without being asked. `rf_bridge.learn`
-runs the module's explicit learn cycle and is the fallback.
+The bridge reports every code it decodes without being asked. If a remote never
+shows up, run the module's own learn cycle as the fallback: call
+`esphome.sonoff_rf_bridge_learn` from Developer tools › Actions, then press the
+remote.
 
 <Steps>
 
-1. **Open Developer Tools → Events in Home Assistant** and listen to
+1. **Open Developer tools › Events in Home Assistant** and listen to
    `esphome.rf_code_received`.
 
 2. **Trigger the sensor.** Open the door, wave at the PIR, press the fob.
 
-3. **An event appears with four hex values.** `code` is the sensor's identity.
-   `sync`, `low` and `high` are timings you need only to transmit.
+3. **An event appears with four hex values.** `code` is the sensor's identity,
+   eight characters with leading zeros, such as `005a3c81`. `sync`, `low` and
+   `high` are four characters each, and are timings you need only to transmit.
+   The event also carries the bridge's `device_id`.
 
 4. **Trigger it twice more.** If `code` is identical each time, it is a
    fixed-code device you can automate on and replay. If it changes, it is
@@ -182,15 +187,15 @@ automation:
       - trigger: event
         event_type: esphome.rf_code_received
         event_data:
-          code: "5a3c81"
+          code: "005a3c81"
     actions:
       - action: notify.mobile_app_phone
         data:
           message: "The laundry door opened"
 ```
 
-One automation per sensor. The code is set at the factory, so it survives
-battery changes.
+Change `notify.mobile_app_phone` to your own notify action. One automation per
+sensor. The code is set at the factory, so it survives battery changes.
 
 ### Send a code
 
@@ -204,7 +209,7 @@ actions:
       sync: "{{ '2a6c' | int(base=16) }}"
       low: "{{ '015e' | int(base=16) }}"
       high: "{{ '0424' | int(base=16) }}"
-      code: "{{ '5a3c81' | int(base=16) }}"
+      code: "{{ '005a3c81' | int(base=16) }}"
 ```
 
 Those four strings are placeholders. Use the ones from your own event. To drive
@@ -217,10 +222,10 @@ then have an automation replay those four numbers.
 |---|---|
 | The flash never starts | TX and RX are not crossed. The adapter's TX goes to the board's RX |
 | No codes ever appear | Usually a 315 MHz sensor against a 433 MHz bridge. Then check `logger:` still has `baud_rate: 0` |
-| Codes appear in the log but the automation never fires | The comparison is an exact string match. Copy the value from Developer Tools and do not add an `0x` prefix |
+| Codes appear in the log but the automation never fires | The comparison is an exact string match. Copy the value from Developer tools, keep its leading zeros, and do not add an `0x` prefix |
 | Sending does nothing | Hex where the service wants an integer. See [Send a code](#send-a-code) |
 | A sensor works next to the bridge but not from the far end of the house | The antenna is a PCB trace. Move the bridge somewhere central. For the wire-antenna mod, a quarter wave at 433.92 MHz is 17.3 cm |
-| Two bridges, and every code looks like it came from both | The event name is a fixed string. Add a line naming the device to the event's `data:` block and match on it |
+| Two bridges, and every code looks like it came from both | Both bridges fire the same event name. Home Assistant adds the sending bridge's `device_id` to each event, so add `device_id` to the trigger's `event_data` |
 | One sensor triggers another's automation | Two devices shipped with the same code, which is common in cheap multipacks. Trigger each sensor in turn when a pack arrives and return any duplicates |
 
 ## Files & downloads

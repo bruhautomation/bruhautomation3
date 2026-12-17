@@ -16,7 +16,7 @@ ESP32, with a 0.96" OLED showing the live UV index and lux.
 ## Hardware
 
 - Board: ESP32, 38-pin ESP-WROOM-32 (`board: esp32dev`)
-- Sensor: LTR390 UV/ambient light (I2C, default address)
+- Sensor: LTR390 UV/ambient light (I2C, fixed address `0x53`)
 - Sensor: BME280 temperature/humidity/pressure (I2C, `0x76`)
 - Display: SSD1306 128x64 OLED (I2C, `0x3C`)
 - Dual I2C buses for sensor isolation
@@ -37,8 +37,8 @@ plain WROOM board.
 
 ## Before you compile
 
-- `Roboto-Medium.ttf` must sit beside the YAML — the `font:` block references it
-  by relative path and the build fails without it.
+- The `font:` block fetches Roboto Medium from Google Fonts on the first build,
+  so the machine running ESPHome needs internet once.
 - `secrets.yaml` needs `wifi_ssid`, `wifi_password`, `ota_password`,
   `ap_password` and `api_key`.
 - There is no `substitutions:` block. To build a second node, edit
