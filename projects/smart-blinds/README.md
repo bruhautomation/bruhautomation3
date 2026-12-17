@@ -2,6 +2,7 @@
 category: home-automation
 tags: [esphome, home-assistant, 3d-print, arduino]
 status: active
+hero: images/2021-pixel-strip.webp
 ---
 
 # Smart Blinds
