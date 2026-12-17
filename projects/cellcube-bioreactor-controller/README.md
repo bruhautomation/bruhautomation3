@@ -18,7 +18,7 @@ peristaltic pump.
 
 - `models/` — print-ready STL files (these are what the site previews). Drive
   brackets on the NEMA 23 bolt pattern, shaft adapters, limit-switch mounts and
-  cams, tilt indicators, pinch valves, retainer clips and enclosures. Most files
+  cams, pinch valves, retainer clips and enclosures. Most files
   are revisions; the highest-numbered one is the one that shipped.
 - `cad/` — `cellcube_stand_v2_v22`, the whole 725 × 606 × 750 mm stand (frame,
   tilting cradle, gear drive) as Fusion 360 and a 27 MB STEP, and

@@ -2,7 +2,6 @@
 category: home-automation
 tags: [esphome, home-assistant, 3d-print]
 status: active
-render: air_injector_drill_guide_v3.stl
 ---
 
 # Irrigation System
@@ -20,8 +19,8 @@ temperature and TDS, and metered fertiliser injection.
   meters only, no per-zone flow and no analog sensors
 - `cad/` — Fusion 360 sources (`.f3d`) and STEP exports. `backyard_v2` and
   `garden_sketch_v6` are layout sketches, not parts
-- `models/` — printable STLs: the air-injector drill guide and the timer
-  indicator disk
+- `models/` — the printable timer indicator disk. The air injector's printed
+  part moved to its own project, `../garden-air-injector`
 
 ## Hardware
 
