@@ -26,7 +26,7 @@ described.
   a 1/4 in-20 screw. The collar holds alignment; it should never hold load
 
 Measure the eyepiece barrel with calipers first — the microscope's 23.2 mm or
-30 mm tube bore is not the diameter you are clamping. Print a 20 mm test ring
+30 mm tube bore is not the diameter you are clamping. Print a 10 mm test ring
 before the full collar.
 
 If the scope has a trinocular photo port, put a C-mount camera on it instead.
@@ -35,5 +35,5 @@ This is for the binocular scope nobody is going to buy a camera for.
 Not autoclavable. Wipe with 70% ethanol.
 
 ## Status
-Written up; the STLs are not in this folder yet, which is why the page is still
-marked pending.
+`models/microscope_mount_v4.stl` is the collar: a 20 mm tall C-clip with a
+31 mm bore. The phone cradle is not in this folder yet.

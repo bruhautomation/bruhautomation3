@@ -21,7 +21,7 @@ with one M6 cap screw per half.
 
 ## The part
 
-- 389 mm assembled, 59 mm deep, 20 mm tall, printed as two halves of ~199 mm
+- 389 mm assembled, 59 mm tall on a 20 mm-wide base, printed as two halves of ~199 mm
 - Five cradles on an 80 mm pitch — 59 mm bore, 5 mm walls, 44.3 mm mouth, so a
   bottle snaps past the arms rather than dropping in
 - The halves dovetail together through the middle cradle, so the bottle in

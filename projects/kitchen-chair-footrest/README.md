@@ -14,7 +14,7 @@ their feet. One bracket per leg — print two and put one on each front leg.
 201 × 182 × 53 mm overall. The platform is 200 × 180 mm and 8 mm thick, with
 three corners on a 50 mm radius and the fourth cut off at 45° where the leg
 passes through. The socket is a 25.4 mm square running the full 53 mm, snug for
-its top 20 mm and relieved to about 34 mm below that, so the bracket bears on the
+its top 20 mm and relieved to about 31 mm below that, so the bracket bears on the
 leg in two places rather than along a sloppy sleeve.
 
 ## What's in this folder
