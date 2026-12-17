@@ -18,6 +18,8 @@
  *   node site/scripts/build-part-renders.mjs            # every part
  *   node site/scripts/build-part-renders.mjs couch-cupholder   # one part
  *
+ * A build whose README names a `render:` model is drawn too, for a CAD hero.
+ *
  * Which model is drawn: the README's `render:` file if it names one, else the
  * part's largest STL in `models/` (or `preview/`), which is nearly always the
  * part itself rather than a clip or an insert.
@@ -48,7 +50,11 @@ try {
 }
 
 const only = process.argv.slice(2);
-const parts = readProjects().filter((p) => p.kind === 'part' && (!only.length || only.includes(p.slug)));
+// A build is rendered only when named, and only if its README names a `render:`
+// model: its CAD then stands in as the hero until there is a photo.
+const parts = readProjects().filter((p) =>
+	only.length ? only.includes(p.slug) && (p.kind === 'part' || p.render) : p.kind === 'part' || p.render,
+);
 
 function heroModel(part) {
 	const dir = join(ROOT, 'projects', part.slug);

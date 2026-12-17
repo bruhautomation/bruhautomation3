@@ -2,21 +2,14 @@
 # Configure substitutions for: device_name, device_id, servo_pin, led_pin,
 # esp_32_touch_pin, touch_threshold, open_setpoint_servo, open_setpoint_tilt
 #
-# LEGACY CONFIG (2019-era). Kept as it ran on the original build; the ESPHome
-# version it last ran on was not recorded. It does NOT validate on current
-# ESPHome as written. Checked against ESPHome 2026.11.2, it needs:
-#   1. esphome: platform/board  ->  a top-level esp32: block (framework: arduino)
-#   2. the platformio_options lib_deps pins removed
-#   3. ota:  ->  a list with "- platform: esphome"
-#   4. api: password:  ->  api: encryption: key:
-# With those changes it validates and compiles on 2026.11.2. The migrated
-# config has not been flashed or run on hardware. Steps in full:
-# https://bruhautomation.com/projects/smart-blinds/#esphome-servo-build
+# The 2019 config, updated for current ESPHome (checked with 2026.12): an
+# esp32: block in place of esphome: platform/board, the old library pins
+# removed, ota: as a platform list, an API encryption key in place of the
+# API password, and esp32_rmt_led_strip in place of neopixelbus. The updated
+# config has not been flashed on the original hardware.
 
 esphome:
   name: ${device_id}
-  platform: ESP32
-  board: nodemcu-32s
   on_boot:
     priority: -10
     then:
@@ -30,10 +23,8 @@ esphome:
       - delay: 1.0s
       - servo.detach: my_servo
 
-  platformio_options:
-    lib_deps:
-      - NeoPixelBus@2.6.0
-      - AsyncTCP
+esp32:
+  board: nodemcu-32s
 
 globals:
   - id: hold_float
@@ -42,7 +33,8 @@ globals:
     initial_value: "0.0"
 
 api:
-  password: !secret api_password
+  encryption:
+    key: !secret api_key
 
 logger:
 
@@ -86,7 +78,8 @@ binary_sensor:
           - servo.detach: my_servo
 
 ota:
-  password: !secret ota_password
+  - platform: esphome
+    password: !secret ota_password
 
 status_led:
   pin:
@@ -97,14 +90,13 @@ wifi:
   password: !secret wifi_password_iot
 
 light:
-  - platform: neopixelbus
-    type: GRB
+  - platform: esp32_rmt_led_strip
+    chipset: WS2812
+    channel_colors: GRB
     pin: ${led_pin}
     id: led_strip
     num_leds: 24
     name: "${device_name} LED"
-    variant: 800KBPS
-    method: ESP32_I2S_0
     effects:
       - flicker:
       - strobe:
