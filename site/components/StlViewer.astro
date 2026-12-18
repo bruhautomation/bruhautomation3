@@ -9,6 +9,13 @@
  *
  * A handful of parts gets buttons, because seeing the names is the fastest way
  * to pick one. Past that the names stop fitting and it becomes a select.
+ *
+ * A floating bar over the model holds the tools: Pieces (an STL with several
+ * bodies is split into them, each its own colour, with an explode slider and
+ * a dot per piece to hide it), Measure (two points, in mm), Colour (swatches
+ * and wireframe), Cut view, Reset view and Full screen. The size of the whole
+ * model is always in the corner. The code is `stl-viewer/viewer.ts`; how a
+ * file is split into pieces is `stl-viewer/pieces.ts`.
  */
 interface Model {
 	name: string;
@@ -22,7 +29,7 @@ interface Props {
 	color?: string;
 }
 
-const { src, models, height = '400px', color = '#1e90ff' } = Astro.props;
+const { src, models, height = '400px', color = '#4f8ff7' } = Astro.props;
 
 const list: Model[] = models?.length
 	? models
@@ -43,6 +50,16 @@ const label = (name: string) => {
 };
 
 const BUTTON_LIMIT = 6;
+// Colours a part is printed in. The first swatch (one colour per piece) is
+// drawn separately.
+const SWATCHES: [string, string][] = [
+	['White', '#ecedf0'],
+	['Graphite', '#3b3f48'],
+	['Blue', '#4f8ff7'],
+	['Orange', '#f2a541'],
+	['Green', '#3fb68b'],
+	['Red', '#e5646e'],
+];
 const first = list[0];
 // Precomputed: the Astro compiler reads a bare `<=` inside a template
 // expression as the start of a tag.
@@ -53,7 +70,7 @@ const selectId = `stl-select-${Math.abs(
 ).toString(36)}`;
 ---
 
-<div class="stl-viewer-container">
+<div class="stl-viewer-container" data-stl-root>
 	{
 		showButtons && (
 			<div class="stl-picker" role="group" aria-label="Choose a part to preview">
@@ -77,13 +94,75 @@ const selectId = `stl-select-${Math.abs(
 			</div>
 		)
 	}
-	<div
-		class="stl-viewer"
-		style={`--stl-height: ${height};`}
-		data-stl-src={first.src}
-		data-stl-color={color}
-	>
-		<div class="stl-loading">Loading 3D model…</div>
+	<div class="stl-stage" style={`--stl-height: ${height};`}>
+		<div class="stl-viewer" data-stl-src={first.src} data-stl-color={color}>
+			<div class="stl-loading">Loading 3D model…</div>
+		</div>
+
+		<div class="stl-hud" aria-live="polite">
+			<span class="stl-chip" data-stl-size></span>
+			<span class="stl-chip" data-stl-count hidden></span>
+		</div>
+		<div class="stl-hint" data-stl-hint hidden aria-live="polite"></div>
+
+		<div class="stl-panel" data-stl-panel="pieces" hidden>
+			<label class="stl-row">
+				<span>Explode</span>
+				<input type="range" min="0" max="100" value="0" data-stl-explode aria-label="Spread the pieces apart" />
+			</label>
+			<div class="stl-row stl-row--top">
+				<span>Pieces</span>
+				<button type="button" class="stl-link" data-stl-showall>Show all</button>
+			</div>
+			<div class="stl-dots" data-stl-dots></div>
+		</div>
+
+		<div class="stl-panel" data-stl-panel="color" hidden>
+			<div class="stl-swatches" role="group" aria-label="Model colour">
+				<button type="button" class="stl-swatch stl-swatch--pieces" data-stl-colour="pieces" aria-label="A colour for each piece" aria-pressed="true"></button>
+				{SWATCHES.map(([name, hex]) => (
+					<button type="button" class="stl-swatch" data-stl-colour={hex} style={`--swatch: ${hex}`} aria-label={name} title={name} aria-pressed="false"></button>
+				))}
+			</div>
+			<button type="button" class="stl-toggle" data-stl-wire aria-pressed="false">
+				<span class="stl-toggle__track" aria-hidden="true"></span>Wireframe
+			</button>
+		</div>
+
+		<div class="stl-panel" data-stl-panel="cut" hidden>
+			<div class="stl-row">
+				<span>Cut along</span>
+				<div class="stl-seg" role="group" aria-label="Cut axis">
+					<button type="button" data-stl-axis="x" aria-pressed="false">X</button>
+					<button type="button" data-stl-axis="y" aria-pressed="true">Y</button>
+					<button type="button" data-stl-axis="z" aria-pressed="false">Z</button>
+				</div>
+			</div>
+			<input type="range" min="0" max="100" value="50" data-stl-cut aria-label="Where to cut" />
+		</div>
+
+		<div class="stl-toolbar" role="toolbar" aria-label="3D viewer tools">
+			<button type="button" data-stl-tool="pieces" aria-pressed="false" aria-label="Pieces" title="Pieces" hidden>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5Z" /><path d="m4 12.5 8 4.5 8-4.5" /><path d="m4 17 8 4.5 8-4.5" /></svg>
+			</button>
+			<button type="button" data-stl-tool="measure" aria-pressed="false" aria-label="Measure" title="Measure">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5 16.5 3 21 7.5 7.5 21Z" /><path d="m7.5 12 2 2M10.5 9l2 2M13.5 6l2 2" /></svg>
+			</button>
+			<button type="button" data-stl-tool="color" aria-pressed="false" aria-label="Colour" title="Colour">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-4.2-6.5-12-6.5-12S5.5 10.8 5.5 15a6.5 6.5 0 0 0 6.5 6.5Z" /></svg>
+			</button>
+			<button type="button" data-stl-tool="cut" aria-pressed="false" aria-label="Cut view" title="Cut view">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" /><path d="M2 12h3.5M8.5 12h2M13.5 12h2M18.5 12H22" /></svg>
+			</button>
+			<span class="stl-toolbar__gap" aria-hidden="true"></span>
+			<button type="button" data-stl-action="reset" aria-label="Reset view" title="Reset view">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" /><path d="M4.5 3.5v4h4" /></svg>
+			</button>
+			<button type="button" data-stl-action="fullscreen" aria-pressed="false" aria-label="Full screen" title="Full screen">
+				<svg class="stl-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+				<svg class="stl-icon-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" /></svg>
+			</button>
+		</div>
 	</div>
 	<div class="stl-controls">
 		<span class="stl-controls__mouse">Drag to rotate · Scroll to zoom · Right-click to pan</span>
@@ -92,218 +171,29 @@ const selectId = `stl-select-${Math.abs(
 </div>
 
 <script>
-	import * as THREE from 'three';
-	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-	import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-
-	function initViewer(container: HTMLElement) {
-		if (container.querySelector('canvas')) return;
-
-		const src = container.dataset.stlSrc;
-		const color = container.dataset.stlColor || '#1e90ff';
-		if (!src) return;
-
-		container.innerHTML = '';
-
-		const width = container.clientWidth;
-		const height = container.clientHeight;
-		if (width === 0 || height === 0) return;
-
-		const scene = new THREE.Scene();
-
-		const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-
-		const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-		renderer.setSize(width, height);
-		renderer.setPixelRatio(window.devicePixelRatio);
-		renderer.domElement.setAttribute('role', 'img');
-		renderer.domElement.setAttribute(
-			'aria-label',
-			'Interactive 3D model preview. Drag to rotate, scroll to zoom, right-click to pan.'
-		);
-		container.appendChild(renderer.domElement);
-
-		const status = document.createElement('div');
-		status.className = 'stl-loading';
-		status.textContent = 'Loading 3D model…';
-		container.appendChild(status);
-
-		const controls = new OrbitControls(camera, renderer.domElement);
-		controls.enableDamping = true;
-		controls.dampingFactor = 0.1;
-
-		scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-
-		const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
-		dirLight1.position.set(1, 1, 1);
-		scene.add(dirLight1);
-
-		const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.4);
-		dirLight2.position.set(-1, -0.5, -1);
-		scene.add(dirLight2);
-
-		// The grid follows the theme: dark lines on a light page read as a
-		// cage around the part.
-		const grid = new THREE.GridHelper(200, 20);
-		const paintGrid = () => {
-			const light = document.documentElement.dataset.theme === 'light';
-			const mat = grid.material as THREE.LineBasicMaterial;
-			mat.vertexColors = false;
-			mat.color.set(light ? 0xc8ccd6 : 0x3a3f4b);
-			mat.needsUpdate = true;
-		};
-		paintGrid();
-		grid.position.y = -50;
-		scene.add(grid);
-		const themeWatch = new MutationObserver(paintGrid);
-		themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-		// Far enough that the part's bounding sphere fits the frame's narrower
-		// side, from the three-quarter view, whatever the frame's shape.
-		const VIEW_DIRECTION = new THREE.Vector3(1, 1, 1).normalize();
-		const fitDistance = (radius: number) => {
-			const vHalf = THREE.MathUtils.degToRad(camera.fov) / 2;
-			const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
-			return radius / Math.sin(Math.min(vHalf, hHalf));
-		};
-
-		const loader = new STLLoader();
-		let mesh: THREE.Mesh | null = null;
-		// The last part asked for. A slow file must not overwrite a newer pick
-		// that has already finished — clicking down a list of parts is exactly
-		// how two loads end up in flight at once.
-		let wanted = '';
-
-		function clearMesh() {
-			if (!mesh) return;
-			scene.remove(mesh);
-			mesh.geometry.dispose();
-			(mesh.material as THREE.Material).dispose();
-			mesh = null;
-		}
-
-		function loadModel(nextSrc: string) {
-			wanted = nextSrc;
-			status.textContent = 'Loading 3D model…';
-			status.style.display = '';
-			loader.load(
-				nextSrc,
-				(geometry) => {
-					if (wanted !== nextSrc) {
-						geometry.dispose();
-						return;
-					}
-					clearMesh();
-
-					const material = new THREE.MeshPhongMaterial({
-						color: new THREE.Color(color),
-						specular: 0x222222,
-						shininess: 40,
-					});
-					// Centre the geometry itself rather than counter-offsetting the
-					// mesh. A mesh's scale multiplies its vertices but not its
-					// position, so `position.sub(center)` only lands on the origin
-					// when the scale is 1 — a part exported far from its own origin
-					// (which is most of a Fusion assembly) got flung off camera and
-					// the viewer showed an empty grid.
-					// STL is Z-up and three.js is Y-up: turned, a printed part lies
-					// on the grid the way it sits on the bed, instead of standing on
-					// its edge.
-					geometry.rotateX(-Math.PI / 2);
-					geometry.center();
-					geometry.computeBoundingBox();
-					mesh = new THREE.Mesh(geometry, material);
-
-					const size = new THREE.Vector3();
-					geometry.boundingBox!.getSize(size);
-					const maxDim = Math.max(size.x, size.y, size.z) || 1;
-					const scale = 100 / maxDim;
-					mesh.scale.set(scale, scale, scale);
-
-					scene.add(mesh);
-					status.style.display = 'none';
-
-					// Stand the part on the grid, and back the camera off until the
-					// whole part fits the frame's narrower side. A fixed distance
-					// filled a wide desktop frame and cropped both ends of the
-					// part off on a phone.
-					grid.position.y = (-size.y * scale) / 2;
-					camera.position.copy(VIEW_DIRECTION).multiplyScalar(fitDistance((size.length() * scale) / 2));
-					camera.lookAt(0, 0, 0);
-					controls.target.set(0, 0, 0);
-					controls.update();
-				},
-				undefined,
-				(err) => {
-					if (wanted !== nextSrc) return;
-					status.textContent = 'Failed to load 3D model';
-					status.style.display = '';
-					status.style.color = 'var(--sl-color-red)';
-					console.error('STL load error:', err);
+	// The viewer's code, three.js with it, loads when a viewer nears the
+	// screen, not with the page.
+	const start = () => {
+		const viewers = document.querySelectorAll<HTMLElement>('.stl-viewer[data-stl-src]:not([data-stl-watch])');
+		if (!viewers.length) return;
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					io.unobserve(entry.target);
+					import('./stl-viewer/viewer').then(({ initViewer }) => initViewer(entry.target as HTMLElement));
 				}
-			);
-		}
-
-		loadModel(src);
-
-		// The picker sits outside the canvas container but inside the same
-		// wrapper, so it is found from here rather than bound globally.
-		const wrapper = container.closest('.stl-viewer-container');
-		wrapper?.querySelectorAll<HTMLButtonElement>('[data-stl-pick]').forEach((button) => {
-			button.addEventListener('click', () => {
-				const next = button.dataset.stlPick;
-				if (!next || next === wanted) return;
-				wrapper
-					.querySelectorAll<HTMLButtonElement>('[data-stl-pick]')
-					.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-				loadModel(next);
-			});
+			},
+			{ rootMargin: '300px' }
+		);
+		viewers.forEach((v) => {
+			v.dataset.stlWatch = '1';
+			io.observe(v);
 		});
-		wrapper?.querySelectorAll<HTMLSelectElement>('[data-stl-select]').forEach((select) => {
-			select.addEventListener('change', () => loadModel(select.value));
-		});
-
-		let frameHandle = 0;
-		function animate() {
-			frameHandle = requestAnimationFrame(animate);
-			controls.update();
-			renderer.render(scene, camera);
-		}
-		animate();
-
-		const resizeObserver = new ResizeObserver(() => {
-			const w = container.clientWidth;
-			const h = container.clientHeight;
-			if (w === 0 || h === 0) return;
-			camera.aspect = w / h;
-			camera.updateProjectionMatrix();
-			renderer.setSize(w, h);
-		});
-		resizeObserver.observe(container);
-
-		// Tear down the render loop and free the WebGL context when this viewer's
-		// container leaves the page (Astro client navigation). Browsers cap live
-		// WebGL contexts (~16), so leaking one per navigation eventually breaks
-		// every viewer on the site.
-		function cleanup() {
-			cancelAnimationFrame(frameHandle);
-			resizeObserver.disconnect();
-			themeWatch.disconnect();
-			clearMesh();
-			controls.dispose();
-			renderer.dispose();
-			document.removeEventListener('astro:before-swap', cleanup);
-		}
-		document.addEventListener('astro:before-swap', cleanup);
-	}
-
-	function initAllViewers() {
-		document.querySelectorAll<HTMLElement>('.stl-viewer[data-stl-src]').forEach(initViewer);
-	}
-
-	// Astro scripts with no is:inline are bundled and deferred
-	initAllViewers();
-	document.addEventListener('astro:page-load', initAllViewers);
+		document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+	};
+	start();
+	document.addEventListener('astro:page-load', start);
 </script>
 
 <style>
@@ -312,14 +202,33 @@ const selectId = `stl-select-${Math.abs(
 	}
 	/* The height a page asks for on a wide screen; on a phone the frame is
 	   held nearer square so the part is not a sliver in a tall box. */
-	.stl-viewer {
+	.stl-stage {
+		--glass: color-mix(in srgb, var(--sl-color-gray-6) 78%, transparent);
+		--glass-line: color-mix(in srgb, var(--sl-color-gray-4) 35%, transparent);
+		position: relative;
 		width: 100%;
 		height: min(var(--stl-height, 400px), 85vw);
-		border-radius: 8px;
+		min-height: 300px;
+		border-radius: 12px;
 		border: 1px solid var(--sl-color-gray-5);
 		overflow: hidden;
-		position: relative;
-		background: var(--sl-color-gray-6);
+		background: radial-gradient(120% 90% at 50% 20%, var(--sl-color-gray-6), color-mix(in srgb, var(--sl-color-gray-6) 70%, var(--sl-color-black)));
+		isolation: isolate;
+		container: stl-stage / inline-size;
+	}
+	:global([data-theme='light']) .stl-stage {
+		background: radial-gradient(120% 90% at 50% 20%, #fff, var(--sl-color-gray-6));
+	}
+	.stl-viewer {
+		position: absolute;
+		inset: 0;
+	}
+	.stl-viewer :global(canvas) {
+		display: block;
+		touch-action: none;
+	}
+	.stl-viewer :global(canvas.is-measuring) {
+		cursor: crosshair;
 	}
 	.stl-loading {
 		position: absolute;
@@ -331,6 +240,365 @@ const selectId = `stl-select-${Math.abs(
 		font-size: var(--sl-text-sm);
 		pointer-events: none;
 	}
+
+	/* Floating glass: the bar, the panels, the chips. */
+	.stl-toolbar,
+	.stl-panel,
+	.stl-chip,
+	.stl-hint,
+	.stl-stage :global(.stl-measure) {
+		background: var(--glass);
+		border: 1px solid var(--glass-line);
+		-webkit-backdrop-filter: blur(14px) saturate(1.4);
+		backdrop-filter: blur(14px) saturate(1.4);
+		box-shadow: 0 6px 24px -10px rgb(0 0 0 / 0.35);
+	}
+	.stl-hud {
+		position: absolute;
+		top: 0.75rem;
+		left: 0.75rem;
+		display: flex;
+		gap: 0.4rem;
+		pointer-events: none;
+	}
+	.stl-chip {
+		padding: 0.2rem 0.6rem;
+		border-radius: 999px;
+		font-size: var(--sl-text-xs);
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-gray-2);
+		pointer-events: auto;
+	}
+	.stl-chip:empty {
+		display: none;
+	}
+	.stl-hint {
+		position: absolute;
+		bottom: calc(0.75rem + 54px);
+		left: 50%;
+		translate: -50% 0;
+		padding: 0.3rem 0.8rem;
+		border-radius: 999px;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-white);
+		white-space: nowrap;
+		pointer-events: none;
+	}
+	@media (pointer: coarse) {
+		.stl-hint {
+			bottom: calc(0.75rem + 62px);
+		}
+	}
+	.stl-stage :global(.stl-measure) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		padding: 0.2rem 0.6rem;
+		border-radius: 999px;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-white);
+		pointer-events: none;
+		white-space: nowrap;
+	}
+
+	.stl-toolbar {
+		position: absolute;
+		bottom: 0.75rem;
+		left: 50%;
+		translate: -50% 0;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding: 4px;
+		border-radius: 999px;
+	}
+	.stl-toolbar__gap {
+		width: 1px;
+		height: 20px;
+		margin: 0 4px;
+		background: var(--glass-line);
+	}
+	.stl-toolbar button {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.stl-toolbar button[hidden] {
+		display: none;
+	}
+	@media (pointer: coarse) {
+		.stl-toolbar button {
+			width: 44px;
+			height: 44px;
+		}
+	}
+	.stl-toolbar svg {
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	@media (hover: hover) {
+		.stl-toolbar button:hover {
+			color: var(--sl-color-white);
+			background: color-mix(in srgb, var(--sl-color-gray-4) 25%, transparent);
+		}
+	}
+	.stl-toolbar button[aria-pressed='true'] {
+		color: var(--sl-color-text-invert, #fff);
+		background: var(--sl-color-accent);
+	}
+	.stl-toolbar button:focus-visible,
+	.stl-panel button:focus-visible,
+	.stl-panel input:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.stl-icon-shrink,
+	[aria-pressed='true'] > .stl-icon-expand {
+		display: none;
+	}
+	[aria-pressed='true'] > .stl-icon-shrink {
+		display: block;
+	}
+
+	/* Panels sit in the top-right corner, clear of the part in the middle. On
+	   a narrow frame they sit just above the bar instead, full width. */
+	.stl-panel {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		width: 15.5rem;
+		max-height: calc(100% - 6.25rem);
+		overflow: auto;
+		padding: 0.75rem 0.85rem;
+		border-radius: 16px;
+		display: grid;
+		gap: 0.65rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+		animation: stl-rise 0.16s ease-out;
+	}
+	@container stl-stage (max-width: 34rem) {
+		.stl-panel {
+			top: auto;
+			right: 0.75rem;
+			left: 0.75rem;
+			width: auto;
+			bottom: calc(0.75rem + 62px);
+			max-height: calc(100% - 8rem);
+		}
+	}
+	.stl-panel[hidden] {
+		display: none;
+	}
+	@keyframes stl-rise {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stl-panel {
+			animation: none;
+		}
+	}
+	.stl-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	.stl-row > span {
+		white-space: nowrap;
+	}
+	.stl-panel input[type='range'] {
+		flex: 1;
+		width: 100%;
+		min-width: 0;
+		accent-color: var(--sl-color-accent);
+		height: 24px;
+		margin: 0;
+	}
+	.stl-link {
+		border: 0;
+		background: none;
+		padding: 0.2rem 0;
+		font: inherit;
+		color: var(--sl-color-text-accent);
+		cursor: pointer;
+	}
+	.stl-dots {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+		gap: 0.35rem;
+		justify-items: center;
+	}
+	.stl-dots :global(.stl-dot) {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		padding: 0;
+		border-radius: 999px;
+		border: 2px solid var(--dot);
+		background: var(--dot);
+		color: #fff;
+		font: 600 11px/1 var(--sl-font, system-ui);
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+		cursor: pointer;
+		transition: background-color 0.15s, transform 0.15s;
+	}
+	.stl-dots :global(.stl-dot[aria-pressed='false']) {
+		background: transparent;
+		color: var(--sl-color-gray-3);
+		text-shadow: none;
+	}
+	@media (hover: hover) {
+		.stl-dots :global(.stl-dot:hover) {
+			transform: scale(1.1);
+		}
+	}
+	@media (pointer: coarse) {
+		.stl-dots {
+			grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+		}
+		.stl-dots :global(.stl-dot) {
+			width: 36px;
+			height: 36px;
+		}
+	}
+	.stl-swatches {
+		display: flex;
+		gap: 0.45rem;
+		flex-wrap: wrap;
+	}
+	.stl-swatch {
+		width: 26px;
+		height: 26px;
+		padding: 0;
+		border-radius: 999px;
+		border: 1px solid color-mix(in srgb, var(--sl-color-gray-3) 40%, transparent);
+		background: var(--swatch);
+		cursor: pointer;
+		box-shadow: 0 0 0 2px transparent;
+		transition: box-shadow 0.15s;
+	}
+	@media (pointer: coarse) {
+		.stl-swatch {
+			width: 34px;
+			height: 34px;
+		}
+	}
+	.stl-swatch--pieces {
+		background: conic-gradient(#4f8ff7 0 25%, #f2a541 0 50%, #3fb68b 0 75%, #e5646e 0);
+	}
+	.stl-swatch[aria-pressed='true'] {
+		box-shadow:
+			0 0 0 2px var(--sl-color-gray-6),
+			0 0 0 4px var(--sl-color-accent);
+	}
+	.stl-toggle {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.2rem 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.stl-toggle__track {
+		position: relative;
+		width: 30px;
+		height: 18px;
+		border-radius: 999px;
+		background: var(--sl-color-gray-5);
+		transition: background-color 0.15s;
+	}
+	.stl-toggle__track::after {
+		content: '';
+		position: absolute;
+		top: 2px;
+		left: 2px;
+		width: 14px;
+		height: 14px;
+		border-radius: 999px;
+		background: #fff;
+		transition: translate 0.15s;
+	}
+	.stl-toggle[aria-pressed='true'] .stl-toggle__track {
+		background: var(--sl-color-accent);
+	}
+	.stl-toggle[aria-pressed='true'] .stl-toggle__track::after {
+		translate: 12px 0;
+	}
+	.stl-seg {
+		display: inline-flex;
+		padding: 2px;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--sl-color-gray-5) 60%, transparent);
+	}
+	.stl-seg button {
+		min-width: 2rem;
+		padding: 0.2rem 0.5rem;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.stl-seg button[aria-pressed='true'] {
+		background: var(--sl-color-gray-7, var(--sl-color-bg));
+		color: var(--sl-color-white);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+	}
+
+	/* Full screen: the native kind, or a frame over the page where the browser
+	   has none. The stage takes the room the picker and the hint line leave. */
+	.stl-viewer-container:fullscreen,
+	.stl-viewer-container.is-fullscreen {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+		background: var(--sl-color-bg);
+	}
+	.stl-viewer-container.is-fullscreen {
+		position: fixed;
+		inset: 0;
+		z-index: 1000;
+	}
+	:global(html.stl-lock) {
+		overflow: hidden;
+	}
+	.stl-viewer-container:fullscreen .stl-stage,
+	.stl-viewer-container.is-fullscreen .stl-stage {
+		flex: 1;
+		height: auto;
+	}
+	.stl-viewer-container:fullscreen .stl-picker,
+	.stl-viewer-container.is-fullscreen .stl-picker {
+		margin: 0;
+	}
+
 	.stl-controls__touch {
 		display: none;
 	}
