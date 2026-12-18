@@ -1,22 +1,25 @@
 ---
 /**
  * The Project Library: every published project, printed parts and builds
- * alike, as a picture first, filterable by what it is for and searchable.
+ * alike, as a picture first. Two layers of filter: first how much there is to
+ * a thing (a guide to a whole build, or a single part to print), then what it
+ * is for.
+ * Archived projects are a switch, off by default, and a small filter box
+ * narrows by words for anyone who wants it (the site's own search is in the
+ * header).
  *
  * A card leads with the project's photo (the README's `hero:`, else the first
  * picture its write-up shows), and a part with no photo leads with its render
  * (site/scripts/build-part-renders.mjs), which turns on hover or keyboard
  * focus. The turntable strip is fetched only then and never with reduced
- * motion. Under the grid, builds whose write-up is not done but whose files
- * are real are listed by their GitHub folders. Filtering and search are a few
- * lines of script over cards that are all in the HTML, so with scripts off
- * everything is still listed and linked.
+ * motion. Filtering is a few lines of script over cards that are all in the
+ * HTML, so with scripts off every current project is still listed and linked.
  */
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import { join, relative } from 'node:path';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { CATEGORIES, TAGS, folderUrl, readProjects } from '../catalog.mjs';
+import { CATEGORIES, KIND_LABELS, TAGS, readProjects } from '../catalog.mjs';
 import { projectPhoto } from '../photo.mjs';
 import { stlSize, formatSize } from '../stl.mjs';
 
@@ -51,7 +54,7 @@ const items = entries
 			title: e.data.title,
 			description: e.data.description ?? '',
 			category: meta?.category ?? '',
-			kind: part ? 'Printed part' : 'Build',
+			kind: KIND_LABELS[part ? 'part' : 'project'],
 			meta: part
 				? [material, model && formatSize(stlSize(model.path)), model && model.count > 1 && `${model.count} files`]
 				: (meta?.tags ?? []).filter((t) => t !== 'home-assistant').map((t) => TAGS[t] ?? t),
@@ -72,54 +75,61 @@ const items = entries
 			a.title.localeCompare(b.title)
 	);
 
-// Builds whose write-up is not done (hidden on the live site) but whose files
-// are real: listed under the grid by their GitHub folders.
-const fileOnly = folders
-	.filter((p) => p.kind === 'project' && p.files && !(p.guide && (!production || !p.draft)))
-	.sort((a, b) => a.title.localeCompare(b.title));
-
 const archivedCount = items.filter((p) => p.archived).length;
-const types = CATEGORIES.map((c) => ({ ...c, count: items.filter((p) => p.category === c.id).length })).filter((c) => c.count > 0);
+// Counts as the page first draws them: archived off, every size, every use.
+const current = items.filter((p) => !p.archived);
+const kinds = Object.values(KIND_LABELS).map((k) => ({ ...k, count: current.filter((p) => p.kind.id === k.id).length }));
+const types = CATEGORIES.map((c) => ({ ...c, count: current.filter((p) => p.category === c.id).length })).filter((c) => items.some((p) => p.category === c.id));
 const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 ---
 
 <div class="parts not-content" data-parts>
 	<div class="parts__bar">
-		<div class="parts__types" role="group" aria-label="Show parts for">
-			<button type="button" class="parts__chip" data-type="" aria-pressed="true">
-				All <span>{items.length}</span>
+		<div class="parts__kinds" role="group" aria-label="Show">
+			<button type="button" class="parts__kind" data-kind="" aria-pressed="true">
+				All <span data-n>{current.length}</span>
 			</button>
-			{types.map((t) => (
-				<button type="button" class="parts__chip" data-type={t.id} aria-pressed="false">
-					{t.label} <span>{t.count}</span>
+			{kinds.map((k) => (
+				<button type="button" class="parts__kind" data-kind={k.id} aria-pressed="false">
+					{k.label} <span data-n>{k.count}</span>
 				</button>
 			))}
+		</div>
+		<div class="parts__tools">
 			{archivedCount > 0 && (
-				<button
-					type="button"
-					class="parts__chip parts__chip--archived"
-					data-type="archived"
-					aria-pressed="false"
-					aria-describedby="archived-tip"
-				>
-					Archived <span>{archivedCount}</span>
+				<label class="parts__switch" aria-describedby="archived-tip">
+					<input type="checkbox" role="switch" data-archived />
+					<span class="parts__track" aria-hidden="true"></span>
+					Archived <span class="parts__n">{archivedCount}</span>
 					<span class="parts__tip" id="archived-tip" role="tooltip">
 						Kept as a record of how they were made. The hardware has moved on, so each page points to a better option today.
 					</span>
-				</button>
+				</label>
 			)}
+			<label class="parts__search">
+				<span class="sr-only">Filter the library</span>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+				<input type="search" placeholder="Filter" data-search autocomplete="off" />
+			</label>
 		</div>
-		<label class="parts__search">
-			<span class="sr-only">Search the library</span>
-			<input type="search" placeholder="Search the library" data-search autocomplete="off" />
-		</label>
 	</div>
 
-	<p class="parts__count" data-count aria-live="polite">{items.length} projects</p>
+	<div class="parts__types" role="group" aria-label="What it is for">
+		<button type="button" class="parts__chip" data-type="" aria-pressed="true">
+			Everything <span data-n>{current.length}</span>
+		</button>
+		{types.map((t) => (
+			<button type="button" class="parts__chip" data-type={t.id} aria-pressed="false">
+				{t.label} <span data-n>{t.count}</span>
+			</button>
+		))}
+	</div>
+
+	<p class="parts__count" data-count aria-live="polite">{current.length} shown</p>
 
 	<ul class="parts__grid">
 		{items.map((p) => (
-			<li class="part-card" data-type={p.category} data-archived={p.archived ? 'true' : undefined} data-text={`${p.title} ${p.description} ${p.meta.filter(Boolean).join(' ')}`.toLowerCase()}>
+			<li class="part-card" data-type={p.category} data-kind={p.kind.id} data-archived={p.archived ? 'true' : undefined} hidden={p.archived} data-text={`${p.title} ${p.description} ${p.meta.filter(Boolean).join(' ')}`.toLowerCase()}>
 				<a href={`/projects/${p.slug}/`}>
 					<div class:list={['part-card__stage', { 'part-card__stage--photo': p.photo }]}>
 						{p.photo ? (
@@ -145,7 +155,7 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 					<div class="part-card__body">
 						<h2>{p.title}</h2>
 						<p>{p.description}</p>
-						<p class="part-card__meta">{[p.kind, ...p.meta].filter(Boolean).join(' · ')}</p>
+						<p class="part-card__meta">{[p.kind.one, ...p.meta].filter(Boolean).join(' · ')}</p>
 					</div>
 				</a>
 			</li>
@@ -155,60 +165,82 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		Nothing matches. <button type="button" data-clear>Show everything</button>
 	</p>
 
-	{fileOnly.length > 0 && (
-		<section class="files" aria-labelledby="source-files">
-			<h2 id="source-files">More builds, files only</h2>
-			<p>These have working files on GitHub, ESPHome configs, firmware and print files, but no finished write-up yet.</p>
-			<ul>
-				{fileOnly.map((p) => (
-					<li>
-						<a href={folderUrl(p)} rel="noopener">
-							<strong>{p.title}</strong>
-							<span>{p.summary}</span>
-							<em>{p.tags.filter((t) => t !== 'home-assistant').map((t) => TAGS[t] ?? t).join(' · ')}</em>
-						</a>
-					</li>
-				))}
-			</ul>
-		</section>
-	)}
 </div>
 
 <script>
 	for (const root of document.querySelectorAll<HTMLElement>('[data-parts]')) {
+		const kindButtons = [...root.querySelectorAll<HTMLButtonElement>('.parts__kind')];
 		const chips = [...root.querySelectorAll<HTMLButtonElement>('.parts__chip')];
 		const cards = [...root.querySelectorAll<HTMLElement>('.part-card')];
 		const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+		const archivedSwitch = root.querySelector<HTMLInputElement>('[data-archived]');
 		const count = root.querySelector<HTMLElement>('[data-count]')!;
 		const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+		const kindIds = kindButtons.map((b) => b.dataset.kind).filter(Boolean) as string[];
+		const typeIds = chips.map((c) => c.dataset.type).filter(Boolean) as string[];
+		let kind = '';
 		let type = '';
+
+		const matches = (card: HTMLElement, q: string, k = kind, t = type) =>
+			(archivedSwitch?.checked || card.dataset.archived !== 'true') &&
+			(!k || card.dataset.kind === k) &&
+			(!t || card.dataset.type === t) &&
+			(!q || card.dataset.text!.includes(q));
+		const tally = (k: string, t: string, q: string) => cards.filter((c) => matches(c, q, k, t)).length;
 
 		const apply = () => {
 			const q = search.value.trim().toLowerCase();
 			let shown = 0;
 			for (const card of cards) {
-				const inType = !type || (type === 'archived' ? card.dataset.archived === 'true' : card.dataset.type === type);
-				const ok = inType && (!q || card.dataset.text!.includes(q));
+				const ok = matches(card, q);
 				card.hidden = !ok;
 				if (ok) shown++;
 			}
-			for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.type === type));
-			count.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`;
+			// Each count says what pressing that button would show, so a
+			// category with nothing in it at this size reads 0 and is dimmed.
+			for (const b of kindButtons) {
+				b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+				b.querySelector('[data-n]')!.textContent = String(tally(b.dataset.kind ?? '', type, q));
+			}
+			for (const c of chips) {
+				const n = tally(kind, c.dataset.type ?? '', q);
+				c.setAttribute('aria-pressed', String(c.dataset.type === type));
+				c.querySelector('[data-n]')!.textContent = String(n);
+				c.classList.toggle('is-empty', n === 0);
+			}
+			count.textContent = `${shown} shown`;
 			empty.hidden = shown > 0;
 		};
-		const choose = (t: string, push = true) => {
-			type = chips.some((c) => c.dataset.type === t) ? t : '';
-			if (push) history.replaceState(null, '', type ? `#${type}` : location.pathname);
+		// The address keeps the view, as words joined by slashes in any order:
+		// #parts/lab-science/archived. A lone category (#lab-science), which is
+		// what the category pill on every project page links to, still works.
+		const save = () => {
+			const words = [kind, type, archivedSwitch?.checked ? 'archived' : ''].filter(Boolean);
+			history.replaceState(null, '', words.length ? `#${words.join('/')}` : location.pathname);
+		};
+		const load = () => {
+			const words = decodeURIComponent(location.hash.slice(1)).split('/');
+			kind = words.find((w) => kindIds.includes(w)) ?? '';
+			type = words.find((w) => typeIds.includes(w)) ?? '';
+			if (archivedSwitch) archivedSwitch.checked = words.includes('archived');
 			apply();
 		};
-		for (const chip of chips) chip.addEventListener('click', () => choose(chip.dataset.type ?? ''));
+		const change = () => {
+			save();
+			apply();
+		};
+		for (const b of kindButtons) b.addEventListener('click', () => ((kind = b.dataset.kind ?? ''), change()));
+		for (const c of chips) c.addEventListener('click', () => ((type = c.dataset.type ?? ''), change()));
+		archivedSwitch?.addEventListener('change', change);
 		search.addEventListener('input', apply);
 		root.querySelector('[data-clear]')?.addEventListener('click', () => {
 			search.value = '';
-			choose('');
+			kind = '';
+			type = '';
+			change();
 		});
-		choose(decodeURIComponent(location.hash.slice(1)), false);
-		addEventListener('hashchange', () => choose(decodeURIComponent(location.hash.slice(1)), false));
+		load();
+		addEventListener('hashchange', load);
 
 		// The turntable: fetched the first time a card is hovered or focused.
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -249,10 +281,61 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		align-items: center;
 		justify-content: space-between;
 	}
+	/* First layer: how big a thing is, as one segmented control. */
+	.parts__kinds {
+		display: inline-flex;
+		padding: 0.2rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+	}
+	.parts__kind {
+		display: inline-flex;
+		gap: 0.45rem;
+		align-items: baseline;
+		padding: 0.45rem 1.05rem;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-base);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.parts__kind span {
+		font-size: var(--sl-text-xs);
+		font-weight: 400;
+		color: var(--sl-color-gray-3);
+	}
+	.parts__kind[aria-pressed='true'] {
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+	.parts__kind[aria-pressed='true'] span {
+		color: inherit;
+		opacity: 0.75;
+	}
+	.parts__kind:focus-visible,
+	.parts__chip:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.parts__tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.1rem;
+		align-items: center;
+	}
+	/* Second layer: what it is for. */
 	.parts__types {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
+		margin-top: 0.85rem;
+	}
+	.parts__chip.is-empty:not([aria-pressed='true']) {
+		opacity: 0.45;
 	}
 	.parts__chip {
 		display: inline-flex;
@@ -276,15 +359,99 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		background: var(--sl-color-accent-low);
 		color: var(--sl-color-white);
 	}
+	/* Small on purpose: the site search in the header is the main one. It
+	   widens while it is in use. */
+	.parts__search {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+	}
+	.parts__search svg {
+		position: absolute;
+		left: 0.55rem;
+		width: 0.95rem;
+		height: 0.95rem;
+		fill: none;
+		stroke: var(--sl-color-gray-3);
+		stroke-width: 2;
+		stroke-linecap: round;
+		pointer-events: none;
+	}
 	.parts__search input {
-		width: min(16rem, 70vw);
-		padding: 0.45rem 0.8rem;
+		width: 7.5rem;
+		padding: 0.3rem 0.6rem 0.3rem 1.9rem;
 		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.5rem;
-		background: var(--sl-color-bg);
+		border-radius: 999px;
+		background: transparent;
 		color: var(--sl-color-white);
 		font: inherit;
 		font-size: var(--sl-text-sm);
+		transition: width 0.2s ease;
+	}
+	.parts__search input:focus,
+	.parts__search input:not(:placeholder-shown) {
+		width: min(13rem, 60vw);
+		outline: none;
+		border-color: var(--sl-color-accent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.parts__search input {
+			transition: none;
+		}
+	}
+	/* Archived: an on/off switch, not a category. */
+	.parts__switch {
+		position: relative;
+		display: inline-flex;
+		gap: 0.5rem;
+		align-items: center;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+		user-select: none;
+	}
+	.parts__switch input {
+		position: absolute;
+		opacity: 0;
+		width: 1px;
+		height: 1px;
+	}
+	.parts__track {
+		position: relative;
+		width: 2.2rem;
+		height: 1.25rem;
+		flex-shrink: 0;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+		transition: background 0.15s ease, border-color 0.15s ease;
+	}
+	.parts__track::after {
+		content: '';
+		position: absolute;
+		top: 0.13rem;
+		left: 0.15rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		border-radius: 50%;
+		background: var(--sl-color-gray-3);
+		transition: transform 0.15s ease, background 0.15s ease;
+	}
+	.parts__switch input:checked + .parts__track {
+		border-color: var(--sl-color-orange);
+		background: var(--sl-color-orange-low);
+	}
+	.parts__switch input:checked + .parts__track::after {
+		transform: translateX(0.95rem);
+		background: var(--sl-color-orange-high);
+	}
+	.parts__switch input:focus-visible + .parts__track {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.parts__n {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
 	}
 	.parts__count {
 		margin: 0.9rem 0 0.6rem;
@@ -445,70 +612,7 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		text-decoration: underline;
 		cursor: pointer;
 	}
-	.files {
-		margin-top: 3rem;
-	}
-	.files h2 {
-		margin: 0;
-		font-size: var(--sl-text-h4);
-		color: var(--sl-color-white);
-	}
-	.files > p {
-		margin: 0.3rem 0 1rem;
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-2);
-	}
-	.files ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.85rem;
-		overflow: hidden;
-	}
-	.files li + li {
-		border-top: 1px solid var(--sl-color-gray-5);
-	}
-	.files a {
-		display: grid;
-		grid-template-columns: minmax(9rem, 13rem) 1fr auto;
-		gap: 0.25rem 1rem;
-		align-items: baseline;
-		padding: 0.6rem 1rem;
-		color: inherit;
-		text-decoration: none;
-		font-size: var(--sl-text-sm);
-	}
-	.files strong {
-		color: var(--sl-color-white);
-	}
-	.files span {
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-		color: var(--sl-color-gray-2);
-	}
-	.files em {
-		font-style: normal;
-		font-size: var(--sl-text-xs);
-		white-space: nowrap;
-		color: var(--sl-color-gray-3);
-	}
-	@media (max-width: 44rem) {
-		.files a {
-			grid-template-columns: 1fr;
-		}
-		.files span {
-			white-space: normal;
-		}
-	}
 	@media (hover: hover) {
-		.files a:hover {
-			background: var(--sl-color-gray-6);
-		}
-		.files a:hover strong {
-			color: var(--sl-color-text-accent);
-		}
 		.part-card a:hover {
 			border-color: var(--sl-color-gray-4);
 		}
@@ -554,16 +658,8 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 			aspect-ratio: 16 / 10;
 		}
 	}
-	/* The Archived chip says what archived means on hover or keyboard focus. */
-	.parts__chip--archived {
-		position: relative;
-		border-color: color-mix(in srgb, var(--sl-color-orange) 55%, transparent);
-	}
-	.parts__chip--archived[aria-pressed='true'] {
-		border-color: var(--sl-color-orange);
-		background: var(--sl-color-orange-low);
-	}
-	.parts__chip .parts__tip {
+	/* The Archived switch says what archived means on hover or keyboard focus. */
+	.parts__tip {
 		position: absolute;
 		z-index: 5;
 		top: calc(100% + 0.45rem);
@@ -584,12 +680,12 @@ const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? '';
 		visibility: hidden;
 		pointer-events: none;
 	}
-	.parts__chip--archived:focus-visible .parts__tip {
+	.parts__switch:has(input:focus-visible) .parts__tip {
 		opacity: 1;
 		visibility: visible;
 	}
 	@media (hover: hover) {
-		.parts__chip--archived:hover .parts__tip {
+		.parts__switch:hover .parts__tip {
 			opacity: 1;
 			visibility: visible;
 		}

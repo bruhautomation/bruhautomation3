@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import vercel from '@astrojs/vercel';
-import { APPS, LIBRARY, OTHER_PROJECTS, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
+import { APPS, LIBRARY, OTHER_PROJECTS, WEBSITES, WEBSITE_LIST, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -47,12 +47,12 @@ const draftProjects = allProjects
 // Apps icon off the end, where it silently rendered as nothing.
 //
 // So the rules are generated here. `sidebarIcons` is the running order of the
-// three top-level sections (the Project Library, Home Assistant Apps and
-// Software), and the nth-child index falls out of it. The dev-only drafts
+// four top-level sections (the Project Library, Home Assistant Apps, Software
+// and Sites I've Built), and the nth-child index falls out of it. The dev-only drafts
 // group is last and iconless, so it needs no entry; a section added between
 // these does, or the glyphs slide again.
 // The Project Library is a link, not a group, so its icon sits on the link.
-const sidebarIcons = [LIBRARY.icon, APPS.icon, OTHER_PROJECTS.icon];
+const sidebarIcons = [LIBRARY.icon, APPS.icon, OTHER_PROJECTS.icon, WEBSITES.icon];
 const sidebarIconCss = sidebarIcons
 	.map((icon, i) =>
 		icon
@@ -258,6 +258,15 @@ const projectRedirects = {
 	// The UniFi camera mount was removed in December 2026.
 	'/projects/unifi-camera-mount/': '/projects/',
 	'/parts/unifi-camera-mount/': '/projects/',
+	// The COB panel bracket is the lawnmower light's, and its page became a
+	// section of that build's in December 2026.
+	'/projects/cob-panel-mount/': landing('lawnmower-led-light'),
+	'/parts/cob-panel-mount/': landing('lawnmower-led-light'),
+	// Stock ESPHome configs for off-the-shelf Sonoff devices, removed in
+	// December 2026: ESPHome's own device library has them.
+	'/projects/sonoff-s20/': '/projects/',
+	'/projects/sonoff-s31/': '/projects/',
+	'/projects/sonoff-rf-bridge/': '/projects/',
 	...Object.fromEntries(Object.entries(retiredProjectUrls).map(([from, slug]) => [from, landing(slug)])),
 };
 // Every part's /parts/<folder>/ from its day there, and on the live site every
@@ -451,6 +460,7 @@ export default defineConfig({
 				{
 					label: APPS.label,
 					collapsed: true,
+					// All apps, then brAIn (the others plug into it), then A–Z.
 					items: [
 						{ label: 'All apps', slug: 'apps' },
 						{
@@ -501,17 +511,51 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'BRUH Print',
+							label: 'BRUH Bambu Studio',
 							collapsed: true,
 							items: [
-								{ label: 'Overview', slug: 'bruh-print' },
-								{ label: 'Quick Start', slug: 'bruh-print/quickstart' },
-								{ label: 'Quick & the Designer', slug: 'bruh-print/designer' },
-								{ label: 'Templates', slug: 'bruh-print/templates' },
-								{ label: 'Rolls, Stock & Twin Turbo', slug: 'bruh-print/rolls' },
-								{ label: 'Dashboard Card', slug: 'bruh-print/card' },
-								{ label: 'Reference', slug: 'bruh-print/reference' },
-								{ label: 'Changelog', slug: 'bruh-print/changelog' },
+								{ label: 'Overview', slug: 'bruh-bambu-studio' },
+								{ label: 'Quick Start', slug: 'bruh-bambu-studio/quickstart' },
+								{ label: 'Printing & Jobs', slug: 'bruh-bambu-studio/printing' },
+								{ label: 'Designing Parts with brAIn', slug: 'bruh-bambu-studio/design' },
+								{ label: 'Print Failure Detection', slug: 'bruh-bambu-studio/failure-detection' },
+								{ label: 'The Studio', slug: 'bruh-bambu-studio/studio' },
+								{ label: 'Home Assistant Integration', slug: 'bruh-bambu-studio/home-assistant' },
+								{ label: 'Voice & brAIn', slug: 'bruh-bambu-studio/voice' },
+								{ label: 'Reference', slug: 'bruh-bambu-studio/reference' },
+								{ label: 'Troubleshooting', slug: 'bruh-bambu-studio/troubleshooting' },
+								{ label: 'Changelog', slug: 'bruh-bambu-studio/changelog' },
+							],
+						},
+						{
+							label: 'BRUH Books',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-books' },
+								{ label: 'Quick Start', slug: 'bruh-books/quickstart' },
+								{ label: 'Reading & the Shelf', slug: 'bruh-books/guide' },
+								{ label: 'Make a Book', slug: 'bruh-books/make-a-book' },
+							],
+						},
+						{
+							label: 'BRUH Browser',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-browser' },
+								{ label: 'Quick Start', slug: 'bruh-browser/quickstart' },
+								{ label: 'Errands & Purchases', slug: 'bruh-browser/guide' },
+								{ label: 'Changelog', slug: 'bruh-browser/changelog' },
+							],
+						},
+						{
+							label: 'BRUH Cooking',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-cooking' },
+								{ label: 'Quick Start', slug: 'bruh-cooking/quickstart' },
+								{ label: 'Cooking with It', slug: 'bruh-cooking/guide' },
+								{ label: 'Entities, Services & Options', slug: 'bruh-cooking/reference' },
+								{ label: 'Changelog', slug: 'bruh-cooking/changelog' },
 							],
 						},
 						{
@@ -531,31 +575,17 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'BRUH Bambu Studio',
+							label: 'BRUH Print',
 							collapsed: true,
 							items: [
-								{ label: 'Overview', slug: 'bruh-bambu-studio' },
-								{ label: 'Quick Start', slug: 'bruh-bambu-studio/quickstart' },
-								{ label: 'Printing & Jobs', slug: 'bruh-bambu-studio/printing' },
-								{ label: 'Designing Parts with brAIn', slug: 'bruh-bambu-studio/design' },
-								{ label: 'Print Failure Detection', slug: 'bruh-bambu-studio/failure-detection' },
-								{ label: 'The Studio', slug: 'bruh-bambu-studio/studio' },
-								{ label: 'Home Assistant Integration', slug: 'bruh-bambu-studio/home-assistant' },
-								{ label: 'Voice & brAIn', slug: 'bruh-bambu-studio/voice' },
-								{ label: 'Reference', slug: 'bruh-bambu-studio/reference' },
-								{ label: 'Troubleshooting', slug: 'bruh-bambu-studio/troubleshooting' },
-								{ label: 'Changelog', slug: 'bruh-bambu-studio/changelog' },
-							],
-						},
-						{
-							label: 'GardenRX',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'gardenrx' },
-								{ label: 'Quick Start', slug: 'gardenrx/quickstart' },
-								{ label: 'Using GardenRX', slug: 'gardenrx/guide' },
-								{ label: 'Cards, Sensors & Services', slug: 'gardenrx/home-assistant' },
-								{ label: 'Changelog', slug: 'gardenrx/changelog' },
+								{ label: 'Overview', slug: 'bruh-print' },
+								{ label: 'Quick Start', slug: 'bruh-print/quickstart' },
+								{ label: 'Quick & the Designer', slug: 'bruh-print/designer' },
+								{ label: 'Templates', slug: 'bruh-print/templates' },
+								{ label: 'Rolls, Stock & Twin Turbo', slug: 'bruh-print/rolls' },
+								{ label: 'Dashboard Card', slug: 'bruh-print/card' },
+								{ label: 'Reference', slug: 'bruh-print/reference' },
+								{ label: 'Changelog', slug: 'bruh-print/changelog' },
 							],
 						},
 						{
@@ -569,27 +599,6 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'BRUH Cooking',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'bruh-cooking' },
-								{ label: 'Quick Start', slug: 'bruh-cooking/quickstart' },
-								{ label: 'Cooking with It', slug: 'bruh-cooking/guide' },
-								{ label: 'Entities, Services & Options', slug: 'bruh-cooking/reference' },
-								{ label: 'Changelog', slug: 'bruh-cooking/changelog' },
-							],
-						},
-						{
-							label: 'BRUH Browser',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'bruh-browser' },
-								{ label: 'Quick Start', slug: 'bruh-browser/quickstart' },
-								{ label: 'Errands & Purchases', slug: 'bruh-browser/guide' },
-								{ label: 'Changelog', slug: 'bruh-browser/changelog' },
-							],
-						},
-						{
 							label: 'BRUH Twinkly',
 							collapsed: true,
 							items: [
@@ -600,24 +609,20 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'BRUH Books',
+							label: 'GardenRX',
 							collapsed: true,
 							items: [
-								{ label: 'Overview', slug: 'bruh-books' },
-								{ label: 'Quick Start', slug: 'bruh-books/quickstart' },
-								{ label: 'Reading & the Shelf', slug: 'bruh-books/guide' },
-								{ label: 'Make a Book', slug: 'bruh-books/make-a-book' },
+								{ label: 'Overview', slug: 'gardenrx' },
+								{ label: 'Quick Start', slug: 'gardenrx/quickstart' },
+								{ label: 'Using GardenRX', slug: 'gardenrx/guide' },
+								{ label: 'Cards, Sensors & Services', slug: 'gardenrx/home-assistant' },
+								{ label: 'Changelog', slug: 'gardenrx/changelog' },
 							],
 						},
 					],
 				},
-				// Everything of mine that is neither a project in this repo nor a
-				// Home Assistant app. Acapella Studio is desktop software whose
-				// docs do live here (under `apps/`, published at
-				// `/acapella-studio/`), so it is a group of pages; the rest are
-				// finished sites that document themselves, so they are links out.
-				// Those open in the same tab and carry no external marker, which
-				// is what every other off-site link here does.
+				// Acapella Studio is desktop software whose docs do live here
+				// (under `apps/`, published at `/acapella-studio/`).
 				{
 					label: OTHER_PROJECTS.label,
 					collapsed: true,
@@ -635,9 +640,15 @@ export default defineConfig({
 								{ label: 'Download', link: 'https://github.com/bruhautomation/acapella-studio/releases/latest' },
 							],
 						},
-						{ label: 'Endless', link: 'https://endless-devotional.vercel.app/' },
-						{ label: 'Pray His Promises', link: 'https://prayhispromises.com/' },
 					],
+				},
+				// Finished sites that document themselves, so they are links out.
+				// Those open in the same tab and carry no external marker, which
+				// is what every other off-site link here does.
+				{
+					label: WEBSITES.label,
+					collapsed: true,
+					items: WEBSITE_LIST.map((w) => ({ label: w.name, link: w.href })),
 				},
 				// Dev-only: in-development (draft) pages, visible under `npm run dev`,
 				// omitted from production builds. See `showDrafts` at the top.

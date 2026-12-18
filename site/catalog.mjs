@@ -198,21 +198,42 @@ export const APPS = {
 };
 
 /**
- * Everything of mine that is neither a project in this repo nor a Home
- * Assistant app.
- *
- * Acapella Studio is desktop software: it is not in APP_LIST, which feeds the
- * "Home Assistant apps" counts and hub, but its docs do live under `apps/`
- * (published at `/acapella-studio/`), so it is a group of pages here. The rest
- * are finished sites that document themselves, so they are links and never
- * pages — a stub page for an app explained better on its own site is a second
- * copy to keep true. The group sits last, after the projects and the HA apps.
+ * Software of mine that is not a Home Assistant app: Acapella Studio, desktop
+ * software whose docs live under `apps/` (published at `/acapella-studio/`)
+ * but which is not in APP_LIST, the list behind the "Home Assistant apps"
+ * counts and hub.
  */
 export const OTHER_PROJECTS = {
 	id: 'other-projects',
 	label: 'Software',
-	blurb: 'Desktop and web apps: Acapella Studio, Endless and Pray His Promises.',
-	// An arrow leaving a box: most of what is under this heading goes off-site.
+	blurb: 'Acapella Studio, a free recording app for a cappella singers on Windows and Mac.',
+	icon: `<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M7 9h4"/><path d="M7 12h7"/>`,
+};
+
+/**
+ * Sites I have built that are neither software to install nor a build.
+ * Each is a finished site that explains itself, so the sidebar entries are
+ * links out and never pages here: a stub page for a site explained better on
+ * its own is a second copy to keep true.
+ */
+export const WEBSITE_LIST = [
+	{
+		name: 'Endless',
+		href: 'https://endless-devotional.vercel.app/',
+		blurb: 'A family devotional pairing scientific wonders with Scripture.',
+	},
+	{
+		name: 'Pray His Promises',
+		href: 'https://prayhispromises.com/',
+		blurb: 'Every promise God makes in Scripture, browsable by topic.',
+	},
+];
+
+export const WEBSITES = {
+	id: 'websites',
+	label: "Sites I've Built",
+	blurb: 'Endless, a family devotional, and Pray His Promises, every promise in Scripture by topic.',
+	// An arrow leaving a box: everything under this heading goes off-site.
 	icon: `<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/>`,
 };
 
@@ -392,6 +413,16 @@ export function groupByCategory(projects) {
 
 /** `project` for builds, `part` for 3D printed parts in the parts library. */
 export const KINDS = ['project', 'part'];
+
+/**
+ * The library's first filter: how much there is to a thing. A guide walks
+ * through a whole build (which may well include printed parts); a part is one
+ * file to print. `kind:` in the README picks one.
+ */
+export const KIND_LABELS = {
+	project: { id: 'guides', label: 'Guides', one: 'Guide' },
+	part: { id: 'parts', label: 'Parts', one: 'Part' },
+};
 
 /** A folder's page on the site: every kind lives at /projects/<folder>/. */
 export function pagePath(project) {

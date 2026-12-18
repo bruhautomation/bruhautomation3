@@ -15,7 +15,7 @@ import candleVideo from '../../projects/smart-candle/images/candle-arc-ignition.
 import candlePoster from '../../projects/smart-candle/images/candle-lit.webp';
 import { join } from 'node:path';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { APP_LIST, CATEGORIES, readProjects } from '../catalog.mjs';
+import { APP_LIST, CATEGORIES, WEBSITE_LIST, readProjects } from '../catalog.mjs';
 import { formatSize, stlSize } from '../stl.mjs';
 import { projectPhoto } from '../photo.mjs';
 import { relative } from 'node:path';
@@ -29,7 +29,9 @@ const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/im
 const showDrafts = import.meta.env.MODE !== 'production';
 const folders = readProjects();
 const built = (p) => p.guide && (showDrafts || !p.draft);
-const libraryCount = folders.filter((p) => p.guide && !p.draft).length;
+const live = folders.filter((p) => p.guide && !p.draft);
+const buildCount = live.filter((p) => p.kind !== 'part').length;
+const partCount = live.filter((p) => p.kind === 'part').length;
 
 function mainSize(p) {
 	const dir = join(process.cwd(), 'projects', p.slug, 'models');
@@ -525,13 +527,10 @@ const benchParts = [
 					grid-column: span 2;
 				}
 				.door--software {
-					grid-column: span 6;
-					display: grid;
-					grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-					align-items: end;
+					grid-column: span 4;
 				}
-				.door--software .text {
-					align-self: start;
+				.door--websites {
+					grid-column: span 2;
 				}
 			}
 			.door {
@@ -668,7 +667,7 @@ const benchParts = [
 				object-fit: contain;
 			}
 			.door--software .art {
-				padding: 1.5rem 1.5rem 0 0;
+				padding: 0 1.5rem;
 			}
 			.door--software .art img {
 				width: 100%;
@@ -680,10 +679,34 @@ const benchParts = [
 				object-fit: cover;
 				object-position: 50% 0;
 			}
-			@media (max-width: 899px) {
-				.door--software .art {
-					padding: 0 1.5rem;
-				}
+			/* Websites: no picture, the two sites as a list. */
+			.door .sites {
+				display: grid;
+				gap: 0.6rem;
+				margin: 1.1rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+			.door .sites a {
+				position: relative;
+				z-index: 1;
+				display: block;
+				padding: 0.7rem 0.9rem;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				color: var(--text);
+				font-weight: 600;
+				text-decoration: none;
+			}
+			.door .sites a span {
+				display: block;
+				margin-top: 0.15rem;
+				font-weight: 400;
+				font-size: 0.88rem;
+				color: var(--muted);
+			}
+			.door .sites a:hover {
+				border-color: var(--line-strong);
 			}
 
 			/* ── The shelf ── */
@@ -924,7 +947,7 @@ const benchParts = [
 					<div class="doors">
 						<article class="door door--library">
 							<div class="text">
-								<p class="count">{libraryCount} projects, from printed parts to ESPHome builds</p>
+								<p class="count">{buildCount} guides and {partCount} parts to print</p>
 								<h3><a class="door-link" href="/projects/">Project Library</a></h3>
 								<p>
 									Mounts and fixes you can print today, devices for the house, and the odd bad idea,
@@ -960,17 +983,24 @@ const benchParts = [
 
 						<article class="door door--software">
 							<div class="text">
-								<p class="count">Desktop and web</p>
+								<p class="count">Windows and Mac</p>
 								<h3><a class="door-link" href="/acapella-studio/">Software</a></h3>
-								<p>Acapella Studio, a free recording app for a cappella singers on Windows and Mac, and two web apps.</p>
-								<p class="sub">
-									<a href="/acapella-studio/">Acapella Studio</a>
-									<a href="https://endless-devotional.vercel.app/">Endless</a>
-									<a href="https://prayhispromises.com/">Pray His Promises</a>
-								</p>
+								<p>Acapella Studio, a free recording app for a cappella singers. Learn your part with live pitch feedback, then record, tune and mix.</p>
 							</div>
 							<div class="art">
 								<Image src={acapella} alt="The Acapella Studio window with stacked vocal tracks and the notes piano roll" widths={[600, 900]} sizes="(min-width: 900px) 560px, 100vw" loading="lazy" />
+							</div>
+						</article>
+
+						<article class="door door--websites">
+							<div class="text">
+								<p class="count">On their own sites</p>
+								<h3>Sites I've Built</h3>
+								<ul class="sites">
+									{WEBSITE_LIST.map((w) => (
+										<li><a href={w.href}>{w.name}<span>{w.blurb}</span></a></li>
+									))}
+								</ul>
 							</div>
 						</article>
 					</div>
