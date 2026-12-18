@@ -64,13 +64,6 @@ be copied rather than reworded.
 |---|---|---|
 | The one shot the page is missing — a hand demonstrating the grip, thumb in one window and forefinger in the other, mid-turn. | `An adult hand squeezing the cover, thumb and forefinger pressed through the two side windows onto the knob beneath` | placeholder |
 
-## cob-panel-mount
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| Hero shot — the panel in the finished bracket, lit, on the wall. Worth a second frame from behind so the heatsink stack across the back is visible. | `A 12V COB LED panel in its printed bracket, heatsinks bonded across the back, mounted to a shop wall` | placeholder |
-| The heatsink stack — eight sinks bonded across the back of the board before the bracket goes on, ideally mid-assembly with the glue still wet. | `The back of a COB LED panel with eight aluminium heatsinks bonded across it in a row` | placeholder |
-
 ## couch-cupholder
 
 | What to shoot | Alt text to use | Status |
@@ -239,25 +232,6 @@ be copied rather than reworded.
 |---|---|---|
 | The printed base on the bench with the arches fitted, shot from the front so the two 7 mm buttons and the 22 mm arming button on its shelf all read. | `The printed U-shaped base with the two copper arches fitted and the three panel switches in the front shelf` | placeholder |
 | Wiring diagram or a labelled photo of the underside — the two relays, the boost module, and where the lighter's button leads are tapped in. | `Wiring diagram showing the ESP32 T-Display, two opto-isolated relays, the arc lighter and the diaphragm pump` | placeholder |
-
-## sonoff-rf-bridge
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| Hero shot — the bridge open on the bench, the four programming holes visible with a header soldered in and the serial adapter wired to it, the case halves beside it. | `A Sonoff RF Bridge opened on a bench with a serial adapter connected to its programming header` | placeholder |
-
-## sonoff-s20
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| Hero shot — the S20 open on the bench, board visible, serial adapter wired to the four programming pads, with the case halves and the peeled label beside it. | `A Sonoff S20 opened on a bench with a USB-to-serial adapter clipped to its four programming pads` | placeholder |
-| Close-up of the programming header with a four-pin strip soldered in and the jumper wires attached, ideally with the pads' silkscreen readable. | `Close-up of the Sonoff S20 board showing the four-pad programming header with a soldered pin strip` | placeholder |
-
-## sonoff-s31
-
-| What to shoot | Alt text to use | Status |
-|---|---|---|
-| The S31 opened up — end cap off, board partly slid out, the four programming holes visible with a soldered header and the serial adapter clipped on. | `A Sonoff S31 opened with the board slid out, showing the four programming holes` | placeholder |
 
 ## sound-machine
 

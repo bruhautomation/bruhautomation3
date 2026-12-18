@@ -107,9 +107,6 @@ folder.
 | [Nightlight](nightlight/) | ESP32 nightlight, in mono and RGB variants. |  |
 | [Smart Blinds](smart-blinds/) | Servo-driven motorised blinds controller. |  |
 | [Smart Candle](smart-candle/) | A WiFi-controlled, auto-igniting, auto-extinguishing candle built with ESPHome and an arc lighter. | [Guide](https://bruhautomation.com/projects/smart-candle/) |
-| [Sonoff RF Bridge](sonoff-rf-bridge/) | 433MHz RF bridge — reference ESPHome configuration. |  |
-| [Sonoff S20](sonoff-s20/) | Basic smart plug — reference ESPHome configuration. |  |
-| [Sonoff S31](sonoff-s31/) | Smart plug with power monitoring. |  |
 | [Sound Machine](sound-machine/) | DFPlayer-based white noise and ambient sound machine. |  |
 | [Sourdough Monitor](sourdough-monitor/) | Fermentation-tracking smart jar for sourdough starter. |  |
 | [UV Sensor](uv-sensor/) | UV index and environmental sensor with an OLED display. |  |
@@ -119,7 +116,6 @@ folder.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [COB Panel Mount](cob-panel-mount/) | Bracket for chip-on-board LED panels. |  |
 | [Google Mini Mount](google-mini-mount/) | Wall mount for the Google Home Mini. |  |
 | [Happy Bubbles Enclosure](happy-bubbles-enclosure/) | Enclosure for Happy Bubbles BLE presence beacons. |  |
 | [Pi Camera Mount](pi-camera-mount/) | Mount and pipe clamp for Raspberry Pi camera modules. |  |
@@ -144,7 +140,7 @@ folder.
 | [DeWalt Router Sled](dewalt-router-sled/) | Router sled and cookie-sheet divider for flattening slabs. |  |
 | [DeWalt Screwdriver Holder](dewalt-screwdriver-holder/) | Holder for the DeWalt GYRO screwdriver and its bits. |  |
 | [Label Peeler](label-peeler/) | Tool for taking labels off containers cleanly. |  |
-| [LED Light for Lawnmower](lawnmower-led-light/) | An aftermarket LED lighting upgrade for mowing after sunset. |  |
+| [LED Light for Lawnmower](lawnmower-led-light/) | An aftermarket LED lighting upgrade for mowing after sunset, with a printed bracket for a COB panel. |  |
 
 ## Lab & Science  — Bench equipment and automation for the biotech lab.
 

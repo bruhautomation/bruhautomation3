@@ -17,9 +17,6 @@ with it.
 - [`7-segment-display/esphome/bruh-7-segment-display.yaml`](7-segment-display/esphome/bruh-7-segment-display.yaml) - MAX7219 7-segment display for HA data
 
 ### Smart Plugs & Switches
-- [`sonoff-s31/esphome/sonoff-s31.yaml`](sonoff-s31/esphome/sonoff-s31.yaml) - Sonoff S31 with real-time power monitoring (CSE7766)
-- [`sonoff-s20/esphome/sonoff-s20.yaml`](sonoff-s20/esphome/sonoff-s20.yaml) - Sonoff S20 basic smart plug
-- [`sonoff-rf-bridge/esphome/sonoff-rf-bridge.yaml`](sonoff-rf-bridge/esphome/sonoff-rf-bridge.yaml) - Sonoff RF Bridge for 433MHz RF codes
 - [`hype-button/esphome/bruh-switch.yaml`](hype-button/esphome/bruh-switch.yaml) - Multi-click button controller with LED feedback
 
 ### Lighting
