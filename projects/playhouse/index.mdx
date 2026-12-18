@@ -1,8 +1,6 @@
 ---
 title: BRUH Playhouse
-description: A servo-driven switch box with an LED strip and DFPlayer audio, built into a cedar backyard playhouse, plus a separate ESPHome fan node.
-# Hidden from the live site until the write-up is checked over and
-# finished. Shown on Vercel previews and in local dev.
+description: A printed control panel for a backyard playhouse. Toggles, a handwheel, a joystick and buttons run a pan-tilt fan, a mister, a laser and the lights, all in ESPHome.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -10,148 +8,126 @@ import AffiliateDisclosure from '../../site/components/AffiliateDisclosure.astro
 import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
 import ProjectFiles from '../../site/components/ProjectFiles.astro';
 
-A control panel for a backyard playhouse. It is a printed box with five lids, a
-big bat-handle toggle, a strip of pixels down the middle, a speaker, and servos
-underneath with arms that reach up and flip the switch back. A useless box at
-playhouse scale, plus a separate ESPHome node for a fan.
+A control panel for a backyard playhouse. It is a printed box with three covered
+toggles, a CNC handwheel, a joystick, a knurled knob, push buttons and a strip of
+pixels round the front. Every control does something a kid can see: the fan
+speeds up, swings and mists, and the lights change colour.
 
-![The playhouse control panel: red, green and blue covered toggles, a rotary dial, a joystick and a dome button, with the pixel strip lit orange along the front](./images/control-panel-hero.webp)
+![The playhouse control panel: red, green and blue covered toggles, a handwheel, a joystick and a push button, with the pixel strip lit orange along the front](./images/control-panel-hero.webp)
 
 ## What it does
 
-- **Flips its own switch back.** A kid throws the toggle. A servo arm comes up
-  and throws it back.
-- **Lights and sound.** Two RGBW strips run down the centre of the box, and a
-  DFPlayer Mini plays MP3s from a microSD through a 2-inch speaker.
-- **More to press.** The parts list has a four-position joystick, a rotary
-  encoder and 22 mm mushroom buttons.
-- **A fan in Home Assistant.** A second ESP32 gives the playhouse a
-  speed-controllable fan.
-- **All local.** ESPHome over WiFi, updated over the air once the box is on the
-  wall.
-
-## What you need first
-
-:::note
-**The firmware is not finished.** The CAD is real and the parts list comes out
-of it. The fan node is complete and builds as-is. `bruh-playhouse.yaml` is a
-shell: WiFi, API, OTA, a status LED and one saved calibration value. The servo,
-audio, light and input blocks are still to write. The hardware its header
-comments name (DFPlayer over UART, PCA9685, addressable strip, joystick,
-encoder) is intent, so no pins for those parts are published here.
-:::
-
-:::caution
-**The STL is an assembly, not a print.** It has 24 bodies and only about half
-are plastic. The servos, speaker, LED strips and toggle are modelled in it.
-Open the `.f3d` or the `.step` and export the shell, the lids, the base plate
-and the arm.
-
-**Split the shell.** At 269 × 353 mm it does not fit a Bambu A1's 256 mm bed or
-an Ender's 235 mm. Cut it into panels with a locating joint, or print the
-mechanism (bays, lids, arm, speaker pocket) and build the outer box from ply.
-:::
+- **Handwheel sets the fan speed.** Turn it from 0 to 100. At 0 the fan is off.
+- **Joystick aims the fan.** Up and down tilt it, left and right pan it, for as
+  long as you hold the stick.
+- **The push button mists.** Hold it and the mister runs, the light ring goes
+  full and the box strip plays a blue wipe. Let go and all three stop.
+- **Toggles mix colours.** The red, green and blue covered toggles each add their
+  colour to the 12-pixel ring. All three on is white.
+- **Knob and switches for light.** Turning the blue knob changes the ring's
+  colour, and pressing it lights the ring and strip blue. The big side toggle
+  lights them cyan.
+- **Emergency button.** While it is pressed, the joystick cannot move the fan.
+- **Lights on the roof too.** A second strip runs along the playhouse roof, and
+  there is a laser. Both are lights in Home Assistant with their own effects.
+- **All local.** ESPHome over WiFi, updated over the air.
 
 ## How I made it
 
 ### Print
 
-Measured off `smart_useless_box_box_mg995_copy_v2.stl`:
+The model is `bruh_playground_mini_v3`. It holds two printed parts, the case and
+its back cover, plus a brass insert and blocks that stand in for the switches so
+you can check clearances.
 
 | Part | Size |
 |---|---|
-| Shell | 269 × 353 mm in plan, 100 mm deep |
-| Base plate | 260 × 344 × 3.5 mm |
-| Lids (×5) | 71.5 × 59.7 mm, 8 mm thick. Two columns, two left and three right, 60.7 mm pitch |
-| Servo bays (×3) | 53.6 mm across the tabs, 20 mm wide |
-| Servo arm | 44 mm long |
-| Speaker pocket | 52.5 mm square, 22.9 mm deep |
-| LED channels (×2) | 13 mm wide, 2.5 mm deep, about 352 mm long |
-| Toggle opening | 30 × 17 mm, at the servo end |
+| Case | 197 × 148 mm in plan, 134 mm tall at the switch deck |
+| Back cover | 189 × 139 mm |
+
+The case fits a 256 mm bed in one piece. The three toggles sit on the angled
+deck at the back. The handwheel, the push button and the joystick go through
+the flat top at the front.
 
 | Setting | Value |
 |---|---|
 | Layer height | 0.2 mm |
 | Walls | 4 |
 | Infill | 25% |
-| Supports | None for the lids, base plate or arm; the shell needs them under the internal servo and speaker shelves |
 | Material | PETG |
-| Orientation | Lids and base plate flat; shell top-face-down |
 
-I used PETG because the box lives outside in the sun, where a PLA lid bows out
-of its recess. PLA+ is fine for a bench prototype only. Four walls stop the
-screw bosses splitting when the lids get slammed.
+I used PETG because the panel lives in the playhouse, out in the summer heat.
 
 ### Parts
 
 <AffiliateDisclosure />
 
-- [ESP32 dev board, 38-pin ESP-WROOM-32](https://www.amazon.com/dp/B07QCP2451?tag=brau01-20) — every config is `board: esp32dev` on the Arduino framework. A 2-pack, and the fan is the second node
-- [MG996R standard servos, 6-pack](https://www.amazon.com/dp/B08CH2SJLR?tag=brau01-20) — three bays in the box. The file name says MG995, the modelled servo is an MG996R, and either fits the standard 40 × 20 × 40 mm bay
-- [PCA9685 16-channel servo driver, 2-pack](https://www.amazon.com/dp/B082QT9D5F?tag=brau01-20) — I²C, with a screw terminal so servo power does not come from the ESP32's regulator
-- [DFPlayer Mini, 4-pack](https://www.amazon.com/dp/B0BVH1KLSP?tag=brau01-20) — MP3 playback off a microSD with a 3 W amp on board. YX5200 clones, which ESPHome's `dfplayer` component drives
-- [32 GB microSD card](https://www.amazon.com/dp/B06XWN9Q99?tag=brau01-20) — small on purpose. A DFPlayer reads FAT32, not exFAT
-- [2-inch 4 Ω 3 W speaker, 2-pack](https://www.amazon.com/dp/B01CHYIU26?tag=brau01-20) — fits the 52.5 mm pocket, with a 37.4 mm cone. Wired to SPK1/SPK2 on the DFPlayer
-- [SK6812 RGBW strip, 5 m, IP65](https://www.amazon.com/dp/B01N2PC9KK?tag=brau01-20) — the 13 mm channels are sized for a sleeved strip. The light block needs the RGBW chipset type
-- [Heavy-duty bat-handle toggle switch, IP65](https://www.amazon.com/dp/B08S34VYX6?tag=brau01-20) — 30 × 17 mm in the panel, lever 20 mm proud. Rubber boot, and **no** flip guard, which is where the servo arm needs to be
+- [ESP32 dev board, 38-pin ESP-WROOM-32](https://www.amazon.com/dp/B07QCP2451?tag=brau01-20) — the config is `board: esp32dev` on the Arduino framework
+- [PCA9685 16-channel PWM driver, 2-pack](https://www.amazon.com/dp/B082QT9D5F?tag=brau01-20) — I²C at 0x40. Drives the pan servo, the tilt servo, the laser and the fan motor
+- MCP23017 I²C GPIO expander — at 0x20. Reads the joystick, the buttons, the big toggle and three limit switches
+- [SK6812 RGBW strip, 5 m, IP65](https://www.amazon.com/dp/B01N2PC9KK?tag=brau01-20) — 50 pixels round the box and 99 along the roof
+- A 12-pixel WS2812 ring — the light ring on the panel
+- A CNC handwheel encoder — the dial with 0 to 100 on it
+- [EC11 rotary encoders, 10-pack](https://www.amazon.com/dp/B07D3DF8TK?tag=brau01-20) — with a push switch, under the blue knob
 - [Four-position monolever joystick switch](https://www.amazon.com/dp/B0BZQLL344?tag=brau01-20) — spring-return, four normally-open contacts
-- [EC11 rotary encoders, 10-pack](https://www.amazon.com/dp/B07D3DF8TK?tag=brau01-20) — panel-mount with a push switch, for the knob
+- Three toggle switches with flip-up covers — red, green and blue
+- [Heavy-duty bat-handle toggle switch, IP65](https://www.amazon.com/dp/B08S34VYX6?tag=brau01-20) — the big toggle on the side
 - [22 mm mushroom-head momentary buttons, IP65](https://www.amazon.com/dp/B0B8R7R9YM?tag=brau01-20)
-- [5 V 60 A rainproof supply](https://www.amazon.com/dp/B07G7S44CW?tag=brau01-20) — far more than the build draws, and rated to live outdoors. Three stalled MG996Rs brown out a 2 A USB brick
-- Wire: [20 AWG silicone](https://www.amazon.com/dp/B071DX3X6M?tag=brau01-20) for 5 V, [24 AWG in ten colours](https://www.amazon.com/dp/B0881H2LR5?tag=brau01-20) for signal, [Dupont jumpers](https://www.amazon.com/dp/B077X99KX1?tag=brau01-20) on the bench and [JST-SM 3-pin pigtails](https://www.amazon.com/dp/B0CGPV3FMG?tag=brau01-20) at the strip
+- Two hobby servos on a pan-tilt bracket for the fan, a 5 V laser diode module, and a mister
+- [MOSFET trigger module, 10-pack](https://www.amazon.com/dp/B07XJSRY6B?tag=brau01-20) — between the PCA9685 and the fan motor, and for the mister
+- [5 V 60 A rainproof supply](https://www.amazon.com/dp/B07G7S44CW?tag=brau01-20) — far more than the build draws, and rated to live outdoors. Servos and 150 pixels brown out a USB brick
+- Wire: [20 AWG silicone](https://www.amazon.com/dp/B071DX3X6M?tag=brau01-20) for 5 V, [24 AWG in ten colours](https://www.amazon.com/dp/B0881H2LR5?tag=brau01-20) for signal, [Dupont jumpers](https://www.amazon.com/dp/B077X99KX1?tag=brau01-20) on the bench and [JST-SM 3-pin pigtails](https://www.amazon.com/dp/B0CGPV3FMG?tag=brau01-20) at the strips
 - Joints: [lever nuts](https://www.amazon.com/dp/B098QZ5277?tag=brau01-20) inside the box, [solder-seal butt connectors](https://www.amazon.com/dp/B0BZ88G8JJ?tag=brau01-20) for anything that leaves it
-- [IP65 hinged junction box](https://www.amazon.com/dp/B07RPNWD47?tag=brau01-20) for the ESP32 and the supply, and [liquid-tight conduit](https://www.amazon.com/dp/B0C9PDSF3L?tag=brau01-20) for the run to the house
-- [M3 heat-set inserts](https://www.amazon.com/dp/B08BCRZZS3?tag=brau01-20), an [M3 screw assortment](https://www.amazon.com/dp/B0BLCFZF14?tag=brau01-20), and [short #8 wood screws](https://www.amazon.com/dp/B0CS2ZZMQG?tag=brau01-20) to hold the box to the cedar
-- [PETG filament](https://www.amazon.com/dp/B00ZAUR6M0?tag=brau01-20), or [PLA+](https://www.amazon.com/dp/B0CJ2LB5FZ?tag=brau01-20) for a bench prototype
-- Fan node: a second ESP32, a [MOSFET trigger module, 10-pack](https://www.amazon.com/dp/B07XJSRY6B?tag=brau01-20), a [12 V inline blower](https://www.amazon.com/dp/B08T6GNRPT?tag=brau01-20), and a [buck converter](https://www.amazon.com/dp/B0CDWTQG9B?tag=brau01-20) to take 12 V down to 5 V for the board
+- [M3 heat-set inserts](https://www.amazon.com/dp/B08BCRZZS3?tag=brau01-20), an [M3 screw assortment](https://www.amazon.com/dp/B0BLCFZF14?tag=brau01-20), and [short #8 wood screws](https://www.amazon.com/dp/B0CS2ZZMQG?tag=brau01-20) to hold the panel to the cedar
+- [PETG filament](https://www.amazon.com/dp/B00ZAUR6M0?tag=brau01-20)
 - The playhouse: a [Backyard Discovery Skyfort cedar swing set](https://www.amazon.com/dp/B081S9PT8P?tag=brau01-20). Fit the panel to whatever you already have
 
 ### Wiring
 
-The shipped configs assign two pins between them.
+Pins as `bruh-playhouse-panel.yaml` sets them.
 
-| Function | GPIO | Config | Notes |
-|---|---|---|---|
-| Fan PWM output | **14** | `bruh-playhouse-fan.yaml` | `ledc` output at 1000 Hz, driving `fan.speed` |
-| Status LED | **2** | all three | The board's own blue LED, claimed by `status_led` |
+| Function | Pin | Notes |
+|---|---|---|
+| I²C SDA / SCL | **GPIO21 / GPIO22** | PCA9685 at 0x40, MCP23017 at 0x20 |
+| Light ring | **GPIO33** | 12 × WS2812 |
+| Box strip | **GPIO17** | 50 × SK6812 RGBW |
+| Roof strip | **GPIO16** | 99 × SK6812 RGBW |
+| Handwheel A / B | **GPIO13 / GPIO12** | Fan speed, 0 to 100 |
+| Blue knob A / B | **GPIO34 / GPIO35** | Input-only pins with no internal pull-ups: fit 10 kΩ pull-ups |
+| Red, green, blue toggles | **GPIO14, GPIO27, GPIO26** | Internal pull-downs, so wire each toggle to 3.3 V |
+| Mister | **GPIO19** | Through a MOSFET module |
+| Pan servo, tilt servo | PCA9685 **0, 1** | 50 Hz |
+| Laser, fan motor | PCA9685 **2, 3** | Fan through a MOSFET module |
+| Joystick up, down, left, right | MCP23017 **0–3** | Pull-ups, switch to ground |
+| Push button, big toggle | MCP23017 **4, 5** | Pull-ups, switch to ground |
+| Emergency button | MCP23017 **6** | Normally closed, so it reads off until pressed |
+| Blue knob's push switch | MCP23017 **7** | |
+| Limit switches | MCP23017 **11, 12, 14** | Read, not used yet |
 
-`status_led` flashes GPIO2 when WiFi or the API connection is down and leaves it
-dark when the node is healthy.
-
-The PCA9685's I²C pair, the DFPlayer's UART, the strip's data pin and the
-joystick and encoder inputs are yours to assign in `bruh-playhouse.yaml`. Avoid
-strapping pins, and keep the DFPlayer off the pins the ESP32 chatters on at
-boot.
-
-<ImagePlaceholder alt="Inside of the playhouse control panel showing three servos on a PCA9685, the DFPlayer and the LED strip runs">
-  Wiring photo — the open box with the base plate off, so the servo bays, the
-  PCA9685 and the two strip channels are all visible at once. This is the shot
-  the wiring table can't replace until the configs are finished.
+<ImagePlaceholder alt="Inside of the playhouse control panel with the back cover off, showing the ESP32, the PCA9685, the MCP23017 and the switch wiring">
+  Wiring photo — the panel with the back cover off, so the boards and the
+  switch wiring are all visible at once.
 </ImagePlaceholder>
 
 ### Assemble
 
 <Steps>
 
-1. **Melt the inserts first.** Every M3 hole in the lids, the servo bays and the
-   base plate gets a heat-set insert. The box comes apart many times while you
-   set the arm sweep.
+1. **Melt the inserts first.** The back cover screws on, and it comes off many
+   times while you wire the switches.
 
-2. **Fit the servos and the arm dry**, with no power, and swing the arm by hand.
-   It has to clear the lid on the way up and land square on the bat handle. If
-   it catches the lid, fix it in CAD.
+2. **Mount the switches through the case** before any wiring: the three
+   toggles on the deck, then the handwheel, the push button and the joystick on
+   the top, and the big toggle on the side.
 
-3. **Mount the toggle** with its rubber boot on, then re-check the arm. The boot
-   adds a few millimetres.
+3. **Run the box strip round the front** and bring power and data out on a
+   JST-SM pigtail, so the panel comes off without unsoldering.
 
-4. **Drop the strips into the two centre channels** and bring power and data
-   out on a JST-SM pigtail, so the lid assembly comes off without unsoldering.
+4. **Feed the servos, the strips and the fan from the 5 V supply**, not from the
+   ESP32. Share the ground.
 
-5. **Wire servo power to the PCA9685's screw terminal**, not to the ESP32. Share
-   the ground.
-
-6. **[Calibrate](#calibrate) before you close it**, then screw the base plate on
-   and mount the box to the wall with the short wood screws.
+5. **Screw the back cover on** and mount the panel to the wall with the short
+   wood screws.
 
 </Steps>
 
@@ -162,56 +138,35 @@ boot.
 1. Copy the configs from the download section into your ESPHome folder.
 
 2. Fill in `secrets.yaml`: `wifi_ssid`, `wifi_password`, `api_key`,
-   `ota_password`. The repo's `secrets.yaml.example` lists every key.
+   `ota_password`, `ap_password`. The repo's `secrets.yaml.example` lists every
+   key.
 
 3. Change `name` and `friendly_name` at the top of each file.
-   `bruh-playhouse.yaml` and `bruh-playhouse-mini.yaml` ship with the device
-   names `bruh-playground` and `bruh-playground-mini`.
+   `bruh-playhouse-panel.yaml` ships with the device name
+   `bruh-playground-mini`.
 
 4. Flash over USB the first time. After that it is OTA.
 
 </Steps>
 
-`bruh-playhouse-mini.yaml` is a third node with only WiFi, OTA and the status
-LED. It is a starting point for a second panel.
-
-### Calibrate
-
-`bruh-playhouse.yaml` carries one global:
-
-```yaml
-globals:
-  - id: s_toggle_1_top_max_pct
-    type: float
-    restore_value: yes
-    initial_value: '0.65'
-```
-
-It caps how far up its travel the servo arm may go, and it survives a reboot.
-0.65 is one particular box's number.
-
-**Start low and creep up.** An MG996R makes about 10 kg·cm. Sent past the end of
-the bat handle, it snaps the printed arm or the handle in under a second.
-Command a low percentage, watch where the arm stops, raise it a little, and stop
-at the first value that reliably throws the switch.
-
 ### The fan node
 
-`bruh-playhouse-fan.yaml` is a separate device on its own ESP32, and the only
-complete config in the folder. Flash it and a speed-controllable fan appears in
-Home Assistant.
+`bruh-playhouse-fan.yaml` is a separate, simpler fan on its own ESP32: an `ledc`
+output on GPIO14 at 1 kHz driving a `fan.speed` platform, and a `status_led` on
+GPIO2. Flash it and a speed-controllable fan appears in Home Assistant.
 
 The 1 kHz output is PWM on the fan's supply, not the 25 kHz control signal a
-4-pin PC fan expects. Wire a two-wire fan through the MOSFET module's output and
-drive the module's trigger input from GPIO14.
+4-pin PC fan expects. Wire a two-wire fan through a MOSFET module and drive the
+module's trigger input from GPIO14.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | The board reboots whenever a servo moves | Servo power is coming from the ESP32. Move it to the PCA9685's V+ terminal, fed from the 5 V supply, and tie the grounds together |
-| The DFPlayer plays nothing | Check the card is FAT32, the files are named as four digits in an `mp3` folder, and there is a 1 kΩ resistor in series with the module's RX pin |
-| One servo hums and gets hot at rest | It is commanded past its mechanical stop. Lower that toggle's percentage and check the arm clears the lid by hand with the power off |
+| The blue knob jumps or does nothing | GPIO34 and GPIO35 have no pull-ups. Add 10 kΩ from each to 3.3 V |
+| The joystick does nothing | Check the emergency button. A normally-open button there reads as pressed all the time, which locks the joystick out |
+| A toggle reads on all the time | The covered toggles use pull-downs, so each one switches 3.3 V, not ground |
 | The strip's far end is the wrong colour | Run 20 AWG to each strip separately from the supply instead of daisy-chaining them |
 | It drops off WiFi at the bottom of the garden | Turn the box. The ESP32's PCB antenna is directional, and 90 degrees of rotation can be enough |
 
