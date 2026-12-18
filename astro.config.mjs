@@ -48,7 +48,7 @@ const draftProjects = allProjects
 //
 // So the rules are generated here. `sidebarIcons` is the running order of the
 // four top-level sections (the Project Library, Home Assistant Apps, Software
-// and Websites), and the nth-child index falls out of it. The dev-only drafts
+// and Sites I've Built), and the nth-child index falls out of it. The dev-only drafts
 // group is last and iconless, so it needs no entry; a section added between
 // these does, or the glyphs slide again.
 // The Project Library is a link, not a group, so its icon sits on the link.

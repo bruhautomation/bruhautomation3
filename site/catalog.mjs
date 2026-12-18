@@ -211,7 +211,7 @@ export const OTHER_PROJECTS = {
 };
 
 /**
- * Websites I have made that are neither software to install nor a build.
+ * Sites I have built that are neither software to install nor a build.
  * Each is a finished site that explains itself, so the sidebar entries are
  * links out and never pages here: a stub page for a site explained better on
  * its own is a second copy to keep true.
@@ -231,7 +231,7 @@ export const WEBSITE_LIST = [
 
 export const WEBSITES = {
 	id: 'websites',
-	label: 'Websites',
+	label: "Sites I've Built",
 	blurb: 'Endless, a family devotional, and Pray His Promises, every promise in Scripture by topic.',
 	// An arrow leaving a box: everything under this heading goes off-site.
 	icon: `<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/>`,
@@ -415,13 +415,13 @@ export function groupByCategory(projects) {
 export const KINDS = ['project', 'part'];
 
 /**
- * The library's first filter: how big a thing is. A build has a full write-up
- * and is several parts working together; a printed part is one print you can
- * slice today. `kind:` in the README picks one.
+ * The library's first filter: how much there is to a thing. A guide walks
+ * through a whole build (which may well include printed parts); a part is one
+ * file to print. `kind:` in the README picks one.
  */
 export const KIND_LABELS = {
-	project: { id: 'builds', label: 'Builds', one: 'Build' },
-	part: { id: 'parts', label: 'Printed parts', one: 'Printed part' },
+	project: { id: 'guides', label: 'Guides', one: 'Guide' },
+	part: { id: 'parts', label: 'Parts', one: 'Part' },
 };
 
 /** A folder's page on the site: every kind lives at /projects/<folder>/. */
