@@ -1,8 +1,6 @@
 ---
 title: LED Light for Lawnmower
-description: Two 7-inch LED pods, a fused relay and a waterproof dash switch wired onto a riding mower, so you can finish the yard after sunset.
-# Hidden from the live site until the write-up is checked over and
-# finished. Shown on Vercel previews and in local dev.
+description: A bare 70 W COB LED panel on heatsinks in a printed PETG bracket, wired onto a riding mower through a fused relay and a dash switch, so you can finish the yard after sunset.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -10,128 +8,28 @@ import AffiliateDisclosure from '../../site/components/AffiliateDisclosure.astro
 import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
 import ProjectFiles from '../../site/components/ProjectFiles.astro';
 
-Two 7-inch off-road LED pods wired onto a riding mower, switched from the dash.
-There is no microcontroller and nothing to flash. It is 12 V DC wiring: fused at
-the battery, switched through a relay and sealed at every joint.
+A bare 12 V COB LED panel on a riding mower, held by a printed bracket and
+switched from the dash. There is no microcontroller and nothing to flash. It is
+one printed part, a heatsink stack, and 12 V wiring: fused at the battery,
+switched through a relay and sealed at every joint.
 
-The other way to build it is a bare 12 V COB LED panel in a printed bracket.
-That bracket and its files are under [The COB panel bracket](#the-cob-panel-bracket).
-
-![The view from the mower seat at night: both LED pods throwing a wide pool of white light across the lawn ahead of the hood](./images/lights-on-lawn.webp)
+![The view from the mower seat at night: the light throwing a wide pool of white light across the lawn ahead of the hood](./images/lights-on-lawn.webp)
 
 ## What it does
 
-- **Lights the grass in front of the deck.** The pods are a spot/flood combo
-  beam, so they cover the ground under the deck and reach out past it.
+- **Lights the grass in front of the deck.** A COB panel is one wide, even
+  source, so it floods the ground ahead instead of throwing a spot.
 - **Switches from the dash.** A waterproof rocker energises a relay. The switch
   never carries the light current.
-- **Turns off with the key.** Fed from a keyed circuit, the lights cannot be
+- **Turns off with the key.** Fed from a keyed circuit, the light cannot be
   left burning.
 - **Protects the wiring.** A fuse sits at the battery, and every splice is a
   solder-seal connector.
 
 ## Before you build
 
-**Measure what the pods draw.** They are sold as 240 W. At 12 V that is 20 A
-each, 40 A for the pair, more than the relay is rated to pass. They do not draw
-anything like that. Put a meter in series with one pod, write the number down,
-and size the fuse just above twice that.
-
-:::caution
-A riding mower's charging system tops the battery up after cranking. It is not
-sized to run accessories. Two LED pods plus the ignition can out-draw it at
-mowing rpm, and the mower won't turn over the following weekend. Keep the
-maintainer on the battery between mows.
-:::
-
-## How I made it
-
-### Parts
-
-<AffiliateDisclosure />
-
-- [7-inch LED pods, spot/flood combo beam](https://www.amazon.com/dp/B079L1GSRK?tag=brau01-20) — a 2-pack
-- [30 A fused relay kit](https://www.amazon.com/dp/B07PK7F1MC?tag=brau01-20) — relay, pigtail socket and fuse. Sold in fives, you need one
-- [Waterproof 12 V rocker switch](https://www.amazon.com/dp/B00RYGY5FY?tag=brau01-20) — panel-mount on/off, rated 20 A
-- [Illuminated toggle with a flip guard](https://www.amazon.com/dp/B07SZJLNZY?tag=brau01-20) — the alternative if your dash has no flat panel for a rocker. Three pins, because the lamp needs its own ground
-- [16/2 low-voltage landscape cable](https://www.amazon.com/dp/B07Y422GDB?tag=brau01-20) — stranded, jacketed and UV-rated
-- [Solder-seal butt connectors](https://www.amazon.com/dp/B0BZ88G8JJ?tag=brau01-20) — a soldered, sealed joint in one pass with a heat gun
-- [Adhesive-lined heat shrink](https://www.amazon.com/dp/B0CT88MHXQ?tag=brau01-20) — for the switch tails and the pod pigtails
-- [Heavy-duty UV-rated zip ties](https://www.amazon.com/dp/B0D97ZC72N?tag=brau01-20) and [screw-mount zip ties](https://www.amazon.com/dp/B0G5N67YKF?tag=brau01-20) — the screw-mount ones go where there is nothing to loop around
-- [Blue threadlocker](https://www.amazon.com/dp/B000I1RSNS?tag=brau01-20) — required. A mower vibrates
-- [Ring terminals](https://www.amazon.com/dp/B08HK1Q4F6?tag=brau01-20) for the battery posts, and a [split-loom sleeve](https://www.amazon.com/dp/B07TDGMDW4?tag=brau01-20) if the cable passes near the engine
-- [12 V battery maintainer](https://www.amazon.com/dp/B094VQ88X2?tag=brau01-20) — see the caution above
-- Tools: a [ratcheting crimp tool](https://www.amazon.com/dp/B0978S514B?tag=brau01-20)
-
-### Wiring
-
-Go by the numbers stamped on the relay, not the colours in the pigtail. Harness
-colours change between production batches.
-
-| Relay terminal | Connects to | Notes |
-|---|---|---|
-| **30** | Battery positive, through the fuse holder | Fuse as close to the battery post as the wire will reach |
-| **87** | Both pods' positive leads | This is the normally-open contact — dead until the coil pulls in |
-| **86** | Switch output | The switch's other side goes to a keyed 12 V feed |
-| **85** | Chassis ground | Coil ground; a clean bolt on the frame is fine |
-
-Both pods' negative leads go to the battery negative or to a bolt taken back to
-bare metal. Paint is not a ground.
-
-Find a circuit that is only live with the key on, using a test light, and feed
-the switch from it. If your mower has nothing switched, take the feed straight
-off the battery. The rocker is then the only thing that stops a flat battery.
-
-<ImagePlaceholder alt="Wiring diagram for the mower LED light showing battery, fuse, relay, switch and two LED pods">
-  Wiring diagram — battery through the fuse to relay terminal 30, terminal 87
-  out to both pods, the switch on terminal 86 fed from a keyed circuit, and 85
-  to ground.
-</ImagePlaceholder>
-
-### Mount and wire
-
-Mount the pods to the hood or the front frame, **not to the deck**. The deck
-moves every time you change cutting height, and it takes the thrown rocks.
-
-<Steps>
-
-1. **Dry-fit both pods** before you drill. Sit on the mower with the deck at
-   your usual cutting height and hold each pod in place. The useful position is
-   lower and closer than instinct says.
-
-2. **Bolt them on** with the bracket and hardware they ship with, with blue
-   threadlocker on the threads.
-
-3. **Run the cable** from the battery forward along an existing loom or a frame
-   rail. Zip-tie it every foot or so. Keep it away from the muffler, the belts
-   and anything that pivots when the deck moves.
-
-4. **Fit the fuse holder** at the battery end, as close to the positive post as
-   the wire allows.
-
-5. **Punch the switch** into the dash panel, wire it to terminal 86 and the
-   keyed feed, and seal the tails with adhesive-lined heat shrink.
-
-6. **Splice the pods in** with solder-seal connectors. Heat until the solder
-   ring flows and the ends shrink down.
-
-7. **Test with the fuse in and the pods still loose.**
-
-</Steps>
-
-### Aim
-
-Aim at night, on the grass. Set the beams to land just past the leading edge of
-the deck and out to about two mower-lengths. Set the near edge first. A beam
-aimed at the far fence leaves a dark band right in front of you.
-
-Aim, then tighten, then threadlock.
-
-## The COB panel bracket
-
-A chip-on-board (COB) LED panel is a bare aluminium board, 12 V and 70 W,
+A chip-on-board (COB) panel is a bare aluminium board, 12 V and 70 W,
 8.6 × 4.4 in, with no housing, no driver and no way to hang it.
-`cob_panel_mount_v7.stl` holds one by its heatsinks.
 
 :::caution
 At 70 W with nothing on the back, the board discolours in minutes and then
@@ -139,13 +37,28 @@ de-solders its own leads. **No printed part touches the back of the board.**
 Bond heatsinks across the back first, then fit the bracket to them.
 :::
 
-### The part
+**It has no driver.** A mower's 12 V system runs at about 14 V with the engine
+going, and a bare panel pulls more current as it warms. Measure the current at
+the panel after 20 minutes of running. If it keeps climbing, or the heatsinks
+pass about 70 °C, it needs a constant-current converter in line.
 
-One U-shaped part, 122.7 × 29 × 35 mm.
+:::caution
+A riding mower's charging system tops the battery up after cranking. It is not
+sized to run accessories. A 70 W light plus the ignition can out-draw it at
+mowing rpm, and the mower won't turn over the following weekend. Keep a
+maintainer on the battery between mows.
+:::
+
+## How I made it
+
+### The bracket
+
+`cob_panel_mount_v7.stl` is one U-shaped part, 122.7 × 29 × 35 mm. It holds
+the panel by its heatsink stack.
 
 | Feature | Size |
 |---|---|
-| Back | 10 mm thick, with a hole about 6.7 mm across for the mounting screw |
+| Back | 10 mm thick, with a hole about 6.7 mm across for the mounting bolt |
 | Legs | 2, each 10 mm thick, 102.7 mm apart inside |
 | Nut slots | One in each leg's inner face, 2.7 × 6.6 mm, 5.2 mm deep, for an M3 nut |
 
@@ -161,7 +74,11 @@ One U-shaped part, 122.7 × 29 × 35 mm.
 The heatsinks reach 60–70 °C. PLA softens there; PETG holds to about 80 °C.
 Lay the part so the layers run along the load.
 
-### Parts for the panel
+### Parts
+
+<AffiliateDisclosure />
+
+The light:
 
 - [12 V 70 W COB panel, 8.6 × 4.4 in, 6500 K](https://www.amazon.com/dp/B08RJWDYJD?tag=brau01-20) — the board the bracket is sized around. Measure yours with calipers: boards sold under this description vary by 1–2 mm
 - [Aluminium heatsink, 100 × 25 × 10 mm](https://www.amazon.com/dp/B07D9ZTTN2?tag=brau01-20) — sold in fives; eight cover 200 mm of the board's 218 mm
@@ -169,34 +86,112 @@ Lay the part so the layers run along the load.
 - [PETG filament](https://www.amazon.com/dp/B00ZAUR6M0?tag=brau01-20) — not PLA
 - [M3 screw, nut and washer assortment](https://www.amazon.com/dp/B0BLCFZF14?tag=brau01-20) — nuts for the two leg slots
 
-### Assemble
+The wiring:
+
+- [30 A fused relay kit](https://www.amazon.com/dp/B07PK7F1MC?tag=brau01-20) — relay, pigtail socket and fuse. Sold in fives, you need one
+- [Waterproof 12 V rocker switch](https://www.amazon.com/dp/B00RYGY5FY?tag=brau01-20) — panel-mount on/off, rated 20 A
+- [Illuminated toggle with a flip guard](https://www.amazon.com/dp/B07SZJLNZY?tag=brau01-20) — the alternative if your dash has no flat panel for a rocker. Three pins, because the lamp needs its own ground
+- [16/2 low-voltage landscape cable](https://www.amazon.com/dp/B07Y422GDB?tag=brau01-20) — stranded, jacketed and UV-rated
+- [Solder-seal butt connectors](https://www.amazon.com/dp/B0BZ88G8JJ?tag=brau01-20) — a soldered, sealed joint in one pass with a heat gun
+- [Adhesive-lined heat shrink](https://www.amazon.com/dp/B0CT88MHXQ?tag=brau01-20) — for the switch tails and the panel leads
+- [Heavy-duty UV-rated zip ties](https://www.amazon.com/dp/B0D97ZC72N?tag=brau01-20) and [screw-mount zip ties](https://www.amazon.com/dp/B0G5N67YKF?tag=brau01-20) — the screw-mount ones go where there is nothing to loop around
+- [Blue threadlocker](https://www.amazon.com/dp/B000I1RSNS?tag=brau01-20) — required. A mower vibrates
+- [Ring terminals](https://www.amazon.com/dp/B08HK1Q4F6?tag=brau01-20) for the battery posts, and a [split-loom sleeve](https://www.amazon.com/dp/B07TDGMDW4?tag=brau01-20) if the cable passes near the engine
+- [12 V battery maintainer](https://www.amazon.com/dp/B094VQ88X2?tag=brau01-20) — see the caution above
+- Tools: a [ratcheting crimp tool](https://www.amazon.com/dp/B0978S514B?tag=brau01-20)
+
+### Build the light
 
 <Steps>
 
 1. **Clean the back of the board** with isopropyl alcohol.
 
 2. **Bond eight heatsinks** across the back, fins running front to back so air
-   moves through them. Use a thin, even film of glue, weight the stack flat and
-   let it cure.
+   moves through them as you drive. Use a thin, even film of glue, weight the
+   stack flat and let it cure.
 
 3. **Solder the leads** and strain-relieve them at the board. The pads fail by being tugged.
 
 4. **Fit the bracket** to the heatsink stack, with an M3 nut in each leg's slot.
 
-5. **Bolt it on** through the back hole, with blue threadlocker, and wire it in
-   where a pod would go.
+</Steps>
+
+<ImagePlaceholder alt="The back of a COB LED panel with eight aluminium heatsinks bonded across it in a row">
+  The heatsink stack — eight sinks bonded across the back of the board before
+  the bracket goes on.
+</ImagePlaceholder>
+
+### Wiring
+
+Go by the numbers stamped on the relay, not the colours in the pigtail. Harness
+colours change between production batches.
+
+| Relay terminal | Connects to | Notes |
+|---|---|---|
+| **30** | Battery positive, through the fuse holder | Fuse as close to the battery post as the wire will reach |
+| **87** | The panel's positive lead | This is the normally-open contact — dead until the coil pulls in |
+| **86** | Switch output | The switch's other side goes to a keyed 12 V feed |
+| **85** | Chassis ground | Coil ground; a clean bolt on the frame is fine |
+
+The panel's negative lead goes to the battery negative or to a bolt taken back
+to bare metal. Paint is not a ground.
+
+Find a circuit that is only live with the key on, using a test light, and feed
+the switch from it. If your mower has nothing switched, take the feed straight
+off the battery. The rocker is then the only thing that stops a flat battery.
+
+<ImagePlaceholder alt="Wiring diagram for the mower light showing battery, fuse, relay, switch and the COB panel">
+  Wiring diagram — battery through the fuse to relay terminal 30, terminal 87
+  out to the panel, the switch on terminal 86 fed from a keyed circuit, and 85
+  to ground.
+</ImagePlaceholder>
+
+### Mount and wire
+
+Mount the light to the hood or the front frame, **not to the deck**. The deck
+moves every time you change cutting height, and it takes the thrown rocks.
+
+<Steps>
+
+1. **Dry-fit the light** before you drill. Sit on the mower with the deck at
+   your usual cutting height and hold it in place. The useful position is
+   lower and closer than instinct says. Leave air behind the heatsinks.
+
+2. **Bolt the bracket on** through its back hole, with blue threadlocker on the thread.
+
+3. **Run the cable** from the battery forward along an existing loom or a frame
+   rail. Zip-tie it every foot or so. Keep it away from the muffler, the belts
+   and anything that pivots when the deck moves.
+
+4. **Fit the fuse holder** at the battery end, as close to the positive post as
+   the wire allows.
+
+5. **Punch the switch** into the dash panel, wire it to terminal 86 and the
+   keyed feed, and seal the tails with adhesive-lined heat shrink.
+
+6. **Splice the panel in** with solder-seal connectors. Heat until the solder
+   ring flows and the ends shrink down.
+
+7. **Test with the fuse in and the light still loose.**
 
 </Steps>
+
+### Aim
+
+Aim at night, on the grass. Set the light to land just past the leading edge
+of the deck and out to about two mower-lengths. Set the near edge first. Light
+aimed at the far fence leaves a dark band right in front of you.
+
+Aim, then tighten, then threadlock.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | Nothing happens and the relay doesn't click | The coil isn't getting power. Check 86 and 85 |
-| The relay clicks but the pods stay dark | Check terminal 30, the fuse, and the run out to 87 |
-| One pod is dimmer than the other | Its ground. Take the contact patch back to bare metal with a wire brush and remake it |
-| They flicker over rough ground | A ground, or a poorly crimped splice. Redo it with a solder-seal connector |
-| The COB panel starts bright and fades over a minute | Heat is not getting out: glue line too thick, board not covered, or no air behind it |
+| The relay clicks but the light stays dark | Check terminal 30, the fuse, and the run out to 87 |
+| It starts bright and fades over a minute | Heat is not getting out: glue line too thick, board not covered, or no air behind it |
+| It flickers over rough ground | A ground, or a poorly crimped splice. Redo it with a solder-seal connector |
 | The bracket has slowly gone out of square | It is PLA. Reprint it in PETG |
 | The mower won't crank next weekend | The charging system isn't keeping up. Use the maintainer, and wire the coil feed to a keyed circuit |
 

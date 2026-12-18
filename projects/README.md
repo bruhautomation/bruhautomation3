@@ -140,7 +140,7 @@ folder.
 | [DeWalt Router Sled](dewalt-router-sled/) | Router sled and cookie-sheet divider for flattening slabs. |  |
 | [DeWalt Screwdriver Holder](dewalt-screwdriver-holder/) | Holder for the DeWalt GYRO screwdriver and its bits. |  |
 | [Label Peeler](label-peeler/) | Tool for taking labels off containers cleanly. |  |
-| [LED Light for Lawnmower](lawnmower-led-light/) | An aftermarket LED lighting upgrade for mowing after sunset, with a printed bracket for a COB panel. |  |
+| [LED Light for Lawnmower](lawnmower-led-light/) | A COB LED panel in a printed bracket, for mowing after sunset. |  |
 
 ## Lab & Science  — Bench equipment and automation for the biotech lab.
 
