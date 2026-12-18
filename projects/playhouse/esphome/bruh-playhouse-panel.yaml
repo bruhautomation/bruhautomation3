@@ -1,0 +1,922 @@
+# BRUH Playhouse control panel
+# ────────────────────────────────────────────────────────────
+# The printed panel in the playhouse (bruh_playground_mini_v3 in cad/).
+# Three covered toggles, a handwheel encoder (fan speed), a knurled
+# encoder with push (colour), a joystick (fan pan and tilt), a push
+# button (mister), a red emergency button and a big side toggle.
+# Lights: a 12-pixel ring, an SK6812 RGBW strip round the box and one
+# along the playhouse roof. A PCA9685 drives the pan and tilt servos,
+# a laser and the fan motor; GPIO19 switches the mister.
+# ────────────────────────────────────────────────────────────
+
+substitutions:
+  i2c_sda_pin: GPIO21
+  i2c_scl_pin: GPIO22
+  led_ring_pin: GPIO33
+  led_strip_box_pin: GPIO17
+  led_strip_roof_pin: GPIO16
+  encoder_1_pin_a: GPIO13
+  encoder_1_pin_b: GPIO12
+  encoder_2_pin_a: GPIO34
+  encoder_2_pin_b: GPIO35
+
+  pan_center: '50'  # Center position for the pan servo (50% of the range)
+  tilt_center: '50'  # Center position for the tilt servo (50% of the range)
+  radius: '25'  # Radius for the circular motion (25% of the servo range)
+
+# MCP23017 inputs, as wired (pin: what):
+#  0-3: joystick up, down, left, right
+#  4: black push button (mister)
+#  5: red big side toggle
+#  6: red emergency button
+#  7: blue encoder's push switch
+#  11, 12, 14: limit switches (read, not yet used)
+# The three covered toggles are on ESP32 GPIO14, 27 and 26.
+
+esphome:
+  name: bruh-playground-mini
+  friendly_name: "Playhouse Panel"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  platform: esphome
+  password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Playhouse Panel Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# I2C bus configuration
+i2c:
+
+   - id: i2c_bus
+     sda: ${i2c_sda_pin}
+     scl: ${i2c_scl_pin}
+     scan: true
+
+# PCA9685 PWM driver
+pca9685:
+  - id: pca9685_hub1
+    frequency: 50 Hz
+    i2c_id: i2c_bus
+    address: 0x40
+
+# MCP23017 GPIO Expander
+mcp23017:
+  - id: 'mcp23017_hub'
+    i2c_id: i2c_bus
+    address: 0x20
+
+# Outputs configuration
+output:
+  - platform: pca9685
+    id: servo_pan_output
+    pca9685_id: 'pca9685_hub1'
+    channel: 0
+
+  - platform: pca9685
+    id: servo_tilt_output
+    pca9685_id: 'pca9685_hub1'
+    channel: 1
+
+  - platform: pca9685
+    id: laser_output
+    pca9685_id: 'pca9685_hub1'
+    channel: 2
+
+  - platform: pca9685
+    id: fan_motor_output
+    pca9685_id: 'pca9685_hub1'
+    channel: 3
+    min_power: 0.15
+    zero_means_zero: true
+
+# Switch configuration
+switch:
+  - platform: gpio
+    name: "Mister"
+    id: mister
+    pin:
+      number: GPIO19
+      mode:
+        output: true
+      inverted: false
+
+# Fan control
+fan:
+  - platform: speed
+    id: playground_fan
+    name: "Playground Fan"
+    output: fan_motor_output
+
+# Servo configuration
+servo:
+  - id: s_fan_pan
+    output: servo_pan_output
+    transition_length: 5s
+    min_level: 2.5%  # 0.025 for 0 degrees
+    max_level: 12.5%  # 0.125 for 180 degrees
+    idle_level: 7.5%  # Center position if needed
+
+  - id: s_fan_tilt
+    output: servo_tilt_output
+    transition_length: 5s
+    min_level: 2.5%  # 0.025 for 0 degrees
+    max_level: 12.5%  # 0.125 for 180 degrees
+    idle_level: 7.5%  # Center position if needed
+
+# Number template configuration
+number:
+  - platform: template
+    name: Fan Tilt Control
+    id: n_fan_tilt
+    min_value: -100
+    initial_value: 0
+    max_value: 100
+    step: 1
+    optimistic: true
+    set_action:
+      if:
+        condition:
+          - binary_sensor.is_off: red_emergency_button
+        then:
+        - servo.write:
+            id: s_fan_tilt
+            level: !lambda 'return x / 100.0;'
+
+  - platform: template
+    name: Fan Pan Control
+    id: n_fan_pan
+    min_value: -100
+    initial_value: 0
+    max_value: 100
+    step: 1
+    optimistic: true
+    set_action:
+      if:
+        condition:
+          - binary_sensor.is_off: red_emergency_button
+        then:
+        - servo.write:
+            id: s_fan_pan
+            level: !lambda 'return x / 100.0;'
+
+# Binary sensor configuration
+binary_sensor:
+  # Joystick buttons
+  - platform: gpio
+    id: joy_up
+    name: "Joy 1"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 0
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      - while:
+          condition:
+            binary_sensor.is_on: joy_up
+          then:
+            - number.increment:
+                id: n_fan_tilt
+                cycle: false
+            - delay: 10ms
+
+  - platform: gpio
+    id: joy_down
+    name: "Joy 2"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 1
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      - while:
+          condition:
+            binary_sensor.is_on: joy_down
+          then:
+            - number.decrement:
+                id: n_fan_tilt
+                cycle: false
+            - delay: 10ms
+
+  - platform: gpio
+    id: joy_left
+    name: "Joy 3"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 2
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      - while:
+          condition:
+            binary_sensor.is_on: joy_left
+          then:
+            - number.increment:
+                id: n_fan_pan
+                cycle: false
+            - delay: 10ms
+
+  - platform: gpio
+    id: joy_right
+    name: "Joy 4"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 3
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      - while:
+          condition:
+            binary_sensor.is_on: joy_right
+          then:
+            - number.decrement:
+                id: n_fan_pan
+                cycle: false
+            - delay: 10ms
+
+  # Buttons
+  - platform: gpio
+    id: black_button
+    name: "Black Button"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 4
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      then:
+        - switch.turn_on: mister
+        - light.turn_on:
+            id: led_ring
+            brightness: 100%
+            transition_length: 0s
+        - light.turn_on:
+            id: led_strip_box
+            effect: "Color Wipe Mist"
+            brightness: 100%
+    on_release:
+      then:
+        - switch.turn_off: mister
+        - light.turn_off:
+            id: led_ring
+            transition_length: 0s
+        - light.turn_off:
+            id: led_strip_box
+            transition_length: 0s
+
+  - platform: gpio
+    id: blue_encoder_button
+    name: "Blue Encoder Button"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 7
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      then:
+        - light.turn_on:
+            id: led_ring
+            brightness: 100%
+            transition_length: 0s
+            red: 0%
+            green: 0%
+            blue: 100%
+        - light.turn_on:
+            id: led_strip_box
+            brightness: 100%
+            transition_length: 0s
+            red: 0%
+            green: 0%
+            blue: 100%
+            white: 0%
+    on_release:
+      then:
+        - light.turn_off:
+            id: led_ring
+            transition_length: 0s
+        - light.turn_off:
+            id: led_strip_box
+            transition_length: 0s    
+  - platform: gpio
+    id: red_emergency_button
+    name: "Red Emergency Button"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 6
+      mode:
+        input: true
+        pullup: true
+      inverted: false
+    on_press:
+      then:
+        - number.set:
+            id: n_fan_pan
+            value: 0
+        - number.set:
+            id: n_fan_tilt
+            value: 0
+
+  - platform: gpio
+    id: red_big_toggle
+    name: "Red Big Toggle"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 5
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    on_press:
+      then:
+        - light.turn_on:
+            id: led_ring
+            brightness: 100%
+            transition_length: 0s
+            red: 0%
+            green: 100%
+            blue: 100%
+        - light.turn_on:
+            id: led_strip_box
+            brightness: 100%
+            transition_length: 0s
+            red: 0%
+            green: 100%
+            blue: 100%
+            white: 0%
+    on_release:
+      then:
+        - light.turn_off:
+            id: led_ring
+            transition_length: 0s
+        - light.turn_off:
+            id: led_strip_box
+            transition_length: 0s
+
+  # Toggle switches
+  - platform: gpio
+    id: red_toggle
+    name: "Red Toggle"
+    pin:
+      number: GPIO14
+      mode:
+        input: true
+        pulldown: true
+      inverted: false
+    on_press:
+      then:
+        - script.execute: update_led_ring
+    on_release:
+      then:
+        - script.execute: update_led_ring
+
+  - platform: gpio
+    id: green_toggle
+    name: "Green Toggle"
+    pin:
+      number: GPIO27
+      mode:
+        input: true
+        pulldown: true
+      inverted: false
+    on_press:
+      then:
+        - script.execute: update_led_ring
+    on_release:
+      then:
+        - script.execute: update_led_ring
+
+  - platform: gpio
+    id: toggle_3
+    name: "Blue Toggle"
+    pin:
+      number: GPIO26
+      mode:
+        input: true
+        pulldown: true
+      inverted: false
+    on_press:
+      then:
+        - script.execute: update_led_ring
+    on_release:
+      then:
+        - script.execute: update_led_ring
+ 
+  # Limit switches
+  - platform: gpio
+    id: limit_switch_1
+    name: "Limit Switch 1"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 11
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+
+  - platform: gpio
+    id: limit_switch_2
+    name: "Limit Switch 2"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 12
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+
+  - platform: gpio
+    id: limit_switch_3
+    name: "Limit Switch 3"
+    pin:
+      mcp23xxx: mcp23017_hub
+      number: 14
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+
+# Light configuration
+light:
+  - platform: esp32_rmt_led_strip
+    id: led_strip_roof
+    rgb_order: GRB
+    is_rgbw: true
+    pin: ${led_strip_roof_pin}
+    num_leds:  99
+    chipset: SK6812
+    name: "LED Strip Roof"
+    effects:
+      - addressable_color_wipe:
+      - addressable_color_wipe:
+          name: Color Wipe Mist
+          colors:
+            - red: 0%
+              green: 15%
+              blue: 100%
+              white: 0%
+              num_leds: 3
+              gradient: true
+            - red: 0%
+              green: 0%
+              blue: 0%
+              white: 0%
+              gradient: true
+              num_leds: 3
+          add_led_interval: 30ms
+          reverse: true
+      - addressable_color_wipe:
+          name: Color Wipe Custom
+          colors:
+            - red: 100%
+              green: 100%
+              blue: 100%
+              white: 0%
+              num_leds: 5
+              gradient: true
+            - red: 0%
+              green: 0%
+              blue: 0%
+              white: 0%
+              num_leds: 1
+          add_led_interval: 100ms
+          reverse: false
+      - addressable_color_wipe:
+          name: Police
+          colors:
+            - red: 100%
+              green: 0%
+              blue: 0%
+              white: 0%
+              num_leds: 6
+            - red: 0%
+              green: 0%
+              blue: 100%
+              white: 0%
+              num_leds: 6
+          add_led_interval: 30ms
+          reverse: False
+      - addressable_fireworks:
+      - addressable_fireworks:
+          name: Fireworks Custom
+          update_interval: 32ms
+          spark_probability: 10%
+          use_random_color: false
+          fade_out_rate: 120
+      - addressable_flicker:
+      - addressable_flicker:
+          name: Addressable Flicker BRUH
+          update_interval: 25ms
+          intensity: 15%
+      - addressable_rainbow:
+      - addressable_random_twinkle:
+      - addressable_scan:
+      - addressable_twinkle:
+      - addressable_twinkle:
+          name: Twinkle BRUH
+          twinkle_probability: 80%
+          progress_interval: 4ms
+      - flicker:
+      - flicker:
+          name: Flicker BRUH
+          alpha: 92%
+          intensity: 4%
+      - random:
+      - strobe:
+      - strobe:
+          name: Strobe Custom
+          colors:
+            - state: true
+              brightness: 100%
+              red: 0%
+              green: 0%
+              blue: 100%
+              white: 0%
+              duration: 500ms
+            - state: false
+              duration: 250ms
+            - state: true
+              brightness: 100%
+              red: 0%
+              green: 100%
+              blue: 0%
+              white: 0%
+              duration: 500ms
+
+  - platform: esp32_rmt_led_strip
+    id: led_strip_box
+    rgb_order: GRB
+    is_rgbw: true
+    pin: ${led_strip_box_pin}
+    num_leds: 50
+    chipset: SK6812
+    name: "LED Strip Box"
+    effects:
+      - addressable_color_wipe:
+      - addressable_color_wipe:
+          name: Color Wipe Mist
+          colors:
+            - red: 0%
+              green: 15%
+              blue: 100%
+              white: 0%
+              num_leds: 3
+              gradient: true
+            - red: 0%
+              green: 0%
+              blue: 0%
+              white: 0%
+              gradient: true
+              num_leds: 3
+          add_led_interval: 30ms
+          reverse: true
+      - addressable_color_wipe:
+          name: Color Wipe Custom
+          colors:
+            - red: 100%
+              green: 100%
+              blue: 100%
+              white: 0%
+              num_leds: 5
+              gradient: true
+            - red: 0%
+              green: 0%
+              blue: 0%
+              white: 0%
+              num_leds: 1
+          add_led_interval: 100ms
+          reverse: false
+      - addressable_color_wipe:
+          name: Police
+          colors:
+            - red: 100%
+              green: 0%
+              blue: 0%
+              white: 0%
+              num_leds: 6
+            - red: 0%
+              green: 0%
+              blue: 100%
+              white: 0%
+              num_leds: 6
+          add_led_interval: 30ms
+          reverse: False
+      - addressable_fireworks:
+      - addressable_fireworks:
+          name: Fireworks Custom
+          update_interval: 32ms
+          spark_probability: 10%
+          use_random_color: false
+          fade_out_rate: 120
+      - addressable_flicker:
+      - addressable_flicker:
+          name: Addressable Flicker BRUH
+          update_interval: 25ms
+          intensity: 15%
+      - addressable_rainbow:
+      - addressable_random_twinkle:
+      - addressable_scan:
+      - addressable_twinkle:
+      - addressable_twinkle:
+          name: Twinkle BRUH
+          twinkle_probability: 80%
+          progress_interval: 4ms
+      - flicker:
+      - flicker:
+          name: Flicker BRUH
+          alpha: 92%
+          intensity: 4%
+      - random:
+      - strobe:
+      - strobe:
+          name: Strobe Custom
+          colors:
+            - state: true
+              brightness: 100%
+              red: 0%
+              green: 0%
+              blue: 100%
+              white: 0%
+              duration: 500ms
+            - state: false
+              duration: 250ms
+            - state: true
+              brightness: 100%
+              red: 0%
+              green: 100%
+              blue: 0%
+              white: 0%
+              duration: 500ms
+
+  - platform: esp32_rmt_led_strip
+    id: led_ring
+    rgb_order: GRB
+    pin: ${led_ring_pin}
+    num_leds: 12
+    chipset: ws2812
+    name: "LED Ring"
+    effects:
+      - addressable_lambda:
+          name: "status"
+          update_interval: 50ms
+          lambda: |-
+            int r = id(led_ring).current_values.get_red() * 255;
+            int g = id(led_ring).current_values.get_green() * 255;
+            int b = id(led_ring).current_values.get_blue() * 255;
+            int brightness = id(led_ring).current_values.get_brightness() * 255;
+            int ledArray[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+            int pos;
+            for (int i = 11; i >= 0; i--) {
+              pos = ledArray[i];
+              if (pos >= id(playground_encoder).state) {
+                it[pos] = Color(0, 0, 0);
+              } else {
+                it[pos] = Color(r, g, b);
+              }
+            }
+
+      - addressable_lambda:
+          name: "rotate"
+          update_interval: 25ms
+          lambda: |-
+            int ledArray[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+            int pos;
+            for (int i = 11; i > 0; i--) {
+              pos = ledArray[i];
+              int pos_M1 = ledArray[i - 1];
+              it[pos] = it[pos_M1].get();
+            }
+            int pos_Zero = ledArray[0];
+            int pos_Last = ledArray[11];
+            if (it[pos_Last].get_green() == 255) {
+              it[pos_Zero] = Color(0, 150, 0);
+            } else {
+              it[pos_Zero] = Color(0, 255, 0);
+            }
+
+  - platform: monochromatic
+    name: "laser"
+    id: laser
+    output: laser_output
+    restore_mode: restore_default_on
+    default_transition_length: 0.5s
+    effects:
+      - pulse:
+          name: "Slow Pulse"
+          transition_length: 2s
+          update_interval: 2s
+      - strobe:
+
+# Sensor configuration
+sensor:
+  - platform: rotary_encoder
+    id: playground_encoder
+    name: "Black Encoder"
+    pin_a: ${encoder_1_pin_a}
+    pin_b: ${encoder_1_pin_b}
+    internal: false
+    min_value: 0
+    max_value: 100
+    on_clockwise:
+      - fan.turn_on:
+          id: playground_fan
+          speed: !lambda |-
+            return id(playground_encoder).state;
+    on_anticlockwise:
+      - if:
+          condition:
+            lambda: 'return id(playground_encoder).state == 0;'
+          then:
+            - fan.turn_off:
+                id: playground_fan
+          else:
+            - fan.turn_on:
+                id: playground_fan
+                speed: !lambda |-
+                  return id(playground_encoder).state;
+
+  - platform: rotary_encoder
+    id: blue_encoder
+    name: "Blue Encoder"
+    pin_a: ${encoder_2_pin_a}
+    pin_b: ${encoder_2_pin_b}
+    internal: false
+    min_value: 0
+    max_value: 359
+    on_value:
+      then:
+        - lambda: |-
+            static int color_index = 0;
+            color_index += (int)id(blue_encoder).state;
+            if (color_index < 0) color_index += 360;  // Ensure positive value
+            color_index %= 360;  // Limit to 0-359
+
+            float red = 255 * (sin(color_index * 3.14 / 180));
+            float green = 255 * (sin((color_index + 120) * 3.14 / 180));
+            float blue = 255 * (sin((color_index + 240) * 3.14 / 180));
+           
+            auto call = id(led_ring).make_call();
+            call.set_rgb(red, green, blue);
+            call.perform();
+
+#  - platform: bme280_i2c
+#    temperature:
+#      name: "Temperature"
+#      oversampling: 16x
+#      id: bme280_temperature
+#    pressure:
+#      name: "Pressure"
+#      oversampling: 16x
+#      id: bme280_pressure
+#    humidity:
+#      name: "Humidity"
+#      oversampling: 16x
+#      id: bme280_humidity
+#    address: 0x76
+#    update_interval: 30s
+#
+#  - platform: template
+#    name: "Altitude"
+#    lambda: |-
+#      const float STANDARD_SEA_LEVEL_PRESSURE = 1013.25; // in hPa
+#      return ((id(bme280_temperature).state + 273.15) / 0.0065) *
+#        (powf((STANDARD_SEA_LEVEL_PRESSURE / id(bme280_pressure).state), 0.190234) - 1); // in meters
+#    update_interval: 15s
+#    icon: 'mdi:signal'
+#    unit_of_measurement: 'm'
+#
+#  - platform: absolute_humidity
+#    name: "Absolute Humidity"
+#    temperature: bme280_temperature
+#    humidity: bme280_humidity
+#
+#  - platform: template
+#    name: "Dew Point"
+#    lambda: |-
+#      return (243.5 * (log(id(bme280_humidity).state / 100) + ((17.67 * id(bme280_temperature).state) /
+#      (243.5 + id(bme280_temperature).state))) / (17.67 - log(id(bme280_humidity).state / 100) -
+#      ((17.67 * id(bme280_temperature).state) / (243.5 + id(bme280_temperature).state))));
+#    unit_of_measurement: °C
+#    icon: 'mdi:thermometer-alert'
+
+# Scripts configuration
+script:
+
+  - id: update_color
+    then:
+      - lambda: |-
+          int hue = id(blue_encoder).state;
+          float r, g, b;
+          // Convert hue to RGB
+          int i = hue / 43;
+          float f = (hue % 43) / 43.0;
+          float p = 0 * (1 - 1.0);
+          float q = 0 * (1 - f * 1.0);
+          float t = 0 * (1 - (1 - f) * 1.0);
+
+          switch (i) {
+            case 0:
+              r = 1.0; g = t; b = p;
+              break;
+            case 1:
+              r = q; g = 1.0; b = p;
+              break;
+            case 2:
+              r = p; g = 1.0; b = t;
+              break;
+            case 3:
+              r = p; g = q; b = 1.0;
+              break;
+            case 4:
+              r = t; g = p; b = 1.0;
+              break;
+            default:
+              r = 1.0; g = p; b = q;
+              break;
+          }
+
+          // Update LED strip
+          auto call_strip = id(led_strip_box).turn_on();
+          call_strip.set_rgbw(r, g, b, 0.0); // Ensure white channel is off
+          call_strip.set_transition_length(100); // 100ms transition length
+          call_strip.perform();
+
+          // Update LED ring
+          auto call_ring = id(led_ring).turn_on();
+          call_ring.set_rgb(r, g, b); // RGB light, no white channel
+          call_ring.set_transition_length(100); // 100ms transition length
+          call_ring.perform();
+
+  - id: sweep_and_tilt_motion
+    mode: restart
+    then:
+      - while:
+          condition:
+            binary_sensor.is_on: blue_encoder_button
+          then:
+            - lambda: |-
+                static int direction = 1;
+                static int pan_pos = 0;
+                static int angle = 0;
+               
+                pan_pos += direction * 5;
+                if (pan_pos >= 100 || pan_pos <= 0) {
+                  direction *= -1;
+                }
+
+                float rad = angle * 3.14159265 / 180.0;
+                float tilt_pos = 0.25 + 0.5 * sin(rad);
+
+                id(s_fan_pan).write(pan_pos / 100.0);
+                id(s_fan_tilt).write(tilt_pos);
+
+                angle += 10;
+                if (angle >= 360) angle = 0;
+
+            - delay: 100ms
+
+  - id: stop_sweep_and_tilt_motion
+    then:
+      - script.stop: sweep_and_tilt_motion
+
+  - id: update_led_ring
+    then:
+      - lambda: |-
+          bool red = id(red_toggle).state;
+          bool green = id(green_toggle).state;
+          bool blue = id(toggle_3).state;
+          if (!red && !green && !blue) {
+            id(led_ring).turn_off().perform();
+          } else {
+            id(led_ring).turn_on().set_rgb(red ? 1.0 : 0.0, green ? 1.0 : 0.0, blue ? 1.0 : 0.0).perform();
+          }

@@ -40,9 +40,8 @@ with it.
 - [`sourdough-monitor/esphome/bruh-sourdough-monitor.yaml`](sourdough-monitor/esphome/bruh-sourdough-monitor.yaml) - Smart jar for fermentation tracking
 
 ### Entertainment
-- [`playhouse/esphome/bruh-playhouse.yaml`](playhouse/esphome/bruh-playhouse.yaml) - Complex playhouse controller with servos, DFPlayer, LEDs
+- [`playhouse/esphome/bruh-playhouse-panel.yaml`](playhouse/esphome/bruh-playhouse-panel.yaml) - Playhouse control panel: pan-tilt fan, mister, laser, light ring and strips
 - [`playhouse/esphome/bruh-playhouse-fan.yaml`](playhouse/esphome/bruh-playhouse-fan.yaml) - Playhouse fan speed controller
-- [`playhouse/esphome/bruh-playhouse-mini.yaml`](playhouse/esphome/bruh-playhouse-mini.yaml) - Simplified playhouse controller
 
 ## Setup Instructions
 
