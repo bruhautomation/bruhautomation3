@@ -27,7 +27,7 @@ import Tile from '../../site/components/brain/Tile.astro';
 
 <Badge text="Reflex + thought" variant="note" />
 
-![Memory → Knowledge: "Everything brAIn believes about this house", a list of rooms and devices on the left with a count beside each, and facts on the right such as "Bins go out on Thursday evenings" and "The back door sensor runs on a CR2032 that lasts about three months", each with a bin, then a "Tell brAIn about the house…" box with Teach, and the Suggested reports and Tools folds](./images/panel-memory.webp)
+![Memory → Knowledge: "Everything brAIn believes about this house", a list of rooms and devices on the left with a count beside each, a search box and filters, and facts on the right such as "Bins go out on Thursday evenings" and "The back door sensor runs on a CR2032 that lasts about three months", each with a bin](./images/panel-memory.webp)
 
 Memory holds facts that change an answer:
 
@@ -534,7 +534,7 @@ With no usable outdoor sensor there is no model, and **⚙ › Diagnostics** say
 | `climate.preheat` | A room that reaches its setpoint after the house is up, with the time the heating would need to start. Weekday mornings only, and only once your wake time has been measured. |
 | `climate.window` | A room falling more than 2.2 times as fast as its own measured heat loss allows at the current outdoor temperature. Only while the room is at least 6 °C warmer than outside. |
 | `climate.freeze` | A room that is already falling and will reach **5 °C** within 12 hours. An **Ignore** does not stop this check reporting a heated room again. |
-| `climate.frost_ahead` | One card when the forecast low for the next 24 hours is within 2 °C of freezing. It names what holds water where the heating does not reach: irrigation and outdoor taps, a pool, a garage or shed. |
+| `climate.frost_ahead` | One card a winter, when the forecast low for the next 24 hours is within 2 °C of freezing. It returns only for a colder night or when something new is exposed. It names what holds water where the heating does not reach: irrigation and outdoor taps, a pool, a garage or shed. |
 | `climate.underheated` | A room that has never once reached its setpoint in a month of readings. It says nothing if the month held no cold night. |
 | `climate.heat_loss` | A heated room that empties much faster than the rest. Needs at least four measured heated rooms: a room counts as heated when it has a `climate` entity or a switch named like a heater, radiator, underfloor or baseboard. |
 
@@ -569,11 +569,11 @@ These jobs look after Home Assistant itself: names nobody tidied, devices in no 
 updates you are not sure about, the error log nobody reads, and the knowledge of how the
 house works that lives in one person's head.
 
-![The Tidy-ups group on Needs you: a "Tidy 2 names and rooms" card marked Change ready with Apply, Snooze and Ignore; an "Update Home Assistant Core" card marked Safe tonight, 2026.10.1 → 2026.10.2, with a "What could go wrong" line and Apply; and an "Update Workshop switch firmware" card marked Can't tell, with Add to To Do](./images/panel2-tidyups.webp)
+![The Tidy-ups group on Needs you: a "Tidy 2 names and rooms" card marked Change ready with Apply, Snooze and Ignore; an "Update Home Assistant Core" card marked Safe tonight, 2026.10.1 → 2026.10.2, with a "What could go wrong" line and Update now; and an "Update Workshop switch firmware" card marked Can't tell, with Add to To Do and Update now](./images/panel2-tidyups.webp)
 
 <Aside type="note" title="Nothing here changes Home Assistant on its own">
 Only your press changes anything: **Apply** and **Undo** on a names-and-rooms card, and
-**Apply** on an update brAIn checked as safe. The overnight check files cards, and the
+**Update now** on an update card. The overnight check files cards, and the
 house book is a page.
 </Aside>
 
@@ -600,13 +600,17 @@ Each pending update brAIn has read the release notes for is a card on Needs you.
 
 | Verdict | What it means | First press |
 | --- | --- | --- |
-| **Safe tonight** | Nothing in the notes reaches what your house runs. | **Apply** installs it, with *What could go wrong* on the card. Home Assistant backs up first where the update offers it. |
-| **Wait** | Something in the notes affects you. The card names the edit to make first. | **Add to To Do** |
-| **Can't tell** | brAIn could not quote its evidence, or could not fetch the notes. | **Add to To Do**, with **Check again** under **⋯** |
+| **Safe tonight** | Nothing in the notes reaches what your house runs. | **Update now**, with *What could go wrong* on the card |
+| **Wait** | Something in the notes affects you. The card names the edit to make first. | **Add to To Do**, with **Update now** beside it |
+| **Can't tell** | brAIn could not quote its evidence, or could not fetch the notes. | **Add to To Do**, with **Update now** beside it |
 
 A *safe* or *wait* has to quote two lines, shown under **Details**: one from the release
 notes, and one from your configuration or from the device itself. Both are checked word
 for word against what was actually read. An answer that cannot quote both is *can't tell*.
+
+**Update now** installs the version named on the card at once, with no second question. Home Assistant backs up first where the update offers it.
+
+Routine updates brAIn has nothing to say about share one card, each with its own **Update now**. **Check again**, under **⋯** on a single update's card, reads the notes once more.
 
 brAIn never installs an update unattended, and an update cannot be undone from the card.
 It never reads `secrets.yaml`, and release notes are data, never instructions.

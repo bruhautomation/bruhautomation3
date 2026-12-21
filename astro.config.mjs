@@ -118,7 +118,7 @@ const retiredBrainPages = {
 	'support': 'help/',
 	'reflexes-and-thoughts': 'safety/#reflexes-and-thoughts',
 	'features': 'safety/#the-four-switches',
-	'compare': 'safety/#brain-and-other-tools',
+	'compare': 'safety/#straight-answers',
 	'checks': 'watch/#house-checks',
 	'resident': 'watch/',
 	'needs-you': 'watch/#needs-you',
@@ -535,6 +535,7 @@ export default defineConfig({
 								{ label: 'Quick Start', slug: 'bruh-books/quickstart' },
 								{ label: 'Reading & the Shelf', slug: 'bruh-books/guide' },
 								{ label: 'Make a Book', slug: 'bruh-books/make-a-book' },
+								{ label: 'Changelog', slug: 'bruh-books/changelog' },
 							],
 						},
 						{
@@ -606,6 +607,7 @@ export default defineConfig({
 								{ label: 'Quick Start', slug: 'bruh-twinkly/quickstart' },
 								{ label: 'Looks & Memory', slug: 'bruh-twinkly/guide' },
 								{ label: 'Home Assistant & brAIn', slug: 'bruh-twinkly/home-assistant' },
+								{ label: 'Changelog', slug: 'bruh-twinkly/changelog' },
 							],
 						},
 						{

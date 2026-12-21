@@ -165,7 +165,7 @@ enabled.
 |-----|--------------|
 | **Dashboard** | Status, players online, uptime, memory, TPS with a healthy/degraded/struggling badge, **Tune for my hardware**, quick chat and a quick command, and brAIn's **Companion** card. A banner warns when the server log cannot be heard |
 | **Console** | The live, colour-coded server log, and a command box (no leading slash needed) |
-| **Players** | Whether the whitelist is on, with one button to change it. Everyone who has joined or is listed, online or when last on, with **Whitelist** and **Make op** buttons and a **More** menu for **Kick** and **Ban…**. Op, kick and ban ask first |
+| **Players** | Whether the whitelist is on, with one button to change it. Turning it on names the players it would lock out. Everyone who has joined or is listed, online or when last on, with **Make operator** and a **More** menu for **Kick** (while online) and **Ban…** or **Pardon**. **Whitelist** is a button on the row while the whitelist is on, and under **More** while it is off. Operator, kick and ban ask first |
 | **Properties** | The active world's `server.properties` |
 | **Add-ons** | Everything in the world and whether it needs a restart, server software and updates, and the Modrinth browser. See [Add-on Browser](/bruh-minecraft/addons/) |
 | **Backups** | Snapshots and archives by day, with Restore. See [Worlds & Backups](/bruh-minecraft/worlds/) |
@@ -183,7 +183,7 @@ On a phone the header buttons fold into a **Server** menu.
 
 ![The Console tab: Auto-scroll, Clear, a command box with Send, and the live log with joins, chat, an advancement, a save and one warning line in amber](./images/panel-console.webp)
 
-![The Dashboard on a phone: a Server menu in the header, scrolling tabs, the Status card with players online, the Performance card with TPS and Tune for my hardware, and Quick chat](./images/panel-dashboard-phone.webp)
+![The Dashboard on a phone: a Server menu in the header, the tabs, the Status card with players online, the Performance card with TPS and Tune for my hardware, and Quick chat](./images/panel-dashboard-phone.webp)
 
 ## Offline behaviour
 

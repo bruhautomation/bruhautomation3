@@ -195,7 +195,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | `climate.preheat` | A room still warming up when the house gets up | Move the room's heating schedule earlier by the time the card names. |
 | `climate.window` | A room losing heat faster than its insulation allows | Shut whatever is open: a window, an outside door, a roof light or a vent. |
 | `climate.freeze` | A room on course to fall below 5 °C (41 °F) within 12 hours | Check the heating is reaching the room and that nothing is open. |
-| `climate.frost_ahead` | A near-freezing night in the forecast, and what holds water outside | Shut off and drain outdoor taps and irrigation, and keep unheated spaces above freezing. The card lists only the steps that apply to your house. |
+| `climate.frost_ahead` | The first near-freezing night of the winter in the forecast, and what holds water outside. Again only when a night is colder or something new is exposed | Shut off and drain outdoor taps and irrigation, and keep unheated spaces above freezing. The card lists only the steps that apply to your house. |
 
 </details>
 
@@ -280,38 +280,47 @@ One look starts at most three investigations. The rest wait for the next look an
 
 **Insights › Needs you** is where you decide. Every problem, question, suggestion and tidy-up is a card here, grouped as **Problems**, **Questions for you**, **Chores and suggestions** and **Tidy-ups**. The number on the Insights tab is how many are waiting, and so is `binary_sensor.brain_needs_you`.
 
-![Insights › Needs you on a phone: a "Needs you" picker, "Watching", "8 things need you", a Problem card "Back door battery has reported nothing since 26 July" with Add to To Do, Respond, Snooze and Ignore, then Chores and suggestions, Tidy-ups, and a To Do list with two items](./images/panel-phone.webp)
+The line above each title says what is at stake: **Security**, **Safety**, **Feature** (something you use stops working) or **Cosmetic** (a name, a room or a dead dashboard card). Urgent cards come first, then Security, Safety, Feature and Cosmetic in that order.
 
-Every card has the same parts: a chip (**Urgent**, **Problem**, **Question**, **Tidy-up** or **Suggestion**) with how soon to act, a title that uses the name you know the thing by, who acts (*brAIn can fix this.*, *This needs you.* or *brAIn needs an answer.*), why in up to three lines, a **Fix** line, **Details**, and one row of presses.
+![Insights › Needs you on a phone: Cards, Needs you, Notes and History along the top, "Watching", "8 things need you: 3 problems, 2 questions, 2 suggestions and a tidy-up", and Problem cards such as "Back door battery has reported nothing since 26 July", each with a full-width Add to To Do above Snooze, Ignore and ⋯](./images/panel-phone.webp)
+
+Every card has the same parts: a chip (**Urgent**, **Problem**, **Question**, **Tidy-up** or **Suggestion**) with how soon to act, a title that uses the name you know the thing by, *brAIn can fix this.* where it can, why in up to three lines, a **Fix** line, **Details**, and one row of presses.
 
 ### Answer a card
 
-The first press is the one that fits the card. The words are the same in the panel, in Repairs, on your phone and on the Morph dashboard.
+Most cards show three presses and a **⋯**: the answer that fits the card (**Go ahead** or **Add to To Do**), **Snooze** and **Ignore**. Everything else is under **⋯**. The words are the same in the panel, in Repairs, on your phone and on the Morph dashboard.
 
 | Press | Use it when | What happens |
 | --- | --- | --- |
-| **Go ahead** | brAIn could make the change itself. | Opens a box with brAIn's suggested change. Nothing changes until you select **Apply**. |
+| **Go ahead** | brAIn could make the change itself. | Opens a box with brAIn's suggested change. **Fix** plans it, and nothing changes until you select **Apply** ([the steps](#plan-apply-and-undo)). |
 | **Add to To Do** | It is real and needs your hands. | The card moves to [To Do](#to-do). brAIn stops raising it while it waits there. |
-| **Respond** | You would rather say it in words. | *"I replaced it"* is Done, *"it's off on purpose"* is Ignore with that reason, *"do it, but at 23:00"* starts a plan. |
-| **Check again** | You want to know if it is still true. | Runs the one check that filed it. The card goes, or says *confirmed just now*. |
-| **Dismiss** | It is old or no longer relevant. | Clears the card and records nothing. A problem that is still real comes back on the next look. |
 | **Snooze** | Not now. | Nothing is recorded or taught. It returns later if still true. The toast says when. |
 | **Ignore** | brAIn has this wrong, or it is normal here. | Stops raising it for good, and asks *Why? (helps brAIn learn)*. |
 
-Behind **⋯** are **Ask** (talk it through in a new chat that already holds everything brAIn knows about the card) and **Done** (you already fixed it). Every press that ends a card hands back an **Undo** in the toast.
+Under **⋯**:
+
+| Press | Use it when | What happens |
+| --- | --- | --- |
+| **Done** | You already fixed it. | Closes the card. A check raises it again if it finds it again. |
+| **Respond** | You would rather say it in words. | *"I replaced it"* is Done, *"it's off on purpose"* is Ignore with that reason, *"do it, but at 23:00"* starts a plan. |
+| **Check again** | You want to know if it is still true. | Runs the one check that filed it. The card goes, or says *confirmed just now*. |
+| **Dismiss** | It is old news, and you have nothing to teach brAIn. | Clears the card and records nothing. A problem that is still real comes back on the next look. |
+| **Ask** | You want to talk it through. | Opens a new chat that already holds everything brAIn knows about the card. |
+
+Every answer that ends a card hands back an **Undo** in the toast, for about eight seconds. **Update now** has no Undo.
 
 <details>
 <summary>Questions, suggestions and other kinds of card</summary>
 
 | Card | Presses |
 | --- | --- |
-| **A yes/no question** | **Yes** files it as a fact. **No** closes it and keeps your reason as a correction. **Snooze** asks again later. **Doesn't apply** closes it and records nothing. |
+| **A yes/no question** | **Yes** files it as a fact. **No** closes it and keeps your reason as a correction. **Snooze** asks again later. **Doesn't apply**, under **⋯**, closes it and records nothing. |
 | **A question that needs words** (*where is the water shutoff?*) | Type the answer and **Send**. It goes into memory in your words. Never type a code or a password. |
 | **A suggestion** | **Apply**, **Snooze**, **Ignore**, with a week's trial under **⋯**. See [Automate](/brain/automate/#suggestions). |
 | **A plan waiting for you** | **Apply**, with **What could go wrong** on the face of the card. |
-| **A change brAIn made** | **Done** and **Undo**, with what Undo puts back written on the card. |
+| **A change brAIn made** | **Done**, with **Undo** under **⋯**. What Undo puts back is written on the card. |
 | **A quick chore** (*shut the back door*) | **Done** first, with **Add to To Do** under **⋯**. |
-| **Updates brAIn has nothing to say about** | One Tidy-up naming each update. **Add to To Do**, **Snooze** and **Ignore** answer all of them at once. An update brAIn found a reason to wait on, or checked as safe, keeps its own card. |
+| **Updates brAIn has nothing to say about** | One Tidy-up naming each update, each with its own **Update now**. **Add to To Do**, **Snooze** and **Ignore** answer all of them at once. An update brAIn found a reason to wait on, or checked as safe, keeps its own card. |
 
 </details>
 
@@ -327,7 +336,7 @@ Behind **⋯** are **Ask** (talk it through in a new chat that already holds eve
 
 </Steps>
 
-The steps you read are written by the code that carries them out, so what you approve is what runs. Afterwards **Undo** puts back every file the fix edited under `/config` and reloads Home Assistant. **Restore** (under **⋯**) sets the devices the fix changed back to how they were. Restore never unlocks a lock, disarms an alarm, opens a garage, door or gate, or touches a [protected entity](/brain/safety/#protected-entities).
+The steps you read are written by the code that carries them out, so what you approve is what runs. Afterwards **Undo** (under **⋯**) puts back every file the fix edited under `/config` and reloads Home Assistant. **Restore** (under **⋯**) sets the devices the fix changed back to how they were. Restore never unlocks a lock, disarms an alarm, opens a garage, door or gate, or touches a [protected entity](/brain/safety/#protected-entities).
 
 brAIn checks its own fixes. Three minutes after one, it runs the check that found the problem, and again after a day, a week and a month. If the problem is still there, the card returns saying the fix did not hold.
 
@@ -337,7 +346,7 @@ brAIn checks its own fixes. Three minutes after one, it runs the check that foun
 
 > *"That sensor always reads on, it's not stuck."*
 
-brAIn works out how far you meant it: this device, a whole room or the whole check (for those two it asks first), until a date or for good. A reason that says the thing is out of use for now (*"waiting on a part"*) is a snooze of 14 days, not a rule. **Ignore all like this** stops the rule that raised the card from raising anything. **Stop watching…** means no check looks at that device again.
+brAIn works out how far you meant it: this device, a whole room or the whole check (for those two it asks first), until a date or for good. A reason that says the thing is out of use for now (*"waiting on a part"*) is a snooze of 14 days, not a rule. A reason that says it is not used at all (*"not in use"*) leaves the device out of every check until you remove the rule under **Knowledge › Rules you set**. Leak, smoke, lock and freeze warnings are never left out this way. Two tick boxes in the same box go further. **Ignore all like this** stops the rule that raised the card from raising anything. **Stop watching…** means no check looks at that device again.
 
 <Aside type="caution" title="What a wider correction never covers">
 A rule for a room or a whole check never reaches a smoke, gas, carbon-monoxide or leak sensor, a lock, an alarm panel or anything on your protected list. The freeze check, a tripped safety detector and a hot 3D-printer heater are never covered by one.
@@ -360,7 +369,7 @@ A rule for a room or a whole check never reaches a smoke, gas, carbon-monoxide o
 
 To Do is the work you have already decided to do. It sits under the queue.
 
-![Needs you with its groups folded (Questions for you, Chores and suggestions, Tidy-ups) and To Do below them: an "Add to To Do…" box and two items, "Replace the CR2032 in the garage door sensor." with a note about where the batteries are, and "Move the loft sensor off the joist", added by you](./images/panel-todo.webp)
+![Needs you with its groups folded (Questions for you, Chores and suggestions, Tidy-ups) and To Do below them: an "Add to To Do…" box and two items, a CR2032 for the garage door sensor with a note that the pack is in the utility drawer, and "Move the loft sensor off the joist", added by you](./images/panel-todo.webp)
 
 | To | Do this |
 | --- | --- |
@@ -394,7 +403,7 @@ One option turns notifications on: **Send new findings to** (`findings_notify_se
 
 The moment a moisture, smoke, carbon-monoxide or gas sensor trips, brAIn files a critical card naming the sensor and the time and sends it at once, through quiet hours, with reminders behind it.
 
-![The top of the Insights tab in the dark theme with an urgent red banner: "16 things need you: 7 problems, 2 questions, 3 suggestions and 4 tidy-ups (1 urgent)" and, under it, "Kitchen Leak is reporting water", with Review on the right](./images/urgent-banner-dark.webp)
+![The top of the Insights tab in the dark theme with an urgent red banner: "9 things need you: 4 problems, 2 questions, 2 suggestions and a tidy-up (1 urgent)" and, under it, "Kitchen Leak is reporting water", with Review on the right](./images/urgent-banner-dark.webp)
 
 - **No model is asked first.** Being signed out, paused or over budget cannot hold it back.
 - **Each trip is its own card.** Dismissing Tuesday's leak does not silence Friday's.
@@ -412,6 +421,8 @@ What counts is the sensor's *Show as* setting in Home Assistant. brAIn asks befo
 | **Everything else** | No message. It is on Needs you and in Repairs. |
 
 Your level is **⚙ › Notifications › What may notify you**: **Urgent only** (the default), **Serious problems too**, **Smaller problems too** or **Everything brAIn finds**. Choose **Serious problems too** to also hear once about a dying battery. Until you choose one, the **Notify from severity** option (`findings_notify_min_severity`) decides (default `critical`, which is Urgent only). brAIn does not push the same unchanged problem about the same device again within a week.
+
+**If alerts stop getting through.** After three failed sends in a row, brAIn says so where you do not need the phone: a card on Needs you, a banner over it and a Home Assistant notification, each naming the phone and what did not arrive. All three clear when an alert gets through.
 
 **Quiet hours** run from **Quiet hours start** to **Quiet hours end** on the **Configuration** tab (`notify_quiet_start` and `notify_quiet_end`, 22 to 7 by default). Only urgent messages get through. Everything else is held, and anything you fixed or dismissed overnight is dropped. With the morning brief on, what was held arrives inside it, one *Held overnight:* line each. Otherwise it arrives as one message when the quiet ends. Set both hours to the same value to be notified at any hour.
 
