@@ -17,8 +17,7 @@ import Tile from '../../site/components/brain/Tile.astro';
   <Tile icon="undo" title="Undo" href="#undo">A way back for most changes, and which ones have none.</Tile>
   <Tile icon="heart" title="Protected entities" href="#protected-entities">It can look, and not act, short of No limits.</Tile>
   <Tile icon="eye" title="Cameras" href="#cameras">On its own, only the ones you tick.</Tile>
-  <Tile icon="grid" title="The four switches" href="#the-four-switches">How much brAIn does, and what leaves the house.</Tile>
-  <Tile icon="puzzle" title="brAIn and other tools" href="#brain-and-other-tools">Next to the toolbox you may already run.</Tile>
+  <Tile icon="grid" title="The four switches" href="#the-four-switches" span={2}>How much brAIn does, and what leaves the house.</Tile>
 </Bento>
 
 ## Straight answers
@@ -76,8 +75,9 @@ dashboards, names and rooms keep working. Automations that call a `brain.*` acti
 of brAIn's triggers or conditions stop working, so find those first.
 [Removing →](/brain/quickstart/#removing)
 
-**I already run other tools. Do I need this?** Maybe not all of it. See
-[brAIn and other tools](#brain-and-other-tools).
+**Will it clash with integrations I already run?** No. brAIn's actions, triggers and
+conditions all start with `brain.`. If another integration reports the same problem, select
+**Ignore** on brAIn's card and say so.
 
 ## Reflexes and thoughts
 
@@ -229,7 +229,7 @@ it as a button that plans exactly that change and puts the plan on the card to *
 **Go ahead** on a card never changes anything by itself. brAIn takes a read-only look at the
 entity, its history and the automation involved, and comes back with the exact steps.
 
-![A Needs you card titled "The hall automation points at a sensor that no longer exists": "brAIn can fix this", a "What Apply will change" list with the step "Replace Hall (old) with Hall", a "What could go wrong" line, and Apply, Respond, Check again, Dismiss, Snooze and Ignore](./images/core-plan-card.webp)
+![A Needs you card titled "The hall automation points at a sensor that no longer exists": "brAIn can fix this", a "What Apply will change" list with the step "Replace Hall (old) with Hall", a "What could go wrong" line, and Apply, Snooze, Ignore and ⋯](./images/core-plan-card.webp)
 
 The steps are written by the code that will carry them out, so what you approve is what
 runs. A change to an automation shows the exact lines that change in `automations.yaml`, and
@@ -398,14 +398,14 @@ its saved credentials or the recorder database. If a write is still refused, run
 
 ## Undo
 
-![A Needs you card for a change brAIn made: "brAIn turned the landing heater back to its schedule", "brAIn changed 2 files and made 1 service call. Undo puts the files back; the service calls are listed, not reversed", with Done, Respond and Undo](./images/core-change-undo.webp)
+![A Needs you card for a change brAIn made: "brAIn turned the landing heater back to its schedule", "brAIn changed 2 files and made 1 service call. Undo puts the files back; the service calls are listed, not reversed", with Done and ⋯](./images/core-change-undo.webp)
 
 | What changed | How to put it back |
 | --- | --- |
 | A file Claude edited under `/config` | `brain undo` in the terminal: one edit, or everything from today. `secrets.yaml` is never snapshotted. |
-| A fix's file changes | **Undo** on its card. It puts back every file and reloads Home Assistant. |
+| A fix's file changes | **Undo** under the card's **⋯**. It puts back every file and reloads Home Assistant. |
 | A fix's service calls | **Restore** under the card's **⋯**. It sets each device back to how brAIn recorded it before the fix, reads it again, and says per device whether it is back. |
-| A card you answered by mistake | **Undo** in the toast for a few minutes, or **Restore** in **Insights › History**. |
+| A card you answered by mistake | **Undo** in the toast, which stays for about eight seconds, or **Restore** in **Insights › History**. |
 | An accepted suggestion | **Undo** in the toast, or `brain undo`. |
 | A name or room tidy | **Undo** on its row in History, for 30 days. |
 | A change a shell command made | No way back: it has no snapshot. Use your backups. |
@@ -534,52 +534,6 @@ and the Development loop as it was. brAIn stops the old Morph app and sets it no
 it.
 
 </details>
-
-## brAIn and other tools
-
-You may already run a toolbox integration that adds actions, repairs and AI tools to Home
-Assistant. The best known is [Spook](https://spook.boo), a free, open-source custom
-integration by Franck Nijhof. brAIn uses a little of its code (credited in the
-[app's README](https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/brain#credits)), and
-the two work side by side.
-
-Spook's figures are from its documentation, its release notes and the lists in its source
-for Spook 6, read on 15 December 2026. brAIn's are from brAIn 5.5.138.
-
-| | Spook | brAIn |
-| --- | --- | --- |
-| What it is | A custom integration from the community store | An app, with its own integration |
-| Needs an AI account | No. AI is optional and brings your own | For thoughts, yes. Reflexes need none |
-| Actions for automations | About 290 | 114: 92 for administration, 10 for snooze, step, cycle, repairs, updates and polling, and 12 that talk to brAIn itself |
-| Triggers and conditions | 24 triggers, 9 conditions | 2 triggers, 3 conditions |
-| Finds what is broken | 120+ checks, as repairs, with a score from 0 to 100 | 70 house checks, each with a fix where one is safe, then a look by Claude at what it means in your house |
-| Checks the other lacks | Templates, attributes, states, icons, dashboard references beyond entities, helper sources, empty areas, unused labels | Automations that never fire, fight each other or flicker; frozen or implausible sensors; drift from normal; weak Zigbee, Z-Wave and Bluetooth links; freeze risk and windows left open |
-| Knows what is normal in your house | No | Yes, per sensor and per hour of the week |
-| Remembers your house | No | Yes, one fact at a time, with guesses it asks you about |
-| Explains and investigates | Through the AI app you connect | Built in: a finding gets a look before it reaches you, or is shown marked **Unchecked** after 15 minutes |
-| Writes automations | Through the AI app you connect | Built in, replayed against 30 days of your history first |
-| Voice assistant | No | Yes, a conversation agent with its own reach |
-| Safety alarms that never wait | No | Leak, smoke, CO and gas, repeated until someone answers |
-| Dashboard | Cards for your dashboards, 40+ themes, thousands of icons | Morph, plus cards for your own dashboards |
-| See the whole house at once | X-ray: rooms, devices, power and connections | The Timeline and Morph's floors |
-| Tools for AI apps | 215, through Home Assistant's MCP server | 124 in its own MCP server (the other BRUH apps' only while installed), plus an LLM API for any Assist agent |
-| Price | Free | Free. Thoughts use your Claude allowance |
-
-**Spook is the better pick** when you do not want an AI account, want the widest set of
-repairs, want themes, icons, helpers or dashboard cards, want one score for your home on a
-dashboard, or already have an AI app you like and want to give it tools.
-
-**Running both** works:
-
-- **Some repairs overlap.** Both find automations that point at things that no longer exist.
-  If you see the same problem twice, select **Ignore** on brAIn's card with the reason
-  *"Spook has it"*, or switch the check off on the other side.
-- **Claude can use both.** brAIn's terminal can call any action in Home Assistant, Spook's
-  included.
-- **Names do not clash.** brAIn's actions, triggers and conditions all start with `brain.`.
-
-Spook moves fast. If a line here is out of date, [tell us](/brain/help/#report-a-problem) and
-we will fix it.
 
 <CardGrid>
   <LinkCard title="Get started" description="Requirements, the install, signing in and your first ten minutes." href="/brain/quickstart/" />
