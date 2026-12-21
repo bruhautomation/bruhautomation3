@@ -852,6 +852,73 @@ search of past brAIn conversations.
 
 </details>
 
+## brAIn's tools in Claude
+
+<Badge text="Thought" variant="tip" />
+
+Claude on your phone or computer (claude.ai, Claude Desktop, Claude Duet) can use the same
+tools as brAIn's chat and terminal, to read and change your home. The brAIn integration serves
+its own MCP server at `/api/brain/mcp`, on Home Assistant's own address and behind Home
+Assistant's own sign-in. No port of the app is opened.
+
+It is closed until you open it. The **Claude connector** switch
+(`switch.brain_system_claude_connector`, on the brAIn System device) is off by default. Off,
+the address refuses every request, and turning it off ends the conversations already
+connected. Only Home Assistant **administrators** get through, even with it on.
+
+<Steps>
+
+1. Update brAIn, then restart Home Assistant once so the integration adds the switch.
+2. Give Home Assistant an https address from outside, because Claude connects from
+   Anthropic's side, even from the desktop app: Home Assistant Cloud, or your own domain in
+   **Settings › System › Network**.
+3. Turn on **Claude connector**.
+4. In Claude, open **Settings › Connectors › Add custom connector** (in Claude Duet,
+   **Settings › Plugins › Add custom connector**). Paste
+   `https://<your Home Assistant>/api/brain/mcp`. **⚙ › Sources** in brAIn shows yours.
+   Sign in to Home Assistant as an administrator when asked.
+5. Ask Claude something about your home: *"is the garage door shut?"*
+
+</Steps>
+
+- Claude asks you before each tool that changes something, unless you told it to always
+  allow that tool. brAIn's approval cards are not in that path, so the switch and Claude's own
+  tool permissions are the controls. The [protected list, the tripwire and blocked
+  services](/brain/safety/) still refuse what they refuse in the chat.
+- Every change lands on the [Timeline](/brain/ask/#timeline) and in History as yours, *from
+  Claude, through the connector*, and can be put back from there.
+- To stop a Claude account for good, remove the connector in Claude and delete its refresh
+  token in your Home Assistant profile › **Security**. The switch alone closes the door while
+  it is off.
+- The app option `enable_ha_mcp_server: false` turns brAIn's MCP server off everywhere, this
+  connector included.
+
+```yaml title="The connector on only while nobody is home"
+alias: brAIn's Claude connector only while nobody is home
+triggers:
+  - trigger: numeric_state
+    entity_id: zone.home
+    below: 1
+    id: away
+  - trigger: numeric_state
+    entity_id: zone.home
+    above: 0
+    id: home
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: away
+        sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.brain_system_claude_connector
+    default:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.brain_system_claude_connector
+```
+
 <CardGrid>
   <LinkCard title="Every action, trigger and condition" href="/brain/reference/actions/" description="All of them, with fields, defaults and what each returns." />
   <LinkCard title="It watches the house" href="/brain/watch/" description="Needs you, where every suggestion and one-off lands, and the checks that file them." />
