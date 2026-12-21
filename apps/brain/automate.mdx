@@ -861,21 +861,24 @@ tools as brAIn's chat and terminal, to read and change your home. The brAIn inte
 its own MCP server at `/api/brain/mcp`, on Home Assistant's own address and behind Home
 Assistant's own sign-in. No port of the app is opened.
 
-It is closed until you open it. The **Claude connector** switch
-(`switch.brain_system_claude_connector`, on the brAIn System device) is off by default. Off,
+It is closed until you open it with the **Claude connector** switch in **⚙ › Features**. It
+is off by default. It is the same switch as `switch.brain_system_claude_connector` on the
+brAIn System device in Home Assistant, so an automation can turn it on and off too. Off,
 the address refuses every request, and turning it off ends the conversations already
 connected. Only Home Assistant **administrators** get through, even with it on.
 
 <Steps>
 
-1. Update brAIn, then restart Home Assistant once so the integration adds the switch.
+1. Update brAIn, then restart Home Assistant once so the integration adds the switch. Until
+   you do, **⚙ › Features** greys the switch out and says to restart.
 2. Give Home Assistant an https address from outside, because Claude connects from
    Anthropic's side, even from the desktop app: Home Assistant Cloud, or your own domain in
    **Settings › System › Network**.
-3. Turn on **Claude connector**.
+3. In brAIn, open **⚙ › Features** and switch on **Claude connector**.
 4. In Claude, open **Settings › Connectors › Add custom connector** (in Claude Duet,
    **Settings › Plugins › Add custom connector**). Paste
-   `https://<your Home Assistant>/api/brain/mcp`. **⚙ › Sources** in brAIn shows yours.
+   `https://<your Home Assistant>/api/brain/mcp`. **⚙ › Features** shows yours under the
+   switch. Select **Copy** to copy it.
    Sign in to Home Assistant as an administrator when asked.
 5. Ask Claude something about your home: *"is the garage door shut?"*
 
@@ -887,6 +890,14 @@ connected. Only Home Assistant **administrators** get through, even with it on.
   services](/brain/safety/) still refuse what they refuse in the chat.
 - Every change lands on the [Timeline](/brain/ask/#timeline) and in History as yours, *from
   Claude, through the connector*, and can be put back from there.
+- Ask what needs attention, then tell Claude how a finding ended: *"I replaced that battery"*,
+  *"that's normal here"* or *"put it on my to-do list"*. Claude ends it on the Findings tab as
+  your own answer, and your reason is what brAIn learns. Only Claude through the connector can
+  do this.
+- With [BRUH Task Manager](/bruh-task-manager/) installed, ask what is using the machine's CPU
+  and memory. Restarting or stopping an app stays in Task Manager.
+- The connector has no shell and no file access. It reaches your house from the internet, so
+  it gets brAIn's tools and nothing more.
 - To stop a Claude account for good, remove the connector in Claude and delete its refresh
   token in your Home Assistant profile › **Security**. The switch alone closes the door while
   it is off.
