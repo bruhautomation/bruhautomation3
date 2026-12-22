@@ -441,7 +441,7 @@ the replay does not replay the rest of the evening with that light off. A
 | `numeric_state` | Yes | Counted as a crossing into the range, not every sample inside it |
 | `template` | Yes | With limits, below |
 | The editor's purpose-specific triggers, such as *When a light turns on* | Yes, the common ones | Listed below |
-| `webhook`, `mqtt`, `event`, `tag`, `conversation` | No | The recorder does not keep what they fire on |
+| `webhook`, `mqtt`, `event`, `tag`, `conversation`, `persistent_notification`, `homeassistant` | No | The recorder does not keep what they fire on |
 | `sun` and every other kind | No | brAIn says it does not know how to replay it |
 
 <Aside type="caution" title="One unsupported trigger refuses the whole replay">
@@ -671,8 +671,8 @@ actions:
   automation's trace. An empty `data` is never a "no" in disguise. To keep the automation
   going past a failure, add `continue_on_error: true` to the action. A sign-in failure names
   the fix: **⚙ › Account › Sign in again**.
-- **When Claude's usage limit is reached**, brAIn does not start a task an automation asked
-  for, and the call does not fail. The response has `held: true`, a `reason` and a
+- **When Claude's usage limit is reached**, or brAIn is paused or over its budget, brAIn does
+  not start a task an automation asked for, and the call does not fail. The response has `held: true`, a `reason` and a
   `message`, `data` is empty, and a `brain_task_held` event fires. The same applies to
   `brain.run_task`. A call a person makes still tries.
 
@@ -797,7 +797,7 @@ actions:
 | `brain_change` | brAIn changed something in the house. |
 | `brain_learned` | A fact was filed into memory. |
 | `brain_task_complete` | A `brain.run_task` or `brain.ask` task finished. |
-| `brain_task_held` | brAIn did not start an automation's task because the usage limit was reached. |
+| `brain_task_held` | brAIn did not start an automation's task because it is paused, or its usage limit or budget was reached. |
 | `brain_insight_complete` | An insight job ran. |
 
 What each event carries is on [Reference](/brain/reference/#events). To get findings on your
@@ -891,7 +891,7 @@ connected. Only Home Assistant **administrators** get through, even with it on.
 - Every change lands on the [Timeline](/brain/ask/#timeline) and in History as yours, *from
   Claude, through the connector*, and can be put back from there.
 - Ask what needs attention, then tell Claude how a finding ended: *"I replaced that battery"*,
-  *"that's normal here"* or *"put it on my to-do list"*. Claude ends it on the Findings tab as
+  *"that's normal here"* or *"put it on my to-do list"*. Claude ends it on **Needs you** as
   your own answer, and your reason is what brAIn learns. Only Claude through the connector can
   do this.
 - With [BRUH Task Manager](/bruh-task-manager/) installed, ask what is using the machine's CPU

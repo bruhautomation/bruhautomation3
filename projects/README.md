@@ -95,70 +95,71 @@ folder.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [7-Segment Display](7-segment-display/) | MAX7219 seven-segment display that shows Home Assistant data. |  |
-| [BRUH Playhouse](playhouse/) | An outdoor playhouse with Home Assistant-controlled lights, sounds, and interactive features. | [Guide](https://bruhautomation.com/projects/playhouse/) |
-| [Desk Controller](desk-controller/) | Standing-desk height controller with position presets. |  |
-| [ESP32-CAM](esp32-cam/) | Camera node with an OLED status display. |  |
-| [Hype Button](hype-button/) | Physical multi-click button controller with NeoPixel feedback and rotary encoder support. | [Guide](https://bruhautomation.com/projects/hype-button/) |
-| [Irrigation System](irrigation-system/) | Large-scale automated irrigation system with flow monitoring and zone control. | [Guide](https://bruhautomation.com/projects/irrigation-system/) |
-| [Multisensor](multisensor/) | Room sensor — temperature, humidity, motion and light. |  |
-| [Neopixel Strip](neopixel-strip/) | Addressable RGB LED strip with effects and OTA updates. |  |
-| [Nextion Touch Panel](nextion-touch-panel/) | Wall-mounted Home Assistant touch display, 3.5" and 5". |  |
-| [Nightlight](nightlight/) | ESP32 nightlight, in mono and RGB variants. |  |
-| [Smart Blinds](smart-blinds/) | Servo-driven motorised blinds controller. |  |
-| [Smart Candle](smart-candle/) | A WiFi-controlled, auto-igniting, auto-extinguishing candle built with ESPHome and an arc lighter. | [Guide](https://bruhautomation.com/projects/smart-candle/) |
-| [Sound Machine](sound-machine/) | DFPlayer-based white noise and ambient sound machine. |  |
-| [Sourdough Monitor](sourdough-monitor/) | Fermentation-tracking smart jar for sourdough starter. |  |
-| [UV Sensor](uv-sensor/) | UV index and environmental sensor with an OLED display. |  |
-| [Voice Assistant](voice-assistant/) | M5Stack Atom Echo running the Home Assistant voice pipeline. |  |
+| [7-Segment Display](7-segment-display/) | Eight red digits in a printed desk wedge that show any Home Assistant number, from an ESP32 driving a MAX7219 module. | [Guide](https://bruhautomation.com/projects/7-segment-display/) |
+| [BRUH Playhouse](playhouse/) | A printed control panel for a backyard playhouse. Toggles, a handwheel, a joystick and buttons run a pan-tilt fan, a mister, a laser and the lights, all in ESPHome. | [Guide](https://bruhautomation.com/projects/playhouse/) |
+| [Desk Controller](desk-controller/) | An ESP32 that reads a standing desk's height off the handset's serial line and presses its up and down buttons through relays, for Home Assistant. |  |
+| [ESP32-CAM](esp32-cam/) | A $20 all-in-one ESP32 camera board with an OV2640, a 0.96in OLED, a PIR and a button, running ESPHome and reporting into Home Assistant. |  |
+| [Hype Button](hype-button/) | A 22 mm mushroom button on an ESP32 that fires a different Home Assistant scene for one to five clicks or a long hold, with an eight-pixel bar. | [Guide](https://bruhautomation.com/projects/hype-button/) |
+| [Irrigation System](irrigation-system/) | A seven-zone ESP32 irrigation controller with a flow meter on every zone, manifold pressure, water temperature and TDS, and metered fertiliser injection. | [Guide](https://bruhautomation.com/projects/irrigation-system/) |
+| [Multisensor](multisensor/) | A room sensor on a NodeMCU running ESPHome: temperature, humidity, motion, light level and an RGB status LED in a two-part printed case. | [Guide](https://bruhautomation.com/projects/multisensor/) |
+| [Neopixel Strip](neopixel-strip/) | An ESP8266 driving a run of addressable RGB strip as one Home Assistant light entity with per-pixel effects, over WiFi. | [Guide](https://bruhautomation.com/projects/neopixel-strip/) |
+| [Nextion Touch Panel](nextion-touch-panel/) | A wall-mounted Home Assistant touch panel: a 5-inch Nextion touchscreen and an ESP32 in a 13.4 mm printed shell, with printed Decora plates. | [Guide](https://bruhautomation.com/projects/nextion-touch-panel/) |
+| [Nightlight](nightlight/) | Two ESPHome nightlights: a dimmable single-colour countertop light, and an RGBW build with a warm bulb and a 54-pixel fill strip. |  |
+| [Smart Blinds](smart-blinds/) | Motorised slat tilt for venetian blinds. An ESPHome servo build with a touch pad, plus the original Arduino stepper build with a gyro on a slat. | [Guide](https://bruhautomation.com/projects/smart-blinds/) |
+| [Smart Candle](smart-candle/) | A real flame you can light and snuff from Home Assistant, using an arc lighter, a diaphragm pump, two copper tubes and an ESP32 running ESPHome. | [Guide](https://bruhautomation.com/projects/smart-candle/) |
+| [Sound Machine](sound-machine/) | An ESP32 and a DFPlayer Mini that loop white noise, rain or a fan off an SD card, with volume, track and EQ as Home Assistant services. |  |
+| [Sourdough Monitor](sourdough-monitor/) | A printed lid for a sourdough starter jar with a 3.5in touch screen. It measures how far the starter has risen, names the phase it is in and charts the rise. | [Guide](https://bruhautomation.com/projects/sourdough-monitor/) |
+| [UV Sensor](uv-sensor/) | An ESP32 that reports UV index, lux, temperature, humidity and pressure to Home Assistant, with a small OLED showing lux and UV. |  |
+| [Voice Assistant](voice-assistant/) | An M5Stack Atom Echo flashed with ESPHome as a voice satellite for Home Assistant's Assist pipeline, with no Alexa account behind it. |  |
 
 ## Mounts & Enclosures  — Mounts, brackets, and cases for gear you already own.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [Google Mini Mount](google-mini-mount/) | Wall mount for the Google Home Mini. |  |
-| [Happy Bubbles Enclosure](happy-bubbles-enclosure/) | Enclosure for Happy Bubbles BLE presence beacons. |  |
-| [Pi Camera Mount](pi-camera-mount/) | Mount and pipe clamp for Raspberry Pi camera modules. |  |
-| [Shelly Case](shelly-case/) | Protective enclosure for Shelly relays. |  |
-| [Tablet Wall Mount](tablet-wall-mount/) | A flush, magnetic, universal tablet wall mount built around a standard keystone jack plate. | [Guide](https://bruhautomation.com/projects/tablet-wall-mount/) |
-| [Vinyl Mounting Block](vinyl-mounting-block/) | Mounting block for fixing hardware to vinyl siding. |  |
+| [Google Mini Mount](google-mini-mount/) | Two printed holders for a first-generation Google Home Mini. A cradle that screws to a wall or sits on a curved desk stand, and a cradle with a flat tab for a window. | [Guide](https://bruhautomation.com/projects/google-mini-mount/) |
+| [Happy Bubbles Enclosure](happy-bubbles-enclosure/) | A two-piece printed case for the Happy Bubbles Bluetooth presence detector, with the measurements for fitting an ESP32 BLE node instead. | [Guide](https://bruhautomation.com/projects/happy-bubbles-enclosure/) |
+| [Pi Camera Mount](pi-camera-mount/) | A printed snap-on clamp that puts a Raspberry Pi camera module on a 15 mm pipe, with an 18-inch ribbon running back to the Pi. | [Guide](https://bruhautomation.com/projects/pi-camera-mount/) |
+| [Shelly Case](shelly-case/) | A one-piece printed sleeve for a Shelly 2.5 relay module, for installs with no wall box to hide it in. | [Guide](https://bruhautomation.com/projects/shelly-case/) |
+| [Tablet Wall Mount](tablet-wall-mount/) | A flush magnetic tablet wall mount on a printed keystone plate. The cable stays in the wall and four printed angles set the lean. | [Guide](https://bruhautomation.com/projects/tablet-wall-mount/) |
+| [Vinyl Mounting Block](vinyl-mounting-block/) | A printed pad that gives a light, camera or outlet a flat, plumb face on vinyl siding, drilled to a 4 in round box's screw pattern. | [Guide](https://bruhautomation.com/projects/vinyl-mounting-block/) |
 
 ## Around the House  — Fixes, organisers, and upgrades for everyday household annoyances.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [Childproof Doorknob](childproof-doorknob/) | A low-profile, 3D printed child-proof cover for Schlage Bowery doorknobs. | [Guide](https://bruhautomation.com/projects/childproof-doorknob/) |
-| [Couch Cupholder](couch-cupholder/) | A 3D printed cupholder that slips over the arm of a couch, with swappable inserts for different cup sizes. | [Guide](https://bruhautomation.com/projects/couch-cupholder/) |
-| [Kitchen Chair Footrest](kitchen-chair-footrest/) | Footrest that clamps onto kitchen chair legs. |  |
-| [Peltier Bottle Warmer](peltier-bottle-warmer/) | Peltier-driven baby bottle warmer. Prototype photo only — no build files yet. |  |
-| [Village Lights](village-lights/) | Decorative village scene with controllable lighting. |  |
+| [Childproof Doorknob](childproof-doorknob/) | A printed slip-ring cover for Schlage Bowery knobs. It is trapped behind the knob, spins in a small hand, and an adult turns the knob through two side windows. | [Guide](https://bruhautomation.com/projects/childproof-doorknob/) |
+| [Couch Cupholder](couch-cupholder/) | A printed cupholder that drops over a couch arm. One big pocket, plus an insert that narrows it to a 78 mm cup well. | [Guide](https://bruhautomation.com/projects/couch-cupholder/) |
+| [Garden Air Injector](garden-air-injector/) | A T-handle air lance for loosening compacted garden soil. A DeWalt 20V battery opens a solenoid valve at the press of a handlebar button, and short bursts of shop air crack the soil open around the roots. | [Guide](https://bruhautomation.com/projects/garden-air-injector/) |
+| [Kitchen Chair Footrest](kitchen-chair-footrest/) | A printed bracket that slides onto a 1 inch square chair leg and locks at any height on one bolt, so a child at the table can rest their feet. | [Guide](https://bruhautomation.com/projects/kitchen-chair-footrest/) |
+| [Peltier Bottle Warmer](peltier-bottle-warmer/) | A baby bottle warmer built from a Peltier module, a CPU cooler and a copper mug. It holds a set temperature, and reversing the current chills. | [Guide](https://bruhautomation.com/projects/peltier-bottle-warmer/) |
+| [Village Lights](village-lights/) | A printed Christmas village with one addressable pixel under every roof. One string, one ESP, and each building its own light in Home Assistant. |  |
 
 ## Workshop & Garage  — Tool holders, jigs, and vehicle parts for the shop.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [DeWalt Router Sled](dewalt-router-sled/) | Router sled and cookie-sheet divider for flattening slabs. |  |
-| [DeWalt Screwdriver Holder](dewalt-screwdriver-holder/) | Holder for the DeWalt GYRO screwdriver and its bits. |  |
-| [Label Peeler](label-peeler/) | Tool for taking labels off containers cleanly. |  |
-| [LED Light for Lawnmower](lawnmower-led-light/) | A COB LED panel in a printed bracket, for mowing after sunset. |  |
+| [DeWalt Router Sled](dewalt-router-sled/) | A router sled for flattening slabs too wide for a planer. A DeWalt DWP611 on rails, hanging from a printed 1/4 in sub-base. | [Guide](https://bruhautomation.com/projects/dewalt-router-sled/) |
+| [DeWalt Screwdriver Holder](dewalt-screwdriver-holder/) | A printed wall mount for the DeWalt GYRO screwdriver. A 1.5 inch plate, a 20 mm sleeve, two screws and under 7 g of filament. | [Guide](https://bruhautomation.com/projects/dewalt-screwdriver-holder/) |
+| [Label Peeler](label-peeler/) | A printed holder that fixes a razor blade at a shallow angle so a jar label comes off in one piece, plus the heat and solvent kit that goes with it. | [Guide](https://bruhautomation.com/projects/label-peeler/) |
+| [LED Light for Lawnmower](lawnmower-led-light/) | A bare 70 W COB LED panel on heatsinks in a printed PETG bracket, wired onto a riding mower through a fused relay and a dash switch, so you can finish the yard after sunset. | [Guide](https://bruhautomation.com/projects/lawnmower-led-light/) |
 
 ## Lab & Science  — Bench equipment and automation for the biotech lab.
 
 | Project | What it is | Guide |
 |---|---|---|
-| [10mL Syringe Puller](syringe-puller/) | A 3D printed jig for consistent syringe plunger pulling. | [Guide](https://bruhautomation.com/projects/syringe-puller/) |
-| [15mL Tube Megarack](15ml-tube-megarack/) | An oversized 3D printed rack for holding large quantities of 15mL tubes. |  |
-| [50mL Tube Mixer](50ml-tube-mixer/) | A motorized mixer for 50mL conical tubes — 3D printed, adjustable speed. |  |
-| [96-Well Plate Inverter](96-well-plate-inverter/) | A mechanical device for inverting 96-well plates without spilling. |  |
-| [BSC Bottle Holder](bsc-bottle-holder/) | A 3D printed bottle holder for organizing reagents inside a biosafety cabinet. | [Guide](https://bruhautomation.com/projects/bsc-bottle-holder/) |
-| [CellCube Bioreactor Controller](cellcube-bioreactor-controller/) | A custom controller for automating CellCube bioreactors with real-time monitoring and process control. |  |
-| [Centrifuge Shaker Mount](centrifuge-shaker-mount/) | Orbital shaker adapter for 225mL centrifuge bottles. |  |
-| [Lab Tape Dispenser Clip](tape-dispenser-clip/) | A magnetic or adhesive bench-mounted clip for lab tape dispensers. | [Guide](https://bruhautomation.com/projects/tape-dispenser-clip/) |
-| [Microscope Dock](microscope-dock/) | Microscope mounting dock and accessories. |  |
-| [Peristaltic Dosing Pump](peristaltic-dosing-pump/) | A custom peristaltic pump for precise, automated reagent dosing. |  |
-| [Pipette Controller](pipette-controller/) | Motorised electronic pipette system. |  |
-| [Tube Rack for CEDEX BioHT](cedex-tube-rack/) | A custom 3D printed tube rack designed for the CEDEX BioHT analyzer. |  |
-| [UV Flashlight](uv-flashlight/) | A portable, 3D printed UV light source for lab use. |  |
+| [10mL Syringe Puller](syringe-puller/) | A printed jig that draws a 10 mL syringe plunger evenly and one-handed, so every sample draw or chip prime is the same pull. | [Guide](https://bruhautomation.com/projects/syringe-puller/) |
+| [15mL Tube Megarack](15ml-tube-megarack/) | A printed grid rack that holds 40 tubes of a 15 mL run in order, with a 50 mL add-on and a carry handle. | [Guide](https://bruhautomation.com/projects/15ml-tube-megarack/) |
+| [50mL Tube Mixer](50ml-tube-mixer/) | A 50 mL conical tube on a two-servo gimbal that tumbles end over end, with the speed on a knob, driven by an ESP32. | [Guide](https://bruhautomation.com/projects/50ml-tube-mixer/) |
+| [96-Well Plate Inverter](96-well-plate-inverter/) | A motorised cradle that clamps a 96-well plate, sweeps it through 180° over a waste tray and brings it back the same way every time. | [Guide](https://bruhautomation.com/projects/96-well-plate-inverter/) |
+| [BSC Bottle Holder](bsc-bottle-holder/) | A printed sleeve that holds one 100 mm media bottle on its side in a biosafety cabinet, neck out through the front. |  |
+| [CellCube Bioreactor Controller](cellcube-bioreactor-controller/) | A motorised tilt stand and fluidics panel for a CellCube module, with a Nextion touchscreen, two footswitches and a volume-dosing pump. | [Guide](https://bruhautomation.com/projects/cellcube-bioreactor-controller/) |
+| [Centrifuge Shaker Mount](centrifuge-shaker-mount/) | A printed two-piece rail that snaps five 225 mL centrifuge bottles onto an orbital shaker platform and bolts down with one screw per half. | [Guide](https://bruhautomation.com/projects/centrifuge-shaker-mount/) |
+| [Lab Tape Dispenser Clip](tape-dispenser-clip/) | A printed spring clip that holds a lab tape dispenser on a thin edge, such as a shelf lip or rail, so a strip tears off one-handed. | [Guide](https://bruhautomation.com/projects/tape-dispenser-clip/) |
+| [Microscope Dock](microscope-dock/) | A printed collar that clips onto a 30 mm microscope eyepiece tube, the base of a dock that holds a phone's camera on the optical axis. | [Guide](https://bruhautomation.com/projects/microscope-dock/) |
+| [Peristaltic Dosing Pump Controller](peristaltic-dosing-pump/) | An Arduino and a laser-cut panel that drive a lab peristaltic pump through its DB25 remote port: dial a volume, tap a footswitch, get the same dose. |  |
+| [Pipette Controller](pipette-controller/) | A cordless, pump-driven controller for serological pipettes. Two mini air pumps, two buttons, a speed dial and a printed body that grips the pipette. |  |
+| [Tube Rack for the Cedex Bio HT](cedex-tube-rack/) | A printed eight-position bench rack that stages Cedex Bio HT sample tubes upright and in run order. | [Guide](https://bruhautomation.com/projects/cedex-tube-rack/) |
+| [UV Flashlight](uv-flashlight/) | A 365 nm UV inspection light built from star-mounted COB emitters and a constant-current driver, as a bench light or a handheld. | [Guide](https://bruhautomation.com/projects/uv-flashlight/) |
 
 ## License
 
