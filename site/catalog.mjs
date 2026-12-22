@@ -174,6 +174,15 @@ export const APP_LIST = [
 		tags: ['Family', 'Experimental'],
 		experimental: true,
 	},
+	{
+		slug: 'boxes',
+		name: 'Boxes',
+		tagline: 'The whole house, in boxes.',
+		blurb:
+			'The projects around your house, each with a date, hours, a cost and steps. Drag them between months that add themselves up, or work from a calendar, a to-do list, dashboard cards or brAIn.',
+		tags: ['Planning', 'Experimental'],
+		experimental: true,
+	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**

@@ -1,0 +1,186 @@
+---
+title: Using Boxes
+description: Everything on the Boxes page. What a box holds, active and finished boxes, repeats, dragging, the calendar, totals, undo, labels, and importing or exporting your list.
+---
+
+{/* Checked against BRUH-HA-Apps boxes 0.1.1: panel/app.js, panel/store.py, panel/dates.py, panel/importer.py, panel/index.html. */}
+
+Boxes has three tabs. **List** is every open box by month, **Calendar** is the same boxes on
+their days, and **Totals** adds them up. A box is one thing to do, from a filter to a shed. Everybody who signs in to Home Assistant sees the
+same list, and a change shows on the other screens within a few seconds.
+
+![The List tab: a field to add a box, a line reading 14 open boxes, 100.75 h, $4,384, 1 overdue, three active boxes with progress sliders, a search field and label chips, then December's five boxes under a heading with their hours and cost](./images/list.webp)
+
+## Add a box
+
+Type a name in **Add a box** and select **Add**. The box lands under **No date**. With a
+label chip selected, the new box gets that label.
+
+Select **Details** instead of **Add** to fill in the rest first. Select a box in the list at
+any time to open it again.
+
+## What a box holds
+
+| Field | What it is |
+| --- | --- |
+| **What** | The name, up to 500 characters |
+| **Label** | One of [your labels](#labels). It colors the box |
+| **Room** | One of Home Assistant's areas, or any words you type |
+| **Due** | The day. An open box past its day is marked **Overdue** |
+| **Repeat** | Never, or every 1 to 365 days, weeks, months or years. See [Repeating boxes](#repeating-boxes) |
+| **Hours, planned** and **Cost, planned** | What you expect. These are the numbers every heading adds up. Cost is in Home Assistant's currency |
+| **Hours, actual** and **Cost, actual** | What it really took. Leave them empty if you do not track it |
+| **Progress** | 0 to 100%, in steps of 5. With steps, the progress follows the ticks |
+| **Steps** | Up to 100 lines to tick |
+| **Notes** | Anything else |
+| **Started** and **Finished** | Filled in for you when a box's progress first goes above 0% and when it is finished. Change them if the day was different |
+
+Two people can edit the same box: saving sends only the fields you changed.
+
+**Delete**, at the bottom of an open box, deletes it. Undo brings it back.
+
+## Active boxes
+
+**Active** is the strip at the top for what is under way. Each box there has a slider.
+
+- Select **Start** on a box to put it there. A box also moves there by itself when its
+  progress goes above 0%.
+- Select **Set aside** to put it back in the list. Its progress stays.
+- Drag the boxes in the strip to put them in order.
+
+Active boxes are not counted in the headings under the strip. The line at the top of the page
+counts every open box.
+
+## Finish a box
+
+Tick it, move its slider to 100%, or tick its last step. The day is recorded.
+
+**Show finished** brings finished boxes back into the list, under the month they were
+finished. Clear a box's tick to open it again.
+
+### Repeating boxes
+
+Finishing a repeating box makes the next one, with the same label, room, hours, cost, notes
+and steps. The message says when it is due.
+
+| Counts from | The next one is due | Good for |
+| --- | --- | --- |
+| The due date (normal) | One repeat after the old due date. Dates already past are skipped, so a box finished late does not come back overdue | Things with a day of their own: *the first of the month* |
+| The day it is finished | One repeat after the day you finished it | Things that wear: *three months after the last filter* |
+
+Turn on **Count the next one from the day it is finished** in the box for the second. A repeating
+box with no due date always counts that way.
+
+## Move a box
+
+Drag a box anywhere on it with a mouse. With a finger, drag it by the dots at its left edge,
+because a finger on the rest of the box scrolls the page. While you drag, a bar with more
+places to drop appears at the bottom of the screen.
+
+| Drop it on | What happens |
+| --- | --- |
+| Another box in the list | It takes that box's date, and the place above or below it |
+| A month's heading | It moves into that month |
+| The **Active** strip | It becomes active |
+| A day on the **Calendar** | It moves to that day |
+| The bar: **Active**, **Today**, the next two months, or **No date** | It goes there |
+| A label or room heading, with **Group by** set to that | It gets that label or room |
+
+With a keyboard, Alt and the up or down arrow moves the box you are on, when the list is
+grouped by date.
+
+## Find boxes
+
+**Search** matches any words in a box, in any order. The label chips show one label at a
+time. **Group by** arranges the list by **Date**, **Label** or **Room**.
+
+## Totals
+
+![The Totals tab: five tiles for open boxes, hours to go, cost to go, finished this year and spent against planned, a bar chart of finished boxes by month, and a table by label](./images/totals.webp)
+
+| Tile | What it counts |
+| --- | --- |
+| **Open** | Open boxes, and how many are active |
+| **Hours to go** | Planned hours of every open box, less the progress so far: 10 hours at 40% leaves 6 |
+| **Cost to go** | Planned cost of every open box, in full |
+| **Finished in** this year | Boxes finished this year, with their planned hours and cost |
+| **Spent against planned** | Actual cost beside planned cost, for finished boxes that have an actual cost. Shown once there is one |
+
+Under the tiles: what you finished in each of the last 12 months, as boxes, hours or cost;
+then open and finished boxes by label and by year.
+
+## Undo and History
+
+The two arrows at the top undo and redo. So do Ctrl+Z and Ctrl+Y (⌘Z and ⇧⌘Z on a Mac). The
+message after each change has **Undo** too. It works until the next change.
+
+Undo goes backwards one change at a time, up to 200, whoever made them: you, somebody else, an
+automation or [brAIn](/boxes/home-assistant/#ask-brain). To bring back a box deleted yesterday,
+you also take back everything done since. If there is a lot of that, add the box again instead.
+
+**⋯ › History** lists the last 40 changes, who made each and when.
+
+## Labels
+
+Boxes starts with six: Home, Yard, Build, Buy, Plan and Other. **⋯ › Labels** adds, renames,
+colors, orders and deletes them, up to 40. Deleting a label keeps its boxes. They become
+**No label**.
+
+## A wall tablet
+
+**⋯ › View only on this device** hides everything that changes a box, on that device alone.
+It guards against stray taps. It is not a lock: anybody can turn it off in the same menu.
+
+**⋯ › Theme** is **Auto**, **Light** or **Dark**, also for that device alone.
+
+## Import a file
+
+**⋯ › Import a file** takes a CSV or JSON file: an export from Boxes, or a list from
+somewhere else whose first row names its columns. From a spreadsheet, save or download the
+sheet as CSV first.
+
+Capitals in a column's name do not matter.
+
+| Boxes reads | From a column named any of |
+| --- | --- |
+| The name (needed) | `text`, `title`, `name`, `task`, `box`, `summary` |
+| Due | `date`, `due`, `due_date`, `deadline` |
+| Label | `label`, `category`, `project`. New labels are made for you |
+| Room | `area`, `room`, `where`, `location` |
+| Hours, planned | `hours`, `time_required`, `time` |
+| Cost, planned | `cost`, `price`, `budget` |
+| Finished or not | `completed`, `done`, `complete`: `yes`, `true`, `1` or `x` |
+| Finished on | `completed_date`, `finished`, `completed_at`, `done_date` |
+| Notes | `notes`, `description`, `details` |
+
+```csv title="projects.csv"
+name,due,label,hours,cost,done
+Paint the spare room,2027-01-07,Home,12,140,no
+Clean the gutters,2026-12-14,Yard,3,0,yes
+```
+
+- Dates may be `2027-01-07`, or the way a spreadsheet writes them: `1/7/2027` or `1/7/27`,
+  month first. A file with a date that only works the other way round, such as `13/2/2027`,
+  is read day first.
+- Amounts may have a dollar sign and commas: `$1,200`.
+- A finished row with no finish date counts by its due date.
+- A row whose `id` is already in Boxes replaces that box, so importing a Boxes export twice
+  adds nothing. **A list without an `id` column is added again each time.**
+
+Boxes says how many it found, open and finished, before it changes anything, and counts the
+rows with no name and the dates it could not read. Select **Import** to go ahead. **Undo**
+takes the whole import back.
+
+Up to 20,000 rows and 16 MB.
+
+## Export and backups
+
+**⋯ › Export** gives **JSON**, which holds everything and can be imported again, or **CSV**
+for a spreadsheet.
+
+Your boxes are in one database inside the app. Home Assistant's backups include it when they
+include the Boxes app, and the app stops for a few seconds while the backup copies it.
+
+:::caution
+Uninstalling the app can delete its database. Export JSON first.
+:::

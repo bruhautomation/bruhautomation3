@@ -511,6 +511,17 @@ export default defineConfig({
 							],
 						},
 						{
+							label: 'Boxes',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'boxes' },
+								{ label: 'Quick Start', slug: 'boxes/quickstart' },
+								{ label: 'Using Boxes', slug: 'boxes/guide' },
+								{ label: 'Home Assistant & brAIn', slug: 'boxes/home-assistant' },
+								{ label: 'Changelog', slug: 'boxes/changelog' },
+							],
+						},
+						{
 							label: 'BRUH Bambu Studio',
 							collapsed: true,
 							items: [
