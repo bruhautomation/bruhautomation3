@@ -496,6 +496,17 @@ export default defineConfig({
 							],
 						},
 						{
+							label: 'Boxes',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'boxes' },
+								{ label: 'Quick Start', slug: 'boxes/quickstart' },
+								{ label: 'Using Boxes', slug: 'boxes/guide' },
+								{ label: 'Home Assistant & brAIn', slug: 'boxes/home-assistant' },
+								{ label: 'Changelog', slug: 'boxes/changelog' },
+							],
+						},
+						{
 							label: 'BRight',
 							collapsed: true,
 							items: [
@@ -508,17 +519,6 @@ export default defineConfig({
 								{ label: 'Parties', slug: 'bright/parties' },
 								{ label: 'Reference', slug: 'bright/reference' },
 								{ label: 'Changelog', slug: 'bright/changelog' },
-							],
-						},
-						{
-							label: 'Boxes',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'boxes' },
-								{ label: 'Quick Start', slug: 'boxes/quickstart' },
-								{ label: 'Using Boxes', slug: 'boxes/guide' },
-								{ label: 'Home Assistant & brAIn', slug: 'boxes/home-assistant' },
-								{ label: 'Changelog', slug: 'boxes/changelog' },
 							],
 						},
 						{
