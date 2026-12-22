@@ -65,7 +65,7 @@ api_key: "32-byte-base64-encryption-key"
 
 To generate an API encryption key:
 ```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(24))"
+openssl rand -base64 32
 ```
 
 ### 3. Customize Device Names
@@ -80,7 +80,7 @@ Use ESPHome CLI to compile and install:
 esphome run bruh-multisensor.yaml
 ```
 
-Or use Home Assistant's ESPHome add-on web interface.
+Or use the ESPHome Device Builder app in Home Assistant.
 
 > The commands above assume you copied the YAML into your ESPHome directory as in
 > step 1; run `esphome` from wherever the file and its `secrets.yaml` live.
