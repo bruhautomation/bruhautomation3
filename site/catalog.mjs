@@ -91,7 +91,7 @@ export const APP_LIST = [
 	},
 	{
 		slug: 'bright',
-		name: 'BRight',
+		name: 'BRUH BRight',
 		tagline: 'Light shows that listen.',
 		blurb:
 			'Analyses your music once, choreographs LIFX bulbs over the LAN plus switch-driven party lights, and keeps the show in sync with the speaker.',
@@ -202,7 +202,7 @@ export const LIBRARY = {
 export const APPS = {
 	id: 'apps',
 	label: 'Home Assistant Apps',
-	blurb: `${APP_LIST.length} Home Assistant apps — brAIn, Morph, BRight, BRUH Print, Minecraft, Bambu Studio and more.`,
+	blurb: `${APP_LIST.length} Home Assistant apps — brAIn, Morph, BRUH BRight, BRUH Print, Minecraft, Bambu Studio and more.`,
 	icon: `<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
 };
 

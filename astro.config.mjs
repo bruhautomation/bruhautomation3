@@ -507,21 +507,6 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'BRight',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'bright' },
-								{ label: 'Quick Start', slug: 'bright/quickstart' },
-								{ label: 'Light Map, Lab & Calibration', slug: 'bright/light-map' },
-								{ label: 'Effects', slug: 'bright/effects' },
-								{ label: 'How a Show Is Built', slug: 'bright/shows' },
-								{ label: 'Manual Mode', slug: 'bright/manual' },
-								{ label: 'Parties', slug: 'bright/parties' },
-								{ label: 'Reference', slug: 'bright/reference' },
-								{ label: 'Changelog', slug: 'bright/changelog' },
-							],
-						},
-						{
 							label: 'BRUH Bambu Studio',
 							collapsed: true,
 							items: [
@@ -547,6 +532,21 @@ export default defineConfig({
 								{ label: 'Reading & the Shelf', slug: 'bruh-books/guide' },
 								{ label: 'Make a Book', slug: 'bruh-books/make-a-book' },
 								{ label: 'Changelog', slug: 'bruh-books/changelog' },
+							],
+						},
+						{
+							label: 'BRUH BRight',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bright' },
+								{ label: 'Quick Start', slug: 'bright/quickstart' },
+								{ label: 'Light Map, Lab & Calibration', slug: 'bright/light-map' },
+								{ label: 'Effects', slug: 'bright/effects' },
+								{ label: 'How a Show Is Built', slug: 'bright/shows' },
+								{ label: 'Manual Mode', slug: 'bright/manual' },
+								{ label: 'Parties', slug: 'bright/parties' },
+								{ label: 'Reference', slug: 'bright/reference' },
+								{ label: 'Changelog', slug: 'bright/changelog' },
 							],
 						},
 						{
