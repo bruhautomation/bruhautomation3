@@ -144,7 +144,7 @@ export const DEMOS = {
 // What the house checks find on their own. Each line is a real check's kind of
 // finding; the wording follows the cards in the screenshots.
 export const FEED = [
-	{ tone: 'red', title: 'Kitchen Leak is reporting water', meta: 'Sent to every phone, through quiet hours', tag: 'Alarm' },
+	{ tone: 'red', title: 'Kitchen Leak is reporting water', meta: 'Sent to the phone you chose, through quiet hours', tag: 'Alarm' },
 	{ tone: 'amber', title: 'Back door battery has reported nothing since 26 July', meta: 'It never said “low”. It just stopped.', tag: 'Problem' },
 	{ tone: 'amber', title: 'The hall automation points at a sensor that no longer exists', meta: 'brAIn can fix this', tag: 'Problem' },
 	{ tone: 'blue', title: 'Garage freezer has been creeping up a degree a week', meta: 'Measured against what is normal here', tag: 'Drift' },

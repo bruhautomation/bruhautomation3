@@ -52,9 +52,10 @@ what you pressed. More prompts are on [Things to ask it](/brain/examples/).
 ### It asks before it acts
 
 At the default level, **Ask first**, Claude asks before it runs a command, edits a file or
-changes something in Home Assistant. Reading is never asked about. In the chat the question
-is a card naming the tool and what it is aimed at; in the terminal it is Claude Code's own
-prompt.
+changes something in Home Assistant. Reading states, history, logs and your YAML is never
+asked about. Looking at a camera, your calendars, your to-do lists or a web page is. In the
+chat the question is a card naming the tool and what it is aimed at; in the terminal it is
+Claude Code's own prompt.
 
 ![An approval card in the chat: "Claude wants to use Bash", the command "ha core check", the buttons Allow once, Don't allow and Always allow, a line saying what Always allow adds and that it lasts until the add-on restarts, and Stop asking…](./images/core-approval-card.webp)
 
@@ -64,7 +65,7 @@ declines itself after ten minutes.
 
 When Claude asks *you* a multiple-choice question mid-task (which zone, which approach),
 pick an option, pick several where allowed, or type your own answer, then select **Send
-answers**. **Don't answer** tells Claude to use its judgement.
+answers**. **Don't answer** tells Claude to use its judgment.
 
 `secrets.yaml` is never snapshotted, and Claude is told never to read or change it. Claude
 Code runs as its own user, never as root. If Claude says a file is read-only, run
@@ -85,10 +86,12 @@ command has no snapshot.
 - **A status line** shows what Claude is doing while it works, with elapsed seconds.
 - **⏹** stops an answer. **＋** starts a new chat.
 - **A message typed while brAIn is answering** waits under the reply, with **Edit** and
-  **Remove**, and is sent by itself as the next turn. **⏹** hands the waiting messages back to
-  the box.
+  **Remove**, and is sent by itself as the next turn, also when you have moved to another chat
+  in the meantime. **⏹** hands the waiting messages back to the box.
 - **The microphone** in the message box: tap to talk, tap again to stop. Your Home Assistant
   voice assistant's own speech-to-text writes the words into the box, to edit before you send.
+  It needs a speech-to-text engine chosen in **Settings › Voice assistants** and Home Assistant
+  opened over `https`. One recording is at most 60 seconds.
 - **Pictures**: select the picture button beside the message box, paste a screenshot into the
   box, or drop picture files on the conversation. A message takes up to 4, with or without words.
   Each is made smaller on your device first (1,568 pixels on its long side), which also
@@ -101,7 +104,8 @@ command has no snapshot.
 - Type **`/`** for Claude Code's commands, or **`brain`** / **`ha`** for brAIn's
   [CLI](/brain/reference/tools/#cli). The palette lists what your install has, including
   anything in `/config/.claude/commands`.
-- It survives a reload, a locked phone and the app restarting.
+- It survives a reload, a locked phone and the app restarting. An answer being written when
+  the app restarts stops there and the chat says so; send a message to carry on.
 
 ![The Ask tab on a phone: the question, "Worked through 6 steps", brAIn's answer and Save as report, the message box, and the Insights, Ask and Memory tabs along the bottom](./images/panel-chat-phone.webp)
 
@@ -117,9 +121,10 @@ keeps writing, and the whole answer is waiting when you come back.
 
 On a wide screen (about 900px and up) a rail down the left lists your conversations:
 **Live now** first, then by day. On a phone, Ask opens on the same list. **Show older
-chats** at the bottom reaches back further. Runs brAIn started itself (voice, automations,
-Morph, cards, fixes, study and others) are behind pills over the list, one kind at a time,
-and open read-only as a record of what brAIn sent and what came back.
+chats** at the bottom reaches back further. After its first answer, a short Haiku run gives a
+new chat its title. Runs brAIn started itself are behind pills over the list, one kind at a
+time. Voice, automation, Morph and study runs open as a conversation you can carry on. Cards,
+fixes and brAIn's own checks open read-only, as a record of what brAIn sent and what came back.
 
 **Search your chats**, over the list, finds every word you type anywhere in what you wrote or
 brAIn answered, in the chat and the terminal alike. Each result shows the line it was in, and
@@ -152,8 +157,12 @@ longest is closed to make room. One that is mid-answer is never closed. What clo
 process: the conversation keeps its transcript and its row. If every open chat is answering
 at your limit, a new one is refused with the count and the setting.
 
-**⋯ › Delete** on a row removes a conversation, and the toast has **Undo**. Hitting a
-session's turn limit does not end a conversation: the next message carries on.
+**⋯ › Delete** on a row removes a conversation, and the toast has **Undo**. It is gone from
+the disk about half an hour later. Hitting a session's turn limit does not end a conversation:
+the next message carries on.
+
+Claude Code deletes a conversation about 30 days after its last message. brAIn keeps the
+newest 600 you started, and a message in one of them carries on with its full context.
 
 </details>
 
@@ -164,7 +173,7 @@ session's turn limit does not end a conversation: the next message carries on.
 | --- | --- |
 | **New chat** | Start a separate conversation. The old one stays in the list. |
 | **Your chats** | The conversation list, where there is no rail beside the chat. |
-| **Session details** | The model, the project directory, how you are billed and this conversation's id. Copy the id to resume it over SSH or on another machine. |
+| **Session details** | The model, the project directory, how you are billed and this conversation's id. Copy the id to resume it from another shell inside the app. |
 | **What brAIn brings** | What a conversation starts with and what it can look up. |
 | **Model…** | Pick the model for the chat. |
 | **Switch to terminal** / **Switch to chat** | Change face, carrying the conversation. |
@@ -227,7 +236,8 @@ Switch with **⋯ › Switch to chat** / **Switch to terminal**, or **⚙ › Ch
 Open Ask as**. The choice is saved. Switching hands the conversation over, both ways,
 with its full history, and your shell in the terminal is never killed to make it work. If
 the terminal still holds the conversation, switching to the chat asks first, because
-anything typed or waiting for your OK there would be lost.
+anything typed or waiting for your OK there would be lost. Switching to the terminal while
+Claude is answering ends that answer, and asks first.
 
 ![The chat's ⋯ menu, open over a conversation: New chat, Session details, What brAIn brings, Model…, and Switch to terminal with the line "Ask opens this way from now on"](./images/panel2-askmenu.webp)
 
@@ -294,7 +304,7 @@ new, such as when the house usually wakes. Deleted cards do not come back on the
 | **Summary** | The answer first, in bold. The reason with its numbers, compared with the thing's own history, is under **Details**. |
 | **Next** | On a card that is not all fine, the one thing to do. |
 | **Tiles** | The numbers the answer rests on, each with its unit and the previous run's value. |
-| **Chart** | One visualisation drawn for this answer. Hover for exact values. |
+| **Chart** | One visualization drawn for this answer. Hover for exact values. |
 | **Also on Needs you** | A link when a problem the card found is waiting on [Needs you](/brain/watch/#needs-you). |
 | **Foot** | *Updated 3 h ago*: when brAIn last wrote it. |
 

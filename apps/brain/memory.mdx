@@ -72,7 +72,7 @@ thing.
 | Narrow the list | The **Rooms**, **Devices**, **House**, **Rules you set**, **Not watched** and **Kept by brAIn** pills, **Taught by** and the sort. **All** leaves out the last three groups. |
 | Remove a wrong fact | The bin beside it. |
 | See where a fact came from | Each fact records who taught it and the conversation it came from. |
-| Have brAIn review its own memory | **Clean up**. It checks its memory against the house and removes what is wrong, said twice or out of date straight away (`brain memory undo` brings back a removed line of the memory document). Lines it thinks have no value, or record an error, are listed for you: untick what to keep, then **Apply**. It never offers a line a person wrote. |
+| Have brAIn review its own memory | **Clean up**. It checks its memory against the house and removes what is wrong, said twice or out of date straight away (`brain memory undo` brings back a removed line of the memory document). Lines it thinks have no value, or record an error, are listed for you: untick what to keep, then **Apply**. With the **Learning loop** off (**⚙ › Features**) every line is listed. It never offers something a person told it, or a guess you said **Yes** to. |
 
 Forgetting reaches everything. A line you delete, a `brain memory forget`, a cleared
 memory and an **Undo** all reach what every run is told, not only the file you can see.
@@ -88,13 +88,14 @@ Guesses appear on [Needs you](/brain/watch/#needs-you) under **Questions for you
 | Press | What happens |
 | --- | --- |
 | **Yes** | It becomes a plain fact in memory. |
-| **No** | A dead end that is never revisited, in any wording. Say why if you can: the reason is kept as a correction. |
+| **No** | A dead end. The same guess is not asked again. Say why if you can: the reason is kept as a correction, and brAIn reads it before it guesses next time. |
 | **Snooze** | It leaves every screen and stops counting against the limit. Its fortnight starts again when it returns. |
 | **Doesn't apply** | The card closes with no answer filed, and the guess is not asked again. |
 
 Three rules hold in code, whatever a model does: at most **3 open** at a time, an
-unanswered guess expires after **14 days**, and a guess is **never proposed again**,
-however it is reworded. brAIn never asks why about a lock, an alarm panel or where people
+unanswered guess expires after **14 days**, and a guess is **never proposed again in the
+same words**. Not bringing it back in other words is up to the model, which is shown what
+you turned down and why. brAIn never asks why about a lock, an alarm panel or where people
 are.
 
 ### Rules you set
@@ -105,13 +106,13 @@ sensor, that check across the room, or that check everywhere) and can last until
 month or a season. Rules are listed under the **Rules you set** pill on **Memory › Knowledge**. **Undo** on the
 toast, or the bin beside the rule, removes one.
 
-brAIn also writes short **judgements** about where its own calls keep disagreeing with you:
+brAIn also writes short **judgments** about where its own calls keep disagreeing with you:
 *"Night motion on the hall landing is the cat. 4 of 4 it raised were marked not a
-problem."* The counts are arithmetic, not a model's guess. A judgement expires after 30
+problem."* The counts are arithmetic, not a model's guess. A judgment expires after 30
 days unless renewed, goes away when a later card on the same thing turns out to be real,
 and can be deleted like any fact.
 
-<Aside type="caution" title="What a judgement never does">
+<Aside type="caution" title="What a judgment never does">
 It never makes brAIn quieter about a leak, smoke, gas, a freeze or anything protected, and
 it is never about a person's health, sleep or whereabouts.
 </Aside>
@@ -128,8 +129,8 @@ talking with.
 To bring in what claude.ai knows about you, export your data from claude.ai (**Settings ›
 Privacy › Export data**) and choose the file, or paste your memory text, under **⚙ ›
 Sources › Bring in what Claude knows about you**. brAIn lists what it found with where each came from, and
-only what you keep goes on the profile and into memory. Nothing in the file is followed as
-an instruction, and it stays in the house.
+only what you keep goes on the profile and into memory. The file is read in your house, not by
+Claude, and nothing in it is followed as an instruction.
 
 <details>
 <summary>The memory document, the command line and undo</summary>
@@ -154,7 +155,7 @@ brain memory edit                        # open memory.md in $EDITOR
 brain memory log                         # what changed recently, and why
 brain memory history                     # every kept version (the last 30)
 brain memory undo                        # go back one version (kept as a new one)
-brain memory undo 2                      # revert change #2 from the log
+brain memory undo 2                      # go back to before change #2 in the log
 
 brain memory hypotheses                  # guesses waiting on a yes/no
 brain memory confirm "<text>"            # yes: file it as a fact
@@ -172,6 +173,9 @@ brain learn                              # study whatever is stalest
 [`brain undo`](/brain/reference/tools/#cli) reverts a change Claude made to a *file* in
 your `/config`. They are separate journals.
 
+`brain memory undo 2` puts back the whole document as it was before that change, so newer
+changes and anything you typed since go too. `brain memory undo` brings them back.
+
 </details>
 
 <details>
@@ -187,9 +191,11 @@ facts and the rules your *Ignore* presses made. **Export** under Tools downloads
 file. Import is command-line only, and it is a migration, not a sync:
 
 - Your existing entries win where the two disagree.
-- The memory document replaces only an effectively empty one, unless you pass
+- The memory document replaces only one with no facts in it yet, unless you pass
   `--replace-memory`.
 - Importing the same file twice changes nothing the second time.
+- Your To Do list is not in the file, so a problem you had moved to it is raised again on
+  the new machine if it is still there.
 
 </details>
 
@@ -258,14 +264,15 @@ All of it lives under `/config/.brain/memory/`.
 
 brAIn gets better at your house from your conversations, your answers to its cards and
 what you tell it about how to behave. One switch controls it, everything it learns is
-visible, and nothing leaves your house.
+visible, and it stays in your house. What a learning run reads goes to Anthropic, like any
+thought.
 
 ![⚙ › Features: the Morph dashboard, Personality, Learning loop (self-improvement), Development loop and Claude connector switches, each with a line about what it does, "Learned 3 things this week" under the learning loop, and under the Claude connector, which is on, the steps to add it in Claude and this home's address with a Copy button](./images/settings-features.webp)
 
 | You do this | brAIn learns | Where you see it |
 | --- | --- | --- |
 | Mention a lasting fact in a chat or to a voice assistant | The fact, filed into memory | **Memory › Knowledge** |
-| Answer its cards (**Ignore**, **Done**, **Add to To Do**, restore, undo) | A short judgement where your answers keep going one way, checked once a day | **Memory › Knowledge** |
+| Answer its cards (**Ignore**, **Done**, **Add to To Do**, restore, undo) | A short judgment where your answers keep going one way, checked once a day | **Memory › Knowledge** |
 | Talk with it and answer its questions, with Personality on | How to be in your house, revised overnight | **⚙ › Personality** |
 | Use the Morph dashboard | Lessons about how the dashboard could suit how you use it, and proposed changes offered as **Do it**, **Send as issue** or **No** | [Morph](/brain/morph/#how-it-learns) |
 | Select **Clean up** | Which facts are wrong, said twice or out of date, removed straight away | **Memory › Knowledge** |
@@ -280,15 +287,15 @@ learning wrote in the last seven days.
 | **On** | Learns from the sources above and changes its own surfaces on its own. |
 | **Off** | Still answers you and still runs its checks and measurements. Learns and changes nothing on its own. What it already learned is kept and still used. |
 
-The only thing that sends anything out of the house is the separate
-[Development loop](/brain/under-the-hood/#development-loop). See
+Reports about brAIn's own faults leave the house only through the separate
+[Development loop](/brain/under-the-hood/#development-loop), which is off by default. See
 [the four switches](/brain/safety/#the-four-switches).
 
 ### Limits
 
 - A correction never makes brAIn quieter about **leaks, smoke, gas, freezing** or anything
   on your [protected list](/brain/safety/#protected-entities).
-- Judgements never mention people.
+- Judgments never mention people.
 - brAIn can change its own surfaces without a press: its page's house layer, Morph's code
   copy, the lessons file and its personality notes. Every such change can be undone.
 - A change to its own page that breaks the page is undone automatically on the next load.
@@ -323,8 +330,8 @@ you answer its messages and what you told it above. **Undo** steps back one vers
 **Edit** saves your own correction, **Clear** empties it and **Take this in now** makes the
 revision straight away. The name and the personality you wrote are never rewritten.
 
-The nightly reflection reads your recent exchanges with it in Ask, cut short, on this
-machine. It reads nothing else about a person: no locations and no sensors. A paragraph
+The nightly reflection reads your recent exchanges with it in Ask, cut short. It reads
+nothing else about a person: no locations and no sensors. A paragraph
 that touches health, money, relationships or another sensitive subject, judges a person,
 or says where somebody was is refused whole.
 
@@ -349,11 +356,11 @@ history Home Assistant already keeps and uses no Claude run.
 | **Energy this week** | How does this week's electricity compare with last week's? | The meters in Home Assistant's Energy configuration |
 
 A measurement that does not have enough history says *not measured yet* and never guesses.
-See them all under **⚙ › Diagnostics › Measurements**. Each row reads **ready**,
-**collecting** (with the date it will be ready), **stale**, or **not available** with the
-reason. **Ask now** runs the pass straight away.
+See them all under **⚙ › Diagnostics › Measurements**. Each row reads **not started**,
+**collecting** (with the date it will be ready), **ready**, **stale**, or **not available** with
+the reason. **Measure now** runs the pass straight away.
 
-![⚙ › Diagnostics › Measurements on a fresh install: When the house wakes, What is normal here, How rooms hold heat, Doors and windows, Machines and Habits, each with a one-line status, a "not started" pill, and the card that arrives when the measurement lands](./images/panel-knowledge.webp)
+![⚙ › Diagnostics › Measurements on a fresh install: When the house wakes, What is normal here, How rooms hold heat, Doors and windows, Machines and Habits, each with a line saying what the first pass will read and a "not started" pill; Energy this week marked "not available"; and the Measure now button](./images/panel-knowledge.webp)
 
 ### What you get from them
 
@@ -407,7 +414,7 @@ does not make a leak alarm or a protected device any less important to brAIn.
 | `reason` | Why the state is `unknown`, when it is |
 
 Every number and device the sentence names has to be in what brAIn could see. If one is
-not, the previous sentence is kept and labelled **earlier**. *Away* needs somebody's
+not, the previous sentence is kept and labeled **earlier**. *Away* needs somebody's
 presence sensor to say nobody is home, and the sentence never says anything about a
 person's body, health or sleep.
 
@@ -416,16 +423,17 @@ each of these, with arithmetic and no model:
 
 | Note | When |
 | --- | --- |
-| Frost | 0 °C or below |
-| Hot day | 30 °C or above |
-| Heavy rain | 10 mm or more in a day |
-| Strong wind | Wind of 60 km/h or more |
+| Frost | 0 °C (32 °F) or below |
+| Hot day | 30 °C (86 °F) or above |
+| Heavy rain | 10 mm (0.4 in) or more in a day |
+| Strong wind | Wind of 60 km/h (37 mph) or more |
 
 To add calendar events, tick a calendar under **⚙ › Sources › Calendars**. None is ticked
 by default. Notable events in the next three days become notes such as *"Mum staying
 Fri–Sun"*. brAIn treats what a calendar says as information and never as an instruction.
-Notes change nothing in the house. The tick is for what brAIn reads without being asked: a
-calendar you [ask about yourself](/brain/ask/#what-you-can-ask) needs none.
+A weather note is replaced by the next read. Notes change nothing in the house. The tick
+is for what brAIn reads without being asked: a calendar you
+[ask about yourself](/brain/ask/#what-you-can-ask) needs none.
 
 </details>
 
@@ -448,7 +456,8 @@ A reading is unusual only when it clears every row:
 | Distance from the median for this hour of the week | 6 spreads (median absolute deviation) |
 | Distance when only the sensor's whole history is available | 9 spreads |
 | Minimum move in the sensor's own unit | For example 20 W, 2 % or 0.5 °C |
-| More than four unusual readings at once | Nothing is reported, because the baseline no longer describes the house (a heating season starting, a meter replaced) |
+| Three or more sensors of one kind that moved the same way | Left out: that is the season or the weather, not one device |
+| More than four readings still unusual at once | Nothing is reported, because the baseline no longer describes the house (a meter replaced, a season starting) |
 
 **Slow drifts.** brAIn also fits a trend line to each sensor. A drift is reported when both
 halves of the window agree on a direction, the move is bigger than the sensor's own noise,
@@ -648,7 +657,9 @@ has learned.
 | Correct or remove a line | The line's **⋯ › Edit this line** or **Delete this line**. |
 
 - **Every sentence names what it came from.** A sentence brAIn cannot cite is left out.
-- **Codes and passwords are left out, always.**
+- **Codes and passwords are left out.** brAIn finds them by the words around them, so read
+  the book before you share it. Phone numbers and addresses stay in, for whoever is
+  looking after the house.
 - **Your words survive** when brAIn rewrites the book, which it does weekly and only when
   something it reads has changed.
 - **Gaps become questions** on Needs you, such as *where is the water shutoff?*

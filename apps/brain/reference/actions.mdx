@@ -68,6 +68,7 @@ actions:
 How a hold behaves:
 
 - **It survives a restart.** brAIn keeps the time it is due back in Home Assistant's storage.
+- **Something offline when the time is up is put back when it returns,** if that is within six hours. Something that doesn't take the command is asked again, up to five times a minute apart.
 - **A person wins.** Turn the automation back on yourself and the hold ends. brAIn won't switch it off again when the time is up.
 - **Something already off is left alone.** Putting it back on afterwards would turn on something you had turned off, so brAIn skips it and says why in the response.
 - **Asking again moves the end time.** It doesn't start a second hold.
@@ -80,7 +81,7 @@ How a hold behaves:
 
 | Action | What it does | Fields | Returns |
 | --- | --- | --- | --- |
-| [`brain.step`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.step)<br />Step up or down | Moves a number up or down by an amount, or by the entity's own step, and never past what it can do. Leave `attribute` empty for the usual one. Brightness, position, volume and fan speed are in percent; colour temperature is in kelvin. A light or fan that is off is left off. | **`entity_id`**+; `attribute` (e.g. `color_temp_kelvin`); `direction` (`up`/`down`, default `up`); `amount` (0–10000, e.g. `10`) | `results`: what each entity went from and to, or that it was already at its limit |
+| [`brain.step`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.step)<br />Step up or down | Moves a number up or down by an amount, or by the entity's own step, and never past what it can do. Leave `attribute` empty for the usual one. Brightness, position, volume and fan speed are in percent; color temperature is in kelvin. A light or fan that is off is left off. | **`entity_id`**+; `attribute` (e.g. `color_temp_kelvin`); `direction` (`up`/`down`, default `up`); `amount` (0–10000, e.g. `10`) | `results`: what each entity went from and to, or that it was already at its limit |
 | [`brain.cycle`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.cycle)<br />Next or previous mode | Moves to the next or previous mode, preset, fan speed, effect, source or option, and goes round to the start again at the end. Leave `attribute` empty for the usual one. `options` cycles through those choices only, in the entity's own order. Turn `wrap` off to stop at the end. | **`entity_id`**+; `attribute` (e.g. `preset_mode`); `direction` (`next`/`previous`, default `next`); `options`+; `wrap` (default `true`) | `results`, one entry per entity |
 
 ```yaml title="Half a degree warmer, never past the thermostat's maximum"
@@ -90,7 +91,7 @@ data:
   direction: up
 ```
 
-With no `amount`, brAIn uses the entity's own step: the thermostat's `target_temp_step`, a number helper's `step`, 10% brightness. The response says what each entity went from and to, or that it was already at its limit.
+With no `amount`, brAIn uses the entity's own step: the thermostat's `target_temp_step` (or, when it gives none, half a degree Celsius or one degree Fahrenheit), one speed of a fan, a number helper's `step`, 10% brightness. The response says what each entity went from and to, or that it was already at its limit.
 
 ```yaml title="One button press: the next preset, round to the first after the last"
 action: brain.cycle
@@ -202,11 +203,11 @@ These start a Claude run and use your allowance. How to build automations around
 | Action | What it does | Fields | Returns |
 | --- | --- | --- | --- |
 | [`brain.ask`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.ask)<br />Ask a question | Asks brAIn something about the house and gives the answer back as response data an automation can branch on. `tools` wider than `read_only` needs an administrator. | **`question`**; `schema` (a JSON Schema, as an object or a JSON string); `tools` (`read_only`/`house`/`full`/`minecraft`, default `read_only`); `timeout` (10–600 seconds) | `response`, the answer as text, and `data`, the object that fits your `schema`, validated against it first. A held call returns `held` instead (below) |
-| [`brain.run_task`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.run_task)<br />Run task | Runs a Claude task, with a notification when it finishes if you want one. Switch `notify` on for a persistent notification, or name a notify entity in `notify_entity`. `tools` wider than `read_only` needs an administrator. | **`prompt`**; `model` (`default`/`sonnet`/`opus`/`haiku`); `notify` (default `false`); `notify_entity` (e.g. `notify.mobile_app_phone`); `timeout` (10–600 seconds, default `300`); `tools` (`full`/`house`/`read_only`/`minecraft`, default `full`) | `response` and `data`, or `held` (below) |
+| [`brain.run_task`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.run_task)<br />Run task | Runs a Claude task, with a notification when it finishes if you want one. Switch `notify` on for a persistent notification, or name a notify entity in `notify_entity`. `tools` wider than `read_only` needs an administrator. | **`prompt`**; `model` (`default`/`sonnet`/`opus`/`haiku`); `notify` (off, or on when you name a `notify_entity`); `notify_entity` (e.g. `notify.mobile_app_phone`); `timeout` (10–600 seconds, default `300`); `tools` (`full`/`house`/`read_only`/`minecraft`, default `full`) | `response` and `data`, or `held` (below) |
 | [`brain.send_prompt`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.send_prompt)<br />Send prompt | Sends a one-shot prompt to Claude and waits for the response. Open to every user: it is the level Assist already gives anyone. | **`prompt`**; `model` (`default`/`sonnet`/`opus`/`haiku`); `timeout` (10–600 seconds, default `120`) | `response` |
 | [`brain.run_insight`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.run_insight)<br />Run insight job | Runs an insight job you have set up, now, which refreshes its sensor and its markdown. `name` is the job's name, the title of its entry. Leave it empty to run every insight job. | `name` | — |
 | [`brain.study`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.study)<br />Study the home | Sends brAIn off to investigate one topic and write down what it finds. It returns at once, and the results arrive in memory. Leave `topic` empty to study whatever has gone stalest. Built-in topics: `naming`, `presence`, `energy`, `climate`, `devices`, `automations`, `lighting`. Admin only. | `topic` (e.g. `energy`) | — |
-| [`brain.intent`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.intent)<br />Do this once | Says one thing you want to happen, in a sentence. It returns at once, and a card lands on **Needs you**: a one-off, or a standing rule replayed against your history. Nothing is written until you accept it. Admin only. | **`sentence`** | — |
+| [`brain.intent`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.intent)<br />Do this once | Says one thing you want to happen, in a sentence. It returns at once. Something simple on a timer ("turn the fan off in ten minutes") brAIn does itself when a person makes the call, and lists under **⚙ › Scheduled events**. Anything else, and anything an automation sends, lands on **Needs you** as a card: a one-off, or a standing rule replayed against your history, and nothing is written until you accept it. Admin only. | **`sentence`** | — |
 | [`brain.clear_conversation`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.clear_conversation)<br />Clear conversation | Clears a persistent Claude conversation, so the next message starts fresh. Leave `conversation_id` empty to clear every conversation. | `conversation_id` | — |
 
 `tools` sets what a run may touch:
@@ -236,7 +237,7 @@ response_variable: cold      # cold.data.rooms is a list
 ```yaml title="Run a task in the background and be told when it is done"
 action: brain.run_task
 data:
-  prompt: "Check today's error log and summarise the issues"
+  prompt: "Check today's error log and summarize the issues"
   notify: true
   notify_entity: notify.mobile_app_phone   # omit for a persistent notification
   model: haiku        # optional per-call override
@@ -251,7 +252,7 @@ data:
 ```
 
 - **A failed task raises an error** naming the reason, such as an expired sign-in or a timeout. Your automation never receives an apology as if it were the answer.
-- **A held task is skipped, not failed.** When an automation calls `brain.ask` or `brain.run_task` while brAIn is paused for usage, has automatic runs switched off, or is over its budget, nothing runs and the step does not fail. The response is `held: true`, a `reason` (`rate_limited`, `paused` or `budget`), a `message`, an empty `response` and no `data`, and a `brain_task_held` event fires with the same. A call a person made still raises the error.
+- **A held task is skipped, not failed.** When an automation calls `brain.ask` or `brain.run_task` while Claude's usage limit is reached, nothing runs and the step does not fail. The response is `held: true`, a `reason` (`rate_limited`), a `message`, an empty `response` and no `data`, and a `brain_task_held` event fires with the same. A call a person made still raises the error. The **Automatic insights** switch and its share of the session do not hold a task an automation asks for: switch the automation off for that.
 - brAIn also registers `brain.minecraft_job`, which brAIn's own MCP server calls for BRUH Minecraft's companion. It is not for your own automations.
 
 ## Triggers
@@ -328,7 +329,7 @@ Actions that create something return its id (`area_id`, `floor_id`, `label_id` a
 
 brAIn reads ids with the `get_registry` tool, then calls the `brain.*` action with `call_service`. It never reads or edits `/config/.storage`.
 
-These actions are adapted from MIT-licensed work by Franck Nijhof. The licence credit is in the [app's README](https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/brain#credits).
+These actions are adapted from MIT-licensed work by Franck Nijhof. The license credit is in the [app's README](https://github.com/bruhautomation/BRUH-HA-Apps/tree/main/brain#credits).
 
 </details>
 
@@ -350,7 +351,7 @@ These actions are adapted from MIT-licensed work by Franck Nijhof. The licence c
 | [`brain.remove_device_from_area`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.remove_device_from_area)<br />Remove device from area | Takes devices out of whatever area they are in. | **`device_id`**+ | — |
 | [`brain.add_entity_to_area`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.add_entity_to_area)<br />Add entity to area | Moves entities into an area. This overrides the area of the device they belong to. | **`area_id`**; **`entity_id`**+ | — |
 | [`brain.remove_entity_from_area`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.remove_entity_from_area)<br />Remove entity from area | Takes entities out of whatever area they are in. | **`entity_id`**+ | — |
-| [`brain.create_floor`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_floor)<br />Create floor | Creates a floor. `level` is the storey number: 0 for the ground floor. | **`name`** (e.g. `Upstairs`); `icon` (e.g. `mdi:home-floor-2`); `level` (-10–20); `aliases`+ | The new `floor_id` |
+| [`brain.create_floor`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_floor)<br />Create floor | Creates a floor. `level` is the floor number: 0 for the ground floor. | **`name`** (e.g. `Upstairs`); `icon` (e.g. `mdi:home-floor-2`); `level` (-10–20); `aliases`+ | The new `floor_id` |
 | [`brain.rename_floor`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.rename_floor)<br />Rename floor | Renames a floor. | **`floor_id`**; **`name`** | — |
 | [`brain.update_floor`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_floor)<br />Update floor | Changes a floor's icon, level or aliases. Give at least one field. Fields you leave out stay as they are. Use a negative `level` for a basement. `aliases` is the full new list. Use `brain.rename_floor` for the name. | **`floor_id`**; `icon`; `level` (-10–20); `aliases`+ | — |
 | [`brain.delete_floor`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_floor)<br />Delete floor | Deletes a floor. Its areas are left without a floor. `dry_run: true` lists them, and changes nothing. | **`floor_id`**; `dry_run` (default `false`) | The areas that lose the floor |
@@ -421,9 +422,9 @@ response_variable: area   # area.area_id
 | [`brain.disable_entity`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.disable_entity)<br />Disable entity | Disables entities. They stop updating and leave the UI. | **`entity_id`**+ | — |
 | [`brain.hide_entity`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.hide_entity)<br />Hide entity | Hides entities from auto-generated dashboards and voice assistants. They keep working. | **`entity_id`**+ | — |
 | [`brain.unhide_entity`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.unhide_entity)<br />Unhide entity | Shows hidden entities again. | **`entity_id`**+ | — |
-| [`brain.set_entity_aliases`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.set_entity_aliases)<br />Set entity aliases | Replaces the alternative names Assist listens for. Send the full new list. It replaces the old one. | **`entity_id`**; **`aliases`**+ (e.g. `the beacon`) | — |
+| [`brain.set_entity_aliases`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.set_entity_aliases)<br />Set entity aliases | Replaces the alternative names Assist listens for. Send the full new list. It replaces the old one, and the entity's own name goes on working. | **`entity_id`**; **`aliases`**+ (e.g. `the beacon`) | — |
 | [`brain.set_entity_icon`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.set_entity_icon)<br />Set entity icon | Sets an icon override on one or more entities. Leave `icon` out to go back to the default. | **`entity_id`**+; `icon` (e.g. `mdi:ceiling-fan`) | — |
-| [`brain.delete_orphaned_entities`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_orphaned_entities)<br />Delete orphaned entities | Removes registry entries whose integration no longer provides them. **Reports only** unless you pass `dry_run: false`. With `entity_id`, each one is re-checked. Anything still alive is skipped and reported, never deleted. Leave `entity_id` out to target every orphaned entity. | `dry_run` (default `true`); `entity_id`+ | The list of affected entities |
+| [`brain.delete_orphaned_entities`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_orphaned_entities)<br />Delete orphaned entities | Removes registry entries whose integration no longer provides them. **Reports only** unless you pass `dry_run: false`. With `entity_id`, each one is re-checked. Anything still alive is skipped and reported, never deleted. Entities of an integration that is disabled or not connected are left alone and listed under `skipped_not_loaded`. Leave `entity_id` out to target every orphaned entity. | `dry_run` (default `true`); `entity_id`+ | The list of affected entities, and `skipped_not_loaded` |
 
 ```yaml title="Rename, then fix the ID"
 - action: brain.rename_entity
@@ -555,8 +556,8 @@ Helpers defined in YAML are refused. brAIn edits the YAML file for those instead
 
 | Action | What it does | Fields | Returns |
 | --- | --- | --- | --- |
-| [`brain.create_zone`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_zone)<br />Create zone | Creates a new zone for location tracking. A `passive` zone is used by automations only and is not shown on the map. | **`name`** (e.g. `Gym`); **`latitude`**; **`longitude`**; `radius` (metres, default `100`); `icon` (e.g. `mdi:dumbbell`); `passive` | — |
-| [`brain.update_zone`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_zone)<br />Update zone | Moves, resizes, renames or restyles a zone. Only the fields you pass change. | **`entity_id`**; `name`; `latitude`; `longitude`; `radius` (metres); `icon`; `passive` | — |
+| [`brain.create_zone`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_zone)<br />Create zone | Creates a new zone for location tracking. A `passive` zone is used by automations only and is not shown on the map. | **`name`** (e.g. `Gym`); **`latitude`**; **`longitude`**; `radius` (meters, default `100`); `icon` (e.g. `mdi:dumbbell`); `passive` | — |
+| [`brain.update_zone`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_zone)<br />Update zone | Moves, resizes, renames or restyles a zone. Only the fields you pass change. | **`entity_id`**; `name`; `latitude`; `longitude`; `radius` (meters); `icon`; `passive` | — |
 | [`brain.delete_zone`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_zone)<br />Delete zone | Deletes one or more zones that were made in the UI. `dry_run: true` lists what would go. | **`entity_id`**+; `dry_run` (default `false`) | `deleted`, or in a preview `would_delete` |
 | [`brain.create_person`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_person)<br />Create person | Creates a person, optionally linked to a Home Assistant user and with device trackers. | **`name`** (e.g. `Alex`); `user_id`; `device_tracker`+ | The person's id |
 | [`brain.rename_person`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.rename_person)<br />Rename person | Renames a person. Name the person by `entity_id` (`person.alex`), `person_id`, or `person` (their name, not case-sensitive). | `entity_id`, `person_id` or `person` (one of them, required); **`name`** | The old and new name |
@@ -592,7 +593,7 @@ Helpers defined in YAML are refused. brAIn edits the YAML file for those instead
 
 | Action | What it does | Fields | Returns |
 | --- | --- | --- | --- |
-| [`brain.import_blueprint`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.import_blueprint)<br />Import blueprint | Imports an automation or script blueprint from a Home Assistant community forum topic, a GitHub file or a Gist. | **`url`** | The blueprint's domain, name and file path |
+| [`brain.import_blueprint`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.import_blueprint)<br />Import blueprint | Imports an automation or script blueprint from a Home Assistant community forum topic, a GitHub file or a Gist. | **`url`** | The blueprint's domain, name and file path, which is what `use_blueprint` takes |
 | [`brain.import_statistics`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.import_statistics)<br />Import statistics | Imports or backfills long-term statistics rows. **Reports only** unless you pass `dry_run: false`. A real import overwrites the existing rows in that window, and they cannot be restored without a backup of the recorder database, so run the preview first. | **`statistic_id`** (e.g. `sensor.gas_meter`); **`has_mean`**; **`has_sum`**; `name`; `unit_of_measurement` (e.g. `kWh`); **`stats`**; `dry_run` (default `true`) | In a preview, the affected time range and the existing rows that would be overwritten |
 
 What to send to `brain.import_statistics`:
@@ -603,7 +604,7 @@ What to send to `brain.import_statistics`:
 | `has_mean` | `true` when rows carry `mean`, `min` and `max` (measurements). |
 | `has_sum` | `true` when rows carry `state` and `sum` (metered totals such as energy). |
 | `name`, `unit_of_measurement` | Display name and unit of the values. |
-| `stats` | The rows. Each needs a `start` at the top of an hour, plus `mean`/`min`/`max` and/or `state`/`sum`. |
+| `stats` | The rows. Each needs a `start` at the top of an hour (in your home's time unless it names a time zone), plus `mean`/`min`/`max` and/or `state`/`sum`. |
 
 ```yaml title="Backfill two hours of gas meter history"
 action: brain.import_statistics
@@ -639,7 +640,7 @@ These work on Home Assistant's own dashboards. brAIn reads the dashboard, change
 | --- | --- | --- | --- |
 | [`brain.create_dashboard`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_dashboard)<br />Create dashboard | Creates a dashboard. `url_path` must contain a hyphen, such as `lovelace-lights`. | **`url_path`** (e.g. `lovelace-lights`); **`title`** (e.g. `Lights`); `icon` (e.g. `mdi:lightbulb-group`); `show_in_sidebar` (default `true`); `require_admin` (default `false`) | The `url_path` and id |
 | [`brain.update_dashboard`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_dashboard)<br />Update dashboard | Replaces a dashboard's configuration, or one view with `view_index` (0-based). The previous configuration is backed up first. `url_path` is required. For the default dashboard, pass the literal `default`. Saving onto a dashboard that was never saved needs `take_control: true`. With `view_index`, `config` is a single view. `dry_run: true` reports the target and a change summary. | **`config`**; **`url_path`** (e.g. `lovelace-lights`); `take_control` (default `false`); `view_index`; `dry_run` (default `false`) | The backup name |
-| [`brain.restore_dashboard`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.restore_dashboard)<br />Restore dashboard | Restores a dashboard from a backup. It uses the most recent one unless you name a `backup`. Leave `url_path` out for the default dashboard. | `url_path` (e.g. `lovelace-lights`); `backup` | `restored_from` and the view count |
+| [`brain.restore_dashboard`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.restore_dashboard)<br />Restore dashboard | Restores a dashboard from a backup. It uses the most recent one unless you name a `backup`. The configuration it replaces is backed up first, so restoring again takes it back. Leave `url_path` out for the default dashboard. | `url_path` (e.g. `lovelace-lights`); `backup` | `restored_from`, the name of the new `backup` and the view count |
 | [`brain.reset_dashboard_config`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.reset_dashboard_config)<br />Reset dashboard config | Backs up and deletes a dashboard's saved configuration, so it goes back to auto-generated. The dashboard stays in the sidebar. `url_path` is required. For the default dashboard, pass the literal `default`. `dry_run: true` reports the view count that would go. | **`url_path`** (e.g. `lovelace-lights`); `dry_run` (default `false`) | The backup name |
 | [`brain.delete_dashboard`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_dashboard)<br />Delete dashboard | Deletes a dashboard. Its configuration is backed up first. `dry_run: true` shows what would go. To recover a deleted dashboard, create it again and restore. | **`url_path`** (e.g. `lovelace-lights`); `dry_run` (default `false`) | The backup name |
 | [`brain.add_dashboard_resource`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.add_dashboard_resource)<br />Add dashboard resource | Registers a custom card's JavaScript module or stylesheet, such as `/hacsfiles/...` or `/local/...`. A duplicate URL is refused. | **`url`** (e.g. `/local/mushroom.js`); `res_type` (`module`/`css`/`js`/`html`, default `module`) | The resource id |
@@ -731,7 +732,7 @@ data:
 
 | Action | What it does | Fields | Returns |
 | --- | --- | --- | --- |
-| [`brain.adjust_statistic_sum`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.adjust_statistic_sum)<br />Adjust statistic sum | Adds an amount to a meter's long-term sum from one hour onward, to fix a wrong reading. A negative amount takes it away. **Previews by default.** Pass `dry_run: false` to make the change. | **`statistic_id`**; **`start_time`**; **`adjustment`**; `unit`; `dry_run` (default `true`) | `hours_changed` and the sum at the start before and after |
+| [`brain.adjust_statistic_sum`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.adjust_statistic_sum)<br />Adjust statistic sum | Adds an amount to a meter's long-term sum from one hour onward, to fix a wrong reading. A negative amount takes it away. `start_time` is in your home's time unless it names a time zone. **Previews by default.** Pass `dry_run: false` to make the change. | **`statistic_id`**; **`start_time`**; **`adjustment`**; `unit`; `dry_run` (default `true`) | `hours_changed` and the sum at the start before and after |
 | [`brain.heal_statistic_spikes`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.heal_statistic_spikes)<br />Heal statistic spikes | Takes out the hours where a meter's sum jumped absurdly: a counter glitch near 2^30, a sum that fell, or a change over `max_hourly_change`. **Previews by default.** Pass `dry_run: false` to make the change. It looks back `days` days. | **`statistic_id`**; `max_hourly_change`; `days` (default `30`); `dry_run` (default `true`) | `spikes`, each hour's change, what it should be and the adjustment |
 | [`brain.clear_orphaned_statistics`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.clear_orphaned_statistics)<br />Clear orphaned statistics | Deletes the statistics kept for entities that no longer exist. **Previews by default.** Pass `dry_run: false` to make the change. External statistics are never touched. | `statistic_id`+; `dry_run` (default `true`) | `orphans` and `count` |
 | [`brain.get_energy_prefs`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.get_energy_prefs)<br />Get energy settings | Reads the energy dashboard's sources (grid, solar, battery, gas, water) and individual devices. | None | `configured`, `energy_sources`, `device_consumption` and the rest of the settings |
@@ -770,7 +771,7 @@ Categories group the automation, script, scene and helper lists.
 | --- | --- | --- | --- |
 | [`brain.create_category`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.create_category)<br />Create category | Creates a category. | **`scope`** (`automation`/`script`/`scene`/`helpers`); **`name`**; `icon` | Its `category_id` |
 | [`brain.update_category`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.update_category)<br />Update category | Renames a category or changes its icon. | **`scope`** (`automation`/`script`/`scene`/`helpers`); **`category_id`**; `name`; `icon` | The category as it is now |
-| [`brain.delete_category`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_category)<br />Delete category | Deletes a category. What was in it is left uncategorised. | **`scope`** (`automation`/`script`/`scene`/`helpers`); **`category_id`**; `dry_run` (default `false`) | `uncategorised`, what was in it |
+| [`brain.delete_category`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.delete_category)<br />Delete category | Deletes a category. What was in it is left uncategorized. | **`scope`** (`automation`/`script`/`scene`/`helpers`); **`category_id`**; `dry_run` (default `false`) | `uncategorised`, what was in it |
 | [`brain.set_entity_category`](https://my.home-assistant.io/redirect/developer_call_service/?service=brain.set_entity_category)<br />Set category | Puts automations, scripts, scenes or helpers in a category. Leave `category_id` empty to take them out. | **`entity_id`**+; **`scope`** (`automation`/`script`/`scene`/`helpers`); `category_id` | The entities and the category |
 
 </details>
@@ -797,7 +798,7 @@ response_variable: users
 
 ## What you need
 
-The actions work on Home Assistant 2023.6 and later. `brain.list_backups` needs 2025.1 or later. The triggers and conditions need a Home Assistant that lists integration triggers and conditions in the editor; brAIn's were tested on 2026.2. On an older one, the automations that use them don't load, and nothing else is affected.
+The actions work on Home Assistant 2023.6 and later. `brain.list_backups` needs 2025.1 or later. The triggers and conditions need a Home Assistant that lists integration triggers and conditions in the editor; brAIn's were tested on 2026.2 and 2026.10. On an older one, the automations that use them don't load, and nothing else is affected.
 
 <CardGrid>
   <LinkCard title="Automate" description="Rules in a sentence, suggestions, scenes, replay, and how to use these actions in your own automations." href="/brain/automate/" />

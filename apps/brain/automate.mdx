@@ -62,9 +62,9 @@ None of these waits for the answer. brAIn searches your house first, so the card
 **Insights › Needs you** shortly after. A sentence is cut at 300 characters.
 
 In the [Ask](/brain/ask/) chat, brAIn edits automations directly and says what changed. To
-have rules, changes to an automation and new scenes done in the conversation instead of
-drafted as a card for you to approve, switch on **⚙ › Permissions › Talk it through in
-chat**. It is off by default.
+have a rule, a one-off or a set of scenes you ask for elsewhere done in a conversation too,
+instead of drafted as a card for you to approve, switch on **⚙ › Permissions › Talk it through
+in chat**. It is off by default.
 
 ### Something on a timer
 
@@ -138,9 +138,10 @@ applied, it stays a card with the reason on it. See [Permissions](/brain/safety/
 
 ![The Set to run once group on Needs you with three cards: "Turn the porch light off when the guests leave" marked Armed, with You asked and brAIn understood under Details and a Delete button; "Tell me when the tumble dryer finishes" marked It fired, reading "It fired at 9:02 PM and switched itself off. It is still in your automations until you remove it."; and a card marked Not armed with the reason and a Done button](./images/act-oneoffs.webp)
 
-A one-off is an ordinary automation in your `automations.yaml`, named with your sentence. Its
-last action switches the automation itself off, so Home Assistant does the running and
-nothing in brAIn has to stay alive for it.
+A one-off is an ordinary automation in your `automations.yaml`, named with your sentence. It
+switches itself off just before the first thing it does, so it runs once even when a device
+does not answer. Home Assistant does the running, and nothing in brAIn has to stay alive for
+it.
 
 Nothing removes a one-off for you, not when it fires and not after a fortnight. Select
 **Delete** on the card and confirm. brAIn cuts that one entry out of `automations.yaml`,
@@ -151,7 +152,7 @@ card back. If a step of a Delete fails, the file is put back and the card says w
 | --- | --- | --- |
 | **Armed** | *Armed and waiting. It runs once, then switches itself off.* | **Delete** |
 | **Armed**, **Waiting a fortnight** | It has waited 14 days and never fired. Remove it if what you were waiting for already happened. | **Delete** |
-| **It fired** | When it fired, and that it is still in your automations. | **Delete** |
+| **It fired** | When it fired, and that it is still in your automations. If the automation is still switched on, the card says it will run again. | **Delete** |
 | **Not armed** | A sentence brAIn will not arm, and why. | **Done** |
 
 Cards under **Set to run once** wait on the house, not on you, so the Needs you count leaves
@@ -291,8 +292,8 @@ the cause is fixed.
 
 ### Routines you already have
 
-> *You have turned the hall lamp on yourself on 10 of the last 10 weekday evenings, at 18:40
-> give or take 4 minutes. Nothing in Home Assistant does it for you.*
+> *You have done this yourself on 10 of the last 10 weekdays, at 18:40 give or take 4
+> minutes. Nothing in Home Assistant does it for you.*
 
 brAIn keeps two months of the changes people made, in the kinds of device a timer can act on.
 Changes made by automations are left out. The automation it offers is a plain time trigger,
@@ -306,7 +307,7 @@ not measure.
 | --- | --- |
 | **Six separate days** | Twelve presses on one Monday count as one day. |
 | **Most of the days it could have happened** | At least 60% of them. Weekdays and weekends are counted apart. |
-| **A time of day** | The presses fall within about 45 minutes of each other. |
+| **A time of day** | At least half the presses fall within 45 minutes of the usual time. |
 | **Still happening** | Seen within the last 10 days. |
 | **Nothing already does it** | No automation moves the same thing to the same state. |
 | **Not protected** | Anything in `protected_entities` is left out before a card is made. |
@@ -358,14 +359,13 @@ automation each is about:
 Ask for scenes for a room and brAIn composes four moods for it: morning, day, evening and
 night. You see every light in every mood before anything is written.
 
-![A Suggestion card marked Scenes, "Four scenes for the Living room". Under Details, four rows named Bright start, Daylight, Wind down and Night path, each with one colour swatch per light: pale cool swatches for morning, warm orange for evening, and at night a single dim swatch with the rest as empty outlines. The lights are named underneath, and a line reads "Skipped: protected — Bookshelf plug". Presses: Apply, Snooze, Ignore](./images/act-scenes.webp)
+![A Suggestion card marked Scenes, "Four scenes for the Living room". Under Details, four rows named Bright start, Daylight, Wind down and Night path, each with one color swatch per light: pale cool swatches for morning, warm orange for evening, and at night a single dim swatch with the rest as empty outlines. The lights are named underneath, and a line reads "Skipped: protected — Bookshelf plug". Presses: Apply, Snooze, Ignore](./images/act-scenes.webp)
 
 <Steps>
 
 1. **Ask, naming the room:** *"Design my evening for the living room"* or *"Set up scenes for
-   the kitchen"*, in the *Ask or tell the house* line on Morph or in Ask. In Ask, the
-   **Design lighting scenes for a room** starter fills the box for you to finish with the
-   room. brAIn answers at once: either it is designing them, or why it cannot for that room.
+   the kitchen"*, in the *Ask or tell the house* line on Morph. brAIn answers at once: either
+   it is designing them, or why it cannot for that room.
 2. **Open Details** on the card marked **Scenes** when it lands on **Insights › Needs you**.
    Each light has a swatch per mood, an empty outline where it is off, and **Skipped:
    protected** if it is on your `protected_entities` list.
@@ -378,7 +378,7 @@ night. You see every light in every mood before anything is written.
 reloads, and waits for every scene to appear in Home Assistant. Scenes have no replay and no
 trial week: nothing in your history set them, so the swatches are the evidence.
 
-| Mood | Colour temperature | Brightness | Lights on |
+| Mood | Color temperature | Brightness | Lights on |
 | --- | --- | --- | --- |
 | **Morning** | 5000 K, cool | 80% | All |
 | **Day** | 4000 K, neutral | 100% | All |
@@ -402,8 +402,8 @@ first lines say how many of the room's lights fall into each row.
 
 | The bulb takes | The scene sets |
 | --- | --- |
-| A colour temperature | The mood's kelvin and a brightness |
-| Colour but no temperature | The nearest colour to that kelvin, and a brightness |
+| A color temperature | The mood's kelvin and a brightness |
+| Color but no temperature | The nearest color to that kelvin, and a brightness |
 | Brightness only | The brightness |
 | On and off only, or modes brAIn could not read | On or off |
 
@@ -465,7 +465,7 @@ the replay does not replay the rest of the evening with that light off. A
 | Trigger | Replayed | Notes |
 | --- | --- | --- |
 | `time` | Yes | |
-| `state` | Yes | `for:` is honoured: the entity has to have stayed that way for the whole stretch. An attribute-only change does not break the stretch. |
+| `state` | Yes | `for:` is honored: the entity has to have stayed that way for the whole stretch. An attribute-only change does not break the stretch. |
 | `numeric_state` | Yes | Counted as a crossing into the range, not every sample inside it |
 | `template` | Yes | With limits, below |
 | The editor's purpose-specific triggers, such as *When a light turns on* | Yes, the common ones | Listed below |
@@ -487,6 +487,8 @@ trigger and says why.
 | **500 firings** at most | brAIn says the trigger watches something that changes constantly, and suggests a `to:` or a `for:`. |
 | **25 entities** per replay | History is fetched for at most 25 entities. |
 | A condition it cannot evaluate | The replay is refused. brAIn does not assume the condition passed. |
+| An `attribute:`, a limit that names a helper, a `for:` written as a template, or a state condition with `for:` | The replay is refused, and the sentence names the part. |
+| A trigger or condition you switched off in the editor | Left out, as Home Assistant leaves it out. |
 
 Since Home Assistant 2026.7 the automation editor writes purpose-specific triggers with the
 device under `target:`. brAIn replays these, and the matching conditions:
@@ -513,6 +515,11 @@ A template trigger is replayed only when brAIn can rebuild everything it reads:
   `has_value`, `now`, `utcnow`, `as_timestamp`, `float`, `int`, `round`, `abs`, `min` and
   `max`. Anything else, such as a custom filter, `expand` or a loop over all `states`, is
   refused by name.
+- **`now()` is your local time**, in a template condition. A template *trigger* that reads the
+  clock is refused, because Home Assistant checks it every minute whether or not anything
+  changed. Put the hours in a time condition instead.
+- **Attributes are read for climate, humidifier, water heater and device tracker entities
+  only.** For anything else, history keeps an attribute only at the moment the state changed.
 
 </details>
 
@@ -621,7 +628,7 @@ conditions:
 ```
 
 The triggers and conditions need a Home Assistant that lists integration triggers and
-conditions in the editor; brAIn's were tested on 2026.2. On an older one, only the
+conditions in the editor; brAIn's were tested on 2026.2 and 2026.10. On an older one, only the
 automations that use them fail to load. The actions work on Home Assistant 2023.6 and later.
 
 ### And the rest
@@ -646,7 +653,7 @@ them or switch **Include system** on, and then they go last.
 <Badge text="Thought" variant="tip" />
 
 Call brAIn from any automation or script: ask it a question, hand it a job, or react when it
-finds or fixes something. The first three below start a Claude run and use your allowance.
+finds or fixes something. Everything in this table but the last row starts a Claude run and uses your allowance.
 
 | You want | Use |
 | --- | --- |
@@ -699,10 +706,12 @@ actions:
   automation's trace. An empty `data` is never a "no" in disguise. To keep the automation
   going past a failure, add `continue_on_error: true` to the action. A sign-in failure names
   the fix: **⚙ › Account › Sign in again**.
-- **When Claude's usage limit is reached**, or brAIn is paused or over its budget, brAIn does
-  not start a task an automation asked for, and the call does not fail. The response has `held: true`, a `reason` and a
+- **When Claude's usage limit is reached**, brAIn does not start a task an automation asked
+  for, and the call does not fail. The response has `held: true`, a `reason` and a
   `message`, `data` is empty, and a `brain_task_held` event fires. The same applies to
   `brain.run_task`. A call a person makes still tries.
+- The **Automatic insights** switch does not stop a task an automation asks for. Switch the
+  automation off for that.
 
 ### Run a background job
 
@@ -761,7 +770,7 @@ cannot load those narrower tool lists when the task starts, the task is refused.
 falls back to `full`. `brain.send_prompt` runs at the [Voice assistant level](/brain/voice/).
 
 Automations, scripts and administrators may use every level. A signed-in user who is not an
-administrator gets `brain.ask` at `read_only` and `brain.send_prompt` only.
+administrator gets `brain.send_prompt`, and `brain.ask` and `brain.run_task` at `read_only`.
 [Who may call what →](/brain/reference/actions/#ask-claude)
 
 ### Insight jobs
@@ -776,8 +785,9 @@ or a spoken briefing.
 2. **Pick a template**: daily briefing, anomaly watch, battery & maintenance or camera check.
    Or write your own prompt, which can use templates such as
    `{{ states('sensor.outdoor_temp') }}`, rendered before each run.
-3. **Set a schedule**: every N minutes, a daily time (HH:MM), both, or neither for **Run now**
-   only. **Send report to** pushes each report to a notify service as well.
+3. **Set a schedule**: every N minutes (5 or more), a daily time (HH:MM), both, or neither for **Run now**
+   only. A report missed while Home Assistant was off runs when it is back. **Send report to**
+   pushes each report to a notify service as well.
 
 </Steps>
 
@@ -799,7 +809,7 @@ content: >-
 | **React to it** | `brain_insight_complete` fires after every run with `name`, `entity_id`, `success` and `preview`. |
 | **It knows the house** | Each run gets what brAIn knows from [memory](/brain/memory/), plus the previous report, so it notes what changed. |
 | **It changes nothing** | A job has no shell and no file edits. Only the camera check template may look at a camera, and only at cameras you ticked under **⚙ › Sources**. |
-| **It pauses with brAIn** | On its schedule, a job is skipped while **⚙ › Model & usage › Automatic insights** is off, the usage budget is spent or Claude's usage limit is reached. **Run now** and `brain.run_insight` always run. |
+| **It pauses with brAIn** | On its schedule, a job is skipped while **⚙ › Model & usage › Automatic insights** is off, the usage budget is spent or Claude's usage limit is reached. **Run now** always runs. `brain.run_insight` called by an automation waits only for the usage limit. |
 | **A failure stays a failure** | A failed run shows as an `error` on the sensor beside the last good report. |
 
 ### React to what brAIn does
@@ -825,7 +835,7 @@ actions:
 | `brain_change` | brAIn changed something in the house. |
 | `brain_learned` | A fact was filed into memory. |
 | `brain_task_complete` | A `brain.run_task` or `brain.ask` task finished. |
-| `brain_task_held` | brAIn did not start an automation's task because it is paused, or its usage limit or budget was reached. |
+| `brain_task_held` | brAIn did not start an automation's task because Claude's usage limit is reached. |
 | `brain_insight_complete` | An insight job ran. |
 
 What each event carries is on [Reference](/brain/reference/#events). To get findings on your
@@ -897,7 +907,7 @@ connected. Only Home Assistant **administrators** get through, even with it on.
 <Steps>
 
 1. Update brAIn, then restart Home Assistant once so the integration adds the switch. Until
-   you do, **⚙ › Features** greys the switch out and says to restart.
+   you do, **⚙ › Features** grays the switch out and says to restart.
 2. Give Home Assistant an https address from outside, because Claude connects from
    Anthropic's side, even from the desktop app: Home Assistant Cloud, or your own domain in
    **Settings › System › Network**.

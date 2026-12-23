@@ -58,14 +58,14 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | `auto.flicker` | An automation answering a motion sensor that flickers, so a light goes on and off with nobody there | The card offers one edit, **Wait N seconds**: the trigger waits until the sensor has stayed in that state a little longer than the longest flicker. |
 | `auto.wrong_integration` | An automation sending one integration's action to another integration's device | The card offers the closest action of the target's own integration, or says there is none. |
 | `auto.dead_ref` | An automation that names an entity that no longer exists | The card names the entity that replaced it, with the evidence. Use that, or take the reference out. |
-| `auto.trigger_unavailable` | A trigger watching an entity that has stopped reporting for two days, so the automation never fires | Fix or replace the device, or point the trigger at one that works. After 30 days offline the card offers to remove that trigger. |
+| `auto.trigger_unavailable` | A trigger watching an entity that has stopped reporting for two days. With no other trigger, the automation never fires; with one, the card says so and is a warning | Fix or replace the device, or point the trigger at one that works. After 30 days offline the card offers to remove that trigger. |
 | `auto.dead_target` | An automation or script that targets a device, area, floor or label that no longer exists | Pick the one it should use now, or take those steps out. |
 | `auto.dead_service` | An automation or script that calls a service that does not exist | The card offers one replacement from the actions Home Assistant has now. If nothing is close, remove the step or ask brAIn in the chat. |
 | `auto.trace_error` | An automation or script whose last finished run failed | The card says which step failed and which target stopped it. One failure among clean runs needs nothing yet. A device that was not answering: bring it back. |
 | `auto.condition_never_passes` | An automation that triggers and never gets past its conditions, with no actions run for two weeks | Change the condition to a state those entities reach, or remove it. |
 | `auto.already_running` | An automation in `mode: single` that dropped three or more triggers in a day because it was still running | Set `mode: queued` if every trigger matters, `mode: restart` if only the latest does. |
 | `auto.never_fired` | An automation at least 30 days old that has never fired | Point the trigger at something that happens in this house, or delete it. Safety automations and rules that wait on something rare are left alone. |
-| `auto.forgotten_off` | An automation left switched off for 30 days | Turn it back on, or delete it. |
+| `auto.forgotten_off` | An automation left switched off for 30 days, counted from the last Home Assistant restart | Turn it back on, or delete it. |
 | `auto.duplicate` | Two automations with the same triggers, conditions and actions | Delete one, or change what makes them different. |
 | `auto.blueprint_missing` | An automation built on a blueprint that is gone | Re-import the blueprint, or rebuild the automation without it. |
 | `auto.conflict` | Two automations that keep undoing each other | Decide which one owns the entity and give the other a condition that stands down, or merge them. |
@@ -120,7 +120,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 
 | Check | What it finds | How to fix it |
 | --- | --- | --- |
-| `sys.backup_stale` | No backup, or none in the last week | Take one under **Settings › System › Backups**, then set an automatic backup. |
+| `sys.backup_stale` | No backup of Home Assistant itself, or none in the last week. A backup that holds only an add-on, like the one an update makes first, does not count | Take one under **Settings › System › Backups**, then set an automatic backup. |
 | `sys.addon_down` | An app that should be running and is stopped or erroring | The card has **Start now** and **Leave stopped**. If it keeps crashing, its log says why. |
 | `addon.needed_stopped` | A stopped app that an integration needs | Start the app, or leave it stopped if you no longer use that integration. |
 | `sys.disk_space` | A disk with under 2 GB or 8 % free | Delete old backups first. Then keep fewer days of recorder history. |
@@ -130,7 +130,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | `integ.log_flood` | An integration logging the same error more than 100 times in a day | Ask brAIn in the chat to reload the integration. |
 | `integ.custom_unused` | A custom integration installed and never set up | Add it under **Settings › Devices & services**, or remove it and restart Home Assistant. |
 | `repairs.stale` | A Home Assistant repair left open for a week | Work through **Settings › System › Repairs**. Most need one press. |
-| `hacs.update_pending` | HACS updates that have waited two weeks | Read the release notes in HACS, update there and restart. |
+| `hacs.update_pending` | HACS updates that have waited two weeks, counted from the last Home Assistant restart | Read the release notes in HACS, update there and restart. |
 | `sys.update_pending` | Updates waiting to be installed. On trial, so not shown yet | Open **Settings › System › Updates** and take the backup it offers. |
 
 </details>
@@ -164,7 +164,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 
 | Check | What it finds | How to fix it |
 | --- | --- | --- |
-| `forecast.battery` | A battery that will be flat within three weeks at its current rate | Have a replacement ready. |
+| `forecast.battery` | A battery above 15 % that will be flat within three weeks at its current rate | Have a replacement ready. |
 | `forecast.decline` | A reading that has drifted one way for weeks | Look at what it measures before it reaches a number that matters. |
 | `base.unusual` | A reading far outside its usual range for this hour of the week | Look for a change brAIn cannot see: something added, moved or used differently near it. |
 | `base.stale` | The measurements themselves have stopped being taken | Restart the app. |
@@ -210,7 +210,7 @@ A few rules hold across all of them:
 <details>
 <summary>How brAIn knows what a device is, in any language</summary>
 
-Several checks need to know what a device is: a washer, a shutoff valve, an outdoor thermometer, a battery you charge. Once a night brAIn reads the names, makes, models and rooms of those devices and records what each one measures and controls. It works for names in any language, so a `hoofdkraan` is recognised as a main water valve.
+Several checks need to know what a device is: a washer, a shutoff valve, an outdoor thermometer, a battery you charge. Once a night brAIn reads the names, makes, models and rooms of those devices and records what each one measures and controls. It works for names in any language, so a `hoofdkraan` is recognized as a main water valve.
 
 - A device is read again only when it changes, is renamed or moves.
 - Anything brAIn is unsure about falls back to a built-in list of English words.
@@ -266,7 +266,7 @@ One look starts at most three investigations. The rest wait for the next look an
 
 **Cameras, only to confirm.** When a leak, smoke, CO or gas sensor trips, or a door, window or lock is involved, the investigation may look through the cameras you ticked in **⚙ › Sources**. The first look never sees a camera, the whole house gets at most 12 camera looks a day, and every prompt that may see a frame is told to describe the house and never a person.
 
-**It learns from your answers.** Once a day brAIn compares each verdict with what you did next. Where the record is lopsided, it writes a short judgement into its facts, shown under **Memory › Knowledge**, where you can delete it. Judgements never make brAIn quieter about leaks, smoke, gas, freezing or your protected list, and never mention people. This stops when you switch the Learning loop off.
+**It learns from your answers.** Once a day brAIn compares each verdict with what you did next. Where the record is lopsided, it writes a short judgment into its facts, shown under **Memory › Knowledge**, where you can delete it. Judgments never make brAIn quieter about leaks, smoke, gas, freezing or your protected list, and never mention people. This stops when you switch the Learning loop off.
 
 </details>
 
@@ -288,7 +288,7 @@ Every card has the same parts: a chip (**Urgent**, **Problem**, **Question**, **
 
 ### Answer a card
 
-Most cards show three presses and a **⋯**: the answer that fits the card (**Go ahead** or **Add to To Do**), **Snooze** and **Ignore**. Everything else is under **⋯**. The words are the same in the panel, in Repairs, on your phone and on the Morph dashboard.
+Most cards show three presses and a **⋯**: the answer that fits the card (**Go ahead** or **Add to To Do**), **Snooze** and **Ignore**. Everything else is under **⋯**. The words are the same in the panel, in Repairs, on your phone and on the [cases card](/brain/morph/#brains-cases-and-ask-as-cards).
 
 | Press | Use it when | What happens |
 | --- | --- | --- |
@@ -407,7 +407,8 @@ The moment a moisture, smoke, carbon-monoxide or gas sensor trips, brAIn files a
 
 - **No model is asked first.** Being signed out, paused or over budget cannot hold it back.
 - **Each trip is its own card.** Dismissing Tuesday's leak does not silence Friday's.
-- **When the sensor reports clear**, the reminders stop. The card stays until you answer it.
+- **When the sensor reports clear**, the reminders stop. The card stays until you answer it. A sensor that stops answering has not reported clear, so its reminders go on.
+- **If your phone cannot be reached**, the alarm appears in Home Assistant's own notifications and brAIn keeps trying the phone.
 
 What counts is the sensor's *Show as* setting in Home Assistant. brAIn asks before showing a smoke, gas, CO or leak sensor as anything else.
 
@@ -424,7 +425,7 @@ Your level is **⚙ › Notifications › What may notify you**: **Urgent only**
 
 **If alerts stop getting through.** After three failed sends in a row, brAIn says so where you do not need the phone: a card on Needs you, a banner over it and a Home Assistant notification, each naming the phone and what did not arrive. All three clear when an alert gets through.
 
-**Quiet hours** are set in **⚙ › Notifications** (`notify_quiet_start` and `notify_quiet_end`, 22 to 7 by default). Only urgent messages get through. Everything else is held, and anything you fixed or dismissed overnight is dropped. With the morning brief on, what was held arrives inside it, one *Held overnight:* line each. Otherwise it arrives as one message when the quiet ends. Set either to **—** to be notified at any hour.
+**Quiet hours** are set in **⚙ › Notifications** (`notify_quiet_start` and `notify_quiet_end`, 22 to 7 by default). Only urgent messages get through. Everything else is held, and anything you fixed, dismissed or snoozed overnight is dropped. With the morning brief on, what was held arrives inside it, one *Held overnight:* line each. Otherwise it arrives as one message when the quiet ends. Set either to **—** to be notified at any hour.
 
 ### Say what deserves a notification
 
@@ -482,7 +483,7 @@ With self-healing on, brAIn makes up to three small repairs a night while the ho
 
 > *brAIn started the Mosquitto broker add-on at 03:10; it is working now.*
 
-It is **off by default**. It is the only thing brAIn does to your house without a press from you, so it is also the narrowest.
+It is **off by default**, and it is narrow: nobody presses anything, so it does only the three things below.
 
 | The problem | What brAIn does | Why it is safe unattended |
 | --- | --- | --- |
