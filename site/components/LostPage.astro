@@ -1,0 +1,66 @@
+---
+/**
+ * The 404 page's guess: searches the site for the words in the address that
+ * failed and lists the closest pages. Shows nothing until it has some.
+ */
+---
+
+<div class="lost" hidden>
+	<p>Were you looking for one of these?</p>
+	<ul></ul>
+</div>
+
+<script>
+	import { SEARCH_RANKING } from '../ranking.mjs';
+
+	interface Hit {
+		url: string;
+		meta: { title: string };
+	}
+	const box = document.querySelector<HTMLElement>('.lost')!;
+	const list = box.querySelector('ul')!;
+
+	const wordsIn = (part: string) =>
+		part
+			.replace(/\.\w+$/, '')
+			.split(/[^\p{L}\p{N}]+/u)
+			.filter((w) => w.length > 1)
+			.slice(0, 6)
+			.join(' ');
+
+	async function guess() {
+		let path = location.pathname;
+		try {
+			path = decodeURIComponent(path);
+		} catch {
+			// A malformed address is searched as it is.
+		}
+		const parts = path.split('/').filter(Boolean).map(wordsIn).filter(Boolean);
+		if (!parts.length || path === '/404.html') return;
+		// A variable, so the bundler leaves a file that exists only after the build.
+		const file = '/pagefind/pagefind.js';
+		const pagefind = await import(/* @vite-ignore */ file);
+		await pagefind.options({ ranking: SEARCH_RANKING });
+		// The whole address first, then its last part, then its first.
+		for (const words of new Set([parts.join(' '), parts.at(-1)!, parts[0]])) {
+			const { results } = await pagefind.search(words);
+			const found: Hit[] = await Promise.all(results.slice(0, 8).map((r: { data(): Promise<Hit> }) => r.data()));
+			// A changelog mentions everything and answers nothing.
+			const hits = found.filter((hit) => !/changelog\/(?:$|#)/.test(hit.url)).slice(0, 4);
+			if (!hits.length) continue;
+			list.replaceChildren(
+				...hits.map((hit) => {
+					const item = document.createElement('li');
+					const link = document.createElement('a');
+					link.href = hit.url;
+					link.textContent = hit.meta.title;
+					item.append(link);
+					return item;
+				}),
+			);
+			box.hidden = false;
+			return;
+		}
+	}
+	guess().catch(() => {});
+</script>

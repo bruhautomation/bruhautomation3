@@ -4,10 +4,10 @@
 // the title of nine pages here (site/sections.mjs).
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { ogName } from './og.mjs';
-import { crumbs, fullTitle } from './sections.mjs';
+import { crumbs, fullTitle, productOf } from './sections.mjs';
 
 export const onRequest = defineRouteMiddleware((context) => {
-	const { entry, head } = context.locals.starlightRoute;
+	const { entry, head, pagination } = context.locals.starlightRoute;
 	if (!entry || entry.id === '404') return;
 
 	const image = new URL(`/og/${ogName(entry.id)}.jpg`, context.site).href;
@@ -27,6 +27,14 @@ export const onRequest = defineRouteMiddleware((context) => {
 		{ tag: 'meta', attrs: { name: 'twitter:image', content: image } },
 		{ tag: 'meta', attrs: { name: 'twitter:image:alt', content: alt } }
 	);
+
+	// The sidebar runs one app into the next, so an app's first page offered the
+	// app before's Changelog as "Previous". An app's pages lead only to its own.
+	const product = productOf(entry.id);
+	for (const side of ['prev', 'next'] as const) {
+		const href = pagination[side]?.href;
+		if (product && href && productOf(href.replace(/^\//, '')) !== product) pagination[side] = undefined;
+	}
 
 	// The way here, for search engines, which draw it in place of the URL.
 	const trail = [...crumbs(entry.id), { label: entry.data.title, href: `/${entry.id}/` }];
