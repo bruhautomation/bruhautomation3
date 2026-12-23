@@ -38,7 +38,8 @@ in the terminal or by voice:
 
 The page shows the errand above the live browser: who asked for it, what it is doing now,
 **What it did** step by step, and its report and cart when it finishes. **Stop** in the top
-bar ends it at any time. Nothing already in a cart is removed.
+bar ends it at any time. It takes nothing out of a cart kept in your shop account; a cart
+filled without signing in is lost when an errand driven like a person ends.
 
 An errand does not ask permission for ordinary steps such as searching, opening pages and
 filling the cart.
@@ -50,7 +51,7 @@ filling the cart.
 | It reaches **Longest errand** (30 minutes by default) | It is stopped and reported as failed. |
 | Your Claude usage runs out | It says so and when the usage resets, then offers **Carry on now**. |
 | The app stopped mid-errand | The errand is marked failed on the next start. It is never re-run unasked. |
-| It has finished | **Follow up in the same tab** carries on where it was (*"also add bananas"*). **Run it again** starts afresh. |
+| It has finished | **Follow up** carries on from what it knows (*"also add bananas"*): in the same tab with the extension; driven like a person, in a new Chrome, where it signs in again. **Run it again** starts afresh. |
 | History | The last 40 errands are kept under **Recent errands**. |
 
 ## Answer it when it needs you
@@ -111,16 +112,20 @@ You have three ways to end a cart:
 
 - **Select Don't buy.** That cart can **never** be bought, on the page or through brAIn.
 
-An order is always placed by a **second errand**, in the same way and the same Chrome the
-cart was built in. It re-reads the checkout and is told to buy only if it still matches what
-you approved; otherwise it stops and says what changed. Driven like a person, the cart's
-Chrome is deleted when another errand starts, so buy before you start the next one.
+An order is always placed by a **second errand**, driven the same way as the one that built
+the cart. It re-reads the checkout and is told to buy only if it still matches what you
+approved; otherwise it stops and says what changed. Driven like a person, it starts in a new
+Chrome and signs in to the shop again, with a [saved sign-in](#saved-sign-ins) or by asking
+you. The cart is there because it is kept in your shop account.
 
 <Aside type="caution" title="A purchase is always asked about">
 brAIn's approval card for a purchase is the one rule its YOLO mode does not lift. A purchase
 is asked about in chat or the terminal, and refused everywhere else: insight runs, checks
 and voice.
 </Aside>
+
+If a purchase is stopped or fails partway, it may have placed the order already. The page
+and brAIn say so. Check your orders at the shop before you buy again.
 
 ### The spending gate
 
@@ -129,7 +134,7 @@ A purchase errand is refused unless its approval passes every check, every time.
 | Check | Rule |
 |---|---|
 | The cart | A **cart errand of this app**, not a purchase, that finished with items and a total |
-| Signed in | Not a findings-only cart (built signed out, or in a like-a-person Chrome since wiped) |
+| Signed in | Not a findings-only cart (one built signed out, or as a guest) |
 | Age | The cart finished **under 30 minutes ago** |
 | Once | The cart has **never been approved before** |
 | Declined | Nobody selected **Don't buy** on it |
@@ -137,6 +142,8 @@ A purchase errand is refused unless its approval passes every check, every time.
 | Browser | The cart was built in **this app's own Chrome**. Nothing is bought on another computer. |
 
 A follow-up drops the cart it follows, so only the cart reported after it can be approved.
+The same goes for an errand that stopped to ask you something: after your answer, only the
+cart it reports at the end can be approved.
 
 The purchase errand's instructions are built from that cart, not from anyone's words. They
 name the items and the most it may cost: the approved total, or up to **Price change allowed
@@ -160,6 +167,7 @@ sentence says so.
 - Type, reveal or change a **password** itself. Driven like a person, a
   [saved sign-in](#saved-sign-ins) is typed in by the app, which checks the site first; the
   errand cannot read it.
+- Type, reveal or change a **card number** or **security code**.
 - Change **account, address or payment** settings.
 - Accept new **terms, subscriptions, memberships or trials**.
 - Add a **tip**, **protection plan** or donation nobody asked for.
@@ -168,8 +176,8 @@ sentence says so.
 - Driven like a person: post, send, comment, follow, apply or message as you unless the
   errand asks for exactly that, download or install anything, or sign Chrome in to a Google
   account. It has no tools but the screen, mouse, keyboard and saved sign-ins.
-- With the extension: type a **card number** or **security code**, run JavaScript in a page,
-  or upload files. The app takes the JavaScript and upload tools away from the errand.
+- With the extension: run JavaScript in a page, or upload files. The app takes the
+  JavaScript and upload tools away from the errand.
 
 ## Saved sign-ins
 
@@ -182,7 +190,9 @@ an optional **Label**.
   log or report, and nothing on the page or in brAIn reads it back.
 - **Only on that site's own secure page.** Before typing, the app reads the address bar and
   types only on an `https` page of that site or one of its subdomains (`amazon.com` covers
-  `www.amazon.com`). A look-alike address gets nothing.
+  `www.amazon.com`). A look-alike address, or a page that fakes one, gets nothing. In a popup
+  window or a fullscreen page the address can't be checked, so the errand opens the site's
+  sign-in page in an ordinary tab, or asks you.
 - A code sent to your phone or email, or a CAPTCHA, still stops the errand and asks you.
 - They are kept in this app only, readable by its own user, not encrypted on disk, and left
   out of Home Assistant backups. Enter them again after a restore.
@@ -259,7 +269,7 @@ than one Chrome: this app's, and perhaps the one on your laptop. The page lists 
 | **The browser profile** | Holds your shop sessions and Claude sign-ins. It is **left out of Home Assistant backups** on purpose, as are saved sign-ins. After restoring a backup, sign in again. |
 | **brAIn's sign-in** | A borrowed sign-in is a copy of brAIn's access token, good for a few hours. brAIn keeps the part that renews it, so this app asks again before each errand. |
 | **Who can see the browser** | Administrators, through Home Assistant's sidebar and nothing else. |
-| **What brAIn can reach** | The errand API, and a read of the page for screenshots (never the live screen or saved sign-ins), with a token this app writes to `/config/.bruh_browser/api_token`. **Buy this**, **Don't buy**, **I've done it, carry on** and **This is the BRUH Browser** are selected only on the page. |
+| **What brAIn can reach** | The errand API, and a read of the page for screenshots (never the live screen or saved sign-ins), with a token this app writes to `/config/.bruh_browser/api_token`. **Buy this**, **Don't buy**, **I've done it, carry on** and **This is the BRUH Browser** are selected only on the page. The token can approve a finished cart for brAIn, so treat it like a password. |
 | **Chrome's sandbox** | Chrome runs without its own sandbox when the container can't give it one, which is normal for an app. The container, an unprivileged user and the AppArmor profile are then the boundary. Every start tries Chrome's sandbox first and goes without it only when Chrome says there is none; Chrome then shows a bar saying it runs with `--no-sandbox`. |
 | **Chrome policy** | Remote debugging is off, browser sync and browser sign-in are disabled, and the extension is force-installed. |
 

@@ -3,9 +3,7 @@ title: Reading & the Shelf
 description: How BRUH Books works day to day. Adding, renaming and removing books, the kids' shelf and the grown-ups' shelf, reading each kind of book, fixing a video that stops in the wrong place, and where the books are kept.
 ---
 
-import ImagePlaceholder from '../../site/components/ImagePlaceholder.astro';
-
-{/* Checked against BRUH-HA-Apps bruh-books 0.1.9: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/server.py, panel/library.py, panel/ingest.py, docs/notes/books.md. */}
+{/* Checked against BRUH-HA-Apps bruh-books 0.1.11: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/server.py, panel/library.py, panel/ingest.py, docs/notes/books.md. */}
 
 BRUH Books has two doors. **Books** in Home Assistant's sidebar is where an administrator
 adds and looks after books. `http://homeassistant.local:8109` is where everyone reads, on
@@ -37,11 +35,9 @@ to choose them. Each file becomes one book. [The files it reads →](/bruh-books
 You can also copy files into Home Assistant's `media/bruh-books` folder, with the Samba app
 for example. Put them loose in that folder, not in a subfolder. Each becomes a book within
 about a minute of finishing its copy. A file that cannot be read is moved to
-`media/bruh-books/could-not-read`.
+`media/bruh-books/could-not-read`. A file of a type it does not read is left where it is.
 
-Books are made one at a time. A video that tablets cannot play as it is (anything other than
-H.264 or HEVC video with AAC or MP3 sound) is converted once, which is slow on a small
-computer.
+Books are made one at a time. A video that a tablet cannot play is converted once, which is slow on a small computer. [Which videos are converted →](/bruh-books/make-a-book/#videos)
 
 ### Change a book's details
 
@@ -58,18 +54,12 @@ On the **Add books** screen, every book has a **Details** button:
 ### Remove a book
 
 Select **Remove** on the **Add books** screen, then **Take it off**. The book is kept for 30
-days in `media/bruh-books/.trash`, in a folder named after the book with a number added, such as
-`gus-brings-the-snow.1765900000`. To undo a slip, move that folder back into `media/bruh-books`
-and delete the `.` and the number from its name: the shelf only reads folder names made of
-lowercase letters, digits and dashes. Removing a book forgets how far everyone had read it.
+days and listed under **Taken off the shelf**, at the bottom of the same screen. **Put back**
+returns it to the shelf with its star and the place you had reached.
 
 ## The shelf
 
-<ImagePlaceholder alt="The shelf with the Kids' shelf button lit, a Keep reading banner, a series shelf of numbered books and a Picture books shelf">
-  The shelf on a tablet held upright (820 × 1180), on the kids' shelf: the **Kids' shelf**
-  pill lit at the top right, the banner with **Keep going**, one series shelf with numbered
-  books, then **Picture books**. Demo books only.
-</ImagePlaceholder>
+![The shelf on a tablet held upright with the Kids' shelf button lit: a Keep reading banner for The Fox and the First Snow with a Keep going button, a series shelf of three numbered books, and a Picture books shelf of two](./images/kids-shelf.webp)
 
 - **The banner at the top** is the book someone was last reading, or the newest book.
 - **Keep reading** lists every other book that is part-way through.
@@ -146,13 +136,11 @@ one is always shown whole.
 On a screen of another shape, a blurred copy of the picture fills the space round the edges
 in place of black bars. Picture books do the same.
 
-<ImagePlaceholder alt="A video storybook stopped at the end of a page: the picture fills the screen and a large white Turn the page button sits at the bottom right">
-  A video storybook waiting on a tablet (1180 × 820): the picture full screen, the white
-  **Turn the page** button at the bottom right, the page dots along the bottom with the
-  current one in gold. A demo video, never a real family's.
-</ImagePlaceholder>
+![A video storybook stopped at the end of page 3 of 4: a fox in the snow fills the screen, with a white Turn the page button at the bottom right and four page dots below](./images/turn-the-page.webp)
 
 ### Picture books
+
+![A picture book open at page 3 of 4: a small boat at sea fills the screen, with the title, the page number, the speaker and full screen buttons at the top and the page slider at the bottom](./images/picture-book.webp)
 
 | To | Do this |
 |---|---|
@@ -208,8 +196,9 @@ turn it found.
 | The **Page 3** button on a row (each row is named for its page) | Play from two seconds before that turn, to check it |
 | **Find them again: Fewer / Normal / More** | Look again. **Fewer** finds fewer turns, **More** finds more. It replaces the whole list, turns you added by hand included. |
 
-Nothing changes until you select **Save**. Saving here on a `.bruhbook` video removes its
-`hold` loops, so fix those in the book's `book.json` instead.
+Nothing changes until you select **Save**. In a `.bruhbook` video, a page keeps its `hold` loop
+if the page still begins where it did and the next turn still comes after the loop. Otherwise it
+stops on its last picture.
 
 A video that has chapter marks uses those instead of looking. A video made as a `.bruhbook`
 can state its page turns exactly. [Make a Book →](/bruh-books/make-a-book/#a-video-whose-music-never-stops)
@@ -236,8 +225,8 @@ behaves like an app.
 | A tablet cannot open the shelf | Use Home Assistant's IP address with `:8109` in place of `homeassistant.local`. The tablet must be on your home network. |
 | There is no **Add books** on the tablet | Books are added from Home Assistant's sidebar. [Two doors](#two-doors) |
 | A book you added is not on the tablet | It is on the grown-ups' shelf, where novels go. Tap **Kids' shelf** and answer the sum to see **Everything**, or move it with **Details › Shelf**. |
-| A file you copied into `media/bruh-books` did not become a book | Give it a minute after the copy ends, and check it is not in a subfolder. If it could not be read, it is in `media/bruh-books/could-not-read`. |
-| *BRUH Books can read videos, PDFs, EPUBs, comic archives and Markdown, and this is none of those* | [The files it reads](/bruh-books/make-a-book/#files-it-reads) |
+| A file you copied into `media/bruh-books` did not become a book | Give it a minute after the copy ends, and check it is not in a subfolder. If it could not be read, it is in `media/bruh-books/could-not-read`. If it is still there, check it is one of the [files it reads](/bruh-books/make-a-book/#files-it-reads); the app's log names a file it could not move. |
+| *BRUH Books can read videos, PDFs, EPUBs, comic archives and Markdown.* | [The files it reads](/bruh-books/make-a-book/#files-it-reads) |
 | *This PDF has … pages* | A picture book can have up to 800 pages. Split the PDF. |
 | A video takes a long time | It is being converted, because tablets cannot play it as it is. That happens once. |
 | A video stops part-way through a page, or reads two pages before it stops | [When a video stops in the wrong place](#when-a-video-stops-in-the-wrong-place) |
@@ -250,11 +239,26 @@ behaves like an app.
 |---|---|
 | The books | `media/bruh-books`, one folder for each book. Part of Home Assistant's media, so in a full backup and not in a backup of this app alone. |
 | The file a book was made from | In the book's folder as `original.pdf`, `original.epub` and so on. A video is kept as the book's own video. |
-| Removed books | `media/bruh-books/.trash`, deleted after 30 days |
+| Removed books | `media/bruh-books/.trash`, deleted after 30 days. [Put one back](#remove-a-book) |
 | How far everyone has read | The app's own data |
 | Your own page-turn sound | `media/bruh-books/page-turn.mp3` (or `.wav`, `.m4a`, up to 5 MB), if you want one in place of the app's |
 
-Copying a book's folder out keeps it. Copying one in adds it.
+Copying a book's folder out keeps it. Copying it back in puts it on the shelf again. A folder
+you made yourself, with a `book.json` you wrote, is left off the shelf, and the app's log names
+it: zip it as a [`.bruhbook`](/bruh-books/make-a-book/#the-bruhbook-format) and add that instead.
+
+## Options
+
+On the app's **Configuration** tab:
+
+| Option | Default | What it does |
+|---|---|---|
+| **Add and remove books from any browser at home** | Off | Lets anyone at home change the library from the address as well. [Two doors](#two-doors) |
+| **Log level** | `info` | How much the app writes to its log |
+
+Under **Network** on the same tab you can change the port, or clear it so that books are read
+only from the sidebar. The addresses the app shows always say `:8109`, so use your own number
+in its place.
 
 ## brAIn
 

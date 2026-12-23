@@ -5,7 +5,7 @@ description: The files BRUH Books turns into books, how it names and orders them
 
 import { FileTree } from '@astrojs/starlight/components';
 
-{/* Checked against BRUH-HA-Apps bruh-books 0.1.9: DOCS.md, panel/ingest.py, panel/pagebreaks.py, panel/texts.py, panel/library.py, panel/readers.js (musicBed), docs/notes/books.md. */}
+{/* Checked against BRUH-HA-Apps bruh-books 0.1.11: DOCS.md, panel/ingest.py, panel/pagebreaks.py, panel/texts.py, panel/library.py, panel/readers.js (musicBed), docs/notes/books.md. */}
 
 Any of the files below works as it is: add it and it becomes a book. A `.bruhbook` is for
 when you want more control, such as music that keeps playing while a video waits for the
@@ -19,7 +19,7 @@ page turn.
 | `.pdf` | A picture book | Words that are real text can be [held to hear](/bruh-books/guide/#hold-a-word-to-hear-it) |
 | `.cbz`, or a `.zip` of pictures | A picture book or comic | Pages in file-name order. A `ComicInfo.xml` gives the title, series, number and writer |
 | `.epub` | A novel | Chapters in the book's own order, with its cover |
-| `.md` `.markdown` `.txt` | A novel | Split into chapters at its top-level headings |
+| `.md` `.markdown` `.txt` | A novel | Split into [chapters at its headings](#markdown-novels) |
 | `.bruhbook`, or a `.zip` with a `book.json` | Any of the three | See [the .bruhbook format](#the-bruhbook-format) |
 
 The most a book can have is 800 pages, and the largest upload is 8 GB.
@@ -31,13 +31,28 @@ The most a book can have is 800 pages, and the largest upload is 8 GB.
 | `Blocktown Christmas 3 - The Sssilent Night Choir.mp4` | The Sssilent Night Choir | Blocktown Christmas | 3 |
 | `Kaz and Lev - Blocky Adventures.pdf` | From the PDF's own title if it has one, otherwise the file name | | |
 
-A PDF's and an EPUB's own title and author are used when they have them. **Details** on the
+A PDF's and an EPUB's own title and author are used when they have them. One that only a
+program would write, such as *untitled* by *anonymous* or *Microsoft Word - book.docx*, is
+passed over for the file's name. **Details** on the
 **Add books** screen changes any of it.
 
 ### Which shelf a new book goes on
 
 Videos and picture books go on the kids' shelf. Novels go on the grown-ups' shelf, and so
 does a comic whose `ComicInfo.xml` gives an age rating of teen or above.
+
+### Markdown novels
+
+A Markdown file is split into chapters at its headings, and its headings also say what the
+book is called:
+
+| The file's headings | The book's title | Its chapters |
+|---|---|---|
+| One `#` heading, then `##` headings | The `#` heading | The `##` headings. Anything written before the first one opens the book. |
+| A `#` heading for every chapter | The file's name | The `#` headings |
+| No headings | The file's name | One |
+
+A `title:` line in front matter at the top of the file comes before all of these.
 
 ### PDFs made for printing
 
@@ -51,7 +66,9 @@ sheet; add PRINT to the file's name and add it again.
 ### Videos
 
 A video is not re-encoded if it is H.264 or HEVC with AAC or MP3 sound; anything else is
-converted once to H.264. Page turns are found by comparing the picture a second after each
+converted once to H.264. So is H.264 in a format that plays on a computer and not on a
+tablet: 10-bit, or the 4:4:4 that ffmpeg makes from a folder of PNG pictures unless you give
+it `-pix_fmt yuv420p`. Page turns are found by comparing the picture a second after each
 moment with the picture a second before it: a page turn ends on a different picture, and a
 burst of movement on the same page does not. A stretch shorter than eight seconds (an
 opening title, a closing hold) joins the page beside it.

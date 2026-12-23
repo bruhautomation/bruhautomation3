@@ -9,7 +9,7 @@ The **Printer** tab is where you say which labels are loaded, line up a roll, ma
 catalog and set print quality. It has four sections: **Printer**, **What is loaded**, **Label
 stock** and **Settings**.
 
-![The Printer tab: the LabelWriter 450 Twin Turbo card, Idle, with Paper check and connection info open on Check paper and lid and Show connection info, and What is loaded with a left and a right roll, each with a label picker, About N remaining — press to correct, Full roll, and Check label and lining up open on Not lined up yet, Line up this roll and Print a check label](./images/printer.webp)
+![The Printer tab: the LabelWriter 450 Twin Turbo card, Idle, with Paper check and connection info open on Check paper and Show connection info, and What is loaded with a left and a right roll, each with a label picker, About N remaining — press to correct, Full roll, and Check label and lining up open on Not lined up yet, Line up this roll and Print a check label](./images/printer.webp)
 
 ## Say what is loaded
 
@@ -38,7 +38,7 @@ Change it in any of three places, which all share one setting:
 - the `bruh_print.choose_label` service
 
 The printer sensor's `text_prints_on` attribute reports it. A printer with one roll never shows a
-control for a second.
+control for a second, and ignores a label recorded for it.
 
 ## Keep count of what is left
 
@@ -93,7 +93,6 @@ both in the dialog.
 | Match the top and bottom borders | **Even up the ends** fills in the bottom number for you |
 | Set an even border on all four sides | The stock's margin, under **Rename or resize** |
 | Throw the measurement away | **What it measured › Forget the lining up**. The roll goes back to printing as if it had never been measured. |
-| Feed out a held label | **Feed**, shown only on a roll set to hold its last label inside so the next print lines up |
 
 ## Manage label stock
 
@@ -112,7 +111,8 @@ A stock is two measurements, and they are not interchangeable:
 | Call a roll what you call it | **Rename or resize**. Every picker uses the new name. |
 | Change the blank border (2 mm by default) | **Rename or resize** |
 | Set how many labels a full roll holds | **Rename or resize** |
-| Remove a stock from the list | **Hide** for a built-in stock, **Delete** for your own |
+| Remove a stock from the list | **Hide** for a built-in stock, **Delete** for one you added or changed. Deleting forgets its size and any lining up. |
+| Bring a built-in stock back | **Hidden labels › Show again**, as it came |
 
 **Text direction** starts on automatic. A label much longer than it is wide is treated as a
 wrap-around label, so its text runs along the roll. The picker shows which way automatic decided.
@@ -132,7 +132,7 @@ Editing a built-in stock saves your own copy, so an update never undoes your mea
 | Jewellery / barbell | 30299 | 0.4375″ × 2.1875″ | 1500 |
 | Chemical-Resistant Cryo Labels | EDCC-082WH | 2.25″ × 1.25″ | 1000 |
 | Cryogenic Labels | ED1F-060WH | 0.56″ × 3.44″ | 350 |
-| Continuous tape (2.25″) | | 2.25″, length from the artwork | |
+| Continuous tape (2.25″) | | 2.25″, 50 mm long unless [you change it](/bruh-print/designer/#design-a-label) | |
 
 ## Set print quality
 
@@ -140,7 +140,7 @@ Editing a built-in stock saves your own copy, so an update never undoes your mea
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **If nothing comes out** | Standard | Change it when the printer takes a job and prints nothing. Try *Compact* next, then *Bare minimum*, selecting **Print a check label** after each. |
+| **If nothing comes out** | Standard | Change it when the printer takes a job and prints nothing. Try *Bare minimum* and select **Print a check label**. |
 | **Darkness** | Dark | *Dark*, *Normal*, *Medium* or *Light*. Turn it down if labels smudge or curl. |
 | **Print speed** | Slow & dark | The printer's "barcodes and graphics" mode: darker, and more accurate for barcodes and QR codes. *Fast* roughly halves the time of a long run. |
 | **Refuse a label whose stock is not in the roll** | On | The stock check. Leave it on. |
@@ -149,14 +149,14 @@ Editing a built-in stock saves your own copy, so an update never undoes your mea
 
 <Aside type="caution" title="Bare minimum on a Twin Turbo">
 *Bare minimum* stops sending roll select, darkness and speed. A Twin Turbo then prints on
-whichever roll it used last, so use this mode only when the other two print nothing.
+whichever roll it used last, so use this mode only when *Standard* prints nothing.
 </Aside>
 
 ## Check the printer
 
 On the printer's card, under **Paper check and connection info**:
 
-- **Check paper and lid** asks the printer whether it has labels and its lid is shut. It prints
-  nothing.
+- **Check paper** asks the printer whether it is out of labels, jammed or reporting a fault. It
+  prints nothing. The printer does not report its lid, so check that yourself.
 - **Show connection info** lists the resolution, serial number and USB endpoints, for a bug
   report.
