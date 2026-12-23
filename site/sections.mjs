@@ -59,11 +59,13 @@ const TROUBLESHOOTING = {
 	'acapella-studio': '/acapella-studio/reference/#troubleshooting',
 	bright: '/bright/reference/#when-nothing-plays',
 	'bruh-bambu-studio': '/bruh-bambu-studio/troubleshooting/',
+	'bruh-books': '/bruh-books/guide/#troubleshooting',
 	'bruh-browser': '/bruh-browser/guide/#troubleshooting',
 	'bruh-cooking': '/bruh-cooking/reference/#troubleshooting',
 	'bruh-minecraft': '/bruh-minecraft/quickstart/#fix-a-first-install-problem',
 	'bruh-print': '/bruh-print/reference/#troubleshooting',
 	'bruh-task-manager': '/bruh-task-manager/guide/#troubleshooting',
+	'bruh-twinkly': '/bruh-twinkly/guide/#troubleshooting',
 	gardenrx: '/gardenrx/guide/#troubleshooting',
 };
 
