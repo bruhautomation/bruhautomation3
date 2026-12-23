@@ -27,7 +27,8 @@ data:
 ```
 
 Anything that can send a notification reaches the players this way: doorbells, timers, dinner.
-`bruh_minecraft.say` with a `message` does the same.
+`bruh_minecraft.say` with a `message` does the same. Both need the option **Let automations chat
+in-game**. While the server is off the notify entity is unavailable, and Home Assistant skips it.
 
 ## Drive the house from a command block
 
@@ -62,6 +63,8 @@ fires nothing. The same signal repeated within a second is one event.
 automation:
   - alias: Minecraft - bedtime
     triggers:
+      - trigger: time
+        at: "20:30:00"
       - trigger: numeric_state
         entity_id: sensor.bruh_minecraft_server_players_online
         above: 0
@@ -69,12 +72,17 @@ automation:
       - condition: time
         after: "20:30:00"
         before: "06:00:00"
+      - condition: numeric_state
+        entity_id: sensor.bruh_minecraft_server_players_online
+        above: 0
     actions:
       - action: bruh_minecraft.say
         data: { message: "Server going to sleep in 60 seconds. Save your work!" }
       - delay: "00:01:00"
       - action: bruh_minecraft.stop_server
 ```
+
+The first trigger is for whoever is still playing at 20:30, the second for whoever joins after it.
 
 **Nightly backup and restart**
 
@@ -171,7 +179,7 @@ Everything is under one **BRUH Minecraft Server** device. Entity ids start with
 | `sensor.…_max_players` | Slots |
 | `sensor.…_tps_1m`, `_tps_5m`, `_tps_15m` | Server tick rate (Paper, Purpur, Folia). An early warning of lag |
 | `sensor.…_latency` | Status ping latency, in ms |
-| `sensor.…_uptime`, `_version`, `_server_type`, `_motd`, `_difficulty`, `_default_gamemode` | Server facts |
+| `sensor.…_uptime`, `_version`, `_server_type`, `_motd`, `_difficulty`, `_default_gamemode` | Server facts. The uptime is in seconds, and empty while the server is off |
 | `sensor.…_world_time` | Sunrise, day, sunset or night. `hour`, `clock` and `day` in attributes |
 | `sensor.…_world_day` | The world's day count |
 | `sensor.…_world_weather` | Clear, rain or thunder |

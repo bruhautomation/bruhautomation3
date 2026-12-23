@@ -10,10 +10,10 @@ const PLUGINS = [
   { id: 'vanilla',     name: 'Vanilla',         color: '#6cc24a', count: 0, desc: 'Java Edition 1.20+' },
   { id: 'essentials',  name: 'EssentialsX',     color: '#3d6cc7', count: 0, desc: 'Player utilities' },
   { id: 'worldedit',   name: 'WorldEdit',       color: '#f7c948', count: 0, desc: 'Region editing' },
-  { id: 'worldguard',  name: 'WorldGuard',      color: '#e0463c', count: 0, desc: 'Region protection' },
+  { id: 'worldguard',  name: 'WorldGuard',      color: '#e0463c', count: 0, desc: 'Region protection (add it on the Add-ons tab)' },
   { id: 'luckperms',   name: 'LuckPerms',       color: '#b194c9', count: 0, desc: 'Permissions' },
   { id: 'multiverse',  name: 'Multiverse',      color: '#4ad9d9', count: 0, desc: 'World management' },
-  { id: 'mcmmo',       name: 'mcMMO',           color: '#2ec27e', count: 0, desc: 'RPG skills' },
+  { id: 'mcmmo',       name: 'mcMMO',           color: '#2ec27e', count: 0, desc: 'RPG skills (its jar goes in plugins:)' },
   { id: 'coreprotect', name: 'CoreProtect',     color: '#7a3a9a', count: 0, desc: 'Block logging' },
 ];
 
@@ -811,9 +811,9 @@ function GiveBuilder({ state, set }) {
       <Field label="Count" opt="1 – 64 (stack)">
         <Stepper value={state.count} onChange={(v) => set({ count: v })} min={1} max={64} />
       </Field>
-      <Field label="NBT" opt="Optional · enchantments, display name, lore…">
+      <Field label="Components" opt="Optional · enchantments, name, lore…">
         <textarea className="textarea"
-          placeholder={`{display:{Name:'{"text":"Excalibur","color":"gold"}'},Enchantments:[{id:"sharpness",lvl:5}]}`}
+          placeholder={`enchantments={sharpness:5},custom_name={text:"Excalibur",color:"gold"}`}
           value={state.nbt || ''} onChange={(e) => set({ nbt: e.target.value })} />
       </Field>
     </div>
@@ -822,9 +822,10 @@ function GiveBuilder({ state, set }) {
 GiveBuilder.defaults = { selector: '@p', item: 'diamond_sword', count: 1, nbt: '' };
 GiveBuilder.build = (s) => {
   const item = s.item || 'diamond_sword';
-  let cmd = `/give ${s.selector || '@p'} minecraft:${item} ${s.count || 1}`;
-  if (s.nbt && s.nbt.trim()) cmd += ` ${s.nbt.trim()}`;
-  return cmd;
+  // An item's data goes straight after its name: [components], or {NBT} before 1.20.5.
+  let data = (s.nbt || '').trim();
+  if (data && !/^[[{]/.test(data)) data = `[${data}]`;
+  return `/give ${s.selector || '@p'} minecraft:${item}${data} ${s.count || 1}`;
 };
 
 function SummonBuilder({ state, set }) {
@@ -837,7 +838,7 @@ function SummonBuilder({ state, set }) {
         <CoordPicker value={state.pos} onChange={(v) => set({ pos: v })} />
       </Field>
       <Field label="NBT" opt="Optional">
-        <textarea className="textarea" placeholder={`{CustomName:'{"text":"Boss","color":"red"}',IsBaby:1b}`}
+        <textarea className="textarea" placeholder={`{CustomName:{text:"Boss",color:"red"},IsBaby:1b}`}
           value={state.nbt || ''} onChange={(e) => set({ nbt: e.target.value })} />
       </Field>
     </div>
@@ -1822,13 +1823,13 @@ const EXTRA_COMMANDS = [
   ]},
   { id:'ess_rules', plugin:'essentials', name:'/rules', tag:'ESS', desc:'Show server rules', kind:'schema', params:[] },
   { id:'ess_motd', plugin:'essentials', name:'/motd', tag:'ESS', desc:'Show the MOTD', kind:'schema', params:[] },
-  { id:'ess_dispose', plugin:'essentials', name:'/dispose', tag:'ESS', desc:'Open a one-shot trash window', kind:'schema', params:[] },
+  { id:'ess_dispose', plugin:'essentials', name:'/disposal', tag:'ESS', desc:'Open a one-shot trash window', kind:'schema', params:[] },
   { id:'ess_condense', plugin:'essentials', name:'/condense', tag:'ESS', desc:'Condense items into blocks', kind:'schema', params:[] },
   { id:'ess_recipe', plugin:'essentials', name:'/recipe', tag:'ESS', desc:'Show a recipe', kind:'schema', params:[ { id:'item', type:'item', label:'Item' } ]},
   { id:'ess_itemdb', plugin:'essentials', name:'/itemdb', tag:'ESS', desc:'Look up an item id', kind:'schema', params:[ { id:'item', type:'item', label:'Item' } ]},
   { id:'ess_essentials_reload', plugin:'essentials', name:'/essentials reload', tag:'ESS', desc:'Reload Essentials configs', kind:'schema', params:[] },
-  { id:'ess_setspawn', plugin:'essentials', name:'/setspawn', tag:'ESS', desc:'Set the server spawn at your location', kind:'schema', params:[] },
-  { id:'ess_spawn', plugin:'essentials', name:'/spawn', tag:'ESS', desc:'Teleport to spawn', kind:'schema', params:[ { id:'player', type:'text', label:'Player', optional:true } ]},
+  { id:'ess_setspawn', plugin:'essentials', name:'/setspawn', tag:'ESS', desc:'Set the server spawn at your location (needs EssentialsX Spawn)', kind:'schema', params:[] },
+  { id:'ess_spawn', plugin:'essentials', name:'/spawn', tag:'ESS', desc:'Teleport to spawn (needs EssentialsX Spawn)', kind:'schema', params:[ { id:'player', type:'text', label:'Player', optional:true } ]},
 
   // ── WorldEdit — additional ──────────────────────────────────────────
   { id:'we_outline', plugin:'worldedit', name:'//outline', tag:'WE', desc:'Build a hollow outline (faces) of selection', kind:'schema', params:[ { id:'block', type:'block', label:'Block', default:'stone' } ]},
@@ -1852,8 +1853,8 @@ const EXTRA_COMMANDS = [
   { id:'we_snow', plugin:'worldedit', name:'//snow', tag:'WE', desc:'Add snow layer', kind:'schema', params:[ { id:'radius', type:'number', label:'Radius', default:10, min:1, max:100 } ]},
   { id:'we_thaw', plugin:'worldedit', name:'//thaw', tag:'WE', desc:'Melt nearby snow & ice', kind:'schema', params:[ { id:'radius', type:'number', label:'Radius', default:10, min:1, max:100 } ]},
   { id:'we_ex', plugin:'worldedit', name:'//ex', tag:'WE', desc:'Extinguish nearby fire', kind:'schema', params:[ { id:'radius', type:'number', label:'Radius', default:10, min:1, max:100, optional:true } ]},
-  { id:'we_butcher', plugin:'worldedit', name:'//butcher', tag:'WE', desc:'Kill nearby mobs', kind:'schema', params:[ { id:'radius', type:'number', label:'Radius', default:20, min:1, max:1000, optional:true } ]},
-  { id:'we_remove', plugin:'worldedit', name:'//remove', tag:'WE', desc:'Remove nearby entities by type', kind:'schema', params:[
+  { id:'we_butcher', plugin:'worldedit', name:'/butcher', tag:'WE', desc:'Kill nearby mobs', kind:'schema', params:[ { id:'radius', type:'number', label:'Radius', default:20, min:1, max:1000, optional:true } ]},
+  { id:'we_remove', plugin:'worldedit', name:'/remove', tag:'WE', desc:'Remove nearby entities by type', kind:'schema', params:[
     { id:'type', type:'seg', label:'Type', options:['arrows','items','painting','itemframes','boats','minecarts','tnt','xp'], default:'items' },
     { id:'radius', type:'number', label:'Radius', default:20, min:1, max:1000 },
   ]},
@@ -2403,7 +2404,7 @@ function CommandHeader({ cmd, plugin }) {
 
 function longDesc(id) {
   const m = {
-    give: 'Grants the target player a stack of items, optionally with custom NBT for enchantments, lore, or display name.',
+    give: 'Grants the target player a stack of items, optionally with components for enchantments, lore, or a name.',
     summon: 'Spawns an entity at the chosen position with optional NBT for naming, scaling, or attributes.',
     tp: 'Teleports one or more entities to a position or another entity. Use ~ for relative or ^ for local axes.',
     effect: 'Applies or clears a status effect. Duration is in seconds; amplifier 0 = level I.',
