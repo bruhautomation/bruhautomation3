@@ -57,6 +57,7 @@ export const searchWords = (id) => SEARCH_WORDS[id];
 // line here has no such section yet, and its pages offer only the other two.
 const TROUBLESHOOTING = {
 	'acapella-studio': '/acapella-studio/reference/#troubleshooting',
+	boxes: '/boxes/guide/#troubleshooting',
 	bright: '/bright/reference/#when-nothing-plays',
 	'bruh-bambu-studio': '/bruh-bambu-studio/troubleshooting/',
 	'bruh-books': '/bruh-books/guide/#troubleshooting',

@@ -9,8 +9,8 @@ Everything you can set, call and read in BRUH Print, and what to do when a label
 
 ## Services
 
-Every service answers with what happened (`printed`, `side`, `notes`, `status`), so a script can
-branch on it. A refused print fails with the reason.
+Every service but `get_status` answers with what happened (`printed`, `side`, `notes`, `status`), so
+a script can branch on it. A refused print fails with the reason.
 
 ```yaml
 # One word, as big as fits
@@ -45,8 +45,9 @@ data: {side: left, stock: edcc-082wh, remaining: 1000}
 | `bruh_print.choose_label` | `stock`\* | Sets which loaded label plain text prints on. Prints nothing. |
 | `bruh_print.get_status` | | Returns the printer, what is in each roll, the templates with their fields and whether their stock is loaded, and which stock text prints on. Prints nothing. |
 
-\* required. `copies` runs from 1 to 500. `stock` is the id shown beside each stock on the Printer
-tab, such as `edcc-082wh`.
+\* required. `copies` runs from 1 to 500. `stock` is a label's name or part number as the
+Printer tab shows it, such as `Address` or `30252`, or its id, such as `dymo-30252`.
+`bruh_print.get_status` lists the ids of what is loaded.
 
 ## Entities
 
@@ -56,10 +57,11 @@ tab, such as `edcc-082wh`.
 | `sensor.bruh_print_left_roll` | Estimated labels remaining | `stock`, `stock_name`, `size`, `loaded`, `low`. Unknown while the roll is not counted. |
 | `sensor.bruh_print_right_roll` | Estimated labels remaining | The same. Unavailable on a one-roll printer. |
 | `sensor.bruh_print_last_label` | What came out last | `entry_id`, which you can pass to `reprint` |
-| `sensor.bruh_print_printed_today` | Count | |
+| `sensor.bruh_print_printed_today` | Labels printed since midnight | |
 | `binary_sensor.bruh_print_problem` | `on` means trouble | `reason` says what, in words |
 
-When the app stops, the entities stay available and report it in `reason`.
+When the app stops, the entities stay available and report it in `reason` about three minutes later.
+An unplugged printer shows up within a minute.
 
 ```yaml
 automation:
@@ -97,23 +99,25 @@ Set these on the app's **Configuration** tab.
 | Option | Default | What it does |
 | --- | --- | --- |
 | `enable_ha_integration` | `true` | Installs the `bruh_print` integration: the services, the sensors and the data the card reads. Turn it off if you only print from the panel. |
-| `install_lovelace_card` | `true` | Copies the card into `/config/www/bruh_print` and registers it. Turning it off stops the registration only, so cards already on a dashboard keep working. |
+| `install_lovelace_card` | `true` | Copies the card into `/config/www/bruh_print` at every start. Turning it off keeps an installed card working and stops updating it. To remove the card, turn this off, delete that folder and restart Home Assistant. |
 | `default_stock` | `edcc-082wh` | The label a new design starts on, and what a text print assumes when it names none |
 | `enforce_stock` | `true` | Refuses a label whose stock is not in the target roll. Leave it on. |
 | `log_level` | `info` | `trace` to `fatal`. Successful status polls are logged only at `debug`. |
 
-`default_stock` and `enforce_stock` only set the panel's starting values on first run. After that,
-change them in the panel. The print quality settings are on the
+`default_stock` and `enforce_stock` are read on the first start only. After that, change them in the
+panel: the label under **Quick › Label**, and the check under **Printer › Settings › Refuse a label
+whose stock is not in the roll**. The print quality settings are on the
 [Printer tab](/bruh-print/rolls/#set-print-quality).
 
 ## Supported printers
 
 | Printer | Notes |
 | --- | --- |
-| LabelWriter 400, 450, 450 Turbo, 450 DUO, 4XL, Wireless | One roll |
+| LabelWriter 400, 450, 450 Turbo, 450 DUO, 4XL | One roll. On a DUO, the label side. |
 | LabelWriter 450 Twin Turbo | Two rolls, [chosen for you](/bruh-print/rolls/#use-two-rolls-on-a-twin-turbo) |
-| LabelWriter 550, 550 Turbo, 5XL | Read an RFID tag on the roll and refuse labels without one. Nothing in software can change that. |
-| Any other DYMO on USB | Driven as a 450. A second roll is detected from the device's own product name. |
+| Any other LabelWriter on USB | Driven as a 450. A second roll or a wider head is read from the device's own product name. |
+| LabelWriter 550, 550 Turbo, 5XL | Not supported. They take a different set of commands, and refuse rolls without DYMO's own RFID tag. |
+| LabelManager tape printers, DYMO scales | Ignored |
 
 The printer needs its own power supply and a USB cable that carries data.
 
@@ -125,10 +129,10 @@ The printer needs its own power supply and a USB cable that carries data.
 | --- | --- |
 | *"No DYMO printer is on the USB bus."* | Check, in order: the printer's power, a charge-only cable, an unpowered hub. There is no setting to change. |
 | *"…is connected but this add-on may not open it."* or *"…is claimed by something else on this machine."* | Another app, usually CUPS or a print server, holds the printer. Stop it or unbind the printer there. Two drivers cannot share one LabelWriter. |
-| It says it printed and nothing came out | **Printer › Settings › If nothing comes out**. Try the next mode and select **Print a check label**. Please report which mode worked. |
-| Nothing prints and there is no error | Check that the roll is seated and the lid is closed, then select **Check paper and lid** (under **Paper check and connection info** on the printer's card) |
-| **Check paper and lid** says it cannot ask | The printer's USB connection is one-way. Printing is unaffected. **Show connection info** shows what it exposes. |
-| **Check paper and lid** got no answer | Normal. A LabelWriter in the middle of a feed, or with older firmware, does not reply. |
+| It says it printed and nothing came out | **Printer › Settings › If nothing comes out**. Try *Bare minimum* and select **Print a check label**. Please report which mode worked. |
+| Nothing prints and there is no error | Check that the roll is seated and the lid is closed, then select **Check paper** (under **Paper check and connection info** on the printer's card). It reports an empty roll, a jam or a fault, but not an open lid. |
+| **Check paper** says it cannot ask | The printer's USB connection is one-way. Printing is unaffected. **Show connection info** shows what it exposes. |
+| **Check paper** got no answer | Normal. A LabelWriter in the middle of a feed, or with older firmware, does not reply. |
 | A refusal naming two stocks | The label is for a stock that is not in that roll. Load it and record it on the Printer tab, or pick a loaded label. |
 
 ### The label comes out wrong

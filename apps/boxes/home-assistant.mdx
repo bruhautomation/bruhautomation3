@@ -5,7 +5,7 @@ description: The to-do list, calendar, sensors, actions, events and dashboard ca
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* Checked against BRUH-HA-Apps boxes 0.2.0: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, reminder.py, config_flow.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
+{/* Checked against BRUH-HA-Apps boxes 0.2.1: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, reminder.py, config_flow.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
 
 With the integration added, your boxes are a Home Assistant to-do list and calendar, and
 automations and dashboards can read and change them. So can [brAIn](/brain/), our AI app for Home
@@ -20,7 +20,7 @@ shows at once.
 | Entity | What it is |
 | --- | --- |
 | `todo.boxes` | Every open box, and the 20 finished last. Add, rename, date, describe, tick and delete from any to-do card |
-| `calendar.boxes` | Open boxes on their due dates, as all-day events. A new event becomes a box |
+| `calendar.boxes` | Open boxes on their due dates, as all-day events. A new event becomes a box, with its repeat. Changing or deleting an event does the same to its box |
 | `sensor.boxes_open` | Open boxes |
 | `sensor.boxes_active` | Active boxes |
 | `sensor.boxes_due_today` | Open boxes due today |
@@ -30,7 +30,13 @@ shows at once.
 | `sensor.boxes_cost_to_go` | Planned cost of open boxes, in Home Assistant's currency |
 
 The open, active, due today and overdue sensors carry their boxes in an `items` attribute, up
-to 30.
+to 30, and up to 30 of each label. The open sensor's `label_counts` holds how many open boxes
+each label has.
+
+An event's **Repeat** becomes the box's repeat: every so many days, weeks, months or years, with
+no end. Boxes refuses any other repeat, such as two weekdays or five times, and says so. An
+event does not show that its box repeats, and changing it without choosing a repeat leaves the
+box's own as it is.
 
 Finished boxes cannot be deleted from the to-do list, so **Clear completed items** cannot
 erase your record. It answers *Finished boxes are kept as your record*. Open a box in Boxes
@@ -127,13 +133,13 @@ The fields of a box, for `add_box` and `update_box`:
 | `person` | Who it is for, as text |
 | `date` | The due day, such as `"2027-01-07"`. Empty takes it off |
 | `hours`, `cost` | Planned |
-| `hours_spent`, `cost_spent` | Actual |
+| `hours_spent`, `cost_spent` | Actual. Empty clears it |
 | `progress` | 0 to 100 |
 | `active` | `true` or `false` |
 | `steps` | The whole list, in order. A step already there keeps its tick |
-| `repeat_every`, `repeat_unit`, `repeat_from` | 1 to 365; `day`, `week`, `month`, `year` or `never`; `due` or `done`. The first two go together. To stop a repeat, give any number and `never` |
+| `repeat_every`, `repeat_unit`, `repeat_from` | 1 to 365; `day`, `week`, `month`, `year` or `never`; `due` or `done`. Give `repeat_unit` for any repeat: `repeat_every` is 1 unless you say, and `never` stops it |
 
-Every action that changes a box also takes `by`, the name History shows for it. Without it,
+Every action that changes a box, except undo, also takes `by`, the name History shows for it. Without it,
 History shows the person who ran the action, or *Home Assistant* for an automation.
 
 `boxes.get_boxes` answers with `count`, `hours` and `cost` for every match, and `boxes`, a list
@@ -225,7 +231,7 @@ How far a voice agent reaches is set on [the agent itself](/brain/voice/).
 | --- | --- |
 | brAIn's chat and terminal | Everything, through brAIn's [action gate](/brain/safety/) |
 | A voice agent set to **Whole house** or **Full admin** | Everything |
-| A voice agent set to **Voice assistant** | Everything except deleting a box. It may undo |
+| A voice agent set to **Voice assistant** | Everything, except that brAIn's Boxes tool does not delete a box for it. It may undo. It can take an open box off `todo.boxes` if you expose that list to voice |
 | Scheduled, unattended brAIn runs | Read the boxes; change nothing |
 
 brAIn's tools for this are `boxes_status` and `boxes_edit`.

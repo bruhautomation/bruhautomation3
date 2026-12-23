@@ -3,7 +3,7 @@ title: Using Boxes
 description: Everything on the Boxes page. What a box holds, active and finished boxes, repeats, dragging, the calendar, totals, undo, labels, and importing or exporting your list.
 ---
 
-{/* Checked against BRUH-HA-Apps boxes 0.2.0: panel/app.js, panel/store.py, panel/dates.py, panel/importer.py, panel/index.html. */}
+{/* Checked against BRUH-HA-Apps boxes 0.2.1: panel/app.js, panel/store.py, panel/dates.py, panel/importer.py, panel/index.html. */}
 
 Boxes has three tabs. **List** is your open boxes, the most pressing first. **Calendar** is the
 same boxes on their days. **Totals** adds them up. A box is one thing to do, from a filter to a
@@ -191,7 +191,7 @@ Capitals in a column's name do not matter.
 | Person | `person`, `who`, `assignee`, `assigned_to`, `owner` |
 | Hours, planned | `hours`, `time_required`, `time` |
 | Cost, planned | `cost`, `price`, `budget` |
-| Finished or not | `completed`, `done`, `complete`: `yes`, `true`, `1` or `x` |
+| Finished or not | `completed`, `done`, `complete`, `status`: `yes`, `true`, `1`, `x`, `done`, `completed`, `finished`, a tick or a date |
 | Finished on | `completed_date`, `finished`, `completed_at`, `done_date` |
 | Notes | `notes`, `description`, `details` |
 
@@ -203,17 +203,23 @@ Clean the gutters,2026-12-14,Yard,3,0,yes
 
 - Dates may be `2027-01-07`, or the way a spreadsheet writes them: `1/7/2027` or `1/7/27`,
   month first. A file with a date that only works the other way round, such as `13/2/2027`,
-  is read day first.
+  is read day first. So is one with dots in its dates, such as `7.1.2027`, or semicolons
+  between its columns.
 - An export from Boxes also brings back its steps, repeats, progress and actual hours and cost.
   Columns Boxes does not know are left out.
-- Amounts may have a dollar sign and commas: `$1,200`.
-- A finished row with no finish date counts by its due date.
+- Amounts may have a currency and be written either way: `$1,200`, `12,50 €` or `1.234,56`.
+  `1.200` is read as 1,200 in a file with semicolons between its columns, or with amounts like
+  `12,50`. An amount Boxes cannot read, such as `3-4`, is left out and counted.
+- Columns may be separated by commas, semicolons or tabs. Boxes finds out which from the first
+  row.
+- A row with a finish date or at 100% is finished too, unless its `done` says no. A finished row
+  with no finish date counts by its due date.
 - A row whose `id` is already in Boxes replaces that box, so importing a Boxes export twice
   adds nothing. **A list without an `id` column is added again each time.**
 
 Boxes says how many it found, open and finished, before it changes anything, and counts the
-rows with no name and the dates it could not read. Select **Import** to go ahead. **Undo**
-takes the whole import back.
+rows with no name and the dates and amounts it could not read. Select **Import** to go ahead.
+**Undo** takes the whole import back.
 
 Up to 20,000 rows and 16 MB.
 
@@ -228,3 +234,18 @@ include the Boxes app, and the app stops for a few seconds while the backup copi
 :::caution
 Uninstalling the app can delete its database. Export JSON first.
 :::
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| **BRUH Boxes** is not under *Discovered* | Check that the app is running and **Home Assistant integration** is on in its **Configuration** tab, then restart Home Assistant. |
+| The to-do list, calendar and sensors are unavailable | Start the app. If they stay that way, open **Settings › Devices & services › BRUH Boxes** and select **⋮ › Reload**. |
+| "The Boxes app refused the token" | Restart the app, then reload the integration. |
+| "No Boxes sensors yet" on a card | [Connect Boxes to Home Assistant](/boxes/quickstart/#connect-it-to-home-assistant). The card reads the sensors that adds. |
+| The cards are not in the card picker | Refresh the browser. In the phone app, close it and open it again. |
+| No morning reminder | A day with nothing due and nothing overdue sends none. Otherwise check that **Send a reminder** is on and your phone is still chosen, in the [reminder's settings](/boxes/home-assistant/#a-morning-reminder). |
+| Undo says "Something else changed since" | The **Undo** in a message takes back only the change it names. Use the arrow at the top, or look in **⋯ › History**. |
+| An import finds no boxes | The first row has to name the columns, and one of them has to be `name`, or another from [the table above](#import-a-file). |
+| An import counts dates it could not read | Those boxes come in with no date. Write dates as `2027-01-07` and import again, after **Undo**. |
+| A repeating box did not come back | Its **Repeat** was **Never** when it was finished. Reopen it under **Finished**, set **Repeat**, and finish it again. |

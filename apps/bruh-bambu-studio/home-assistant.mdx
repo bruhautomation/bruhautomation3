@@ -46,7 +46,7 @@ triggers:
 conditions:
   - condition: state
     entity_id: sensor.workshop_x1c_status
-    state: idle
+    state: [idle, finish, failed]
 actions:
   - action: bruh_bambu.print_file
     data:
@@ -59,6 +59,9 @@ actions:
         walls: 4
         print_sequence: by object
 ```
+
+A printer stays on `finish` or `failed` after a print, so all three mean it is ready. Nothing
+checks that the plate is empty: take the last print off first.
 
 ### Designing from an automation
 
@@ -127,10 +130,13 @@ Entity ids follow your printer's name and Home Assistant's usual rules, so check
 device page; the ones above are examples.
 </Aside>
 
+After you remove a printer in the panel, open its device under **Settings › Devices & services ›
+BRUH Bambu Studio** and select **Delete** to take its entities away too.
+
 ## Services
 
 - **`printer`** is the printer's name or serial number. Leave it out when there is only one
-  printer.
+  printer. When two share a name, use the serial number.
 - **Every service answers with the result.** A refusal, such as *"Workshop X1C is already
   printing"*, is raised with its reason, so it shows in the automation trace.
 
@@ -139,8 +145,8 @@ device page; the ones above are examples.
 
 | Service | What it does |
 |---|---|
-| `bruh_bambu.print_file` | Print a file from `/share/bambu`, sliced first if needed. `slot` / `material` / `colour` choose the filament for a bare model; `plate`, `use_ams`, `ams_mapping`, `timelapse`, `bed_leveling`, `flow_cali`, `vibration_cali`, `layer_inspect`, `plate_type`, `speed`, `copies` and `settings` are the [print options](/bruh-bambu-studio/printing/#print-options). For a bare model, `machine`, `process` and `filaments` name Bambu Studio profiles instead of letting it choose |
-| `bruh_bambu.slice_file` | Slice a project or model (`plate`, `machine`, `process`, `filaments`, `arrange`, `orient`) |
+| `bruh_bambu.print_file` | Print a file from `/share/bambu`, sliced first if needed. `slot` / `material` / `colour` choose the filament for a bare model, and `slot` also the tray for a file that prints with one filament; `plate`, `use_ams`, `ams_mapping`, `timelapse`, `bed_leveling`, `flow_cali`, `vibration_cali`, `layer_inspect`, `plate_type`, `speed`, `copies` and `settings` are the [print options](/bruh-bambu-studio/printing/#print-options). For a bare model, `machine`, `process` and `filaments` name Bambu Studio profiles instead of letting it choose. A project and a sliced file keep their own settings, and the job's `note` says what was not used |
+| `bruh_bambu.slice_file` | Slice a project or model (`plate`, `arrange`, `orient`). A bare model is sliced for the `printer`, `slot`, `material`, `plate_type` and `settings` you name, or with the `machine`, `process` and `filaments` profiles you name |
 | `bruh_bambu.pause_print` | Pause the current print |
 | `bruh_bambu.resume_print` | Resume it |
 | `bruh_bambu.stop_print` | Stop it |
@@ -153,7 +159,7 @@ device page; the ones above are examples.
 | Service | What it does |
 |---|---|
 | `bruh_bambu.set_speed` | `silent`, `standard`, `sport` or `ludicrous` |
-| `bruh_bambu.set_light` | Chamber light on or off |
+| `bruh_bambu.set_light` | Chamber light on or off (`on: true` or `on: false`) |
 | `bruh_bambu.set_temperature` | Nozzle (up to 300 °C) or bed (up to 120 °C) target; refused while printing |
 | `bruh_bambu.send_gcode` | Up to 32 lines of G-code; refused while printing |
 | `bruh_bambu.refresh` | Ask a printer for a full report now |

@@ -59,7 +59,6 @@ Plays every analysed track, each with its own show.
 | `media_player` | no | Defaults to the most recently calibrated speaker |
 | `folder` | no | One folder under `/media`; defaults to every scanned folder |
 | `party` | no | A saved set's name; its settings fill in anything not given here |
-| `tracks` | no | Exact track hashes, in play order; replaces the folder scan |
 | `end_scene` | no | A scene to call when it stops, instead of restoring the lights |
 | `shuffle` | no | `false` plays the folder in order |
 
@@ -84,7 +83,7 @@ Plays one track's show.
 
 ### `bright.stop_show`
 
-Stops the show and puts the room back.
+Stops the show and puts the lights and switches back.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -118,9 +117,21 @@ the reason. Either way, the show that was playing stays.
 
 | Entity | State | Attributes worth keying on |
 | --- | --- | --- |
-| `sensor.bright_show_status` | What BRight is doing (`idle` when nothing runs); a show that failed to start reports `error` rather than claiming to run | `active` (a run is in progress), `lights_busy` (cues still going out), `track`, `media_player`, `position_s`, `party` (the running set), `queue_left`, `cues_sent` / `cues_total`, `parties` (every saved set's name), `playback_warning`, `error` |
+| `sensor.bright_show_status` | What BRight is doing, from the table below | `active` (a run is in progress), `lights_busy` (cues still going out), `track`, `media_player`, `position_s`, `party` (the running set), `queue_left` (songs still to play, the one playing included), `cues_sent` / `cues_total`, `parties` (every saved set's name), `playback_warning`, `error` |
 
-Key dashboards and automations on the attributes, not the state string.
+| State | Meaning |
+| --- | --- |
+| `idle` | Nothing is running |
+| `starting` | The speaker was told to play and has not said it is playing yet |
+| `playing` | One track's show is running |
+| `party` | A party is running |
+| `preview` | An effect is being tried on the real lights |
+| `manual` | A Manual session is running |
+| `error` | The last start failed. The `error` attribute says why |
+
+A template can read `active`, which is true in every state except `idle` and `error`. A card's
+visibility rule compares the state, as in
+[Add a Stop button to a dashboard](/bright/parties/#add-a-stop-button-to-a-dashboard).
 
 ## brAIn's tools
 
@@ -144,12 +155,18 @@ entities list is refused. `import` needs an agent set to **Whole house** or **Fu
 | `/config/.bright/` | The folder the integration and the app talk through |
 | `/config/.bright/shows/` | Every show script, mirrored where you can edit it, with `README.md` and `EFFECTS.md` |
 | `/config/custom_components/bright/` | The companion integration, deployed at startup |
-| `/data/shows/<hash>/` | Per-track analysis, scripts and compiled shows. Excluded from backups, because they can be rebuilt |
+| `/data/shows/<hash>/` | Per-track analysis, scripts, compiled shows and their versions. Left out of backups, see below |
 | `/data/calibration/` | One profile per speaker |
 | `/data/light-map.json` | The lights, their roles, zones and positions |
 | `/data/music-folders.json` | Folders ticked in the Library tab |
 | `/data/effect-presets.json` | Saved effects |
 | `/data/parties.json` | Saved sets |
+
+Home Assistant's backups leave out `/data/shows/` to stay small. A backup that includes the Home
+Assistant configuration holds the current script of each show, in `/config/.bright/shows/`. Older
+versions of a show are in no backup. After a restore, analyse the music, then open each song whose
+show you want back on **Shows** and select **Reload from file** before you build or play its show.
+Building one writes over the file.
 
 BRight never changes your Home Assistant configuration, and restarting the app is always safe.
 
@@ -209,6 +226,8 @@ homeassistant:
 | *"could not write the click track"* | Check Home Assistant's media folder exists, then restart the app. |
 | *"does not accept play_media"* | Some entities look like media players and cannot be sent media: group members, some remotes and TV inputs. Pick another. |
 | It plays, but the lights are early or late | That is calibration. Run **Play clicks & listen** again, or use the nudge under **Stored profiles** (negative moves the show earlier). |
+| The show plays and a light stays dark | Switch the light on first. A show sets colours and never switches a LIFX bulb on. |
+| One bulb no longer joins in, and it is on | It may have a new address, for example after a router restart. Select **Discover bulbs** in the Lab. A fixed address in the router stops it from happening. |
 | No bulbs discovered | The bulbs must be on the same subnet as Home Assistant. Some managed switches and mesh systems drop broadcasts between bands or VLANs. |
 | *"no reachable fixtures — run Lab discovery, then place your lights on the Light Map"* | Select **Discover bulbs** in the Lab, add the bulbs on the Light Map, and build the show again. |
 | *"track not analyzed — run the Library tab first"* | Select **Analyze new tracks** in the Library. Shows compile from the analysis. |

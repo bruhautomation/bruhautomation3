@@ -12,6 +12,9 @@ button or the sentence *"start party mode"*.
 
 ## Start a party
 
+Switch the lights on first. A show sets colours and never switches a LIFX bulb on, so a bulb that
+is off stays dark all evening.
+
 <Steps>
 
 1. Pick the **Speaker**. It starts on **Best calibrated speaker**. With none calibrated,
@@ -26,12 +29,15 @@ button or the sentence *"start party mode"*.
 | Option | What it does |
 | --- | --- |
 | **When it stops** | Put the room back as it was, or call a Home Assistant scene. See [Choose how the night ends](#choose-how-the-night-ends) |
+| **Lights** | Which lights may join in. Select **Choose** and tick a zone or single lights, and every other light is left alone. Nothing ticked uses every light on the Light Map |
 | **Shuffle** | Off unless you tick it, so the order you chose is the order you get |
 | **Which show** | Per song, only for a song with more than one show. **Latest show** plays the newest. Pick an older [version](/bright/shows/#go-back-to-an-earlier-version) for the night you want it. A song with no show reads *No show yet* |
 
 A song with no show yet gets one written while the party runs. The next song's show compiles
-while the current one plays. If that compile fails, the song plays a basic show. A song that
-fails outright is skipped, so one bad file never ends the night.
+while the current one plays. When Claude writes the shows, the first song, and any song whose
+show is not ready in time, plays the built-in director's show for that night. A song that fails
+outright is skipped, so one bad file never ends the night. If the speaker refuses three songs in
+a row, the party ends and the tab says what the speaker answered.
 
 ## Control it while it plays
 
@@ -79,11 +85,16 @@ other light alone.
 
 ## Choose how the night ends
 
-By default, stopping restores every light to what it was before the show. At 1am you probably
-want "everything off" or "night lights" instead.
+By default, stopping restores every light, and every party light or laser on a switch, to what
+it was before the show. At 1am you probably want "everything off" or "night lights" instead.
 
-Pick a scene under **When it stops**, or pass `end_scene` to the service. Stopping then calls that
-scene instead of restoring.
+Pick a scene under **When it stops**, or pass `end_scene` to the service. Stopping then switches
+the party's switches off and calls that scene instead of restoring.
+
+Stopping, restarting or updating the app in the middle of a party ends the party too. The lights
+and switches go back and the music stops, without the scene. Pausing or stopping the music at the
+speaker does the same within about ten seconds. This needs a speaker that tells Home Assistant it
+is playing. If yours never does, stop from BRight.
 
 <Aside type="tip">
 If the scene fails to run, BRight restores the lights instead. The room never keeps the party
@@ -92,8 +103,7 @@ colours.
 
 ## Add a Stop button to a dashboard
 
-The show-status sensor's `active` attribute is true while a run is in progress, so this button
-appears exactly when the panel's Stop does:
+This button appears only while something is running:
 
 ```yaml
 type: button
@@ -106,8 +116,12 @@ tap_action:
 visibility:
   - condition: state
     entity: sensor.bright_show_status
-    attribute: active
-    state: true
+    state:
+      - starting
+      - playing
+      - party
+      - preview
+      - manual
 ```
 
 ## Steer the mood

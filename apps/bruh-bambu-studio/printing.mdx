@@ -50,8 +50,8 @@ The row's **⋯** holds **Slice**, **Open in Bambu Studio** and **Delete**.
 - Search sits above the list. Show all files, only sliced or only not sliced, sorted newest
   first or by name.
 - The same model kept as 3MF and STL sits together, each row labelled with its format.
-- A file that has already been sliced remembers its slice, so printing it again does not
-  slice twice. Parts designed with brAIn are the exception.
+- A file that has already been sliced remembers its slice until the file changes, so printing
+  it again does not slice twice. Parts designed with brAIn are the exception.
 - A part designed with brAIn is listed once, as its current version, with **Open the design**
   instead of **Delete**.
 
@@ -73,7 +73,8 @@ The app's own working folders stay out of the list:
 
 1. Select **Slice & print** (or **Print**) on the file's row.
 2. Choose the printer. For a bare model, choose the AMS tray or the external spool. With no
-   tray chosen, the best match is used.
+   tray chosen, the best match is used. If the file was sliced here before, **Print the slice
+   made earlier** is ticked and shows its time and weight. Untick it to choose other settings.
 3. Change any [print option](#print-options), or leave them as the profile has them.
 4. Select **Print**. The job appears on the printer's card on the **Printers** tab.
 
@@ -82,8 +83,12 @@ The app's own working folders stay out of the list:
 | The file is | How it is sliced |
 |---|---|
 | A **Bambu Studio project** (`.3mf` saved from Bambu Studio) | With the printer, process and filament settings saved in it |
-| A **bare model** (an STL, a STEP, a 3MF from Printables) | With Bambu Studio's own profiles for that printer's model and the tray's material |
+| A **bare model** (an STL, a STEP, a 3MF from Printables) | With Bambu Studio's own profiles for that printer's model, the nozzle it reports and the tray's material |
 | **Already sliced** | Not at all. It prints as sliced. Asking for more than one copy slices it again |
+
+A sliced file or a project set up for a different kind of printer is refused, and the message
+names both. X1C, X1, X1E, P1S and P1P print each other's files. A slice made earlier for another
+printer, nozzle or material is not reused: the model is sliced again for the one you picked.
 
 A printer that is idle, finished or failed is ready, and the print starts straight away. A
 printer that is printing or paused refuses, and says which. While every printer is busy, Files
@@ -94,6 +99,9 @@ says which one and roughly when it will be free, and **Print** is greyed out wit
 Set each printer's **model** on **Settings › Printers**. The model picks the profile, so a
 printer named "Shelf printer" that is an A1 slices for the A1's 256 mm bed. A profile that does
 not say how big its bed is is refused.
+
+Changed the nozzle? Set its size on the printer's own screen. The app slices for the size the
+printer reports, and for 0.4 mm when it reports none.
 </Aside>
 
 ### Slice without printing
@@ -115,10 +123,20 @@ the file on the [Studio tab](/bruh-bambu-studio/studio/).
 
 ### Slice a bare model from a service
 
-`bruh_bambu.slice_file` on a bare model needs a machine and a process profile, named the way
-Bambu Studio lists them. `bruh_bambu.list_files` returns them under `profiles`. The machine may
-also be one of your printers by name. **Print** and `bruh_bambu.print_file` choose the profiles
-themselves.
+`bruh_bambu.slice_file` chooses the profiles the way **Print** does, from the printer's model and
+the tray's material:
+
+```yaml
+action: bruh_bambu.slice_file
+data:
+  file: imports/rotor.stl
+  printer: Workshop X1C
+  material: PETG
+```
+
+To choose them yourself, name a `machine` and a `process` the way Bambu Studio lists them.
+`bruh_bambu.list_files` returns them under `profiles`. The machine may also be one of your
+printers by name.
 
 When in doubt, open the model in Bambu Studio, set it up and save it as a project into
 `/share/bambu`.
@@ -191,6 +209,8 @@ Each printer is one card on the **Printers** tab.
   select **Plate is clear**. The printer then says *Ready*.
 - **An X1, P2S or H2 camera needs LAN mode live view** switched on in the printer's settings.
   The card says so when it is off.
+- **A spool in an AMS HT** is shown as *AMS HT 1*. Printing from one is not supported here yet, so
+  use another tray, or print from Bambu Studio on the Studio tab.
 - **An A1's AMS Lite shows no humidity and no amount left**, because it cannot measure them.
   The spool holder shows no amount left either.
 
@@ -204,8 +224,9 @@ The panel's **Settings** tab holds everything you set once.
 
 | Section | What it holds |
 |---|---|
-| **Printers** | The printers added, **Find printers** and *Add a printer by hand* |
+| **Printers** | The printers added, with **Edit** for a name, model, address or access code, and **Remove**. **Find printers** and *Add a printer by hand* |
 | **Print failure detection** | Where alerts go and each printer's [detection settings](/bruh-bambu-studio/failure-detection/#settings) |
 | **brAIn** | The models and your [standing instructions](/bruh-bambu-studio/design/#standing-instructions) |
 | **3D view** | *Invert vertical drag* |
+| **Bambu Studio** | The version installed, with **Update** for the newest one. The room the slices take, with a button that deletes the ones older than 30 days |
 | **Home Assistant** | Whether the integration is set up, the restart when one is owed, and how to add the dashboard cards |
