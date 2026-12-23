@@ -19,7 +19,7 @@ import Default from '@astrojs/starlight/components/PageTitle.astro';
 import PartSheet from './PartSheet.astro';
 import ArchiveNotice from './ArchiveNotice.astro';
 import { CATEGORIES, TAGS, readProjects } from '../catalog.mjs';
-import { crumbs, fullTitle, productOf } from '../sections.mjs';
+import { crumbs, fullTitle, productOf, searchWords } from '../sections.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
 const slug = entry.id.match(/^projects\/([^/]+)$/)?.[1];
@@ -39,6 +39,7 @@ const madeWith = (build?.tags ?? []).filter((t: string) => t !== 'home-assistant
 <Default />
 <span hidden data-title={fullTitle(entry.id, entry.data.title)} data-pagefind-meta="title[data-title]"></span>
 {entry.data.description && !/(^|-|\/)changelog$/.test(entry.id) && <span hidden data-about={entry.data.description} data-pagefind-meta="description[data-about]"></span>}
+{searchWords(entry.id) && <span hidden data-words={searchWords(entry.id)} data-pagefind-meta="keywords[data-words]"></span>}
 {slug && entry.data.archive && <ArchiveNotice archive={entry.data.archive} />}
 {partSlug && <PartSheet slug={partSlug} description={entry.data.description} print={entry.data.print} />}
 {build && (

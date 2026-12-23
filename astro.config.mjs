@@ -7,6 +7,8 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import vercel from '@astrojs/vercel';
 import { APPS, LIBRARY, OTHER_PROJECTS, WEBSITES, WEBSITE_LIST, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
 import { PRODUCTS } from './site/sections.mjs';
+import { SEARCH_RANKING } from './site/ranking.mjs';
+import { compactTables } from './site/llms.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -316,6 +318,7 @@ export default defineConfig({
 	// add-on docs — the reason the site is up at that stage.
 	redirects: { ...retiredAppUrls, ...projectRedirects },
 	integrations: [
+		compactTables(),
 		starlight({
 			plugins: [
 				starlightImageZoom(),
@@ -345,10 +348,7 @@ export default defineConfig({
 			title: 'BRUH Automation',
 			editLink: { baseUrl: 'https://github.com/bruhautomation/bruhautomation3/edit/main/' },
 			lastUpdated: true,
-			// Search reads a page's title, then its description, then its words, so
-			// "light show" finds BRUH BRight's own page before a page that says it
-			// often. PageTitle.astro writes both for the index.
-			pagefind: { ranking: { metaWeights: { title: 6, description: 8 } } },
+			pagefind: { ranking: SEARCH_RANKING },
 			routeMiddleware: './site/routeData.ts',
 			components: {
 				ThemeSelect: './site/components/ThemeToggle.astro',
