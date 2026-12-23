@@ -19,9 +19,9 @@ operators, whitelist, bans and backup history.
 | --- | --- |
 | **Switch to** | That world becomes active and the app restarts into it. The panel is back in about 30 seconds |
 | **Create new world…** | A wizard makes a fresh world with its own game mode, difficulty and player rules |
-| **Import** | Upload a Minecraft world `.zip` up to 2 GB. The folder holding `level.dat` is found wherever it is in the zip, and added as a new world to switch to |
+| **Import** | Upload a Minecraft world `.zip` up to 2 GB. The folder holding `level.dat` is found wherever it is in the zip, and added as a new world to switch to, with its Nether, End and game settings when the zip has them |
 | **Rename** | Renames the world, its level folder and its backups together. Renaming the running world asks first and restarts the app |
-| **Download** | Saves the world as a `.zip`, to share or keep off the machine |
+| **Download** | Saves the world, its Nether and End and its game settings as a `.zip`, to share or keep off the machine. **Import** takes it back. Plugins, the whitelist and backups are not in it |
 | **… › Delete…** | Removes the world and its backup history, after asking. The running world cannot be deleted: switch away first |
 
 Each world's line says what it is (*Survival · Normal difficulty · Normal world · Whitelist on*)
@@ -62,8 +62,8 @@ with nothing to download.
    needs, turns Bedrock support on and restarts.
 
 The world's resource pack is hosted for Java players and converted to a Bedrock pack that Geyser
-pushes on join. After switching back to your own world, you may need to pick a version again on
-the **Configuration** tab.
+pushes on join. **Switch to** on one of your own worlds puts the server type, version and Bedrock
+options back as they were.
 
 [Drehmal: APOTHEOSIS](https://www.drehmal.net) is the headline entry: a hand-built 12k × 12k
 adventure world, about 1.5 GB, on Minecraft 1.20.1 and Paper. Bedrock players can explore the
@@ -73,28 +73,32 @@ optional client-side mods are not needed to play.
 ## Back up a world
 
 Backups run on a schedule, when you select **Backup** in the header, before a world change or a
-restore, and before anything large the companion does. They are kept per world, so switch worlds to see another one's history.
+restore, and before anything large the companion does. They are kept per world, so switch worlds to
+see another one's history.
 
 ![The Backups tab: Git snapshots, 6 snapshots since Nov 22, grouped by day with Wednesday open showing a folded run of scheduled backups with Show 2, older days folded, and Archives with two archives each with Restore](./images/panel-backups.webp)
 
 | Option | Default | What it does |
 | --- | --- | --- |
 | `auto_backup` | `true` | Back up on a schedule |
-| `backup_interval_minutes` | `60` | How often |
-| `backup_keep_count` | `48` | How many of the newest are always kept. Older ones are thinned only from hours when nobody was on, and the last snapshot of every day stays. Snapshots taken during or around play, by hand, or before a restore or world change are always kept |
-| `backup_use_git` | `true` | `true`: git snapshots that store only the changes. `false`: timestamped `.tar.gz` archives, which suit very large worlds |
+| `backup_interval_minutes` | `60` | How often, counted from the newest backup, so restarting the app does not skip one |
+| `backup_keep_count` | `48` | How many of the newest are always kept. Older ones are thinned only from hours when nobody was on, and the last snapshot of every day stays. Snapshots taken during or around play, by hand, or before a restore, a world change or a companion change are always kept |
+| `backup_use_git` | `true` | `true`: git snapshots, packed once a week so that each takes only what changed. `false`: timestamped `.tar.gz` archives, which suit very large worlds |
 
 Snapshots are grouped by day, newest day open, and reach back about seven weeks. Hours with
 nobody on fold into one row a day. Each row shows its time, the world's size and who was online,
-with a tag when it was **Manual**, **Before a world change**, **Before a restore**, **Playing**,
-**Before playing** or **After playing**.
+with a tag when it was **Manual**, **Before a world change**, **Before a companion change**,
+**Before a restore**, **Playing**, **Before playing** or **After playing**.
 
 ## Restore a world
 
 Select **Restore** on a snapshot or archive. The button names the time it goes back to, and the
 panel asks first. The world as it is now is saved as a backup, then the whole world, with its
-Nether and End, is put back and the server restarts. If that first backup fails, nothing is
-restored.
+Nether and End, is put back exactly as it was and the server restarts. A backup from before you
+renamed the world goes into the world under its present name.
+
+Nothing is restored, and the panel says why, when that first backup fails, when the server does not
+stop, or when the disk has no room to unpack a second copy of the world.
 
 <Aside type="tip" title="Undo one thing instead of everything">
 To take back one thing the companion did, select **Undo** on that action in the Companion card or
@@ -112,4 +116,4 @@ in brAIn. It puts back the blocks that action changed and leaves everything else
 | `/config/www/minecraft/` | Pictures of finished builds |
 | `/config/.bruh_minecraft/` | The bridge to Home Assistant |
 | `/data/server-cache/` | Cached server jars, so the server starts with no internet |
-| `/data/panel/` | Panel state, the RCON secret and the console log (both excluded from Home Assistant backups) |
+| `/data/panel/` | Panel state, the RCON secret and the console log (the last two are left out of the app's backup) |

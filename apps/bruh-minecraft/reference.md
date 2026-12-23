@@ -20,7 +20,7 @@ Configuration** (**Settings › Add-ons** before Home Assistant 2026.2). Entitie
 | Option | Default | What it does |
 |--------|---------|--------------|
 | `server_type` | `paper` | `paper`, `purpur`, `folia`, `vanilla`, `fabric` or `forge`. Paper is recommended; BRUH Sight needs Paper or Purpur. |
-| `minecraft_version` | `LATEST` | `LATEST`, `SNAPSHOT`, or pinned (`1.21.4`, `26.2`). For Paper and Folia, `LATEST` means the newest version with a **stable** build. On Paper, Purpur and Folia a **new** world starts on the newest version; an existing world keeps its version (and gets newer builds of it) until you select **Upgrade this world** on the Add-ons tab. |
+| `minecraft_version` | `LATEST` | `LATEST`, `SNAPSHOT`, or pinned (`1.21.4`, `26.2`). For Paper and Folia, `LATEST` means the newest version with a **stable** build. A **new** world starts on the newest version. An existing world keeps its version (and gets newer builds of it) until you select **Upgrade this world** on the Add-ons tab. |
 | `auto_update_server` | `true` | Re-resolve the server jar on every start. A failed check logs a warning and starts the installed server. |
 | `active_world` | `default` | Which world is live (1–32 of `A–Z a–z 0–9 _ -`). Usually set by **Switch** on the Worlds tab. |
 
@@ -88,26 +88,27 @@ warning when there is none.
 |--------|---------|--------|--------------|
 | `install_viaversion` | `true` | ViaVersion | Newer clients can join |
 | `install_viabackwards` | `true` | ViaBackwards | Older clients can join |
-| `install_essentialsx` | `false` | EssentialsX | Homes, warps, `/tpa`, `/spawn`, kits, `/heal` |
+| `install_essentialsx` | `false` | EssentialsX | Homes, `/tpa`, warps, kits, `/heal` |
 | `install_essentialsx_chat` | `false` | EssentialsXChat | Chat formatting and group prefixes |
 | `install_luckperms` | `false` | LuckPerms | Permissions and groups |
 | `install_worldedit` | `false` | WorldEdit | In-game mass block editing for builders |
 | `install_coreprotect` | `false` | CoreProtect | Who placed or broke what, and rollback |
 | `install_griefprevention` | `false` | GriefPrevention | Golden-shovel land claims |
-| `install_mcmmo` | `false` | mcMMO | RPG-style skills |
+| `install_mcmmo` | `false` | mcMMO | Nothing: mcMMO is not on Modrinth. Use a custom URL |
 | `install_chestsort` | `false` | ChestSort | Sorted chests and inventories |
 | `install_veinminer` | `false` | VeinMiner | Break a whole vein at once |
-| `install_spark` | `false` | Spark | Find what is causing lag |
+| `install_spark` | `false` | Spark | Nothing: Paper and Purpur have it built in from Minecraft 1.21 on. Run `/spark` |
 
 **Custom URLs.** For anything else:
 
 ```yaml
 plugins:
-  - url: https://example.com/Essentials.jar
-    name: Essentials.jar          # optional rename
-  - "https://example.com/ViaVersion.jar"   # a plain URL also works
+  - url: https://example.com/Essentials-2.21.2.jar
+    name: Essentials.jar          # optional: the file name in plugins/
+  - url: https://example.com/ViaVersion.jar
 ```
 
+- Every entry needs its `url:`. Home Assistant refuses a plain address.
 - A bad URL is skipped with a warning and never blocks startup.
 - Unchanged jars are not downloaded again.
 - A jar deleted on the panel comes back on the next start while its URL or tick is still set.
@@ -126,7 +127,7 @@ form and a copy button.
 |--------|---------|-------|
 | `rcon_password` | `""` | The password for RCON on port 25575, which the panel and the integration use. Leave it blank and the app generates a 32-character one and keeps it in `/data/panel/rcon.secret`. From app 1.21.0, RCON listens only on `127.0.0.1` on Paper, Purpur and Folia; on the other server types it is on your network. |
 | `enable_ha_integration` | `true` | Deploy the `bruh_minecraft` integration and its bridge. |
-| `announce_ha_events` | `true` | Lets Home Assistant post in chat with `bruh_minecraft.say`. Off, that service is refused and the sensors and other services keep working. App 1.21.0 and later. |
+| `announce_ha_events` | `true` | Lets Home Assistant post in chat with `bruh_minecraft.say` and the Broadcast notify entity. Off, both are refused and the sensors and other services keep working. App 1.21.0 and later. |
 | `log_level` | `info` | `trace` to `fatal`; the app's own log, not the server's. |
 
 ## Ports
@@ -174,7 +175,7 @@ enabled.
 | Header control | What it does |
 |----------------|--------------|
 | **Backup** | Backs the active world up now |
-| **Restart** | Restarts the Minecraft server only, not the app, so it cannot switch worlds |
+| **Restart** | Restarts the Minecraft server only, not the app. It applies changed memory, JVM, crash-restart and Bedrock options; another world, server type or version needs a restart of the app |
 | **Stop** | Stops the server. It stays down until you start the app again |
 | **Update** | Shown only when something newer is waiting. **Update Paper** (or your server type) downloads the newer build, loaded at the next restart; **Minecraft x.y** opens **Upgrade this world** on the Add-ons tab |
 | Version · changelog | Opens the release notes. It reads *"Updated since you last looked"* after an update |
@@ -200,8 +201,11 @@ needs internet.
 - **AppArmor is on.** Plugin jars run with the server's full authority, so the container is confined.
 - **Add-on downloads are verified** against the SHA-512 Modrinth publishes.
 - **A watchdog** polls `/api/health` and restarts a hung panel.
-- **The RCON password and console log are excluded from Home Assistant backups.** Your worlds and
-  world backups are included.
+- **The RCON password is in your configuration folder.** Minecraft reads it from each world's
+  `server.properties`, so a Home Assistant backup that includes the configuration holds it, as does a
+  copy of `/config/minecraft-worlds/`. The app's own backup leaves out its copy and the console log,
+  and the zip from **Download** has no password in it. After giving somebody your backup or that
+  folder, set a new `rcon_password` and restart the app.
 
 ## Where data lives
 
@@ -223,7 +227,7 @@ needs internet.
 
 | Symptom | Fix |
 |---------|-----|
-| `EULA has NOT been accepted` | Finish the wizard, or `eula: true`. |
+| `EULA not accepted yet` | Finish the wizard, or `eula: true`. |
 | `address already in use: 25565` | Stop whatever else listens on 25565 (another server, or a second copy of this app). The app uses host networking and always sets `server-port=25565`, so the port cannot be remapped. |
 | Out-of-memory crashes | Raise `memory_mb`, and check the host has room (the app warns). |
 | A plugin warning, then it continues | A bad URL in `plugins:`. Fix or remove it. |
@@ -234,7 +238,7 @@ needs internet.
 
 | Symptom | Fix |
 |---------|-----|
-| Cannot connect from the internet | Forward `25565/tcp` + `25565/udp` (and `19132/udp` for Bedrock). Never forward `8099` or `25575`. |
+| Cannot connect from the internet | Forward `25565/tcp` for Java and `19132/udp` for Bedrock. Never forward `8099` or `25575`. |
 | Opening the panel by IP shows `forbidden: open this panel from Home Assistant` | This is intended. Open it from the sidebar. Each refusal is in the app log. |
 | "Please log into Xbox" | The world's `online-mode=false` on **Properties** (home network only). |
 | iOS hangs on "Connecting…" | `geyser_mtu: 1200`. |
@@ -246,7 +250,7 @@ needs internet.
 | Symptom | Fix |
 |---------|-----|
 | TPS sensors unavailable | TPS is only reported by Paper, Purpur and Folia. |
-| Sagging TPS | Lower view distance (8) and simulation distance (6) on **Properties**; add `install_spark` to find the cause. |
+| Sagging TPS | Lower view distance (8) and simulation distance (6) on **Properties**; run `/spark profiler start` to find the cause (built into Paper and Purpur from Minecraft 1.21 on). |
 | The Dashboard says the feed may miss chat | A plugin or script changed the join or chat format so joins are not being heard. The `world_feed` sensor carries the reason. |
 | The companion's bubble never shows | BRUH Sight needs Paper or Purpur; the app log says when it is not answering. |
 
