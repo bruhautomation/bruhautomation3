@@ -116,7 +116,11 @@ without adding the plugin.
 
 ## What the site has, and what it lacks
 
-Has: Pagefind search (built in), per-page share cards (`site/og.mjs`, `site/routeData.ts`),
+Has: Pagefind search on every page and the landing page, ranked by title and description
+(`site/components/PageTitle.astro`), `/llms.txt` with one plain-text file per app
+(`starlight-llms-txt`, set up in `astro.config.mjs`), a What's New page and feed read from
+each app's changelog (`site/releases.mjs`), a pull-request check
+(`.github/workflows/check.yml`), per-page share cards (`site/og.mjs`, `site/routeData.ts`),
 image zoom, a sitemap, last-updated dates, edit links, redirects for every retired URL,
 light, dark and auto themes.
 
@@ -126,15 +130,10 @@ add in passing:
 1. **Link checking in the build.** `starlight-links-validator` fails the build on a broken
    internal link or anchor. With about 135 pages and three redirect maps this is the largest gap.
    Pages under `site/pages/` are not content entries, so links into them need `exclude`.
-2. **A machine-readable surface.** No `llms.txt`, no per-page Markdown, no
-   `<link rel="alternate" type="text/markdown">`. `starlight-llms-txt` builds the index;
-   `starlight-page-actions` adds copy-as-Markdown buttons and serves the `.md` files. Only
-   one plugin may own the `.md` routes and only one may own `llms.txt`. The site hosts many
-   products, so the index needs a set per app (`customSets`) or an assistant answers about
-   the wrong one. Add a visible link to `/llms.txt`: an index nobody links to is not found.
-3. **A pull-request check.** Nothing runs on a pull request but Vercel's build. A workflow
-   that runs `check-docs.mjs` and the build gives a clear signal.
-4. **Page transitions** are a design decision, covered in `design-and-motion.md`.
+2. **Per-page Markdown.** No `.md` beside each page and no `<link rel="alternate"
+   type="text/markdown">`. `starlight-page-actions` adds copy-as-Markdown buttons and serves
+   the files.
+3. **Page transitions** are a design decision, covered in `design-and-motion.md`.
 
 Before proposing any plugin, check it supports what is installed:
 

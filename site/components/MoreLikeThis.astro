@@ -1,0 +1,137 @@
+---
+/**
+ * The end of a project page: three more from the library. Project pages are not
+ * in the sidebar, so without this the only way on from one is back. Those that
+ * share its category come first, then its tags (how it was made), then its kind.
+ * Archived and hidden projects are never offered.
+ */
+import { Image } from 'astro:assets';
+import { relative } from 'node:path';
+import { CATEGORIES, pagePath, readProjects } from '../catalog.mjs';
+import { projectPhoto } from '../photo.mjs';
+
+const { slug } = Astro.props as { slug: string };
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/images/*.{jpg,jpeg,png,webp}', { eager: true });
+const renders = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/render/hero.webp', { eager: true });
+
+const all = readProjects();
+const here = all.find((p) => p.slug === slug)!;
+const score = (p: (typeof all)[number]) =>
+	(p.category === here.category ? 4 : 0) +
+	p.tags.filter((t: string) => here.tags.includes(t)).length +
+	(p.kind === here.kind ? 1 : 0);
+// Ties start from this page's place in the list, so one early letter of the
+// alphabet is not the answer on every page.
+const from = all.indexOf(here);
+const distance = (p: (typeof all)[number]) => (all.indexOf(p) - from + all.length) % all.length;
+
+const more = all
+	.filter((p) => p !== here && p.guide && !p.draft && !p.archived)
+	.sort((a, b) => score(b) - score(a) || distance(a) - distance(b))
+	.slice(0, 3)
+	.map((p) => {
+		const file = projectPhoto(p.slug);
+		const photo = file && photos[`../../${relative(process.cwd(), file).split('\\').join('/')}`]?.default;
+		return { ...p, photo, picture: photo || renders[`../../projects/${p.slug}/render/hero.webp`]?.default };
+	});
+---
+
+<aside class="more not-content" aria-labelledby="more-heading">
+	<h2 id="more-heading">More from the library</h2>
+	<ul>
+		{more.map((p) => (
+			<li>
+				<a href={pagePath(p)}>
+					{p.picture && (
+						<Image class:list={{ 'is-photo': p.photo }} src={p.picture} alt="" widths={[300, 600]} sizes="(min-width: 50rem) 240px, 40vw" loading="lazy" />
+					)}
+					<span class="more__title">{p.title}</span>
+					<span class="more__type">{CATEGORIES.find((c) => c.id === p.category)?.label}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</aside>
+
+<style>
+	.more {
+		margin-top: 3.5rem;
+	}
+	h2 {
+		margin-bottom: 1rem;
+		font-size: var(--sl-text-h4);
+		color: var(--sl-color-white);
+	}
+	ul {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.9rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		display: block;
+		height: 100%;
+		padding-bottom: 0.85rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.6rem;
+		color: var(--sl-color-white);
+		text-decoration: none;
+		overflow: hidden;
+	}
+	a :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: contain;
+		background: var(--sl-color-gray-6);
+	}
+	a :global(img.is-photo) {
+		object-fit: cover;
+	}
+	.more__title,
+	.more__type {
+		display: block;
+		padding-inline: 0.85rem;
+	}
+	.more__title {
+		margin-top: 0.7rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.more__type {
+		margin-top: 0.15rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+	}
+	@media (hover: hover) {
+		a:hover {
+			border-color: var(--sl-color-accent);
+		}
+	}
+	/* On a phone, a row each: three thumbnails across leaves no room for a name. */
+	@media (max-width: 40rem) {
+		ul {
+			grid-template-columns: 1fr;
+		}
+		a {
+			display: grid;
+			grid-template-columns: 7rem minmax(0, 1fr);
+			align-items: center;
+			padding-bottom: 0;
+		}
+		a :global(img) {
+			grid-row: span 2;
+		}
+		.more__title {
+			align-self: end;
+			margin-top: 0;
+		}
+		.more__type {
+			align-self: start;
+		}
+	}
+</style>
