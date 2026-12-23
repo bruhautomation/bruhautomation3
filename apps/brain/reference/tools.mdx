@@ -231,7 +231,9 @@ The full order of checks is on [Under the hood](/brain/under-the-hood/#how-brain
 
 ### Generated context
 
-With `auto_generate_context` on (the default), brAIn rewrites `/config/CLAUDE.md` at startup: your entities by domain, rooms, automations and their states, add-ons, integrations, a directory guide, and how to use the MCP tools and Power Tools. Claude reads it at the start of every session, so it already knows what `sensor.lumi_lumi_weather_temperature_3` is doing in your kitchen. Regenerate it any time with `ha context`.
+With `auto_generate_context` on (the default), brAIn rewrites `/config/CLAUDE.md` at startup and after each memory filing: your entities by domain, rooms, automations and their states, add-ons, integrations, a directory guide, and how to use the MCP tools and Power Tools. Claude reads it at the start of every session, so it already knows what `sensor.lumi_lumi_weather_temperature_3` is doing in your kitchen. Regenerate it any time with `ha context`.
+
+The **User Notes** section is yours: write house rules there, or in **⚙ › Instructions**, and they are kept. Everything else in the file is written again each time. If you had a `CLAUDE.md` before you installed brAIn, its text becomes that section and the original stays beside it as `/config/CLAUDE.md.before-brain`.
 
 ## CLI
 
@@ -244,7 +246,7 @@ You rarely need to type them. In the [terminal](/brain/ask/#terminal), typing `b
 ```bash
 brain doctor                       # free health check; run it first when anything misbehaves
 brain memory add "We call the office lamp the beacon"
-brain findings done 2 "replaced the battery myself"
+brain findings done 1786715730 "replaced the battery myself"   # the number brain findings prints
 brain undo                         # list what Claude edited, then revert one
 ha log errors -f                   # follow Home Assistant's errors
 ha reload automations
@@ -273,7 +275,7 @@ Revert one with: brain undo <n>
 
 | | |
 |---|---|
-| **Covered** | Edits made with Claude's file tools, notebook edits included. Writes the panel makes with no Claude run: an accepted [suggestion](/brain/automate/#suggestions) appended to `automations.yaml`, four [scenes](/brain/automate/#scenes) appended to `scenes.yaml`, one automation changed by a condition suggestion, and a [one-off's](/brain/automate/#rules-and-one-offs) **Remove**. |
+| **Covered** | Edits made with Claude's file tools, notebook edits included. Writes the panel makes with no Claude run: an accepted [suggestion](/brain/automate/#suggestions) appended to `automations.yaml`, four [scenes](/brain/automate/#scenes) appended to `scenes.yaml`, one automation changed by a condition suggestion, and a [one-off's](/brain/automate/#rules-and-one-offs) **Delete**. |
 | **Not covered** | Files outside `/config`. `secrets.yaml`, which is never snapshotted. Changes a shell command made (a redirect, a script). |
 | **Kept for** | `edit_journal_days` (default 14). |
 
@@ -330,7 +332,7 @@ If it says the panel is not answering, the add-on is not running; `brain doctor`
 | `brain doctor --deep` | One real round trip through every face | about five |
 | `brain doctor --rehearse` | Plant test defects, score the checks and the analyst, clean up. Asks first; `--yes` skips the question | one |
 | `brain doctor --sweep` | Remove anything named `brain_test_*` a rehearsal left behind | none |
-| `brain eval outcomes` | How the Resident's judgement held up: what it decided and what you did next, per producer and entity. `--nightly` runs the nightly grading pass now | none |
+| `brain eval outcomes` | How the Resident's judgment held up: what it decided and what you did next, per producer and entity. `--nightly` runs the nightly grading pass now | none |
 | `brain eval first_look` | Replay captured first looks against today's prompt and report agreement with what you did. Changes nothing. Caps: `--days` (14), `--max-tokens` (60000), `--max-batches` (20) | capped |
 | `brain report` | Write one redacted text file to `/share/brain/reports/` for a bug report. `--no-names` hashes entity ids | none |
 | `brain devloop [status\|run [stream]\|look "<what to fix>"]` | The [development loop](/brain/under-the-hood/#development-loop): its state, run one stream now, or file *What do you want to fix?* | `look`: one |
@@ -354,7 +356,7 @@ If it says the panel is not answering, the add-on is not running; `brain doctor`
 | `confirm "<text>"` / `reject "<text>" [why]` | Answer a guess. A reason after a reject teaches |
 | `log [n]` | What it learned recently (default 10). `--show <n>` prints one entry in full |
 | `history [n]` | Every kept version of the document |
-| `undo` / `undo <n>` | Go back one version, or revert change n from the log |
+| `undo` / `undo <n>` | Go back one version, or to how the document was before change n in the log (newer changes go too) |
 | `clear --confirm` | Reset the document. A `.bak` is kept |
 | `export [file]` / `import <file>` | Everything learned as one portable file, and back in. `--replace-memory` overwrites the document |
 
@@ -387,7 +389,7 @@ The number is the one `brain findings` prints. Each ending goes through the pane
 | `ha reload <target>` | Reload config: `automations`, `scripts`, `scenes`, `groups`, `input_booleans`, `input_numbers`, `input_selects`, `input_texts`, `input_datetimes`, `timers`, `counters`, `core`, `all`. `check` validates without reloading. Singular forms work too |
 | `ha check [path]` | Validate YAML syntax for a file or folder (default `/config`). `--ha` asks Home Assistant to check the config; `--all` does both. Alias: `ha yaml` |
 | `ha context` | Regenerate `/config/CLAUDE.md`, the [context file](#generated-context) Claude reads each session |
-| `ha entity <action>` | `get <id>`, `set <id> <state>`, `list [domain]`, `search <pattern>` |
+| `ha entity <action>` | `get <id>`, `set <id> <value>` (on, off, a number or an option), `list [domain]`, `search <pattern>` |
 | `ha service call <domain>.<service>` | Call any service. `--data '{…}'` passes data, `--response` returns the service's response data. `ha service list [domain]` lists services |
 | `ha addon <action> <slug>` | `list`, `info`, `restart`, `stop`, `start`, `logs`, `options` |
 | `ha notify "msg"` | A persistent notification, or a phone push with `--target <name>\|all`. `--title` sets the title |
@@ -401,7 +403,9 @@ One more command is on `PATH`:
 
 | Command | What it does |
 |---------|--------------|
-| `persist-install apk\|pip <pkgs>` | Install packages that survive add-on restarts. Also `list` and `remove` |
+| `persist-install apk\|pip <pkgs>` | Install packages that survive add-on restarts. Also `list` and `remove`. It needs root, so run it in a root shell: a new terminal window (`Ctrl-b` then `c`), or **Bash shell** in the session picker. Claude cannot run it |
+
+To give the terminal an MCP server of your own, run `claude-run mcp add -s user <name> -- <command>`. Do not add it to `/config/.mcp.json`: brAIn writes that file again at every start.
 
 ### Slash commands in the terminal
 

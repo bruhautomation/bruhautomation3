@@ -7,7 +7,7 @@ import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import Bento from '../../../site/components/brain/Bento.astro';
 import Tile from '../../../site/components/brain/Tile.astro';
 
-<p class="br-lede">Everything you might need to look up, on one page: options, panel settings, entities, events, files, ports, permissions and the glossary. Checked against brAIn 5.5.180.</p>
+<p class="br-lede">Everything you might need to look up, on one page: options, panel settings, entities, events, files, ports, permissions and the glossary. Checked against brAIn 5.6.0.</p>
 
 <Bento cols={3}>
   <Tile icon="wrench" title="Options" href="#options">Every add-on configuration option, with its label, type and default.</Tile>
@@ -42,7 +42,7 @@ Set these in **Settings › Apps › brAIn › Configuration**. The defaults wor
 Home Assistant looks for new versions only now and then. To pick up a release now: **Settings › Apps › Install app › ⋮ › Check for updates**.
 </Aside>
 
-{/* Options tables: generated from BRUH-HA-Apps brain/config.yaml (options, schema) and brain/translations/en.yaml (labels), brAIn 5.5.180. Check both files on the next edit. */}
+{/* Options tables: generated from BRUH-HA-Apps brain/config.yaml (options, schema) and brain/translations/en.yaml (labels), brAIn 5.6.0. Check both files on the next edit. */}
 
 <details>
 <summary>Faces: terminal, insights, tools, acting without asking</summary>
@@ -50,9 +50,9 @@ Home Assistant looks for new versions only now and then. To pick up a release no
 | Option | Label | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `enable_terminal` | Terminal | bool | `true` | Run the classic terminal on the Ask tab. Off runs brAIn as insights and voice only. |
-| `enable_insights` | Insights tab | bool | `true` | Show the insight cards and let them regenerate on schedule. Off stops every scheduled Claude run. **Needs you** stays either way: the house checks cost nothing and still file there. |
-| `auto_launch_claude` | Start Claude in the terminal | bool | `true` | Open Claude Code when you open the classic terminal. Off gives a plain shell with `claude` available. |
-| `auto_generate_context` | Write CLAUDE.md for your config | bool | `true` | Keep `/config/CLAUDE.md` up to date with a summary of your entities, areas and integrations. |
+| `enable_insights` | Insights tab | bool | `true` | Show the insight cards and let them regenerate on schedule. **Needs you** stays either way, and brAIn still runs Claude for what the house checks and your devices raise. **Automatic insights** in **⚙ › Model & usage** pauses that too. |
+| `auto_launch_claude` | Start Claude in the terminal | bool | `true` | Open Claude Code when you open the terminal. Off opens the session picker, a menu that starts Claude, goes back to an earlier conversation or gives you a plain shell. |
+| `auto_generate_context` | Write CLAUDE.md for your config | bool | `true` | Keep `/config/CLAUDE.md` up to date with a summary of your entities, areas and integrations. Off, brAIn leaves the file as it is, your own included. |
 | `enable_ha_mcp_server` | Home Assistant tools | bool | `true` | Give Claude tools for states, services, the registry, history and templates. Off leaves Claude able to read your files but not your house. |
 | `enable_mobile_ui` | Mobile terminal toolbar | bool | `true` | A key toolbar for the classic terminal on phones and tablets, plus the iOS dictation fix. No effect on desktop. |
 | `dangerously_skip_permissions` | Let brAIn act without asking | bool | `false` | The *Act* level of **⚙ › Permissions**. See below. |
@@ -62,7 +62,7 @@ Home Assistant looks for new versions only now and then. To pick up a release no
 | | |
 | --- | --- |
 | **Off (default)** | The terminal and the chat ask before Claude runs a command, edits a file or changes something in Home Assistant. Only reading is pre-approved. |
-| **On** | Both stop asking, and the action gate stops asking its own model what you meant. |
+| **On** | Both stop asking, and so does everywhere else you type to brAIn. The action gate stops asking its own model what you meant. With the Learning loop on, brAIn also applies one of its own suggestions a night, which you can undo. |
 | **Still guarded when on** | brAIn's Home Assistant tools refuse your protected entities. So do plain shell service calls and YAML edits that name one. The tripwire, brAIn's own deny-list and your house rules still decide. A conversation about a card still asks before it changes Home Assistant. |
 | **Not checked when on** | A shell command that reaches a protected entity some other way. A change a shell command makes cannot be undone with `brain undo`. |
 | **Never applies to** | Apply runs, voice or background runs. |
@@ -91,7 +91,7 @@ What a voice agent may reach is set on the agent, under **Settings › Devices &
 | Option | Label | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `learning` | Learn about your home | bool | `true` | The starting position of **⚙ › Features › Learning loop**. Read once, on the first start of a version with the switch. After that the switch decides and this option does nothing. [The four switches →](/brain/safety/#the-four-switches) |
-| `memory_injection` | Use memory in answers | bool | `true` | Include what brAIn has learned in its prompts. Off keeps the document but stops it informing answers. |
+| `memory_injection` | Use memory in answers | bool | `true` | Include what brAIn has learned in voice prompts. Off keeps the document, and voice answers stop reading it. The chat, the terminal and the cards still do. |
 | `memory_max_kb` | Memory size limit | 1–64 | `32` | How large the memory document may grow, in KB. Not a speed setting: voice reads a separate 2 KB summary. |
 | `study_timeout_minutes` | Study session timeout | 2–120 | `30` | How long a study session may run before it is stopped. |
 | `ask_why` | Ask why you did something | bool | `true` | Once a day at most, one Claude run works out why somebody did something by hand, and records it or asks one short question on Needs you. Three a week at most, never twice about the same thing, never about locks, alarms or where anybody is. |
@@ -130,7 +130,7 @@ What a voice agent may reach is set on the agent, under **Settings › Devices &
 
 | Option | Label | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `auto_refresh_hours` | Refresh insights every | 0–168 | `24` | Hours between scheduled card runs. `0` leaves you to regenerate by hand. |
+| `auto_refresh_hours` | Refresh insights every | 0–168 | `24` | Hours between scheduled card runs. `0` leaves you to run them yourself. |
 | `history_days` | History to analyse | 1–30 | `7` | Days of history handed to a card run. More gives better trends and uses more per run. |
 | `history_keep_runs` | Keep past versions | 0–200 | `40` | Previous versions kept per card. |
 | `history_keep_days` | Discard versions after | 0–365 | `30` | Days past versions are kept. |
@@ -162,10 +162,12 @@ What a voice agent may reach is set on the agent, under **Settings › Devices &
 | `access_backup` | Read backups | bool | `true` | Read (never write) the backup folder. |
 | `access_addon_configs` | Access other add-on configs | bool | `true` | Read and edit other add-ons' configuration folders. A wide door. |
 | `access_addons` | Access local add-ons | bool | `true` | Read and edit add-ons you are developing locally. |
-| `additional_directories` | Extra folders | list | `[]` | Extra paths to mount, one per line. |
+| `additional_directories` | Extra folders | list | `[]` | Folders to point brAIn at, one per line, such as `/share/projects`. Each has to be inside `/config` or a folder switched on above. |
 | `persistent_apk_packages` | Alpine packages to keep | list | `[]` | Alpine packages reinstalled on every start. |
 | `persistent_pip_packages` | Python packages to keep | list | `[]` | Python packages reinstalled on every start. |
 | `log_level` | Log level | `trace` \| `debug` \| `info` \| `notice` \| `warning` \| `error` \| `fatal` | `info` | How much brAIn writes to the add-on log. `debug` also turns the terminal's own websocket logging on. |
+
+Home Assistant mounts the five access folders whether they are on or off. Off means brAIn is told to leave the folder alone and Claude's file tools are refused it. A shell command could still reach it.
 
 The add-on's **Network** settings hold one optional port, **7681**: the classic terminal's direct address, unpublished by default and password-protected either way. See [ports](#ports).
 
@@ -182,6 +184,8 @@ enable_insights: false
 enable_assist_integration: false
 enable_automation_integration: false
 ```
+
+Then switch off **Automatic insights** in **⚙ › Model & usage**, or brAIn still runs Claude for what the house checks raise.
 
 **Everything on**
 
@@ -207,10 +211,10 @@ brAIn has one sidebar entry.
 | Tab | Section | What it is | |
 | --- | --- | --- | --- |
 | **Morph UI** | Home | The Morph dashboard, while it is on in **⚙ › Features**. Every tab's name and icon can be changed in **⚙ › Dashboard** | [Morph](/brain/morph/) |
-| **Insights** | **Cards** | Your insight cards, the deep review and suggested cards | [Insight cards](/brain/ask/#insight-cards) |
+| **Insights** | **Cards** | Your insight cards, and the **Schedule** that says when each runs | [Insight cards](/brain/ask/#insight-cards) |
 | | **Needs you** | Every decision waiting on you, and To Do | [Needs you](/brain/watch/#needs-you) |
 | | **Notes** | brAIn's longer writing, newest first, the weekly report among it | |
-| | **History** | What you answered: Snoozed, Ignored, Done, Set aside by brAIn | [History](/brain/watch/#history) |
+| | **History** | What you answered: You snoozed, You ignored, Done, Set aside by brAIn | [History](/brain/watch/#history) |
 | **Ask** | Chat / Terminal | Claude Code as a chat or the full terminal. **⋯** switches between them | [Ask](/brain/ask/) |
 | **Memory** | **Knowledge** | Every fact brAIn holds, the memory document, and a Teach box | [Memory](/brain/memory/#memory) |
 | | **People** | What brAIn knows about each person in the house | [Memory](/brain/memory/#memory) |
@@ -279,10 +283,10 @@ brAIn plans every Claude run by job, not by one global model.
 
 | Tier | Jobs |
 | --- | --- |
-| **Haiku** | The first look at every signal, scene naming, playbook text, the memory consolidator, the action gate's question, a follow-up look at a fix, compiling a house rule, a timed action |
+| **Haiku** | The first look at every signal, scene naming, naming a new chat, playbook text, the memory consolidator, the action gate's question, a follow-up look at a fix, compiling a house rule, a timed action |
 | **Sonnet** | Insight cards, questions you ask, investigations, fix plans, the morning brief, the weekly report, study, curiosity, onboarding, voice |
 | **Opus** | Applying a fix, turning a sentence into an automation, the weekly report's one thing |
-| **The top tier** | The **deep review** you press for on Insights, never from a timer |
+| **The top tier** | The **deep review** you press for in **Memory › Knowledge**, never from a timer |
 
 The **thinking** dial shifts the tiers. A model typed into the `model` option overrides every job, except that a top-tier model on a job nobody pressed for runs on its planned model instead.
 
@@ -292,7 +296,7 @@ The **thinking** dial shifts the tiers. A model typed into the `model` option ov
 - Every tab and button is at least 44px.
 - No width collapses the tabs into bare icons.
 - No text control is under 16px, so iOS Safari does not zoom in on focus.
-- The **Ask** tab folds the top bar away while the software keyboard is up. **⤢** folds it away for good and brings it back.
+- The tabs are the header's second row. They slide away as you scroll down and come back as you scroll up. The rest of the header stays.
 
 {/* Toolbar keys: read from BRUH-HA-Apps brain/ttyd-assets/inject.html buildToolbar(). */}
 
@@ -320,7 +324,7 @@ In Ask's terminal face, a toolbar sits above the keyboard:
 | `sensor.brain_findings_open_findings` | The queue count | See [findings sensor](#more-on-each-sensor) |
 | `binary_sensor.brain_memory_questions_waiting` | On while a question waits | **Questions waiting**: brAIn has a yes/no question for you, with the questions and their ids as attributes. An install that had the older *Waiting on you* sensor keeps its entity id. |
 | `sensor.brain_memory_facts_learned` | Count of facts | How many things brAIn knows |
-| `sensor.brain_memory_last_learned` | The most recent fact | The text is an attribute |
+| `sensor.brain_memory_last_learned` | When brAIn last learned something | What it learned is the `latest` attribute, and everything from that update is in `facts` |
 | `sensor.brain_house` | `home`, `away`, `asleep`, `waking`, `guests`, `unknown` | What brAIn thinks the house is doing |
 | `sensor.brain_system_health` | `ok`, `degraded`, `failed` | brAIn's verdict on itself |
 | `binary_sensor.brain_system_assist_healthy` | Voice pool health | Worker count, the pre-warmed spare and last-request latency as attributes |
@@ -347,7 +351,7 @@ On Home Assistant versions that support it, other assistants can also ask brAIn 
 
 | | |
 | --- | --- |
-| **State** | Everything waiting on you: open findings, questions, suggestions and rows still waiting for a first look. The same number as the badge |
+| **State** | Everything waiting on you: open findings, questions, suggestions (one you are trying out counts when its week is over) and rows still waiting for a first look. The same number as the badge |
 | **Attributes** | `findings_open` (findings alone), the severity split (`critical`, `serious`, `warning`, `info`), the finding texts (first 20), and `newest` |
 | **Unavailable** | Until the add-on has written its first mirror to `/config/.brain/findings_state.json`. That tells a fresh install apart from a clean house. A status file that is missing or stale gives no number, with a `reason` attribute. |
 
@@ -361,7 +365,7 @@ Your real Anthropic account usage, the same numbers as **claude.ai › Settings 
 | Sensor | Tracks | Key attributes |
 | --- | --- | --- |
 | Session Usage | Percent of the current 5-hour session window used | `resets_at`, `data_source`, `last_updated` |
-| Session Usage Resets At | When the 5-hour window resets | `utilization` |
+| Session Usage Resets At | When the 5-hour window resets. `unknown` while no window is open | `utilization` |
 | Weekly Usage | Percent of the rolling 7-day window used | `resets_at`, `data_source`, `last_updated` |
 | Weekly Usage Resets At | When the 7-day window resets | `utilization` |
 
@@ -448,7 +452,7 @@ Scheduled reports rendered to sensors. Create one from **Settings › Devices & 
 | `brain_learned` | Once per fact filed into memory, and once per forget | `fact`, `source` |
 | `brain_insight_complete` | After every insight-job run | `name`, `entry_id`, `entity_id`, `success`, `preview` |
 | `brain_task_complete` | A `brain.run_task` or `brain.ask` task finished | `task_id`, `status` (`completed` or `failed`), `error` on a failure |
-| `brain_task_held` | An automation's `brain.ask` or `brain.run_task` was not started because brAIn is paused or over budget | `service`, `reason` (`rate_limited`, `paused` or `budget`), `message` |
+| `brain_task_held` | An automation's `brain.ask` or `brain.run_task` was not started because Claude's usage limit is reached | `service`, `reason` (`rate_limited`), `message` |
 
 - `brain_finding` still fires beside `brain_case`, so automations written against it keep working. Trigger on either for anything beyond the built-in push that `findings_notify_service` gives you.
 - Snooze is not an ending. A snoozed case fires no `brain_case_ended` and comes back without a new `brain_case`.
@@ -511,7 +515,7 @@ A published terminal port answers the LAN with no Home Assistant login in front 
 ttyd itself listens on a socket only root can open, so the password is never on its command line where another process could read it. Through ingress you never see a prompt. On the direct port the user is `brain` and the password is generated on first start:
 
 - It is not printed in the log. It is stored at `/data/terminal-credential` as `brain:<password>`, readable by root only.
-- To read it, open a root shell in the terminal tab (a new tmux window with `Ctrl-b` then `c`, or **Bash shell** in the session picker) and run `cat /data/terminal-credential`. A `!` command inside Claude runs as the `claude` user and cannot read it.
+- To read it, open a root shell in the terminal tab (a new tmux window with `Ctrl-b` then `c`, or **Bash shell** in the session picker, which the terminal opens on when **Start Claude in the terminal** is off) and run `cat /data/terminal-credential`. A `!` command inside Claude runs as the `claude` user and cannot read it.
 - To change it, delete the file and restart the add-on.
 
 ### Undo
@@ -639,12 +643,12 @@ Select **brAIn** as a conversation agent in **Settings › Voice assistants**. [
 
 | | |
 | --- | --- |
-| **What leaves your machine** | Home data is sent to Anthropic's API only when you ask for something or a run you scheduled fires. The [development loop](/brain/under-the-hood/#development-loop), off by default, is the only other route out. |
+| **What leaves your machine** | What a Claude run reads goes to Anthropic's API, whether you asked for the run, a schedule started it, or brAIn is looking into something it noticed. Two more routes are off by default: the [development loop](/brain/under-the-hood/#development-loop), and the [Claude connector](/brain/automate/#brains-tools-in-claude), where the Claude app reads your home. The Morph dashboard also loads its typeface from Google Fonts, and its [radar map](/brain/morph/#the-cards) from rainviewer.com. |
 | **Location** | Person GPS coordinates are never included in snapshots, only zone/state and areas. |
 | **Visualizations** | Render in sandboxed iframes (`sandbox="allow-scripts"`). They cannot touch your HA session, cookies or the panel. |
 | **Access** | The panel is reachable only through HA Ingress (admin users). The terminal port ships [unpublished and password-protected](#ports). |
 | **AppArmor** | A profile confines the container by denying the host-escape set: no mounting, no kernel modules, no raw sockets, no kernel tunables, no Docker socket, no ptracing out of the profile. brAIn rates **6/6** on the add-on store's security scale. |
-| **Backups** | `backup_exclude` keeps every stored credential (Claude Code's sign-in and its backup copy, `/data/secrets`), the terminal password, the chat scrollback, captures and the notification delivery ledger out of Home Assistant backups. Restoring a backup costs you one sign-in. |
+| **Backups** | `backup_exclude` keeps every stored credential (Claude Code's sign-in and its backup copy, `/data/secrets`), the terminal password, your conversations (deleted ones too), captures and the notification delivery ledger out of Home Assistant backups. Restoring a backup costs you one sign-in and the list of past chats. |
 | **Secrets** | `secrets.yaml` is never snapshotted into the edit journal, and credentials are never read, written or included in any snapshot. |
 
 ## Glossary
@@ -665,8 +669,8 @@ Select **brAIn** as a conversation agent in **Settings › Voice assistants**. [
 | <span id="house-rule">**House rule**</span> | A sentence in your own words that brAIn must keep to, like *"Never turn the heating above 23"*. | [Permissions](/brain/safety/#permissions) |
 | <span id="inbox">**Inbox**</span> | Facts waiting to be filed into memory. | [Memory](/brain/memory/#memory) |
 | <span id="insight-card">**Insight card**</span> | A question about your house answered with the answer first, the numbers and a chart. | [Insight cards](/brain/ask/#insight-cards) |
-| <span id="learning-loop">**Learning loop**</span> | The switch that lets brAIn learn how to do its job better in your house. Nothing leaves the house. | [Learning](/brain/memory/#learning) |
-| <span id="morph">**Morph**</span> | brAIn's dashboard, laid out by what matters right now. | [Morph](/brain/morph/) |
+| <span id="learning-loop">**Learning loop**</span> | The switch that lets brAIn learn how to do its job better in your house. What it learns stays in your house. | [Learning](/brain/memory/#learning) |
+| <span id="morph">**Morph**</span> | brAIn's dashboard: your floors and rooms on one page. | [Morph](/brain/morph/) |
 | <span id="needs-you">**Needs you**</span> | The one list of decisions waiting on you. | [Needs you](/brain/watch/#needs-you) |
 | <span id="normal">**Normal**</span> | What a sensor usually reads at this hour on this day of the week, measured every night. | [Measurements](/brain/memory/#measurements) |
 | <span id="playbook">**Playbook**</span> | An automation for an emergency, like a leak or smoke, written from the devices you have. | [Emergency playbooks](/brain/watch/#emergency-playbooks) |

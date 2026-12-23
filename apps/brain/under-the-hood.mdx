@@ -1,6 +1,6 @@
 ---
 title: Under the hood
-description: How brAIn reaches Home Assistant and the checks every action passes, how to test that brAIn works on your install, how its judgement is measured against real houses, and the optional development loop that files problems to a private repository you own.
+description: How brAIn reaches Home Assistant and the checks every action passes, how to test that brAIn works on your install, how its judgment is measured against real houses, and the optional development loop that files problems to a private repository you own.
 ---
 
 import { Aside, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -64,12 +64,12 @@ Each check can only make the answer stricter. In order:
 
 | # | Check | What it does |
 |---|---|---|
-| 1 | **Asking first** | The terminal and the chat ask you before Claude runs a command, edits a file or calls a service. Reading is never asked about. *Let brAIn act without asking* turns this off for those two faces only. Scheduled work (cards, the brief, the weekly report, study) has read-only tools and cannot act. |
+| 1 | **Asking first** | The terminal and the chat ask you before Claude runs a command, edits a file or calls a service. Reading states, history, logs and YAML is never asked about. **Act** in ⚙ › Permissions turns this off wherever you type to brAIn ([what it reaches](/brain/safety/#let-brain-act-without-asking)). Scheduled work (cards, the brief, the weekly report, study) has read-only tools and cannot act. |
 | 2 | **The tripwire** | An entity you made for nothing to touch. An attempt is refused before it reaches Home Assistant, and a security card reaches your phone. |
 | 3 | **Protected entities** | Refused on every face. The check follows what a call names: an area or device that contains one, a scene's entity map, a script variable, and what a scene, script or automation reaches when it runs. |
 | 4 | **The agent's limits** | On voice: the entities you exposed to Assist, the services that belong to them, and that agent's **Blocked services**. A call is judged by what it does, so `homeassistant.turn_on` aimed at a garage door is a cover call. |
 | 5 | **The action gate** | In the chat, the terminal, an automation task or a fix, the action is checked against your own words and what it would reach. It never sees text brAIn read on the way, so a planted device name or calendar entry cannot argue it into anything. Your **house rules** apply here. If the gate cannot be reached you are asked, and an unattended run is refused. |
-| 6 | **A fix's contract** | A plan run (the **Go ahead** press) may make only the service calls and edit only the files its approved plan listed. Any other call is refused, and so is any shell command that does more than read (except `brain own` on the files the plan edits). |
+| 6 | **A fix's contract** | A run started by **Apply** may make only the service calls and edit only the files its approved plan listed. Any other call is refused, and so is any shell command that does more than read (except `brain own` on the files the plan edits). |
 
 Every service call that gets through is recorded with each entity's state just before it, which face asked and which run it was. That record is what **Restore** (**Put them back** on some cards) uses. The homeowner's version, with approval cards, cameras and undo, is on [Safety](/brain/safety/#permissions).
 
@@ -81,7 +81,7 @@ Every Claude run the panel starts waits in one queue, three at a time by default
 |---|---|
 | Devices and entities | Control every major domain; cameras; history and statistics; names, ids, aliases, icons, visibility; what a device shows as (a contact sensor as a door, a smart plug as a fan or light, a sensor's decimals and unit) |
 | Automation | Automations, scripts and scenes (YAML and reload), blueprints, traces, templates |
-| Organisation | Areas, floors, labels, zones, persons, users, helpers (all 8 types) |
+| Organization | Areas, floors, labels, zones, persons, users, helpers (all 8 types) |
 | Dashboards | Dashboards, including custom-card resources |
 | Integrations | Enable, disable, reload and remove; device and entity deletion, with orphan sweeps that dry-run by default |
 | Maintenance | Repairs, logs, statistics backfill, undo of any file it edited |
@@ -92,20 +92,22 @@ Left to you, on purpose:
 - **Adding an integration.** Config flows are interactive (OAuth, discovery, pairing buttons), so brAIn takes you to the right screen. Removing one it can do: `brain.delete_integration` drops the config entry and reports the entities and devices that went with it.
 - **Credentials.** API keys inside `core.config_entries`, tokens, MFA. Never read, never written, never snapshotted.
 - **Backups of your configuration.** That is Home Assistant's own backups. brAIn keeps an edit journal of the files it touched so `brain undo` can revert one.
-- **Home Assistant Core/OS updates and add-on installs.** `ha addon` covers restarts and logs. Installs stay your decision.
+- **Updates and app installs.** Nothing brAIn runs on its own installs one. **Update now** on a card and `brain.install_updates` are yours to press or call, and `ha addon` covers restarts and logs.
 
 **YAML config is not an exception.** A dashboard, helper or person defined in YAML is not in the registry, so the `brain.*` service for it declines. brAIn takes the file route: it opens the file, edits it, validates it and reloads the domain. The edit is in the same journal, so `brain undo` puts it back.
 
 <details>
 <summary>What changes your house with no Claude in the loop</summary>
 
-Four things change your house or `/config` with no model involved.
+Six things change your house or `/config` with no model involved.
 
 | What | Who does it | Limits |
 |---|---|---|
 | **Applying a plan** | The panel carries out the plan's typed steps (change one automation, reload, call a service on named devices, rename an entity, move it to a room). | Stops at the first failed step and puts back the edits already made. A step that needs working out starts a Claude run held to the plan's contract. |
 | **A press on Needs you** | The panel writes to `/config`: accepting a [suggestion](/brain/automate/#suggestions), or **Delete** on a [one-off](/brain/automate/#ask-for-a-one-off). | The file is snapshotted first. The change settles only once Home Assistant is running it, and is reverted if not. The toast and `brain undo` take it back. |
 | **An accepted [emergency playbook](/brain/watch/#emergency-playbooks)** | Home Assistant runs it. It is an ordinary automation in `automations.yaml`. | Composed from your registries, not by a model. Every entity is listed on the card before you accept. No playbook unlocks a door or disarms an alarm. brAIn has no path that fires one. |
+| **[Something on a timer](/brain/automate/#something-on-a-timer)** | brAIn, at the time you gave it. A model read your sentence once, when you asked. | Six steps at most, the last within 24 hours. Every step is checked again as it runs. Never an unlock, a disarm, a garage door or a protected entity. |
+| **One of brAIn's own suggestions a night** | brAIn, with nobody's press. Only at **Act** or **No limits**, with the Learning loop on. | The oldest one composed from your own record, one a night, written the way a press on **Apply** writes it and undone the same way. |
 | **[Overnight self-healing](/brain/watch/#self-healing)** | brAIn, with nobody's press. **Off by default.** | Three repairs only: start an add-on set to run at boot, ping a dead Z-Wave node, reload a config entry that failed to set up. Once a night, inside quiet hours, at most three, never a protected entity, never a finding you already answered. |
 
 A press on Needs you writes in one of three shapes, and `brain undo` covers all three because the whole file is snapshotted first:
@@ -137,7 +139,7 @@ brain doctor --deep           # each stage as it lands
 brain doctor --deep --json    # the whole object, for a script
 ```
 
-Or select **Test brAIn** under **Run all tests**. The header reads like "6 of 6 passed · 2 skipped", with one row per test and its reason in plain words. It runs eight stages in order, each a real round trip.
+Or select **Test brAIn** under **Run all tests**. The header reads like "6 of 6 passed · 2 skipped", with one row per test and its reason in plain words. It runs eight stages in order, each a real round trip. If brAIn is busy when you start it, it waits its turn and starts by itself.
 
 | Stage | The round trip | What a pass proves |
 | --- | --- | --- |
@@ -269,7 +271,7 @@ Your endings are the labels. They are recorded wherever you answer: the panel, a
 The list under the switch shows each run, how many findings it raised and how many endings are recorded. **View** shows the whole file exactly as it is on disk, **Export** copies that one file to `/share/brain/corpus/<run id>.json`, and **Delete** removes it.
 
 - **Off by default.** Your entity and area names describe your home. Nothing is recorded until you switch it on.
-- **Redacted as it is written.** Anything credential-shaped is stripped when the file is saved, with the same scrub `brain report` uses. There is no unredacted copy.
+- **Redacted as it is written.** Passwords, keys, codes, email addresses and coordinates are stripped when the file is saved, with the same rules `brain report` uses. brAIn finds them by shape and by the word in front of them, so read a file before you share it. There is no unredacted copy.
 - **Nothing leaves the add-on until you press Export.** `/data` is not visible to the file editor, Samba or Home Assistant, and backups exclude the folder.
 - **The newest 50 runs are kept.** The oldest is deleted first.
 - **Diagnostics carry counts only**, never a capture.
@@ -364,7 +366,7 @@ Later, on the issue:  Held: not seen since … on brAIn x.y.z (fixed in x.y.z)
 ```
 
 <Aside type="note" title="Off by default">
-Nothing here runs, connects anywhere or sends anything until you switch it on. It is the only one of brAIn's [four switches](/brain/safety/#the-four-switches) that sends anything out of your house. The Learning loop beside it sends nothing.
+Nothing here runs, connects anywhere or sends anything until you switch it on. It is the only one of brAIn's [four switches](/brain/safety/#the-four-switches) that files reports outside your house. The Learning loop beside it files nothing.
 </Aside>
 
 ### Turn it on
@@ -407,14 +409,15 @@ brain devloop look "<what to fix>"
 - the problem's description, with the journal rows and log lines behind it (credentials and addresses removed);
 - what a Claude run wrote;
 - brAIn's version and health, an abridged diagnostics summary, and counts;
-- for **Screens**, pictures.
+- for **Screens**, pictures;
+- for **Corpus** (off at first), what a first look that turned out wrong was shown, lines of brAIn's memory and your earlier answers among it.
 
 **Replaced with aliases before sending:** every entity id, friendly name and room name. `light.bedroom_lamp` becomes `light.light_07`, and *Master Bedroom* becomes *Room 3*. The numbering is stable, so two issues about the same light match. The map back to real names stays on your machine. File names and service names (`light.turn_on`) are left as they are.
 
-**Before a picture is taken**, the text on the page is rewritten: calendar events, street addresses, email addresses, phone numbers, coordinates and zone names are blacked out; so are password fields and anything credential-shaped; names, rooms and entity ids get the same aliases; canvases, video, images and anything brAIn could not read are covered with a grey box. While a panel is photographed, every request that is not a read is stopped, so a label is never printed and a show never starts.
+**Before a picture is taken**, the text on the page is rewritten: calendar events, street addresses, email addresses, phone numbers, coordinates and zone names are blacked out; so are password fields and anything credential-shaped; names, rooms and entity ids get the same aliases; canvases, video, images and anything brAIn could not read are covered with a gray box. While a panel is photographed, every request that is not a read is stopped, so a label is never printed and a show never starts.
 
 <Aside type="caution" title="Never sent">
-- Credentials of any kind (Claude, Home Assistant or GitHub tokens) and `secrets.yaml`
+- Credentials of any kind (Claude, Home Assistant or GitHub tokens) and `secrets.yaml`. brAIn finds one by its shape and by the word in front of it, so read a report with **View** before you send it
 - Camera images
 - Calendar events and addresses
 - Where people are
@@ -426,7 +429,7 @@ Even with aliases, a fault list describes the shape of a home. That is why brAIn
 ### How a report behaves
 
 - **One issue per problem.** A count that changes is updated in the issue, not filed again.
-- **It waits for you first.** With **Ask before sending each new report** on (the default), a new report sits in ⚙ until you select **Send** or **Delete**.
+- **It waits for you first.** With **Ask before sending each new report** on (the default), a new report sits in ⚙ until you select **Send** or **Delete**. **Canary** is the one exception: its issue goes out without a press, and says nothing about a fault whose own report is still waiting.
 - **After that, it only says when.** Follow-up comments contain only dates and version numbers: *Not seen since …* (it stopped happening), *Back again on brAIn x.y.z* (it returned), *Still happening on brAIn x.y.z* (an update came out and did not fix it), *Held: … (fixed in x.y.z)* (the fix is installed here and the problem stopped).
 - **It asks whether your own request was fixed**, once, when the release that fixed it is installed.
 - **It listens to the answer.** A Gaps, Ideas, Design review, Walkthrough or Unmet report closed as declined, not brAIn's or a duplicate is not filed again for 90 days, even reworded. A stream that is mostly noise runs less often, and ⚙ says so with an **Undo**.
