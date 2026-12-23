@@ -176,10 +176,10 @@ export const APP_LIST = [
 	},
 	{
 		slug: 'boxes',
-		name: 'Boxes',
+		name: 'BRUH Boxes',
 		tagline: 'The whole house, in boxes.',
 		blurb:
-			'The projects around your house, each with a date, hours, a cost and steps. Drag them between months that add themselves up, or work from a calendar, a to-do list, dashboard cards or brAIn.',
+			'The projects around your house, each with a date, hours, a cost and steps. Add one in a line, drag it to another month, or work from a calendar, a to-do list, dashboard cards or brAIn.',
 		tags: ['Planning', 'Experimental'],
 		experimental: true,
 	},
