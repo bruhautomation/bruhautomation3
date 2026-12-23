@@ -1,0 +1,155 @@
+---
+/**
+ * The newest releases of every app, newest first, under month headings. Read
+ * from each app's own changelog (site/releases.mjs), so a release appears here
+ * by being written there. Each entry shows its summary and its first few
+ * lines; the rest is a link to the full notes.
+ */
+import { OTHER_PROJECTS } from '../catalog.mjs';
+import { inline, readReleases } from '../releases.mjs';
+
+const SHOWN = 30;
+const LINES = 3;
+const month = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+const groups: { label: string; releases: ReturnType<typeof readReleases> }[] = [];
+for (const release of readReleases().slice(0, SHOWN)) {
+	const label = month.format(release.day);
+	if (groups.at(-1)?.label !== label) groups.push({ label, releases: [] });
+	groups.at(-1)!.releases.push(release);
+}
+---
+
+<div class="news not-content" data-pagefind-ignore>
+	{groups.map((group) => (
+		<section>
+			<h2>{group.label}</h2>
+			<ol>
+				{group.releases.map((r) => (
+					<li>
+						{'icon' in r.product ? (
+							<img src={r.product.icon} alt="" width="40" height="40" loading="lazy" />
+						) : (
+							<svg viewBox="0 0 24 24" aria-hidden="true" set:html={OTHER_PROJECTS.icon} />
+						)}
+						<div>
+							<h3><a href={r.href}>{r.product.name} <span>{r.version}</span></a></h3>
+							<time datetime={iso(r.day)}>{r.date}</time>
+							{r.intro && <p set:html={inline(r.intro)} />}
+							<ul>
+								{r.items.slice(0, LINES).map((item) => <li set:html={inline(item)} />)}
+							</ul>
+							{r.items.length > LINES && (
+								<a class="news__more" href={r.href} aria-label={`${r.items.length - LINES} more changes in ${r.product.name} ${r.version}`}>
+									{r.items.length - LINES} more
+								</a>
+							)}
+						</div>
+					</li>
+				))}
+			</ol>
+		</section>
+	))}
+</div>
+
+<style>
+	.news section + section {
+		margin-top: 3rem;
+	}
+	.news h2 {
+		margin-bottom: 1.25rem;
+		font-size: var(--sl-text-h3);
+		color: var(--sl-color-white);
+	}
+	.news ol,
+	.news ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.news ol {
+		display: grid;
+		gap: 2rem;
+	}
+	.news ol > li {
+		display: grid;
+		grid-template-columns: 40px minmax(0, 1fr);
+		gap: 1rem;
+	}
+	.news img,
+	.news svg {
+		width: 40px;
+		height: 40px;
+		border-radius: 10px;
+	}
+	.news svg {
+		padding: 8px;
+		border: 1px solid var(--sl-color-gray-5);
+		fill: none;
+		stroke: var(--sl-color-gray-2);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.news h3 {
+		font-size: var(--sl-text-lg);
+		line-height: 1.3;
+	}
+	.news h3 a {
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.news h3 a:hover {
+		color: var(--sl-color-text-accent);
+	}
+	.news h3 span {
+		font-weight: 400;
+		color: var(--sl-color-gray-2);
+	}
+	.news time {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.news p,
+	.news ul {
+		margin-top: 0.6rem;
+		max-width: 46rem;
+		line-height: 1.6;
+	}
+	.news ul {
+		display: grid;
+		gap: 0.4rem;
+	}
+	.news ul li {
+		padding-inline-start: 1.1rem;
+		text-indent: -1.1rem;
+	}
+	.news ul li::before {
+		content: '';
+		display: inline-block;
+		width: 5px;
+		height: 5px;
+		margin-inline-end: calc(1.1rem - 5px);
+		border-radius: 50%;
+		background: var(--sl-color-gray-3);
+		vertical-align: middle;
+	}
+	.news :global(strong) {
+		color: var(--sl-color-white);
+	}
+	.news :global(code) {
+		padding: 0.1em 0.3em;
+		border-radius: 4px;
+		background: var(--sl-color-bg-inline-code);
+		font-size: 0.9em;
+	}
+	.news__more {
+		display: inline-block;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-sm);
+	}
+	.news a {
+		color: var(--sl-color-text-accent);
+	}
+</style>

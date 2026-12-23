@@ -219,6 +219,16 @@ export const OTHER_PROJECTS = {
 	icon: `<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M7 9h4"/><path d="M7 12h7"/>`,
 };
 
+/** The software in that section, in the shape of an APP_LIST entry. */
+export const SOFTWARE_LIST = [
+	{
+		slug: 'acapella-studio',
+		name: 'Acapella Studio',
+		blurb: 'A free recording app for a cappella singers, on Windows and Mac.',
+		href: '/acapella-studio/',
+	},
+];
+
 /**
  * Sites I have built that are neither software to install nor a build.
  * Each is a finished site that explains itself, so the sidebar entries are
@@ -401,6 +411,8 @@ export function readProjects() {
 			// A page is either ready and published, or not ready and hidden;
 			// there is no published-but-unfinished middle any more.
 			draft: guide?.draft === true,
+			// Kept as a record: the hardware it is built on has moved on.
+			archived: guide ? 'archive' in guide : false,
 			files: hasBuildableFiles(join(PROJECTS_DIR, slug)),
 		});
 	}

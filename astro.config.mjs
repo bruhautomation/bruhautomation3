@@ -310,6 +310,10 @@ export default defineConfig({
 			title: 'BRUH Automation',
 			editLink: { baseUrl: 'https://github.com/bruhautomation/bruhautomation3/edit/main/' },
 			lastUpdated: true,
+			// Search reads a page's title, then its description, then its words, so
+			// "light show" finds BRUH BRight's own page before a page that says it
+			// often. PageTitle.astro writes both for the index.
+			pagefind: { ranking: { metaWeights: { title: 6, description: 8 } } },
 			routeMiddleware: './site/routeData.ts',
 			components: {
 				ThemeSelect: './site/components/ThemeToggle.astro',
@@ -351,6 +355,10 @@ export default defineConfig({
 				// own choosing; this is a deliberate one instead of a guess. It
 				// is drawn square, because iOS rounds it again on the way in.
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+				{
+					tag: 'link',
+					attrs: { rel: 'alternate', type: 'application/rss+xml', title: "What's new in the BRUH apps", href: '/whats-new/feed.xml' },
+				},
 				// Vercel Web Analytics. This is the same script the
 				// `@vercel/analytics` package loads at runtime and nothing else —
 				// on a static multi-page site there is no client router to hook,
@@ -460,9 +468,10 @@ export default defineConfig({
 				{
 					label: APPS.label,
 					collapsed: true,
-					// All apps, then brAIn (the others plug into it), then A–Z.
+					// All apps, what changed in them, then brAIn (the others plug into it), then A–Z.
 					items: [
 						{ label: 'All apps', slug: 'apps' },
+						{ label: "What's New", slug: 'whats-new' },
 						{
 							label: 'brAIn',
 							items: [

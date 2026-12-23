@@ -8,6 +8,10 @@
  * category pill, with what it is made with, so the two kinds of project page
  * open the same way. A page with `archive:` in its frontmatter gets the
  * archive notice, and its better options, straight under the title.
+ * An app's inner pages have the app above the title, because a phone shows no
+ * sidebar and "Quick Start" alone does not say whose. Site search gets the title
+ * with the app's name in it, and the page's description, for the same reason;
+ * a changelog's description is left out, or it ranks above the pages it is about.
  * Doing it here rather than in each page keeps every
  * project page the same shape, and a new one gets its head by existing.
  */
@@ -15,6 +19,7 @@ import Default from '@astrojs/starlight/components/PageTitle.astro';
 import PartSheet from './PartSheet.astro';
 import ArchiveNotice from './ArchiveNotice.astro';
 import { CATEGORIES, TAGS, readProjects } from '../catalog.mjs';
+import { crumbs, fullTitle, productOf } from '../sections.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
 const slug = entry.id.match(/^projects\/([^/]+)$/)?.[1];
@@ -22,14 +27,22 @@ const project = slug ? readProjects().find((p) => p.slug === slug) : undefined;
 const partSlug = project?.kind === 'part' ? slug : null;
 const build = project && !partSlug ? project : null;
 const category = build && CATEGORIES.find((c) => c.id === build.category);
+const trail = !project && productOf(entry.id)?.slug !== entry.id ? crumbs(entry.id) : [];
 const madeWith = (build?.tags ?? []).filter((t: string) => t !== 'home-assistant').map((t: string) => TAGS[t] ?? t);
 ---
 
+{trail.length > 0 && (
+	<nav class="trail" aria-label="Breadcrumb" data-pagefind-ignore>
+		<ol>{trail.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol>
+	</nav>
+)}
 <Default />
+<span hidden data-title={fullTitle(entry.id, entry.data.title)} data-pagefind-meta="title[data-title]"></span>
+{entry.data.description && !/(^|-|\/)changelog$/.test(entry.id) && <span hidden data-about={entry.data.description} data-pagefind-meta="description[data-about]"></span>}
 {slug && entry.data.archive && <ArchiveNotice archive={entry.data.archive} />}
 {partSlug && <PartSheet slug={partSlug} description={entry.data.description} print={entry.data.print} />}
 {build && (
-	<div class="project-head">
+	<div class="project-head" data-pagefind-ignore>
 		<a class="project-head__back" href="/projects/">← Project Library</a>
 		<div class="project-head__tags">
 			{category && <a class="project-head__type" href={`/projects/#${category.id}`}>{category.label}</a>}
@@ -39,6 +52,28 @@ const madeWith = (build?.tags ?? []).filter((t: string) => t !== 'home-assistant
 )}
 
 <style>
+	.trail ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--sl-text-sm);
+	}
+	.trail li + li::before {
+		content: '›';
+		margin-inline-end: 0.5rem;
+		color: var(--sl-color-gray-3);
+	}
+	.trail a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	.trail a:hover {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+	}
 	.project-head {
 		display: flex;
 		flex-wrap: wrap;
