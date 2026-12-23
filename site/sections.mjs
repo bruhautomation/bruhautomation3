@@ -33,3 +33,49 @@ export function crumbs(id) {
 	const own = { label: product.name, href: product.href };
 	return product.section.href ? [product.section, own] : [own];
 }
+
+/**
+ * What people type for a page that does not use those words often itself, given
+ * to site search by PageTitle.astro and weighted in site/ranking.mjs. An app's
+ * front page is mostly pictures, so its inner pages, which repeat the words,
+ * outrank it. Add a line when a search comes back with the wrong page first.
+ */
+const SEARCH_WORDS = {
+	apps: 'install add-on repository url',
+	brain: 'claude ai',
+	'brain/morph': 'dashboard',
+	'brain/quickstart': 'install brain claude',
+	bright: 'light show music lights',
+	'bruh-print': 'label printer',
+	'projects/couch-cupholder': 'cup holder',
+};
+
+/** The extra search words for a page, or undefined. */
+export const searchWords = (id) => SEARCH_WORDS[id];
+
+// Where each product's docs say what to do when it goes wrong. One without a
+// line here has no such section yet, and its pages offer only the other two.
+const TROUBLESHOOTING = {
+	'acapella-studio': '/acapella-studio/reference/#troubleshooting',
+	bright: '/bright/reference/#when-nothing-plays',
+	'bruh-bambu-studio': '/bruh-bambu-studio/troubleshooting/',
+	'bruh-books': '/bruh-books/guide/#troubleshooting',
+	'bruh-browser': '/bruh-browser/guide/#troubleshooting',
+	'bruh-cooking': '/bruh-cooking/reference/#troubleshooting',
+	'bruh-minecraft': '/bruh-minecraft/quickstart/#fix-a-first-install-problem',
+	'bruh-print': '/bruh-print/reference/#troubleshooting',
+	'bruh-task-manager': '/bruh-task-manager/guide/#troubleshooting',
+	'bruh-twinkly': '/bruh-twinkly/guide/#troubleshooting',
+	gardenrx: '/gardenrx/guide/#troubleshooting',
+};
+
+/** Where to go when a product's page did not answer the question (Footer.astro). */
+export function helpFor(product) {
+	const own = product.slug === 'acapella-studio';
+	const repo = `https://github.com/bruhautomation/${own ? 'acapella-studio' : 'BRUH-HA-Apps'}`;
+	return {
+		fix: TROUBLESHOOTING[product.slug],
+		report: own ? `${repo}/issues/new/choose` : `${repo}/issues/new?template=bug_report.yml&addon=${encodeURIComponent(product.name)}`,
+		ask: own ? undefined : `${repo}/discussions/new?category=q-a`,
+	};
+}

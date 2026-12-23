@@ -1,10 +1,12 @@
 ---
 /**
  * Starlight's page footer (edit link, last updated, previous/next), with one
- * line above it on brAIn's pages saying where to go when the page did not
+ * line above it on every product's pages saying where to go when the page did not
  * answer the question. The docs are long; a reader who reaches the bottom of a
  * page without what they came for should not have to go looking for the way to
- * say so. The same pages get the script that runs their animations.
+ * say so. brAIn has a help page of
+ * its own; the others get theirs from site/sections.mjs. brAIn's pages also get
+ * the script that runs their animations.
  * A project page gets three more projects, because it has no previous or next.
  * Acapella Studio's overview gets its own, and nothing of brAIn's.
  */
@@ -12,10 +14,13 @@ import Default from '@astrojs/starlight/components/Footer.astro';
 import Motion from './brain/Motion.astro';
 import MoreLikeThis from './MoreLikeThis.astro';
 import AcapellaMotion from './acapella/Motion.astro';
+import { helpFor, productOf } from '../sections.mjs';
 
 const { id } = Astro.locals.starlightRoute;
 const isBrain = id === 'brain' || id.startsWith('brain/');
 const isAcapellaOverview = id === 'acapella-studio';
+const product = isBrain ? undefined : productOf(id);
+const help = product && helpFor(product);
 const projectSlug = id.match(/^projects\/([^/]+)$/)?.[1];
 ---
 
@@ -24,6 +29,16 @@ const projectSlug = id.match(/^projects\/([^/]+)$/)?.[1];
 		<p class="page-feedback">
 			Something missing or wrong? <a href="/brain/help/">Get help</a> or{' '}
 			<a href="/brain/help/#report-a-problem">report a problem</a>.
+		</p>
+	)
+}
+{
+	help && (
+		<p class="page-feedback">
+			Stuck with {product.name}?{' '}
+			{help.fix && <><a href={help.fix}>Troubleshooting</a> has the common fixes. </>}
+			{help.ask && <><a href={help.ask}>Ask a question</a> or </>}
+			<a href={help.report}>{help.ask ? 'report a problem' : 'Report a problem'}</a> on GitHub.
 		</p>
 	)
 }

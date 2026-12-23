@@ -117,7 +117,9 @@ without adding the plugin.
 ## What the site has, and what it lacks
 
 Has: Pagefind search on every page and the landing page, ranked by title and description
-(`site/components/PageTitle.astro`), `/llms.txt` with one plain-text file per app
+(`site/components/PageTitle.astro`, `site/ranking.mjs`; when a search puts the wrong page first,
+add words to `SEARCH_WORDS` in `site/sections.mjs`), a help line on every product page (add a new
+troubleshooting section to `TROUBLESHOOTING` there), `/llms.txt` with one plain-text file per app
 (`starlight-llms-txt`, set up in `astro.config.mjs`), a What's New page and feed read from
 each app's changelog (`site/releases.mjs`), a pull-request check
 (`.github/workflows/check.yml`), per-page share cards (`site/og.mjs`, `site/routeData.ts`),
