@@ -19,7 +19,9 @@ export const productOf = (id) => PRODUCTS.find((p) => p.slug === id.split('/')[0
 export function fullTitle(id, title) {
 	if (id === 'changelog') return 'Site Changelog';
 	const product = productOf(id);
-	if (!product || id === product.slug || title.includes(product.name)) return title;
+	if (!product || id === product.slug) return title;
+	// "Using Boxes" already says BRUH Boxes.
+	if (new RegExp(`\\b${product.name.replace('BRUH ', '')}\\b`).test(title)) return title;
 	return `${title} · ${product.name}`;
 }
 

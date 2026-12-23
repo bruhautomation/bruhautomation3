@@ -505,17 +505,6 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'Boxes',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'boxes' },
-								{ label: 'Quick Start', slug: 'boxes/quickstart' },
-								{ label: 'Using Boxes', slug: 'boxes/guide' },
-								{ label: 'Home Assistant & brAIn', slug: 'boxes/home-assistant' },
-								{ label: 'Changelog', slug: 'boxes/changelog' },
-							],
-						},
-						{
 							label: 'BRUH Bambu Studio',
 							collapsed: true,
 							items: [
@@ -541,6 +530,17 @@ export default defineConfig({
 								{ label: 'Reading & the Shelf', slug: 'bruh-books/guide' },
 								{ label: 'Make a Book', slug: 'bruh-books/make-a-book' },
 								{ label: 'Changelog', slug: 'bruh-books/changelog' },
+							],
+						},
+						{
+							label: 'BRUH Boxes',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'boxes' },
+								{ label: 'Quick Start', slug: 'boxes/quickstart' },
+								{ label: 'Using Boxes', slug: 'boxes/guide' },
+								{ label: 'Home Assistant & brAIn', slug: 'boxes/home-assistant' },
+								{ label: 'Changelog', slug: 'boxes/changelog' },
 							],
 						},
 						{
