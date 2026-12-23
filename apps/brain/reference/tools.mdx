@@ -1,6 +1,6 @@
 ---
 title: MCP tools & the CLI
-description: Every one of the 126 tools brAIn's MCP server gives Claude, with who may use each, and every brain and ha command in the terminal.
+description: Every one of the 132 tools brAIn's MCP server gives Claude, with who may use each, and every brain and ha command in the terminal.
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -14,7 +14,7 @@ import Try from '../../../site/components/brain/Try.astro';
 
 ## MCP tools
 
-The built-in MCP server gives Claude **126 tools** for reading and changing your live Home Assistant. They are Claude's only route to the live home, so protected entities, **Blocked services** and voice limits are enforced in one place. You never call them yourself: you ask, and Claude picks the tool.
+The built-in MCP server gives Claude **132 tools** for reading and changing your live Home Assistant. They are Claude's only route to the live home, so protected entities, **Blocked services** and voice limits are enforced in one place. You never call them yourself: you ask, and Claude picks the tool.
 
 ```text
 You:     "Why is the hallway light on?"
@@ -55,6 +55,8 @@ Voice agents set to *Whole house* or *Full admin* are not narrowed ([Voice](/bra
 | `get_history` | State history for one entity, up to 7 days, with min/max for numerics | read |
 | `get_statistics` | Long-term statistics. *"How cold did it get last week?"* A window that had to be cut says so | read |
 | `get_weather_forecast` | Daily or hourly forecast | read · exposed only |
+| `calendar_events` | What is on your Home Assistant calendars, all of them together and in order: a week unless you say otherwise, up to a year ahead. Filters by calendar or by a word in the event | not on unattended runs · exposed only |
+| `todo_lists` | Your Home Assistant to-do lists, the shopping list among them, and what is on each. Open items unless you ask for the done ones | not on unattended runs · exposed only |
 | `get_camera_snapshot` | Returns a camera image so Claude can describe it. Unattended runs get it only for a tripped sensor, at cameras you ticked | exposed only |
 | `get_logbook` | The newest 50 logbook entries, each with what caused it | read · exposed only |
 | `get_error_log` | Home Assistant's logs from the Supervisor journal | read · not on voice |
@@ -104,6 +106,8 @@ One tool per [measurement](/brain/memory/#measurements). A store that has not me
 | `control_light` / `control_climate` / `control_media_player` / `control_cover` / `control_fan` / `control_switch` / `control_lock` / `control_alarm` / `control_vacuum` | Device control for each major domain | — |
 | `activate_scene` / `run_script` / `send_notification` | Scenes, scripts (with variables), notifications | — |
 | `timed_action` | Do something once, later or for a while, with no automation written (*"in five minutes turn off the lamp"*, *"water the garden for 90 minutes"*). Lists and stops what is waiting, as ⚙ › Scheduled events does | On voice, only what the agent could do now, on entities it can see |
+| `calendar_add` | Add an event to a calendar, timed or all day. It cannot change or delete an event | On voice, only calendars exposed to Assist |
+| `todo_edit` | Add, tick off, reopen, change or remove items on a to-do list. An item already on the list is not added twice | On voice, only lists exposed to Assist |
 | `fire_event` / `reload_config` | Custom events, config reloads | not on voice |
 | `render_template` | Render Jinja2, to test a template before it goes in an automation. On voice, only templates that name exposed entities literally | — |
 | `remember_fact` | Store a household fact in the [memory](/brain/memory/#memory) inbox, tagged with its subject and the face that taught it | — |
