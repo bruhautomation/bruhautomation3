@@ -15,9 +15,11 @@ import candleVideo from '../../projects/smart-candle/images/candle-arc-ignition.
 import candlePoster from '../../projects/smart-candle/images/candle-lit.webp';
 import { join } from 'node:path';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { APP_LIST, CATEGORIES, WEBSITE_LIST, readProjects } from '../catalog.mjs';
+import { APP_LIST, CATEGORIES, OTHER_PROJECTS, WEBSITE_LIST, readProjects } from '../catalog.mjs';
 import { formatSize, stlSize } from '../stl.mjs';
 import { projectPhoto } from '../photo.mjs';
+import { inline, readReleases } from '../releases.mjs';
+import HomeSearch from '../components/HomeSearch.astro';
 import { relative } from 'node:path';
 
 const stills = import.meta.glob<string>('../../projects/*/render/hero.webp', { eager: true, query: '?url', import: 'default' });
@@ -29,7 +31,9 @@ const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/im
 const showDrafts = import.meta.env.MODE !== 'production';
 const folders = readProjects();
 const built = (p) => p.guide && (showDrafts || !p.draft);
-const live = folders.filter((p) => p.guide && !p.draft);
+// Archived projects stay out of the counts and the shelf, as they do in the
+// library until its Archived switch is on.
+const live = folders.filter((p) => p.guide && !p.draft && !p.archived);
 const buildCount = live.filter((p) => p.kind !== 'part').length;
 const partCount = live.filter((p) => p.kind === 'part').length;
 
@@ -42,7 +46,7 @@ function mainSize(p) {
 }
 
 const parts = folders
-	.filter((p) => p.kind === 'part' && p.guide && !p.draft)
+	.filter((p) => p.kind === 'part' && p.guide && !p.draft && !p.archived)
 	.sort((a, b) => a.title.localeCompare(b.title))
 	.map((p) => ({
 		slug: p.slug,
@@ -54,9 +58,9 @@ const parts = folders
 	}));
 
 // The shelf: everything in the library, each by its photo, or its render when
-// it has no photo yet.
-const shelf = folders
-	.filter((p) => p.guide && !p.draft)
+// it has no photo yet. Photos come first: a finished thing says more at a
+// glance than a blue render does.
+const shelf = live
 	.sort((a, b) => a.title.localeCompare(b.title))
 	.map((p) => {
 		const photo = projectPhoto(p.slug);
@@ -68,7 +72,15 @@ const shelf = folders
 			photo: meta,
 			still: meta ? undefined : stills[`../../projects/${p.slug}/render/hero.webp`],
 		};
-	});
+	})
+	.sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)));
+
+// The newest release of each of the three apps that changed last.
+const newest = readReleases()
+	.filter((r, i, all) => all.findIndex((o) => o.product.slug === r.product.slug) === i)
+	.slice(0, 3);
+// A release's own summary, or the first thing on its list.
+const headline = (r) => inline(r.intro || r.items[0] || '').replace(/<\/?(a|strong)\b[^>]*>/g, '');
 
 // The parts that read best turning, first; then the rest that have a strip.
 const FAVOURITES = ['couch-cupholder', 'childproof-doorknob', 'honda-cupholder', 'pi-camera-mount', 'vinyl-mounting-block'];
@@ -109,6 +121,7 @@ const benchParts = [
 		/>
 		<meta name="twitter:image" content="https://www.bruhautomation.com/og/home.jpg" />
 		<meta name="theme-color" content="#1e90ff" />
+		<link rel="alternate" type="application/rss+xml" title="What's new in the BRUH apps" href="/whats-new/feed.xml" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		{/* Fallback for anything that won't take an SVG icon, and for the bare
 		    /favicon.ico request a browser makes whether we ask for it or not. */}
@@ -155,7 +168,7 @@ const benchParts = [
 				--line-strong: rgba(255, 255, 255, 0.16);
 				--text: #e8e9ee;
 				--muted: #9ea2b1;
-				--faint: #6f7484;
+				--faint: #868b9c;
 				--accent: #1e90ff;
 				--accent-ink: #0b0d14;
 				--glow: rgba(30, 144, 255, 0.18);
@@ -171,7 +184,7 @@ const benchParts = [
 				--line-strong: rgba(15, 20, 35, 0.18);
 				--text: #12151c;
 				--muted: #5b6070;
-				--faint: #808595;
+				--faint: #636878;
 				--accent: #0969da;
 				--accent-ink: #ffffff;
 				--glow: rgba(30, 144, 255, 0.12);
@@ -271,19 +284,38 @@ const benchParts = [
 				white-space: nowrap;
 			}
 			@media (max-width: 760px) {
-				.top nav .nav-optional {
-					display: none;
-				}
-				.top nav {
-					gap: 1rem;
-				}
 				.bench .open {
 					display: none;
 				}
 			}
-			@media (max-width: 380px) {
-				.brand img {
-					height: 28px;
+			.top .tools {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+			}
+			/* On a phone the links get a row of their own, all of them, and the
+			   bar scrolls away with the page instead of taking two rows of it. */
+			@media (max-width: 640px) {
+				.top {
+					position: static;
+				}
+				.top .wrap {
+					flex-wrap: wrap;
+					gap: 0 1rem;
+					height: auto;
+					padding-top: 0.75rem;
+				}
+				.top .tools {
+					margin-left: auto;
+				}
+				.top nav {
+					order: 3;
+					width: 100%;
+					margin: 0;
+					gap: 1.5rem;
+				}
+				.top nav a {
+					padding-block: 0.8rem;
 				}
 			}
 			/* ── Theme toggle (same control as the docs) ── */
@@ -709,6 +741,63 @@ const benchParts = [
 				border-color: var(--line-strong);
 			}
 
+			/* ── What's new ── */
+			.news {
+				display: grid;
+				gap: 1rem;
+			}
+			@media (min-width: 900px) {
+				.news {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+			}
+			.news a {
+				display: grid;
+				grid-template-columns: 34px minmax(0, 1fr);
+				gap: 0.2rem 0.8rem;
+				align-content: start;
+				padding: 1.1rem 1.2rem 1.2rem;
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				background: var(--panel);
+			}
+			.news a:hover {
+				border-color: var(--line-strong);
+			}
+			.news img,
+			.news svg {
+				grid-row: span 2;
+				width: 34px;
+				height: 34px;
+				border-radius: 9px;
+			}
+			.news svg {
+				padding: 6px;
+				border: 1px solid var(--line);
+				fill: none;
+				stroke: var(--muted);
+				stroke-width: 2;
+			}
+			.news h3 {
+				font-size: 1rem;
+			}
+			.news time {
+				font-size: 0.82rem;
+				color: var(--faint);
+			}
+			.news p {
+				grid-column: 1 / -1;
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 4;
+				line-clamp: 4;
+				overflow: hidden;
+				margin-top: 0.5rem;
+				color: var(--muted);
+				font-size: 0.93rem;
+				line-height: 1.5;
+			}
+
 			/* ── The shelf ── */
 			.shelf {
 				display: grid;
@@ -841,8 +930,11 @@ const benchParts = [
 				</a>
 				<nav aria-label="Sections">
 					<a href="/projects/">Project Library</a>
-					<a href="/apps/" class="nav-optional">HA Apps</a>
-					<a href="/acapella-studio/" class="nav-optional">Software</a>
+					<a href="/apps/">HA Apps</a>
+					<a href="/acapella-studio/">Software</a>
+				</nav>
+				<div class="tools">
+					<HomeSearch />
 					<div class="theme-toggle" id="theme-toggle">
 					<button
 						data-value="light"
@@ -903,7 +995,7 @@ const benchParts = [
 					</button>
 					<div class="toggle-pill" id="toggle-pill"></div>
 				</div>
-				</nav>
+				</div>
 			</div>
 		</header>
 
@@ -1007,6 +1099,29 @@ const benchParts = [
 				</div>
 			</section>
 
+			<section class="block" aria-labelledby="news-heading">
+				<div class="wrap">
+					<div class="head">
+						<h2 id="news-heading">New in the apps</h2>
+						<a class="more" href="/whats-new/">Everything new →</a>
+					</div>
+					<div class="news">
+						{newest.map((r) => (
+							<a href={r.href}>
+								{'icon' in r.product ? (
+									<img src={r.product.icon} alt="" width="34" height="34" loading="lazy" />
+								) : (
+									<svg viewBox="0 0 24 24" aria-hidden="true" set:html={OTHER_PROJECTS.icon} />
+								)}
+								<h3>{r.product.name} {r.version}</h3>
+								<time datetime={r.day.toISOString().slice(0, 10)}>{r.date}</time>
+								<p set:html={headline(r)} />
+							</a>
+						))}
+					</div>
+				</div>
+			</section>
+
 			{shelf.length > 0 && (
 				<section class="block" aria-labelledby="shelf-heading">
 					<div class="wrap">
@@ -1063,6 +1178,7 @@ const benchParts = [
 					<a href="/projects/">Project Library</a>
 					<a href="/apps/">Home Assistant Apps</a>
 					<a href="/acapella-studio/">Software</a>
+					<a href="/whats-new/">What's New</a>
 					<a href="/changelog/">Changelog</a>
 				</nav>
 			</div>

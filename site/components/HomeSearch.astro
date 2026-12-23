@@ -1,0 +1,251 @@
+---
+/**
+ * Site search for the landing page, which is outside Starlight and so has none
+ * of its header. The same Pagefind index the docs search, asked directly:
+ * nothing is fetched until the box is opened. Same shortcut (Ctrl or ⌘ K).
+ */
+---
+
+<button type="button" class="find" data-find aria-label="Search" aria-keyshortcuts="Control+K Meta+K">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+	<span>Search</span>
+</button>
+
+<dialog class="finder" aria-label="Search the site">
+	<form method="dialog">
+		<input type="search" placeholder="Search apps, guides and parts" aria-label="Search" autocomplete="off" spellcheck="false" />
+		<button>Close</button>
+	</form>
+	<p role="status"></p>
+	<ol></ol>
+</dialog>
+
+<script>
+	interface Hit {
+		url: string;
+		meta: { title: string };
+		excerpt: string;
+	}
+	interface Pagefind {
+		options(o: object): Promise<void>;
+		init(): Promise<void>;
+		debouncedSearch(q: string): Promise<{ results: { data(): Promise<Hit> }[] } | null>;
+	}
+	const SHOWN = 8;
+	const button = document.querySelector<HTMLButtonElement>('[data-find]')!;
+	const dialog = document.querySelector<HTMLDialogElement>('.finder')!;
+	const input = dialog.querySelector('input')!;
+	const status = dialog.querySelector('p')!;
+	const list = dialog.querySelector('ol')!;
+
+	let index: Promise<Pagefind> | undefined;
+	const load = () =>
+		(index ??= (async () => {
+			// A variable, so the bundler leaves a file that exists only after the build.
+			const path = '/pagefind/pagefind.js';
+			const pagefind: Pagefind = await import(/* @vite-ignore */ path);
+			// The docs search's ranking (astro.config.mjs).
+			await pagefind.options({ ranking: { metaWeights: { title: 6, description: 8 } } });
+			await pagefind.init();
+			return pagefind;
+		})());
+
+	function open() {
+		if (dialog.open) return;
+		dialog.showModal();
+		input.select();
+		load().catch(() => {});
+	}
+
+	async function search() {
+		const query = input.value.trim();
+		if (!query) {
+			list.replaceChildren();
+			status.textContent = '';
+			return;
+		}
+		try {
+			const found = await (await load()).debouncedSearch(query);
+			if (!found) return; // a newer keystroke took over
+			const hits = await Promise.all(found.results.slice(0, SHOWN).map((r) => r.data()));
+			if (query !== input.value.trim()) return;
+			status.textContent = hits.length
+				? `${found.results.length} ${found.results.length === 1 ? 'page' : 'pages'}`
+				: `Nothing found for “${query}”.`;
+			list.replaceChildren(
+				...hits.map((hit) => {
+					const item = document.createElement('li');
+					const link = document.createElement('a');
+					const title = document.createElement('strong');
+					const text = document.createElement('span');
+					link.href = hit.url;
+					title.textContent = hit.meta.title;
+					// Pagefind escapes the page's text and adds only <mark>.
+					text.innerHTML = hit.excerpt;
+					link.append(title, text);
+					item.append(link);
+					return item;
+				})
+			);
+		} catch {
+			index = undefined;
+			list.replaceChildren();
+			status.textContent = 'Search did not load. Check your connection and type again.';
+		}
+	}
+
+	button.addEventListener('click', open);
+	input.addEventListener('input', search);
+	// Enter opens the first result, instead of closing the box.
+	dialog.querySelector('form')!.addEventListener('submit', (e) => {
+		if (document.activeElement !== input) return;
+		e.preventDefault();
+		list.querySelector('a')?.click();
+	});
+	dialog.addEventListener('click', (e) => {
+		if (e.target === dialog) dialog.close();
+	});
+	dialog.addEventListener('keydown', (e) => {
+		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		const stops = [input, ...list.querySelectorAll('a')];
+		const at = stops.indexOf(document.activeElement as HTMLAnchorElement);
+		e.preventDefault();
+		stops[Math.min(Math.max(at + (e.key === 'ArrowDown' ? 1 : -1), 0), stops.length - 1)].focus();
+	});
+	window.addEventListener('keydown', (e) => {
+		if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+			e.preventDefault();
+			dialog.open ? dialog.close() : open();
+		}
+	});
+</script>
+
+<style>
+	.find {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 34px;
+		padding: 0 0.9rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--panel);
+		color: var(--muted);
+		font: inherit;
+		font-size: 0.9rem;
+		cursor: pointer;
+	}
+	.find:hover {
+		border-color: var(--line-strong);
+		color: var(--text);
+	}
+	@media (max-width: 640px) {
+		.find {
+			width: 44px;
+			height: 44px;
+			justify-content: center;
+			padding: 0;
+			border-color: transparent;
+			background: none;
+		}
+		.find span {
+			display: none;
+		}
+		.find svg {
+			scale: 1.25;
+		}
+	}
+	.find svg {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.finder {
+		width: min(640px, 100% - 2rem);
+		max-height: min(640px, 100dvh - 4rem);
+		margin: 4rem auto auto;
+		padding: 0;
+		border: 1px solid var(--line-strong);
+		border-radius: 16px;
+		background: var(--panel);
+		color: var(--text);
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	@media (max-width: 640px) {
+		.finder {
+			margin-top: 1rem;
+			max-height: calc(100dvh - 2rem);
+		}
+	}
+	.finder::backdrop {
+		background: rgba(5, 7, 12, 0.6);
+		backdrop-filter: blur(4px);
+	}
+	.finder form {
+		position: sticky;
+		top: 0;
+		display: flex;
+		gap: 0.75rem;
+		padding: 0.9rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--panel);
+	}
+	.finder input {
+		flex: 1;
+		min-width: 0;
+		height: 42px;
+		padding: 0 0.9rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
+		background: var(--bg);
+		color: var(--text);
+		font: inherit;
+	}
+	.finder form button {
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		cursor: pointer;
+	}
+	.finder p {
+		padding: 0.8rem 1.2rem;
+		font-size: 0.85rem;
+		color: var(--faint);
+	}
+	.finder ol {
+		padding: 0 0.5rem 0.5rem;
+		list-style: none;
+	}
+	.finder ol:empty {
+		display: none;
+	}
+	.finder :global(li a) {
+		display: block;
+		padding: 0.7rem;
+		border-radius: 10px;
+	}
+	.finder :global(li a:hover),
+	.finder :global(li a:focus-visible) {
+		background: var(--panel-2);
+	}
+	.finder :global(li strong) {
+		display: block;
+	}
+	.finder :global(li span) {
+		display: block;
+		margin-top: 0.2rem;
+		font-size: 0.88rem;
+		line-height: 1.45;
+		color: var(--muted);
+	}
+	.finder :global(mark) {
+		background: none;
+		color: var(--accent);
+		font-weight: 600;
+	}
+</style>
