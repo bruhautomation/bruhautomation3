@@ -5,7 +5,7 @@ description: The to-do list, calendar, sensors, actions, events and dashboard ca
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* Checked against BRUH-HA-Apps boxes 0.1.1: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
+{/* Checked against BRUH-HA-Apps boxes 0.2.0: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, reminder.py, config_flow.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
 
 With the integration added, your boxes are a Home Assistant to-do list and calendar, and
 automations and dashboards can read and change them. So can [brAIn](/brain/), our AI app for Home
@@ -35,6 +35,28 @@ to 30.
 Finished boxes cannot be deleted from the to-do list, so **Clear completed items** cannot
 erase your record. It answers *Finished boxes are kept as your record*. Open a box in Boxes
 to delete it.
+
+## A morning reminder
+
+Boxes can send your phone what is due today and what is overdue, once a day.
+
+<Steps>
+
+1. Open **Settings › Devices & services › BRUH Boxes** and select the gear. It is named
+   **Configure** on an older Home Assistant.
+
+2. Turn on **Send a reminder**, set the time under **At**, and choose where it goes under
+   **To**. Phones with the Home Assistant app are listed, and so is anything else Home
+   Assistant can notify.
+
+3. Select **Submit**.
+
+</Steps>
+
+It reads *"Due today: Replace the furnace filter. Overdue: Fix the dripping outdoor tap."* A day
+with neither sends nothing. Everybody chosen gets the same message, about the whole household's
+boxes. On a phone with the Home Assistant app, selecting the message opens
+Boxes. It names up to six boxes of each kind and counts the rest.
 
 ## Dashboard cards
 
@@ -91,7 +113,7 @@ action fails and names them, and the reason is in the automation's trace.
 | `boxes.set_active` | `box` (required), `active` | Puts a box with the active ones. `active: false` takes it out |
 | `boxes.delete_box` | `box` (required) | Deletes it. Undo brings it back |
 | `boxes.undo` | none | Takes back the newest change, whoever made it |
-| `boxes.get_boxes` | `status`, `query`, `label`, `area`, `after`, `before`, `limit` | Answers with the boxes that match, and their count, hours and cost. `status` is `open` (the default), `active`, `overdue`, `done` or `all`. Lists 50 unless `limit` says otherwise; the totals count them all |
+| `boxes.get_boxes` | `status`, `query`, `label`, `area`, `person`, `after`, `before`, `limit` | Answers with the boxes that match, and their count, hours and cost. `status` is `open` (the default), `active`, `overdue`, `done` or `all`. Lists 50 unless `limit` says otherwise; the totals count them all |
 | `boxes.refresh` | none | Reads the app now instead of at the next 15-second check |
 
 The fields of a box, for `add_box` and `update_box`:
@@ -102,6 +124,7 @@ The fields of a box, for `add_box` and `update_box`:
 | `notes` | Any text |
 | `label` | The name of a label you have |
 | `area` | The room, as text |
+| `person` | Who it is for, as text |
 | `date` | The due day, such as `"2027-01-07"`. Empty takes it off |
 | `hours`, `cost` | Planned |
 | `hours_spent`, `cost_spent` | Actual |
@@ -183,11 +206,13 @@ Replace `sensor.front_door_lock_battery` with a battery sensor of yours.
 
 ## Ask brAIn
 
-With [brAIn](/brain/) 5.5.185 or newer installed, ask in the chat or by voice:
+With [brAIn](/brain/) 5.5.185 or newer installed, ask in the chat or by voice.
+Setting who a box is for needs 5.5.187.
 
 - *"What's overdue?"*
 - *"How many hours does the yard still need?"*
 - *"Add order gravel for Saturday, about 80 dollars."*
+- *"Put Sam down for the garage."*
 - *"The first coat is done in the spare room."*
 - *"I finished the shed. It took 46 hours."*
 
@@ -204,7 +229,7 @@ How far a voice agent reaches is set on [the agent itself](/brain/voice/).
 | Scheduled, unattended brAIn runs | Read the boxes; change nothing |
 
 brAIn's tools for this are `boxes_status` and `boxes_edit`.
-[What brAIn can do with each BRUH app →](/brain/apps/#boxes)
+[What brAIn can do with each BRUH app →](/brain/apps/#bruh-boxes)
 
 ## Options
 

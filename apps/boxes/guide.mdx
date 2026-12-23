@@ -3,60 +3,82 @@ title: Using Boxes
 description: Everything on the Boxes page. What a box holds, active and finished boxes, repeats, dragging, the calendar, totals, undo, labels, and importing or exporting your list.
 ---
 
-{/* Checked against BRUH-HA-Apps boxes 0.1.1: panel/app.js, panel/store.py, panel/dates.py, panel/importer.py, panel/index.html. */}
+{/* Checked against BRUH-HA-Apps boxes 0.2.0: panel/app.js, panel/store.py, panel/dates.py, panel/importer.py, panel/index.html. */}
 
-Boxes has three tabs. **List** is every open box by month, **Calendar** is the same boxes on
-their days, and **Totals** adds them up. A box is one thing to do, from a filter to a shed. Everybody who signs in to Home Assistant sees the
-same list, and a change shows on the other screens within a few seconds.
+Boxes has three tabs. **List** is your open boxes, the most pressing first. **Calendar** is the
+same boxes on their days. **Totals** adds them up. A box is one thing to do, from a filter to a
+shed. Everybody who signs in to Home Assistant sees the same list, and a change shows on the
+other screens within a few seconds.
 
-![The List tab: a field to add a box, a line reading 14 open boxes, 100.75 h, $4,384, 1 overdue, three active boxes with progress sliders, a search field and label chips, then December's five boxes under a heading with their hours and cost](./images/list.webp)
+![The List tab: a field to add a box, Open and Finished, a search field, label chips, then boxes under Overdue, Today and Next 7 days with hours, cost and date in columns, and three active boxes with progress sliders beside them](./images/list.webp)
 
 ## Add a box
 
-Type a name in **Add a box** and select **Add**. The box lands under **No date**. With a
-label chip selected, the new box gets that label.
+Type a name in **Add a box** and select **Add**. With no date in it, the box lands under
+**No date**. With a label chip selected, the new box gets that label.
 
-Select **Details** instead of **Add** to fill in the rest first. Select a box in the list at
-any time to open it again.
+Select **Details** instead of **Add** to fill in the rest first. On a phone, the **+** button
+opens the same form. Select a box in the list at any time to open it again.
+
+### Say it in one line
+
+![The Add a box field with Paint the fence Saturday $40 3h #yard typed in it, and under it what Boxes read: Yard, $40, 3 h and Saturday's date](./images/add.webp)
+
+| Write | It becomes |
+| --- | --- |
+| `today`, `tomorrow`, `Saturday`, `next week`, `next month`, `Jan 5`, `2027-01-05` | The due date. `next week` is Monday and `next month` is the 1st |
+| `$40` or `$1,200.50` | The planned cost. `€` and `£` work too |
+| `3h`, `1.5 hours`, `30 min` | The planned hours |
+| `#yard` | A label you have |
+| `@garage` or `@sam` | A room or a person you have |
+
+What Boxes read is shown under the field. Select one to keep it as words. A `#` or `@` that
+matches nothing stays in the name. For a label, room or person of more than one word, leave the
+spaces out: `@diningroom`. The start of a word is enough when only one fits.
+
+`Saturday` typed on a Saturday is a week later. A date such as `Jan 5` that has passed this year
+is next year's. A person you have is one of Home Assistant's, or a name already on a box.
 
 ## What a box holds
 
 | Field | What it is |
 | --- | --- |
-| **What** | The name, up to 500 characters |
-| **Label** | One of [your labels](#labels). It colors the box |
-| **Room** | One of Home Assistant's areas, or any words you type |
-| **Due** | The day. An open box past its day is marked **Overdue** |
-| **Repeat** | Never, or every 1 to 365 days, weeks, months or years. See [Repeating boxes](#repeating-boxes) |
-| **Hours, planned** and **Cost, planned** | What you expect. These are the numbers every heading adds up. Cost is in Home Assistant's currency |
-| **Hours, actual** and **Cost, actual** | What it really took. Leave them empty if you do not track it |
+| **The name** | At the top, up to 500 characters |
 | **Progress** | 0 to 100%, in steps of 5. With steps, the progress follows the ticks |
+| **Due** | The day. An open box past its day is under **Overdue**, unless it is active |
+| **Repeat** | Never, or every 1 to 365 days, weeks, months or years. See [Repeating boxes](#repeating-boxes) |
+| **Label** | One of [your labels](#labels). It colors the ring you tick |
+| **Room** | One of Home Assistant's areas, or any words you type |
+| **Who** | One of Home Assistant's people, or any name |
+| **Planned** hours and cost | What you expect. These are the numbers every heading adds up. Cost is in Home Assistant's currency |
+| **Actual** hours and cost | What it really took. Leave them empty if you do not track it |
 | **Steps** | Up to 100 lines to tick |
-| **Notes** | Anything else |
+| **Notes** | Anything else. A web address becomes a link under the notes |
 | **Started** and **Finished** | Filled in for you when a box's progress first goes above 0% and when it is finished. Change them if the day was different |
 
 Two people can edit the same box: saving sends only the fields you changed.
 
-**Delete**, at the bottom of an open box, deletes it. Undo brings it back.
+Closing a box with changes in it asks before it drops them. **⋯** at the top of an open box has
+**Duplicate** and **Delete**. Undo brings a deleted box back.
 
 ## Active boxes
 
-**Active** is the strip at the top for what is under way. Each box there has a slider.
+**Active** is what is under way, beside the list or above it on a narrow screen. Each box there has a slider.
 
-- Select **Start** on a box to put it there. A box also moves there by itself when its
+- Select **⋯ › Start** on a box to put it there. A box also moves there by itself when its
   progress goes above 0%.
-- Select **Set aside** to put it back in the list. Its progress stays.
-- Drag the boxes in the strip to put them in order.
+- Select **⋯ › Set aside** to put it back in the list. Its progress stays.
+- Drag the active boxes to put them in order.
 
-Active boxes are not counted in the headings under the strip. The line at the top of the page
-counts every open box.
+Active boxes are not counted in the list's headings. **Open**, above the list, counts every open
+box.
 
 ## Finish a box
 
 Tick it, move its slider to 100%, or tick its last step. The day is recorded.
 
-**Show finished** brings finished boxes back into the list, under the month they were
-finished. Clear a box's tick to open it again.
+**Finished**, above the list, shows finished boxes under the month they were finished, newest
+first. Clear a box's tick to open it again.
 
 ### Repeating boxes
 
@@ -73,26 +95,44 @@ box with no due date always counts that way.
 
 ## Move a box
 
-Drag a box anywhere on it with a mouse. With a finger, drag it by the dots at its left edge,
-because a finger on the rest of the box scrolls the page. While you drag, a bar with more
-places to drop appears at the bottom of the screen.
+Select **⋯** on a box for **Today**, **Tomorrow**, **Next week** (Monday), **Next month** (the
+1st), a date you choose or **No date**. When something is overdue, **Move all to today** is on that heading.
+
+Or drag it. With a mouse, drag a box from anywhere on it. With a finger, hold the box for a
+moment, then drag. While you drag in the list, a bar with more places to drop appears at the
+bottom of the screen.
 
 | Drop it on | What happens |
 | --- | --- |
 | Another box in the list | It takes that box's date, and the place above or below it |
-| A month's heading | It moves into that month |
-| The **Active** strip | It becomes active |
-| A day on the **Calendar** | It moves to that day |
+| A heading | **Today** makes it due today, **Next 7 days** makes it due tomorrow, and a month makes it due on the 1st |
+| **Active** | It becomes active |
+| A day on the **Calendar** | It moves to that day. The boxes under **No date** can be dragged there too |
 | The bar: **Active**, **Today**, the next two months, or **No date** | It goes there |
-| A label or room heading, with **Group by** set to that | It gets that label or room |
+| A label, room or person heading, with the list grouped by that | It gets that label, room or person |
 
 With a keyboard, Alt and the up or down arrow moves the box you are on, when the list is
-grouped by date.
+grouped by **When** in **My order**.
+
+### Several at once
+
+![Three January boxes selected, and a bar at the bottom with All, Finish, Move, Start, Label, Room, Person, Delete and Done](./images/select.webp)
+
+Select **Select** beside the search, then the boxes. **All** selects every box shown, and with a
+mouse Shift selects everything in between. The bar at the bottom finishes, starts, labels or
+deletes them together, or gives them a room or a person. **Move** has the same choices as **⋯** on
+one box. It is one change, so one Undo takes
+all of it back.
 
 ## Find boxes
 
-**Search** matches any words in a box, in any order. The label chips show one label at a
-time. **Group by** arranges the list by **Date**, **Label** or **Room**.
+**Search** matches any words in a box, in any order: its name, notes, steps, label, room or
+person. Search for `Sam` to see only Sam's. The label chips show one label at a
+time. The button beside the search groups the list by **When**, **Label**, **Room** or
+**Person**, or as **One list**. It also sorts by **My order**, **Highest cost**, **Most hours**,
+**Fewest hours**, **Newest** or **Name**.
+
+On a computer, `n` adds a box, `/` searches, and `1`, `2` and `3` open the three tabs.
 
 ## Totals
 
@@ -107,18 +147,18 @@ time. **Group by** arranges the list by **Date**, **Label** or **Room**.
 | **Spent against planned** | Actual cost beside planned cost, for finished boxes that have an actual cost. Shown once there is one |
 
 Under the tiles: what you finished in each of the last 12 months, as boxes, hours or cost;
-then open and finished boxes by label and by year.
+then open and finished boxes by label, by person once a box has one, and by year.
 
 ## Undo and History
 
 The two arrows at the top undo and redo. So do Ctrl+Z and Ctrl+Y (⌘Z and ⇧⌘Z on a Mac). The
-message after each change has **Undo** too. It works until the next change.
+message after each change has an **Undo** button too, until the next change.
 
 Undo goes backwards one change at a time, up to 200, whoever made them: you, somebody else, an
 automation or [brAIn](/boxes/home-assistant/#ask-brain). To bring back a box deleted yesterday,
 you also take back everything done since. If there is a lot of that, add the box again instead.
 
-**⋯ › History** lists the last 40 changes, who made each and when.
+**⋯ › History**, in the menu at the top right of the page, lists the last 40 changes, who made each and when.
 
 ## Labels
 
@@ -131,7 +171,8 @@ colors, orders and deletes them, up to 40. Deleting a label keeps its boxes. The
 **⋯ › View only on this device** hides everything that changes a box, on that device alone.
 It guards against stray taps. It is not a lock: anybody can turn it off in the same menu.
 
-**⋯ › Theme** is **Auto**, **Light** or **Dark**, also for that device alone.
+**Theme**, in the same menu, is **Same as this device**, **Light** or **Dark**, also for that
+device alone.
 
 ## Import a file
 
@@ -147,6 +188,7 @@ Capitals in a column's name do not matter.
 | Due | `date`, `due`, `due_date`, `deadline` |
 | Label | `label`, `category`, `project`. New labels are made for you |
 | Room | `area`, `room`, `where`, `location` |
+| Person | `person`, `who`, `assignee`, `assigned_to`, `owner` |
 | Hours, planned | `hours`, `time_required`, `time` |
 | Cost, planned | `cost`, `price`, `budget` |
 | Finished or not | `completed`, `done`, `complete`: `yes`, `true`, `1` or `x` |
@@ -162,6 +204,8 @@ Clean the gutters,2026-12-14,Yard,3,0,yes
 - Dates may be `2027-01-07`, or the way a spreadsheet writes them: `1/7/2027` or `1/7/27`,
   month first. A file with a date that only works the other way round, such as `13/2/2027`,
   is read day first.
+- An export from Boxes also brings back its steps, repeats, progress and actual hours and cost.
+  Columns Boxes does not know are left out.
 - Amounts may have a dollar sign and commas: `$1,200`.
 - A finished row with no finish date counts by its due date.
 - A row whose `id` is already in Boxes replaces that box, so importing a Boxes export twice
