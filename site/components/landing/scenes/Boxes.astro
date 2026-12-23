@@ -1,0 +1,418 @@
+---
+// Boxes' hero: the page itself being used. A project is dragged from December
+// onto one in January and both months add themselves up again; the shed's
+// slider moves; the furnace filter is ticked, and because it repeats, the
+// message says when the next one is due.
+//
+// Everything is the app's own (BRUH-HA-Apps boxes/panel):
+// - the boxes, their hours, costs and dates: tests/manual/boxes_demo.py, a
+//   made-up house, on December 22, 2026
+// - what a drop does (the box takes the date of the one it lands on) and what
+//   the headings count (open boxes, their planned hours and cost): app.js
+// - the message: store.py _save ("The next one is due Mar 22, 2027.")
+// - the colours: style.css, both themes.
+//
+// The markup is the finished state, which is also what shows with reduced
+// motion or no script. The start is the same rows moved with transforms, so
+// nothing in the page shifts.
+const FACTS = {
+	dec: { before: '2 boxes · 12.25 h · $158', after: '1 box · 0.25 h · $18' },
+	jan: { before: '1 box · 4 h · $95', after: '2 boxes · 16 h · $235' },
+};
+---
+
+<figure class="ld-panel bx" data-ld-scene="boxes">
+	<div class="ld-panel__bar">
+		<svg class="bx-logo" viewBox="0 0 24 24" aria-hidden="true">
+			<rect x="1" y="1" width="14" height="14" rx="3" fill="#4ade80" />
+			<rect x="5" y="5" width="14" height="14" rx="3" fill="#334155" />
+			<rect x="9" y="9" width="14" height="14" rx="3" fill="#0ea5e9" />
+			<path d="m12.6 16.2 2.4 2.4 4.4-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+		</svg>
+		<span class="bx-title">Boxes</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+
+	<div class="bx-body" aria-hidden="true">
+		<div class="bx-active c-amber">
+			<p class="bx-name">Build the garden shed</p>
+			<div class="bx-slide">
+				<span class="bx-track"><i class="bx-fill"></i><b class="bx-thumb"><i></i></b></span>
+				<output data-bx-pct>60%</output>
+			</div>
+			<p class="bx-meta"><span>Jan 31, 2027</span><span>40 h</span><span>$1,850</span><span>Garden</span></p>
+		</div>
+
+		<div class="bx-list">
+			<div class="bx-head">
+				<h3>December</h3>
+				<p class="bx-sum"><span class="bx-old">{FACTS.dec.before}</span><span class="bx-new">{FACTS.dec.after}</span></p>
+			</div>
+			<div class="bx-row c-blue bx-filter">
+				<span class="bx-dots"></span><span class="bx-tick"><i>✓</i></span>
+				<p class="bx-name">Replace the furnace filter</p>
+				<p class="bx-meta"><span>Today</span><span class="bx-wide">every 3 months</span></p>
+			</div>
+			<div class="bx-head bx-up">
+				<h3>January</h3>
+				<p class="bx-sum"><span class="bx-old">{FACTS.jan.before}</span><span class="bx-new">{FACTS.jan.after}</span></p>
+			</div>
+			<div class="bx-row c-amber bx-up bx-shelves">
+				<span class="bx-dots"></span><span class="bx-tick"></span>
+				<p class="bx-name">Mount the workshop shelves</p>
+				<p class="bx-meta"><span>Jan 7</span><span>4 h</span><span class="bx-wide">$95</span></p>
+			</div>
+			<div class="bx-row c-blue bx-moved">
+				<span class="bx-dots"></span><span class="bx-tick"></span>
+				<p class="bx-name">Paint the spare room</p>
+				<p class="bx-meta"><span class="bx-date"><span class="bx-old">Dec 31</span><span class="bx-new">Jan 7</span></span><span>12 h</span><span class="bx-wide">$140</span></p>
+				<svg class="bx-hand" viewBox="0 0 24 24"><path d="M5 2.5 19 13l-6.2.9L9.6 20z" /></svg>
+			</div>
+		</div>
+
+		<div class="bx-toast"><span>Finished “Replace the furnace filter”. The next one is due Mar 22, 2027.</span><b>Undo</b></div>
+	</div>
+
+	<figcaption class="ld-sr">
+		An illustration of the Boxes list. “Paint the spare room”, 12 hours and $140, is dragged from
+		December onto “Mount the workshop shelves” in January. It takes that box's date, January 7.
+		December's heading drops from 12.25 hours and $158 to 0.25 hours and $18, and January's goes from
+		4 hours and $95 to 16 hours and $235. The garden shed's progress goes from 45% to 60%. Then
+		“Replace the furnace filter”, which repeats every 3 months, is ticked, and a message says the next
+		one is due March 22, 2027, with Undo beside it.
+	</figcaption>
+</figure>
+
+<style>
+	/* Boxes' own colours (boxes/panel/style.css). */
+	.bx {
+		--b-bg: #0b1220;
+		--b-panel: #131d2e;
+		--b-ink: #f1f5f9;
+		--b-muted: #9db0c7;
+		--b-line: #26364d;
+		--b-bar: #0ea5e9;
+		--b-track: #2b3d57;
+		--b-accent: #38bdf8;
+		--t-blue: #0c3350;
+		--t-amber: #45300f;
+		--row: 2.9rem;
+		--head: 2.2rem;
+		--gap: 0.4rem;
+		max-width: 34rem;
+		margin-inline: auto;
+		background: var(--b-bg);
+		border-color: var(--b-line);
+		color: var(--b-ink);
+		font-size: var(--sl-text-sm);
+	}
+	:global(:root[data-theme='light']) .bx {
+		--b-bg: #f4f7fa;
+		--b-panel: #ffffff;
+		--b-ink: #0f172a;
+		--b-muted: #52627a;
+		--b-line: #d5dee8;
+		--b-bar: #0284c7;
+		--b-track: #cfdbe6;
+		--b-accent: #0369a1;
+		--t-blue: #e0f2fe;
+		--t-amber: #fef3c7;
+	}
+	.bx p,
+	.bx h3 {
+		margin: 0;
+	}
+	.c-blue {
+		background: var(--t-blue);
+	}
+	.c-amber {
+		background: var(--t-amber);
+	}
+	.bx .ld-panel__bar {
+		color: var(--b-muted);
+	}
+	.bx-logo {
+		width: 1.4rem;
+		height: 1.4rem;
+	}
+	.bx-title {
+		color: var(--b-ink);
+		font-weight: 700;
+		font-size: var(--sl-text-base);
+	}
+	.bx-body {
+		display: grid;
+		gap: 0.8rem;
+	}
+	.bx-name {
+		font-weight: 600;
+	}
+	.bx-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.7rem;
+		color: var(--b-muted);
+		font-size: var(--sl-text-xs);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* ── The active box ── */
+	.bx-active {
+		display: grid;
+		gap: 0.45rem;
+		padding: 0.75rem 0.9rem;
+		border: 1px solid var(--b-line);
+		border-radius: 0.75rem;
+	}
+	.bx-slide {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.bx-slide output {
+		min-width: 2.6rem;
+		text-align: right;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.bx-track {
+		position: relative;
+		flex: 1;
+		height: 0.4rem;
+		border-radius: 99px;
+		background: var(--b-track);
+	}
+	.bx-fill {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--b-bar);
+		transform: scaleX(var(--p, 0.6));
+		transform-origin: left;
+		transition: transform 0.9s var(--ld-ease);
+	}
+	.bx-thumb {
+		position: absolute;
+		inset: 0;
+		transform: translateX(calc(var(--p, 0.6) * 100%));
+		transition: transform 0.9s var(--ld-ease);
+	}
+	.bx-thumb i {
+		position: absolute;
+		left: -0.5rem;
+		top: -0.3rem;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 50%;
+		background: var(--b-bar);
+	}
+
+	/* ── The months ── */
+	.bx-list {
+		display: grid;
+		gap: var(--gap);
+	}
+	.bx-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: var(--head);
+		border-bottom: 1px solid var(--b-line);
+	}
+	.bx-head h3 {
+		color: var(--b-ink);
+		font-size: var(--sl-text-base);
+		font-weight: 700;
+	}
+	.bx-sum {
+		display: grid;
+		justify-items: end;
+		color: var(--b-muted);
+		font-size: var(--sl-text-xs);
+		font-variant-numeric: tabular-nums;
+	}
+	.bx-old,
+	.bx-new {
+		grid-area: 1 / 1;
+		transition: opacity 0.35s ease;
+	}
+	.bx-old {
+		opacity: 0;
+	}
+	.bx-row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		height: var(--row);
+		padding: 0 0.8rem;
+		border: 1px solid var(--b-line);
+		border-radius: 0.6rem;
+	}
+	.bx-row .bx-name {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		transition: opacity 0.3s ease;
+	}
+	.bx-row .bx-meta {
+		flex: none;
+		flex-wrap: nowrap;
+	}
+	.bx-date {
+		display: grid;
+		justify-items: end;
+	}
+	.bx-dots {
+		flex: none;
+		width: 0.5rem;
+		height: 0.9rem;
+		background: radial-gradient(circle, var(--b-muted) 1.2px, transparent 1.5px) 0 0 / 0.25rem 0.3rem;
+	}
+	.bx-tick {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 1.1rem;
+		height: 1.1rem;
+		border: 1.5px solid var(--b-muted);
+		border-radius: 0.25rem;
+		background: var(--b-panel);
+	}
+	.bx-tick i {
+		display: grid;
+		place-items: center;
+		width: 1.1rem;
+		height: 1.1rem;
+		border-radius: 0.25rem;
+		background: var(--b-accent);
+		color: var(--b-bg);
+		font-style: normal;
+		font-weight: 800;
+		font-size: 0.75rem;
+		line-height: 1;
+		transition: transform 0.3s var(--ld-ease), opacity 0.2s ease;
+	}
+	.bx-filter .bx-name {
+		position: relative;
+		opacity: 0.65;
+		text-decoration: line-through;
+	}
+	.bx-moved {
+		z-index: 2;
+	}
+	.bx-up,
+	.bx-moved {
+		transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1);
+	}
+	.bx-hand {
+		position: absolute;
+		left: 0.7rem;
+		top: 1.35rem;
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: var(--b-ink);
+		stroke: var(--b-bg);
+		stroke-width: 1.5;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+	/* ── The message ── */
+	.bx-toast {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.9rem;
+		padding: 0.6rem 0.9rem;
+		border: 1px solid var(--b-line);
+		border-radius: 0.6rem;
+		background: var(--b-panel);
+		box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+		font-size: var(--sl-text-xs);
+		transition: opacity 0.35s ease, transform 0.35s var(--ld-ease);
+	}
+	.bx-toast b {
+		color: var(--b-accent);
+	}
+
+	/* ── The start, only while the script is going to play it ── */
+	:global(.ld-motion) .bx:not(.is-done):not(.is-slid) {
+		--p: 0.45;
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-dropped) .bx-up {
+		transform: translateY(calc(var(--row) + var(--gap)));
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-dropped) .bx-moved {
+		transform: translateY(calc(-1 * (var(--head) + var(--row) + 2 * var(--gap))));
+	}
+	:global(.ld-motion) .bx.is-held .bx-moved {
+		box-shadow: 0 12px 28px rgb(0 0 0 / 0.35);
+	}
+	:global(.ld-motion) .bx.is-held .bx-hand {
+		opacity: 1;
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-counted) :is(.bx-sum, .bx-date) .bx-old {
+		opacity: 1;
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-counted) :is(.bx-sum, .bx-date) .bx-new {
+		opacity: 0;
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-ticked) .bx-tick i {
+		opacity: 0;
+		transform: scale(0.4);
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-ticked) .bx-filter .bx-name {
+		opacity: 1;
+		text-decoration: none;
+	}
+	:global(.ld-motion) .bx:not(.is-done):not(.is-ticked) .bx-toast {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	@media (max-width: 30rem) {
+		.bx-wide {
+			display: none;
+		}
+		.bx-row {
+			gap: 0.45rem;
+			padding: 0 0.6rem;
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="boxes"]').forEach((el) => {
+		const pct = el.querySelector<HTMLElement>('[data-bx-pct]')!;
+		const steps = ['is-held', 'is-dropped', 'is-counted', 'is-slid', 'is-ticked'];
+		scene(el, async ({ wait, alive }) => {
+			el.classList.remove(...steps);
+			pct.textContent = '45%';
+			await wait(1300);
+			if (!alive()) return;
+			el.classList.add('is-held');
+			await wait(600);
+			if (!alive()) return;
+			el.classList.add('is-dropped');
+			await wait(1200);
+			if (!alive()) return;
+			el.classList.remove('is-held');
+			el.classList.add('is-counted');
+			await wait(1500);
+			if (!alive()) return;
+			el.classList.add('is-slid');
+			for (let n = 45; n <= 60; n += 5) {
+				pct.textContent = `${n}%`;
+				await wait(220);
+				if (!alive()) return;
+			}
+			await wait(1000);
+			if (!alive()) return;
+			el.classList.add('is-ticked');
+			await wait(1200);
+		});
+	});
+</script>

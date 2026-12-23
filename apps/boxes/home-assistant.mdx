@@ -1,0 +1,217 @@
+---
+title: Home Assistant & brAIn
+description: The to-do list, calendar, sensors, actions, events and dashboard cards Boxes adds to Home Assistant, example automations, the app's options, and what brAIn and a voice agent may do with your boxes.
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+{/* Checked against BRUH-HA-Apps boxes 0.1.1: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
+
+With the integration added, your boxes are a Home Assistant to-do list and calendar, and
+automations and dashboards can read and change them. So can [brAIn](/brain/), our AI app for Home
+Assistant, if you have it. Boxes does not need it. The
+[Quick Start](/boxes/quickstart/#connect-it-to-home-assistant) adds it.
+
+Home Assistant asks the app for changes every 15 seconds. A change made from Home Assistant
+shows at once.
+
+## Entities
+
+| Entity | What it is |
+| --- | --- |
+| `todo.boxes` | Every open box, and the 20 finished last. Add, rename, date, describe, tick and delete from any to-do card |
+| `calendar.boxes` | Open boxes on their due dates, as all-day events. A new event becomes a box |
+| `sensor.boxes_open` | Open boxes |
+| `sensor.boxes_active` | Active boxes |
+| `sensor.boxes_due_today` | Open boxes due today |
+| `sensor.boxes_overdue` | Open boxes past their due date |
+| `sensor.boxes_finished_this_month` | Boxes finished this month |
+| `sensor.boxes_hours_to_go` | Planned hours of open boxes, less the progress so far |
+| `sensor.boxes_cost_to_go` | Planned cost of open boxes, in Home Assistant's currency |
+
+The open, active, due today and overdue sensors carry their boxes in an `items` attribute, up
+to 30.
+
+Finished boxes cannot be deleted from the to-do list, so **Clear completed items** cannot
+erase your record. It answers *Finished boxes are kept as your record*. Open a box in Boxes
+to delete it.
+
+## Dashboard cards
+
+**Boxes: active** and **Boxes: list** are in the dashboard's card picker. There is no
+resource to add. To set a label or a title, paste the card's YAML in the card's code editor,
+without the leading `- `.
+
+![A Home Assistant dashboard in the dark theme: the Active boxes card with three progress sliders, the Boxes card with six boxes to tick and a field to add one, and Home Assistant's to-do card with the same boxes](./images/cards-dark.webp)
+
+<Tabs>
+<TabItem label="Dashboard">
+
+```yaml title="Two cards"
+- type: custom:boxes-active-card
+- type: custom:boxes-list-card
+  title: Yard work
+  label: Yard
+  max: 10
+```
+
+</TabItem>
+<TabItem label="Morph">
+
+```yaml title="Two Morph cards"
+- type: custom:morph-boxes-active
+- type: custom:morph-boxes-list
+  label: Yard
+```
+
+[Morph](/brain/morph/) is brAIn's dashboard. The app copies the cards to it when it is there.
+
+</TabItem>
+</Tabs>
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `title` | *Active boxes* or *Boxes*, none in Morph | The heading |
+| `label` | none | Only boxes with this label. A box added on the list card gets it |
+| `max` | 6 on the list card, 8 on the active card | How many boxes to show, up to 30 |
+
+## Actions
+
+`box` is a box's name, part of its name, or its id, in any case. When two boxes match, the
+action fails and names them, and the reason is in the automation's trace.
+
+| Action | Fields | What it does |
+| --- | --- | --- |
+| `boxes.add_box` | `text` (required), and any of the fields below | Adds a box |
+| `boxes.update_box` | `box` (required), and any of the fields below | Changes what you name and leaves the rest |
+| `boxes.complete_box` | `box` (required) | Finishes it today. A repeating box makes its next one |
+| `boxes.reopen_box` | `box` (required) | Opens a finished box again |
+| `boxes.set_progress` | `box`, `progress` (both required) | 0 to 100. Above 0 makes it active, 100 finishes it |
+| `boxes.check_step` | `box`, `step` (both required), `done` | Ticks a step by its words. `done: false` clears it |
+| `boxes.set_active` | `box` (required), `active` | Puts a box with the active ones. `active: false` takes it out |
+| `boxes.delete_box` | `box` (required) | Deletes it. Undo brings it back |
+| `boxes.undo` | none | Takes back the newest change, whoever made it |
+| `boxes.get_boxes` | `status`, `query`, `label`, `area`, `after`, `before`, `limit` | Answers with the boxes that match, and their count, hours and cost. `status` is `open` (the default), `active`, `overdue`, `done` or `all`. Lists 50 unless `limit` says otherwise; the totals count them all |
+| `boxes.refresh` | none | Reads the app now instead of at the next 15-second check |
+
+The fields of a box, for `add_box` and `update_box`:
+
+| Field | Values |
+| --- | --- |
+| `text` | The name |
+| `notes` | Any text |
+| `label` | The name of a label you have |
+| `area` | The room, as text |
+| `date` | The due day, such as `"2027-01-07"`. Empty takes it off |
+| `hours`, `cost` | Planned |
+| `hours_spent`, `cost_spent` | Actual |
+| `progress` | 0 to 100 |
+| `active` | `true` or `false` |
+| `steps` | The whole list, in order. A step already there keeps its tick |
+| `repeat_every`, `repeat_unit`, `repeat_from` | 1 to 365; `day`, `week`, `month`, `year` or `never`; `due` or `done`. The first two go together. To stop a repeat, give any number and `never` |
+
+Every action that changes a box also takes `by`, the name History shows for it. Without it,
+History shows the person who ran the action, or *Home Assistant* for an automation.
+
+`boxes.get_boxes` answers with `count`, `hours` and `cost` for every match, and `boxes`, a list
+whose rows have `text`, `date`, `label`, `area`, `progress` and the rest.
+
+## Events
+
+| Event | When |
+| --- | --- |
+| `boxes_added` | A box was added |
+| `boxes_finished` | A box was finished |
+
+Each carries the box (`text`, `date`, `label`, `area`, `hours`, `cost` and the rest) and
+`by`, who did it.
+
+## Example automations
+
+Paste one into a new automation's YAML editor. Replace `notify.notify` with your phone's own
+action, such as `notify.mobile_app_your_phone`. They use the words Home Assistant has used since
+2024.10.
+
+```yaml title="Say what is overdue on Saturday morning"
+- alias: Overdue boxes on Saturday
+  triggers:
+    - trigger: time
+      at: "09:00:00"
+  conditions:
+    - condition: time
+      weekday: sat
+    - condition: numeric_state
+      entity_id: sensor.boxes_overdue
+      above: 0
+  actions:
+    - action: boxes.get_boxes
+      data:
+        status: overdue
+      response_variable: late
+    - action: notify.notify
+      data:
+        title: "{{ late.count }} overdue"
+        message: "{{ late.boxes | map(attribute='text') | join(', ') }}"
+```
+
+```yaml title="Tell the house when a box is finished"
+- alias: Box finished
+  triggers:
+    - trigger: event
+      event_type: boxes_finished
+  actions:
+    - action: notify.notify
+      data:
+        message: "{{ trigger.event.data.by }} finished {{ trigger.event.data.text }}"
+```
+
+```yaml title="Add a box when a battery is low"
+- alias: Battery box
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.front_door_lock_battery
+      below: 15
+  actions:
+    - action: boxes.add_box
+      data:
+        text: Front door lock battery
+        label: Home
+        date: "{{ now().date() }}"
+```
+
+Replace `sensor.front_door_lock_battery` with a battery sensor of yours.
+
+## Ask brAIn
+
+With [brAIn](/brain/) 5.5.185 or newer installed, ask in the chat or by voice:
+
+- *"What's overdue?"*
+- *"How many hours does the yard still need?"*
+- *"Add order gravel for Saturday, about 80 dollars."*
+- *"The first coat is done in the spare room."*
+- *"I finished the shed. It took 46 hours."*
+
+brAIn changes a box when you ask and says what it did. The change is in History as brAIn's,
+and Undo takes it back.
+
+How far a voice agent reaches is set on [the agent itself](/brain/voice/).
+
+| Who is asking | What they may do |
+| --- | --- |
+| brAIn's chat and terminal | Everything, through brAIn's [action gate](/brain/safety/) |
+| A voice agent set to **Whole house** or **Full admin** | Everything |
+| A voice agent set to **Voice assistant** | Everything except deleting a box. It may undo |
+| Scheduled, unattended brAIn runs | Read the boxes; change nothing |
+
+brAIn's tools for this are `boxes_status` and `boxes_edit`.
+[What brAIn can do with each BRUH app →](/brain/apps/#boxes)
+
+## Options
+
+On the app's **Configuration** tab:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| **Home Assistant integration** | On | Adds the `boxes` integration: the entities, actions, events and cards |
+| **Morph cards** | On | Copies the cards to Morph when Morph is there |
+| **Log level** | `info` | How much the app writes to its log |
