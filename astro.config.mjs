@@ -1,9 +1,12 @@
 // @ts-check
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
+import starlightLlmsTxt from 'starlight-llms-txt';
 import vercel from '@astrojs/vercel';
 import { APPS, LIBRARY, OTHER_PROJECTS, WEBSITES, WEBSITE_LIST, iconMaskUrl, pagePath, readProjects } from './site/catalog.mjs';
+import { PRODUCTS } from './site/sections.mjs';
 
 // Draft workflow (see site/scripts/build.mjs and site/content.config.ts):
 // A page with `draft: true` is HIDDEN on the Vercel production deployment (the
@@ -276,6 +279,14 @@ for (const p of bySlug.values()) {
 	if (!isBuilt(p)) projectRedirects[`/projects/${p.slug}/`] = landing(p.slug);
 }
 
+// The page ids of one app's docs, without its release notes: brAIn's alone are
+// half as long again as everything that explains it.
+const docsOf = (slug) =>
+	readdirSync(`apps/${slug}`, { recursive: true })
+		.map((file) => file.split('\\').join('/'))
+		.filter((file) => /\.mdx?$/.test(file) && !/(^|\/)_|^changelog\.|^archive\//.test(file))
+		.map((file) => `${slug}/${file.replace(/\.mdx?$/, '')}`.replace(/\/index$/, ''));
+
 // https://astro.build/config
 export default defineConfig({
 	// The host the site is actually served from. The bare domain answers with a
@@ -306,7 +317,31 @@ export default defineConfig({
 	redirects: { ...retiredAppUrls, ...projectRedirects },
 	integrations: [
 		starlight({
-			plugins: [starlightImageZoom()],
+			plugins: [
+				starlightImageZoom(),
+				// The docs as plain text for AI assistants: /llms.txt is the index,
+				// with one file per app, because an assistant handed the whole
+				// site answers about the wrong one.
+				starlightLlmsTxt({
+					description:
+						'Docs for the BRUH Automation apps for Home Assistant (brAIn and the apps around it), for Acapella Studio, and for a library of smart home builds and 3D printed parts.',
+					details:
+						'Each app is separate, with its own options and version. To answer about one, read the set with its name. Every app for Home Assistant installs from https://github.com/bruhautomation/BRUH-HA-Apps.',
+					customSets: [
+						...PRODUCTS.map((p) => ({
+							label: p.name,
+							description: p.blurb,
+							paths: docsOf(p.slug),
+						})),
+						{ label: LIBRARY.label, description: LIBRARY.blurb, paths: ['projects/*'] },
+					],
+					// The per-app files keep their line breaks, notes and folded parts.
+					minify: { whitespace: false, note: false, tip: false, details: false },
+					promote: ['apps', 'brain', 'brain/quickstart'],
+					demote: ['**/changelog', 'changelog', 'whats-new', 'brain/archive/**'],
+					exclude: ['**/changelog', 'changelog', 'whats-new', 'brain/archive/**', '404'],
+				}),
+			],
 			title: 'BRUH Automation',
 			editLink: { baseUrl: 'https://github.com/bruhautomation/bruhautomation3/edit/main/' },
 			lastUpdated: true,

@@ -1,0 +1,32 @@
+# The docs checkers, on every pull request. Vercel builds the site; this catches
+# what a build does not: a broken link or anchor, a bad code fence, and a merge
+# conflict committed by mistake.
+name: Check docs
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: No conflict markers
+        run: |
+          if git grep -nE '^(<{7}|>{7})( |$)' -- ':!node_modules'; then
+            echo '::error::A merge conflict was committed.'
+            exit 1
+          fi
+      - name: Links, headings and images
+        run: node .claude/skills/bruh-docs/scripts/check-docs.mjs
+      - name: Code fences
+        run: |
+          for d in apps projects site/content/docs; do
+            node .claude/skills/bruh-docs/scripts/check-fences.mjs "$d"
+          done
