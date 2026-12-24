@@ -188,10 +188,58 @@ parts list and the same conversation resumes. It also appears in brAIn's own cha
 
 <Aside type="note" title="brAIn never runs anything itself">
 brAIn answers design requests with **reading tools only**. It never writes files or runs
-anything. The app runs the script brAIn writes in a **separate process with no Home Assistant
-token and a time limit**, after checking it imports nothing but CadQuery, the app's cadkit
-helpers, math and numpy.
+anything. The app runs a design script in a **separate process with no Home Assistant token and
+a time limit**, after checking that it only does geometry: CadQuery, the app's cadkit helpers,
+math and numpy, with no way to read or write a file.
 </Aside>
+
+## Print a part you designed in Claude
+
+A part you designed in a Claude chat can go straight to your printer, from your phone or
+computer. Claude sends the design, not a mesh file, so the part arrives on the Design tab with
+its 3D view and print colours, and you can keep changing it there.
+
+**What you need**
+
+- BRUH Bambu Studio 0.7.0 and brAIn 5.6.6 or newer, and one restart of Home Assistant after
+  updating.
+- Your printer added in the app, switched on and online.
+- [brAIn's Claude connector](/brain/automate/#brains-tools-in-claude), switched on and added to
+  Claude. It needs Home Assistant to have an https address from outside, and you sign in as an
+  administrator.
+
+<Steps>
+
+1. **Design the part in Claude.** *Design a 40 mm knob for a 6 mm shaft, as a CadQuery script.*
+   CadQuery is the Python tool the app builds parts with.
+
+2. **In the same chat, say *send it to my printer app*.** Claude hands the script over. The app builds it, most
+   parts in seconds, and answers with the size and any warnings. If it does not build, Claude
+   gets the reason, fixes the script and sends it again.
+
+3. **Say *print it*.** Claude reads what is loaded and the app slices the part for your printer
+   and starts it. Name the filament or the printer to be sure of them: *print it from tray 2 on
+   the A1*, or *from the external spool*.
+
+</Steps>
+
+- **Nothing prints until you ask.** Claude also asks your permission for each tool that changes
+  something. If you told it to always allow `bambu_design`, *print it* starts with no other
+  question.
+- **The filament in the tray decides the material.** A part designed for PETG and sent to a PLA
+  tray prints in PLA. With no tray named and no matching material loaded, the app uses the
+  external spool, so name a tray if that spool is empty.
+- **A print still on the plate holds the next one.** The app asks once and starts after you say the
+  plate is clear: press **Plate is clear, start it** on the printer's card or the **Printers** tab.
+  It asks only when it knows a print is there, so look first if you can.
+- **To stop a print**, tell Claude to stop it, or use the **Printers** tab.
+- **To change the part**, ask Claude and send it again as a new version, or say what to change
+  in its conversation on the Design tab. *Print it* prints the newest version, wherever it was
+  made.
+
+A script is up to 200 KB. It defines `NAME` and `PARTS` (a name and a CadQuery shape for each
+body), modelled the way up it prints, standing on Z = 0. For an STL or 3MF you already have,
+upload it on the [Files tab](/bruh-bambu-studio/printing/) instead.
 
 ## Design from chat, voice or an automation
 
@@ -201,4 +249,5 @@ is on the tab afterwards.
 | From | Use |
 |---|---|
 | brAIn's chat, the terminal, voice | brAIn's `bambu_design` tool. See [Voice & brAIn](/bruh-bambu-studio/voice/) |
+| Claude, through brAIn's connector | The same tool. See [Print a part you designed in Claude](#print-a-part-you-designed-in-claude) |
 | An automation | `bruh_bambu.design_part`, `design_status` and `print_part`. See [Home Assistant](/bruh-bambu-studio/home-assistant/#designing-from-an-automation) |
