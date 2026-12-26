@@ -1,0 +1,164 @@
+---
+// A small Keepers that works in the page: eight photos, the app's own keys and
+// its own rules (Space selects and moves on, X discards, Backspace undoes, C
+// compares, F moves the selected ones into a folder).
+//
+// Keys only count while the demo has the focus, so the page still scrolls.
+// Without JavaScript it is a still picture of the first photo.
+import { getImage } from 'astro:assets';
+import { PHOTOS } from './photos.mjs';
+
+const photos = await Promise.all(
+	PHOTOS.map(async ({ src, ...p }) => ({
+		...p,
+		big: (await getImage({ src, width: 1200 })).src,
+		small: (await getImage({ src, width: 320 })).src,
+	}))
+);
+const VIEWS = ['Selected', 'Not selected', 'Discarded'];
+const HINTS = [
+	{ k: ' ', cap: 'Space', text: 'Select, then next', tone: 'good', id: 'select' },
+	{ k: 'x', cap: 'X', text: 'Discard', tone: 'bad' },
+	{ k: 'Backspace', cap: 'Backspace', text: 'Undo' },
+	{ k: 'ArrowLeft', cap: '←', text: 'Back' },
+	{ k: 'ArrowRight', cap: '→', text: 'Next' },
+	{ k: 'c', cap: 'C', text: 'Compare', id: 'compare' },
+	{ k: 'f', cap: 'F', text: 'Finish', id: 'finish' },
+];
+---
+
+<figure class="kp-demo not-content" data-kp-demo data-pagefind-ignore>
+	<div class="kp-app" tabindex="0" role="application" aria-label="A working sample of Keepers with eight photos. Space selects, X discards, Backspace undoes, arrow keys move, C compares, F finishes, Escape leaves." data-kp-app>
+		<div class="kp-side">
+			<b>Yellowstone</b>
+			<ul>
+				{VIEWS.map((v, i) => <li><span>{v}</span><i data-kp-count={i}>{i === 1 ? photos.length : 0}</i></li>)}
+			</ul>
+			<p class="kp-pill" data-kp-state>Not selected</p>
+			<p class="kp-pos"><b data-kp-pos>1</b> of {photos.length}</p>
+			<p class="kp-name" data-kp-name>{photos[0].name}</p>
+			<p class="kp-info" data-kp-info>{photos[0].info}</p>
+			<p class="kp-warn" data-kp-warn></p>
+		</div>
+		<div class="kp-stage" data-kp-stage>
+			<div class="kp-frame" data-kp-left hidden><img alt="" width="1200" height="800" /><span class="kp-tag"></span></div>
+			<div class="kp-frame is-on" data-kp-main><img src={photos[0].big} alt={photos[0].alt} width="1200" height="800" /><span class="kp-tag"></span></div>
+			<div class="kp-done" data-kp-done hidden>
+				<p class="kp-done__title" data-kp-title></p>
+				<div class="kp-folder kp-folder--good"><b>Selected</b><span data-kp-into></span></div>
+				<div class="kp-folder"><b>Yellowstone</b><span data-kp-stay></span></div>
+			</div>
+		</div>
+		<ol class="kp-strip">
+			{photos.map((p, i) => (
+				<li><button type="button" tabindex="-1" data-kp-thumb={i} aria-label={`Go to photo ${i + 1}`}><img src={p.small} alt="" width="320" height="213" /></button></li>
+			))}
+		</ol>
+		<div class="kp-bar">
+			{HINTS.map((h) => (
+				<button type="button" tabindex="-1" data-kp-key={h.k} data-kp-hint={h.id}>
+					<kbd class:list={h.tone && `kp-${h.tone}`}>{h.cap}</kbd><span>{h.text}</span>
+				</button>
+			))}
+		</div>
+		<p class="kp-sr" role="status" data-kp-say></p>
+	</div>
+	<figcaption>This one works. Click a photo, then use the keys, or select the keys themselves.</figcaption>
+	<script type="application/json" data-kp-photos set:html={JSON.stringify(photos)} />
+</figure>
+
+<script>
+	const NONE = 0, SELECTED = 1, DISCARDED = 2;
+	const NAMES = ['Not selected', 'Selected', 'Discarded'];
+
+	function demo(fig: HTMLElement) {
+		const $ = <T extends HTMLElement>(s: string) => fig.querySelector<T>(s)!;
+		const photos = JSON.parse($('[data-kp-photos]').textContent || '[]');
+		const app = $('[data-kp-app]'), main = $('[data-kp-main]'), left = $('[data-kp-left]'), done = $('[data-kp-done]');
+		const marks: number[] = photos.map(() => NONE);
+		const undo: { i: number; was: number }[] = [];
+		let at = 0, pair = false, onLeft = false, finished = false;
+
+		for (const p of photos) new Image().src = p.big;
+		const shown = () => photos.map((_: unknown, i: number) => i).filter((i: number) => marks[i] !== DISCARDED);
+		const say = (s: string) => ($('[data-kp-say]').textContent = s);
+		const target = () => { const l = shown(); return pair && onLeft ? l[l.indexOf(at) - 1] : at; };
+
+		function frame(box: HTMLElement, i: number, on: boolean) {
+			const img = box.querySelector('img')!;
+			if (!img.src.endsWith(photos[i].big)) img.src = photos[i].big;
+			img.alt = photos[i].alt;
+			box.classList.toggle('is-selected', marks[i] === SELECTED);
+			box.classList.toggle('is-on', on);
+			box.querySelector('.kp-tag')!.textContent = pair ? NAMES[marks[i]] : '';
+		}
+		function draw() {
+			const list = shown(), n = list.indexOf(at);
+			if (pair && (list.length < 2)) pair = false;
+			if (pair && n === 0) { at = list[1]; onLeft = true; }
+			const t = target(), p = photos[t];
+			frame(main, at, !onLeft || !pair);
+			left.hidden = !pair;
+			if (pair) frame(left, shown()[shown().indexOf(at) - 1], onLeft);
+			$('[data-kp-stage]').classList.toggle('is-pair', pair);
+			app.classList.toggle('is-done', finished); done.hidden = !finished; main.hidden = finished; if (finished) left.hidden = true;
+			[SELECTED, NONE, DISCARDED].forEach((m, k) => ($(`[data-kp-count="${k}"]`).textContent = String(marks.filter((x) => x === m).length)));
+			const pill = $('[data-kp-state]'); pill.textContent = (marks[t] === SELECTED ? '✓ ' : '') + NAMES[marks[t]]; pill.classList.toggle('is-selected', marks[t] === SELECTED);
+			$('[data-kp-pos]').textContent = String(list.indexOf(t) + 1); $('[data-kp-pos]').nextSibling!.textContent = ` of ${list.length}`;
+			$('[data-kp-name]').textContent = p.name; $('[data-kp-info]').textContent = p.info; $('[data-kp-warn]').textContent = p.bad ?? '';
+			const text = (id: string, s: string) => (fig.querySelector(`[data-kp-hint="${id}"] span`)!.textContent = s);
+			const sel = marks.filter((m) => m === SELECTED).length;
+			text('select', marks[t] === SELECTED ? 'Unselect' : pair ? (onLeft ? 'Select left' : 'Select right') : 'Select, then next');
+			text('compare', pair ? 'Close compare' : 'Compare'); text('finish', finished ? 'Start again' : sel ? `Move ${sel} to Selected` : 'Finish');
+			fig.querySelectorAll<HTMLElement>('[data-kp-thumb]').forEach((b, i) => {
+				b.parentElement!.hidden = marks[i] === DISCARDED; b.classList.toggle('is-selected', marks[i] === SELECTED); b.classList.toggle('is-on', i === at);
+				if (i === at) { const s = b.closest('ol')!; const box = b.parentElement!; s.scrollTo({ top: box.offsetTop - s.clientHeight / 2 + box.clientHeight / 2, left: box.offsetLeft - s.clientWidth / 2 + box.clientWidth / 2 }); }
+			});
+		}
+		function set(m: number) {
+			const t = target(), list = shown(), n = list.indexOf(t);
+			undo.push({ i: t, was: marks[t] }); marks[t] = m; say(`${photos[t].name}: ${NAMES[m]}`);
+			if (m === DISCARDED) {
+				const rest = shown();
+				if (!rest.length) { undo.pop(); marks[t] = undo.length ? NONE : NONE; say('Keep at least one here.'); }
+				else { at = rest[Math.min(pair && onLeft ? n + 1 : n, rest.length - 1)]; if (pair && rest.indexOf(at) === 0 && rest.length > 1) at = rest[1]; }
+				onLeft = false;
+			} else if (m === SELECTED && !pair) move(1);
+		}
+		function move(d: number) { const l = shown(), n = l.indexOf(at) + d; onLeft = false; at = l[Math.max(pair ? 1 : 0, Math.min(l.length - 1, n))]; }
+		function finish() {
+			if (finished) { marks.fill(NONE); undo.length = 0; at = 0; finished = false; pair = false; return; }
+			const sel = marks.filter((m) => m === SELECTED).length; if (!sel) { say('Nothing selected yet. Press Space on the photos you like.'); $('[data-kp-warn]').textContent = 'Nothing selected yet.'; return false; }
+			finished = true; pair = false; $('[data-kp-title]').textContent = `${sel} moved. Nothing deleted.`; say(`${sel} photos moved to Selected. The other ${photos.length - sel} stay where they were.`);
+			const fill = (sel: string, keep: (m: number) => boolean) => $(sel).replaceChildren(...photos.flatMap((p: { small: string }, i: number) => { if (!keep(marks[i])) return []; const im = new Image(); im.src = p.small; im.alt = ''; return [im]; }));
+			fill('[data-kp-into]', (m) => m === SELECTED); fill('[data-kp-stay]', (m) => m !== SELECTED);
+		}
+		function press(k: string) {
+			if (finished && k !== 'f') { if (k === 'Backspace') { finished = false; draw(); } return true; }
+			switch (k) {
+				case ' ': set(marks[target()] === SELECTED ? NONE : SELECTED); break;
+				case 'x': set(DISCARDED); break;
+				case 'Backspace': { const u = undo.pop(); if (u) { marks[u.i] = u.was; at = u.i; onLeft = false; say(`Undid: ${photos[u.i].name}`); } break; }
+				case 'ArrowRight': move(1); break;
+				case 'ArrowLeft': move(-1); break;
+				case 'ArrowUp': case 'ArrowDown': if (!pair) return false; onLeft = !onLeft; break;
+				case 'c': if (shown().length > 1) { pair = !pair; onLeft = false; } break;
+				case 'f': if (finish() === false) return true; break;
+				default: return false;
+			}
+			draw(); return true;
+		}
+		app.addEventListener('keydown', (e) => {
+			if (e.ctrlKey || e.metaKey || e.altKey) return;
+			if (e.key === 'Escape') { app.blur(); return; }
+			const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+			if (e.repeat && !k.startsWith('Arrow') && k !== 'Backspace') { e.preventDefault(); return; }
+			if (press(k)) e.preventDefault();
+		});
+		fig.querySelectorAll<HTMLElement>('[data-kp-key]').forEach((b) => b.addEventListener('click', () => { app.focus({ preventScroll: true }); press(b.dataset.kpKey!); }));
+		fig.querySelectorAll<HTMLElement>('[data-kp-thumb]').forEach((b) => b.addEventListener('click', () => { if (finished) return; at = Number(b.dataset.kpThumb); onLeft = false; app.focus({ preventScroll: true }); draw(); }));
+		left.addEventListener('click', () => { onLeft = true; draw(); }); main.addEventListener('click', () => { onLeft = false; draw(); });
+		fig.classList.add('is-live'); draw();
+	}
+	document.querySelectorAll<HTMLElement>('[data-kp-demo]').forEach(demo);
+</script>

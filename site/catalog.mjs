@@ -207,15 +207,15 @@ export const APPS = {
 };
 
 /**
- * Software of mine that is not a Home Assistant app: Acapella Studio, desktop
- * software whose docs live under `apps/` (published at `/acapella-studio/`)
- * but which is not in APP_LIST, the list behind the "Home Assistant apps"
+ * Software of mine that is not a Home Assistant app: Acapella Studio and
+ * Keepers, desktop software whose docs live under `apps/` (published at
+ * `/acapella-studio/` and `/keepers/`) but which is not in APP_LIST, the list behind the "Home Assistant apps"
  * counts and hub.
  */
 export const OTHER_PROJECTS = {
 	id: 'other-projects',
 	label: 'Software',
-	blurb: 'Acapella Studio, a free recording app for a cappella singers on Windows and Mac.',
+	blurb: 'Free apps for Windows and Mac: Acapella Studio, for a cappella singers, and Keepers, for picking the good photos out of a folder.',
 	icon: `<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M7 9h4"/><path d="M7 12h7"/>`,
 };
 
@@ -226,6 +226,14 @@ export const SOFTWARE_LIST = [
 		name: 'Acapella Studio',
 		blurb: 'A free recording app for a cappella singers, on Windows and Mac.',
 		href: '/acapella-studio/',
+		repo: 'acapella-studio',
+	},
+	{
+		slug: 'keepers',
+		name: 'Keepers',
+		blurb: 'A free app for picking the good photos out of a folder, on Windows and Mac.',
+		href: '/keepers/',
+		repo: 'Keepers',
 	},
 ];
 

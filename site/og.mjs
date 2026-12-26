@@ -70,6 +70,7 @@ function context(id) {
 		};
 	}
 	if (first === 'acapella-studio') return { eyebrow: second ? 'Acapella Studio' : 'Desktop app' };
+	if (first === 'keepers') return { eyebrow: second ? 'Keepers' : 'Desktop app' };
 	return { eyebrow: 'Smart home, 3D prints and lab builds' };
 }
 

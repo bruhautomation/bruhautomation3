@@ -47,6 +47,7 @@ const SEARCH_WORDS = {
 	'brain/quickstart': 'install brain claude',
 	bright: 'light show music lights',
 	'bruh-print': 'label printer',
+	keepers: 'photo culling picker sort photos blurry',
 	'projects/couch-cupholder': 'cup holder',
 };
 
@@ -68,12 +69,13 @@ const TROUBLESHOOTING = {
 	'bruh-task-manager': '/bruh-task-manager/guide/#troubleshooting',
 	'bruh-twinkly': '/bruh-twinkly/guide/#troubleshooting',
 	gardenrx: '/gardenrx/guide/#troubleshooting',
+	keepers: '/keepers/reference/#troubleshooting',
 };
 
 /** Where to go when a product's page did not answer the question (Footer.astro). */
 export function helpFor(product) {
-	const own = product.slug === 'acapella-studio';
-	const repo = `https://github.com/bruhautomation/${own ? 'acapella-studio' : 'BRUH-HA-Apps'}`;
+	const own = product.repo; // software with a repository of its own
+	const repo = `https://github.com/bruhautomation/${own ?? 'BRUH-HA-Apps'}`;
 	return {
 		fix: TROUBLESHOOTING[product.slug],
 		report: own ? `${repo}/issues/new/choose` : `${repo}/issues/new?template=bug_report.yml&addon=${encodeURIComponent(product.name)}`,
