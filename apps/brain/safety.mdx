@@ -24,7 +24,7 @@ import Tile from '../../site/components/brain/Tile.astro';
 
 **What does it cost?** The app is free. [Thoughts](#reflexes-and-thoughts) (Claude runs) use
 your Claude subscription or API key. [Reflexes](#reflexes-and-thoughts) (plain code),
-including the 70 house checks and every action that does not ask Claude, use nothing.
+including the 81 house checks and every action that does not ask Claude, use nothing.
 
 **Does it need the internet?** Only for Claude. Reflexes run inside your Home Assistant with
 no connection at all, and they keep working when you are signed out.
@@ -127,7 +127,7 @@ is held for spend.
 
 | Feature | Kind | What the code does | What Claude adds |
 | --- | --- | --- | --- |
-| [House checks](/brain/watch/#house-checks) (70 of them) | <Badge text="Reflex" variant="success" /> | Reads the house every six hours and files what is broken. Clears each row when it is fixed. | Nothing. |
+| [House checks](/brain/watch/#house-checks) (81 of them) | <Badge text="Reflex" variant="success" /> | Reads the house every six hours and files what is broken. Clears each row when it is fixed. | Nothing. |
 | [What normal looks like](/brain/memory/#measurements): baselines, doors, machines, energy, rhythm, habits | <Badge text="Reflex" variant="success" /> | Works it out overnight from what Home Assistant already records. | Nothing. |
 | [Heating and climate](/brain/memory/#heating-and-climate) | <Badge text="Reflex" variant="success" /> | A model per room of how fast it loses heat, and six checks built on it. | Nothing. |
 | [Timeline](/brain/ask/#timeline) | <Badge text="Reflex + thought" variant="note" /> | Groups changes into episodes and names their cause. | A one-paragraph summary when you select **Ask about it**. |
@@ -207,6 +207,34 @@ section names *No limits*, the rest of this page describes *Ask first* and *Act*
 **Talk it through in chat**, under the levels, sends anything that would become a draft to
 approve (something to do later, a change to an automation, new scenes) to the conversation,
 which does it there.
+
+### What only a person can change
+
+Some settings can be loosened only by a person, on brAIn's page in Home Assistant. When a command run
+in the chat, the terminal or a task asks brAIn's panel for one of these, it is refused. Most can
+still be tightened by a command, because that only makes brAIn do less.
+
+| What | A command can never | It still can |
+| --- | --- | --- |
+| **An [approval card](#the-approval-card)**, the card that asks you before brAIn changes something | Answer it | |
+| **How much brAIn may do without asking** | Choose *Act* or *No limits* | Go back to *Ask first* |
+| **House rules** | Change them | |
+| **The tripwire** | Take an entity off it | Add one |
+| **⚙ › Features, Minecraft and Developer** | Change a setting there | Switch off **Keep copies of card runs** |
+| **Automatic insights and its budget** | Switch them on, raise the budget or remove it, or name a larger Claude plan | Switch them off, lower the budget |
+| **[Insight cards](/brain/ask/#insight-cards) that run on a schedule** | Set one card's own times, or switch one on | Change what a card asks, switch it off, or change how often cards without their own times refresh |
+| **The phone in Send notifications to** | Choose another | Choose none. A phone set in the app's **Configuration** tab still gets messages |
+| **The house's quiet hours** | Change them | |
+| **What may notify you** | Let more through | Let less through |
+| **[By kind](/brain/watch/#send-each-kind-to-its-own-phones)** | Take **Safety** off the phone in **Send notifications to**, or silence it | Change which phones hear the other kinds, their sound and their quiet hours |
+| **Morning brief**, **Say urgent problems aloud** | Switch them on | Switch them off |
+| **Weekly report** | Change it | |
+| **Cameras and calendars brAIn may look at by itself** | Add one | Remove one |
+| **Muted rules** | Mute or bring back a rule | |
+| **Profiles under Memory › People** | Change them | |
+
+With no phone chosen, every card is still on Needs you and in Repairs, and safety alarms land in Home
+Assistant's own notifications.
 
 ### The approval card
 
@@ -513,13 +541,13 @@ keep your usual dashboards beside it. [Morph →](/brain/morph/)
 
 **Personality.** Write a name and a personality in **⚙ › Personality** and brAIn uses them
 everywhere: the sidebar entry, every screen, the chat, voice and notifications. With a name
-set, nothing says "brAIn" any more. What brAIn writes unprompted takes the personality's
+set, brAIn's own words use it. What you typed and anything in quotes stay as written. What brAIn writes unprompted takes the personality's
 tone. The facts do not change, and anything urgent stays plain. Switched off, the personality
 you wrote is kept and nothing reads it.
 
 **Learning loop.** One switch covers everything brAIn learns on its own: the memory it files
 from what you say in a conversation or to voice, the nightly lessons from how its reports
-ended, the assistant growing its own way of being in your house, Morph's lessons and changes
+ended, one study session a week, the assistant growing its own way of being in your house, Morph's lessons and changes
 to its own dashboard code, memory clean-up, and working its own list one item a night. A line
 under the switch says what learning wrote in the last seven days, and says so when nothing
 has been learned for two weeks. Switched off, brAIn still does what you ask and learns

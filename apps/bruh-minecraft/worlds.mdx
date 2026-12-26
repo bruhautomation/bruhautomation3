@@ -82,19 +82,40 @@ see another one's history.
 | --- | --- | --- |
 | `auto_backup` | `true` | Back up on a schedule |
 | `backup_interval_minutes` | `60` | How often, counted from the newest backup, so restarting the app does not skip one |
-| `backup_keep_count` | `48` | How many of the newest are always kept. Older ones are thinned only from hours when nobody was on, and the last snapshot of every day stays. Snapshots taken during or around play, by hand, or before a restore, a world change or a companion change are always kept |
+| `backup_keep_count` | `48` | How many of the newest are always kept. Older ones are thinned out, as below |
 | `backup_use_git` | `true` | `true`: git snapshots, packed once a week so that each takes only what changed. `false`: timestamped `.tar.gz` archives, which suit very large worlds |
 
-Snapshots are grouped by day, newest day open, and reach back about seven weeks. Hours with
+A backup holds the world and, beside it, the settings of its plugins and mods, its scripts, and what
+the panel keeps about it: the companion's characters, the build log, named places and the journal. The
+plugins and mods themselves and their databases are not in it. Nor is a settings file over 5 MB, or a
+folder inside a plugin's that comes to more than 20 MB. Those limits are for settings, not for the world's own files. A backup from before app
+1.22.1 holds only the world, and its row says so. Plugin settings can hold a password you typed into
+one, so look before you share a backup.
+
+Git snapshots thin out with age:
+
+| Snapshot | Kept |
+| --- | --- |
+| The newest `backup_keep_count`, and everything from the last two days | Yes |
+| Taken with the panel's **Backup** button | Always |
+| Taken before a restore, a world change or a companion change | 90 days |
+| The last one of each day | 30 days |
+| The last one of each week | After that |
+
+The first backup after updating to 1.22.1 can remove many older snapshots.
+
+Snapshots are grouped by day, newest day open. Hours with
 nobody on fold into one row a day. Each row shows its time, the world's size and who was online,
 with a tag when it was **Manual**, **Before a world change**, **Before a companion change**,
-**Before a restore**, **Playing**, **Before playing** or **After playing**.
+**Before a restore**, **Playing**, **Before playing** or **After playing**. A snapshot taken before a
+companion build names the build and says which of that job's snapshots it is, such as *2 of 3*.
 
 ## Restore a world
 
 Select **Restore** on a snapshot or archive. The button names the time it goes back to, and the
 panel asks first. The world as it is now is saved as a backup, then the whole world, with its
-Nether and End, is put back exactly as it was and the server restarts. A backup from before you
+Nether and End, is put back exactly as it was, with its plugin settings, scripts, characters and
+build log, and the server restarts. A backup from before you
 renamed the world goes into the world under its present name.
 
 Nothing is restored, and the panel says why, when that first backup fails, when the server does not

@@ -37,13 +37,13 @@ data: {side: left, stock: edcc-082wh, remaining: 1000}
 | Service | Fields | What it does |
 | --- | --- | --- |
 | `bruh_print.print_text` | `text`\*, `stock`, `copies`, `font`, `rotate`, `uppercase` | Fits a word or a line to a label as large as it will go and prints it. Line breaks are kept. With no `stock`, it uses the one loaded stock, or else the label text prints on. |
-| `bruh_print.print_template` | `template`\*, `fields`, `copies` | Fills in a saved [template](/bruh-print/templates/) and prints it on the label it was made for. An empty field refuses. |
+| `bruh_print.print_template` | `template`\*, `fields`, `copies` | Fills in a saved [template](/bruh-print/templates/) and prints it on the label it was made for. An empty field refuses, unless the template marks it optional. |
 | `bruh_print.print_label` | `label`\*, `copies` | Prints a complete [label document](/bruh-print/designer/#the-label-document) |
 | `bruh_print.reprint` | `entry`, `copies` | Prints something from History again, exactly as it came out. No `entry` reprints the most recent. |
 | `bruh_print.set_roll` | `side`\*, `stock`\*, `remaining` | Records which labels are in a roll (`left` or `right`). `remaining` defaults to a full roll. |
 | `bruh_print.print_test` | `stock` | Prints a check label: a frame around everything the roll can print on |
 | `bruh_print.choose_label` | `stock`\* | Sets which loaded label plain text prints on. Prints nothing. |
-| `bruh_print.get_status` | | Returns the printer, what is in each roll, the templates with their fields and whether their stock is loaded, and which stock text prints on. Prints nothing. |
+| `bruh_print.get_status` | | Returns the printer, what is in each roll, the templates with their fields, which of them may be left empty and whether their stock is loaded, and which stock text prints on. Prints nothing. |
 
 \* required. `copies` runs from 1 to 500. `stock` is a label's name or part number as the
 Printer tab shows it, such as `Address` or `30252`, or its id, such as `dymo-30252`.
@@ -133,6 +133,7 @@ The printer needs its own power supply and a USB cable that carries data.
 | Nothing prints and there is no error | Check that the roll is seated and the lid is closed, then select **Check paper** (under **Paper check and connection info** on the printer's card). It reports an empty roll, a jam or a fault, but not an open lid. |
 | **Check paper** says it cannot ask | The printer's USB connection is one-way. Printing is unaffected. **Show connection info** shows what it exposes. |
 | **Check paper** got no answer | Normal. A LabelWriter in the middle of a feed, or with older firmware, does not reply. |
+| A print was refused and you did not see why | The app's **Log** has one line for it, with the reason in words. |
 | A refusal naming two stocks | The label is for a stock that is not in that roll. Load it and record it on the Printer tab, or pick a loaded label. |
 
 ### The label comes out wrong

@@ -3,7 +3,7 @@ title: Reading & the Shelf
 description: How BRUH Books works day to day. Adding, renaming and removing books, the kids' shelf and the grown-ups' shelf, reading each kind of book, fixing a video that stops in the wrong place, and where the books are kept.
 ---
 
-{/* Checked against BRUH-HA-Apps bruh-books 0.1.11: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/server.py, panel/library.py, panel/ingest.py, docs/notes/books.md. */}
+{/* Checked against BRUH-HA-Apps bruh-books 0.1.16: config.yaml, translations/en.yaml, DOCS.md, panel/app.js, panel/readers.js, panel/manage.js, panel/server.py, panel/library.py, panel/ingest.py, docs/notes/books.md. */}
 
 BRUH Books has two doors. **Books** in Home Assistant's sidebar is where an administrator
 adds and looks after books. `http://homeassistant.local:8109` is where everyone reads, on
@@ -22,7 +22,7 @@ any tablet, phone or computer at home, without signing in.
 To allow the last two rows from the address as well, turn on **Add and remove books from any
 browser at home** in the app's **Configuration** tab. It is off by default, and it opens
 everything in those two rows to anyone on your network. With it on, a tablet that has never
-been switched to a shelf starts on **Everything**, not the kids' shelf, and shows **Add books**.
+been switched to a shelf starts on **Everything**, not the kids' shelf, and can use **Add books**.
 The only thing between a child and **Remove** is the sum that guards **Add books** while a
 tablet is on the kids' shelf. The address is meant for your home network and is not meant to
 be opened to the internet.
@@ -62,12 +62,14 @@ returns it to the shelf with its star and the place you had reached.
 ![The shelf on a tablet held upright with the Kids' shelf button lit: a Keep reading banner for The Fox and the First Snow with a Keep going button, a series shelf of three numbered books, and a Picture books shelf of two](./images/kids-shelf.webp)
 
 - **The banner at the top** is the book someone was last reading, or the newest book.
-- **Keep reading** lists every other book that is part-way through.
+- **Also started** lists every other book that is part-way through. Each says how far you are, such as
+  *Page 12 of 24* or *40% read*.
 - **A series gets its own shelf** once it has two books, in number order.
 - The rest are under **Stories that read themselves** (videos), **Picture books**,
   **Chapter books** (novels you moved to the kids' shelf) and **The grown-ups' shelf**.
 - A book added in the last week that nobody has opened is marked **New**. A finished book
-  has a gold star.
+  has a gold star. A book left on its last page counts as finished.
+- A shelf with more books than fit has an arrow beside its name. Select it, or swipe the books.
 
 Reading progress belongs to the whole house, not to one tablet: a book started on one
 carries on from another.
@@ -76,11 +78,11 @@ carries on from another.
 
 A tablet starts on the kids' shelf, which hides every book on the grown-ups' shelf. New
 books go on the kids' shelf, except novels and comics rated for teenagers or older
-([which shelf a new book goes on](/bruh-books/make-a-book/#which-shelf-a-new-book-goes-on)). Tap **Kids' shelf** to switch to **Everything**;
-it asks a multiplication sum first.
+([which shelf a new book goes on](/bruh-books/make-a-book/#which-shelf-a-new-book-goes-on)). **Kids' shelf** and **Everything** are two buttons at the top,
+with the one you are on marked. Going to **Everything** asks a multiplication sum first.
 
 Each tablet remembers the shelf it was left on. Before you hand a tablet back, tap
-**Everything** to return it to the kids' shelf; going that way asks no sum.
+**Kids' shelf**; going that way asks no sum.
 
 The sum stops a small child. It is not a lock: do not put anything on the grown-ups' shelf
 that must stay private from an older child.
@@ -102,7 +104,8 @@ plain cloth cover with the title if it has none.
 ## Reading
 
 Tap a book to open it, then **Read** or **Watch and read**. A book you were part-way through
-offers **Keep going** and **Start again**. The ✕ at the top left of that screen goes back to
+says which page it will open at, and offers **Keep going** and **Start again**. A finished one offers
+**Read again**. The ✕ at the top left of that screen goes back to
 the shelf.
 
 At the end of a book, **The End** offers **Again!** and **Back to the shelf**. In a series,
@@ -223,8 +226,8 @@ behaves like an app.
 | What you see | What to do |
 |---|---|
 | A tablet cannot open the shelf | Use Home Assistant's IP address with `:8109` in place of `homeassistant.local`. The tablet must be on your home network. |
-| There is no **Add books** on the tablet | Books are added from Home Assistant's sidebar. [Two doors](#two-doors) |
-| A book you added is not on the tablet | It is on the grown-ups' shelf, where novels go. Tap **Kids' shelf** and answer the sum to see **Everything**, or move it with **Details › Shelf**. |
+| **Add books** on the tablet only says where to go | Books are added from Home Assistant's sidebar. [Two doors](#two-doors) |
+| A book you added is not on the tablet | It is on the grown-ups' shelf, where novels go. Tap **Everything** and answer the sum, or move it with **Details › Shelf**. |
 | A file you copied into `media/bruh-books` did not become a book | Give it a minute after the copy ends, and check it is not in a subfolder. If it could not be read, it is in `media/bruh-books/could-not-read`. If it is still there, check it is one of the [files it reads](/bruh-books/make-a-book/#files-it-reads); the app's log names a file it could not move. |
 | *BRUH Books can read videos, PDFs, EPUBs, comic archives and Markdown.* | [The files it reads](/bruh-books/make-a-book/#files-it-reads) |
 | *This PDF has … pages* | A picture book can have up to 800 pages. Split the PDF. |

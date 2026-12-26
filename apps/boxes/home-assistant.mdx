@@ -5,7 +5,7 @@ description: The to-do list, calendar, sensors, actions, events and dashboard ca
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* Checked against BRUH-HA-Apps boxes 0.2.1: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, reminder.py, config_flow.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
+{/* Checked against BRUH-HA-Apps boxes 0.2.3: config.yaml, translations/en.yaml, run.sh, custom_components/boxes (todo.py, calendar.py, sensor.py, services.yaml, strings.json, coordinator.py, reminder.py, config_flow.py, frontend/boxes-cards.js), and brain/ha-mcp-server/ha_mcp_server.py (boxes_*). */}
 
 With the integration added, your boxes are a Home Assistant to-do list and calendar, and
 automations and dashboards can read and change them. So can [brAIn](/brain/), our AI app for Home
@@ -29,8 +29,9 @@ shows at once.
 | `sensor.boxes_hours_to_go` | Planned hours of open boxes, less the progress so far |
 | `sensor.boxes_cost_to_go` | Planned cost of open boxes, in Home Assistant's currency |
 
-The open, active, due today and overdue sensors carry their boxes in an `items` attribute, up
-to 30, and up to 30 of each label. The open sensor's `label_counts` holds how many open boxes
+The open, active, due today, overdue and finished sensors carry their boxes in an `items` attribute,
+up to 30, and up to 30 of each label. A longer list says so: `items_shown` is how many are listed and
+`items_total` how many there are. The finished ones come newest first, each with its finish date. The open sensor's `label_counts` holds how many open boxes
 each label has.
 
 An event's **Repeat** becomes the box's repeat: every so many days, weeks, months or years, with
@@ -119,7 +120,7 @@ action fails and names them, and the reason is in the automation's trace.
 | `boxes.set_active` | `box` (required), `active` | Puts a box with the active ones. `active: false` takes it out |
 | `boxes.delete_box` | `box` (required) | Deletes it. Undo brings it back |
 | `boxes.undo` | none | Takes back the newest change, whoever made it |
-| `boxes.get_boxes` | `status`, `query`, `label`, `area`, `person`, `after`, `before`, `limit` | Answers with the boxes that match, and their count, hours and cost. `status` is `open` (the default), `active`, `overdue`, `done` or `all`. Lists 50 unless `limit` says otherwise; the totals count them all |
+| `boxes.get_boxes` | `status`, `query`, `label`, `area`, `person`, `after`, `before`, `limit` | Answers with the boxes that match, and their count, hours and cost. `status` is `open` (the default), `active`, `overdue`, `done` or `all`. Lists 50 unless `limit` says otherwise, up to 500, and says when it left some out; the totals count them all |
 | `boxes.refresh` | none | Reads the app now instead of at the next 15-second check |
 
 The fields of a box, for `add_box` and `update_box`:

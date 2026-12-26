@@ -46,7 +46,7 @@ Configuration** (**Settings › Add-ons** before Home Assistant 2026.2). Entitie
 |--------|---------|-------|
 | `auto_backup` | `true` | Back the world up on a schedule. |
 | `backup_interval_minutes` | `60` | 5–1440. |
-| `backup_keep_count` | `48` | 1–500. Archives past this number are deleted. Git snapshots past it are thinned, but snapshots taken during or around play, by hand, or before a restore are kept. |
+| `backup_keep_count` | `48` | 1–500. Archives past this number are deleted. Git snapshots past it [thin out with age](/bruh-minecraft/worlds/#back-up-a-world). |
 | `backup_use_git` | `true` | `true` = git snapshots storing only changes; `false` = `.tar.gz` archives. |
 | `auto_restart_on_crash` | `true` | Restart the server when it exits unexpectedly, including when the system kills it for memory. The wait grows from 10 seconds to 5 minutes, and it gives up after 10 restarts in an hour. A **Restart** you ask for brings it back either way (app 1.21.0 and later). |
 | `auto_restart_schedule` | `""` | A cron expression in Home Assistant's time zone, such as `0 4 * * *` for 4 AM daily. The server warns players in chat a minute and ten seconds ahead, saves, and restarts. Blank: no scheduled restarts. App 1.21.0 and later. |
@@ -164,9 +164,9 @@ enabled.
 
 | Tab | What it does |
 |-----|--------------|
-| **Dashboard** | Status, players online, uptime, memory, TPS with a healthy/degraded/struggling badge, **Tune for my hardware**, quick chat and a quick command, and brAIn's **Companion** card. A banner warns when the server log cannot be heard |
+| **Dashboard** | Status, players online, uptime, the memory the server holds on this machine, TPS with a healthy/degraded/struggling badge, **Tune for my hardware**, quick chat and a quick command, and brAIn's **Companion** card. A banner warns when the server log cannot be heard |
 | **Console** | The live, colour-coded server log, and a command box (no leading slash needed) |
-| **Players** | Whether the whitelist is on, with one button to change it. Turning it on names the players it would lock out. Everyone who has joined or is listed, online or when last on, with **Make operator** and a **More** menu for **Kick** (while online) and **Ban…** or **Pardon**. **Whitelist** is a button on the row while the whitelist is on, and under **More** while it is off. Operator, kick and ban ask first |
+| **Players** | Whether the whitelist is on, with one button to change it. Turning it on names the players it would lock out. Everyone who has joined or is listed, online or when last on, with **Make operator** and a **More** menu for **Kick** (while online) and **Ban…** or **Pardon**. **Whitelist** is a button on the row while the whitelist is on, and under **More** while it is off. Operator, kick and ban ask first. What [waits for a player's next join](/bruh-minecraft/home-assistant/#change-something-for-a-player-who-is-off) is listed too, each with **Cancel** |
 | **Properties** | The active world's `server.properties` |
 | **Add-ons** | Everything in the world and whether it needs a restart, server software and updates, and the Modrinth browser. See [Add-on Browser](/bruh-minecraft/addons/) |
 | **Backups** | Snapshots and archives by day, with Restore. See [Worlds & Backups](/bruh-minecraft/worlds/) |
@@ -230,6 +230,7 @@ needs internet.
 | `EULA not accepted yet` | Finish the wizard, or `eula: true`. |
 | `address already in use: 25565` | Stop whatever else listens on 25565 (another server, or a second copy of this app). The app uses host networking and always sets `server-port=25565`, so the port cannot be remapped. |
 | Out-of-memory crashes | Raise `memory_mb`, and check the host has room (the app warns). |
+| The Dashboard says *smooth · memory set too high* | The server keeps up, but `memory_mb` is more than fits beside everything else on the machine. Select **Tune for my hardware**. |
 | A plugin warning, then it continues | A bad URL in `plugins:`. Fix or remove it. |
 | A one-click plugin did not appear | No Modrinth build exists for your Minecraft version; the log names it. |
 | A plugin moved to `plugins/.quarantine/` | A duplicate, or built for a newer Minecraft. Install a build for your version. |

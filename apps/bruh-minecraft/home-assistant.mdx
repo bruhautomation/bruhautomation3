@@ -28,7 +28,11 @@ data:
 
 Anything that can send a notification reaches the players this way: doorbells, timers, dinner.
 `bruh_minecraft.say` with a `message` does the same. Both need the option **Let automations chat
-in-game**. While the server is off the notify entity is unavailable, and Home Assistant skips it.
+in-game**. While the server is off, a broadcast fails with the reason and an automation stops at that
+step. Turn on **Continue on error** on the step if the rest should run anyway.
+
+To leave a message for somebody who is not playing, see
+[Change something for a player who is off](#change-something-for-a-player-who-is-off).
 
 ## Drive the house from a command block
 
@@ -179,7 +183,9 @@ Everything is under one **BRUH Minecraft Server** device. Entity ids start with
 | `sensor.…_max_players` | Slots |
 | `sensor.…_tps_1m`, `_tps_5m`, `_tps_15m` | Server tick rate (Paper, Purpur, Folia). An early warning of lag |
 | `sensor.…_latency` | Status ping latency, in ms |
-| `sensor.…_uptime`, `_version`, `_server_type`, `_motd`, `_difficulty`, `_default_gamemode` | Server facts. The uptime is in seconds, and empty while the server is off |
+| `sensor.…_started` | When the server started, which Home Assistant shows as *3 hours ago*. It changes only at a restart, and is empty while the server is off |
+| `sensor.…_version`, `_server_type`, `_motd`, `_difficulty`, `_default_gamemode` | Server facts |
+| `sensor.…_uptime` | Seconds since the server started. Off on a new install, because it changes at every reading. An install that already had it keeps it |
 | `sensor.…_world_time` | Sunrise, day, sunset or night. `hour`, `clock` and `day` in attributes |
 | `sensor.…_world_day` | The world's day count |
 | `sensor.…_world_weather` | Clear, rain or thunder |
@@ -208,7 +214,7 @@ Events fire for everything the panel reads, whether or not anything listens. Eve
 | `bruh_minecraft_death` | `player`, `text` (the death message) |
 | `bruh_minecraft_advancement` | `player`, `what`, `text` |
 | `bruh_minecraft_place` | Someone walked into a named place: `player`, `place`, `dimension` |
-| `bruh_minecraft_answer` | A choice pad was answered: `player`, `question`, `answer`, the other options |
+| `bruh_minecraft_answer` | A question was answered, on the pads, on the player's screen or in chat: `player`, `question`, `answer`, the other options |
 | `bruh_minecraft_point` | Someone looked through a spyglass: `player`, `target` (`{x, y, z, block}`), `building`, `room` |
 | `bruh_minecraft_signal` | A command block said `say bruh:signal <name> [data]`: `name`, `data` |
 
@@ -239,6 +245,26 @@ A player can be a name or `@a`, `@p`, `@r`.
 | `bruh_minecraft.get_status` | none | Who is online right now, and whether the server answered (response) |
 | `bruh_minecraft.get_world` | none | Players and where they are, time, weather, the feed, saves and builds (response) |
 
+### Change something for a player who is off
+
+`give`, `set_gamemode`, `set_skin` and `companion_say` take `next_join: true` (**Wait until they
+join**). For a player who is off, the change is kept and done once, a few seconds after they next
+join. If they are playing it is done at once.
+
+```yaml
+action: bruh_minecraft.give
+data:
+  player: Sam
+  item: "minecraft:diamond"
+  amount: 3
+  next_join: true
+```
+
+- The panel's **Players** tab lists what waits, with **Cancel** on each. It is dropped after 30 days.
+- A newer game mode or skin replaces the one waiting for the same player.
+- It belongs to the world it was asked in, and a restart keeps it.
+- Nothing else can wait: no other command, and nothing about operators, the whitelist or bans.
+
 ### Add-ons and scripts
 
 | Service | Fields | What it does |
@@ -261,7 +287,7 @@ are described in **Developer tools › Actions**.
 |---------|--------------|
 | `companion_say` | A chat message under a speaker name and colour, to named players or everyone |
 | `companion_appear` | The companion's allay appears beside a player for some seconds, then goes |
-| `ask_choice` | A two- or three-picture question on pads beside a player. Standing on one for two seconds answers it |
+| `ask_choice` | A two- or three-picture question on pads beside a player. Standing on one for two seconds answers it. With no room for pads, [the choices open on their screen](/bruh-minecraft/companion/#play-with-it) |
 | `companion_build` | Up to 64 blocks, only into empty space on natural ground, never in a protected place or next to a build |
 | `companion_edit` | Any block anywhere, for a person the caller trusts. Every block's state is saved first |
 | `look_blocks` | The blocks in a box around a player or a point (at most 32 by 16 by 32) |

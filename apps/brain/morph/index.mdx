@@ -110,7 +110,10 @@ exist.
 
 Nothing on the page reorders itself. Floors, rooms and cards keep the order you gave them,
 and every room always shows all of its cards. A room's title line carries its name, an
-optional icon, and its scenes as one segmented control.
+optional icon, and its scenes as one segmented control, on more than one line where there are many.
+
+A sensor whose battery has died keeps its last value in Home Assistant. Its tile is dimmed and says
+*Last heard 5 days ago*.
 
 ![Morph's rooms in the light theme: the end of the Living Room's Party group, Entry with its lights, a locked front door and a closed garage door, then the Upstairs floor with the Master Bedroom (light strips, a fan and blinds at 60%), the Loft and the Laundry with a docked vacuum](./images/morph-rooms-light.webp)
 
@@ -118,7 +121,7 @@ optional icon, and its scenes as one segmented control.
 
 | Gesture | Does |
 | --- | --- |
-| **Tap** | The main thing: toggle a light, play, lock, run a script. Opening a garage door, unlocking and locking a lock ask for a second tap. An open garage door closes on one tap. |
+| **Tap** | The main thing: toggle a light, play, lock, run a script. Opening a garage door, unlocking and locking a lock ask for a second tap. So does turning off a switch brAIn knows powers a machine, such as a computer, while it may be running. An open garage door closes on one tap. |
 | **Slide** | A level: brightness, fan speed, blind position. |
 | **Hold** | Opens the card **in place** with its options and its history. Everything else makes room. |
 | **Tap outside** | Folds everything back. |
@@ -167,7 +170,8 @@ as a change.
 ### See the day in Coming up
 
 The **Coming up** strip is the day on a line: what is scheduled and what is running now. Tap
-any item to open it in place. In the expanded view, tap a lane's name to hide or show it, and
+any item to open it in place. What you asked brAIn to do later is there too, with a **Stop**. In the
+expanded view, tap a lane's name to hide or show it, and
 drag along the time axis to zoom. The strip shows while `coming_up:` is on, which is the
 default.
 
@@ -220,8 +224,8 @@ type to use [on a Home Assistant dashboard](#on-home-assistant-dashboards).
 | **Entity** | Any entity as a strip with its state. | `custom:morph-entity-card` |
 | **Note** | A line of words. | `custom:morph-note-card` |
 
-In `dashboard.yaml` there are also `fan_group` and `cover_group`, and `lovelace` for a hosted
-card.
+Fan groups and cover groups are in the picker by name too. In `dashboard.yaml` they are `fan_group`
+and `cover_group`, and `lovelace` is a hosted card.
 
 Two things come from outside the house. The radar map is rainviewer.com's: it is given your
 home's place to about 10 km, and only when you choose **Radar**. Morph's typeface comes from
@@ -266,6 +270,33 @@ groups:
       - entity: switch.party_lights
       - entity: script.movie_time
 ```
+
+</details>
+
+<details>
+<summary>Give scenes your own names, or show them as chips, rows or groups</summary>
+
+Ask brAIn, use **Names and layout** in the Scenes card's editor, or write the options yourself:
+
+```yaml
+- type: scenes
+  entities: [scene.kitchen_cook, scene.kitchen_dim, scene.kitchen_off]
+  options:
+    names:
+      scene.kitchen_dim: Low light
+    variant: chips
+    groups:
+      - label: Evening
+        entities: [scene.kitchen_dim, scene.kitchen_off]
+```
+
+| Option | What it does |
+| --- | --- |
+| `names` | A scene's name on this card. The scene keeps its own name everywhere else. |
+| `variant` | `chips` (a button each) or `rows` (one under another). |
+| `groups` | A heading over some of the scenes. A scene in no group comes first. |
+
+They work in a room's title row and on a Home Assistant dashboard too.
 
 </details>
 
@@ -387,6 +418,9 @@ line for each place the request could reach:
 | **brAIn's memory** | Facts about the house it queued along the way. |
 | **GitHub** | *Nothing sent*, unless you say yes to an issue. |
 
+brAIn also looks at a changed card on the Morph page the way a phone draws it. A button too small for
+a finger or a name cut off goes back once to be put right, and what is still wrong is in the result.
+
 | Button | What it does |
 | --- | --- |
 | **Keep** | Done. |
@@ -450,7 +484,9 @@ Edit, brAIn's in a Tell, the learning loop's, and a hand edit to the files.
   undo is itself a commit, so it can be undone.
 - **Restore covers the dashboard, its cards and any change to Morph's own code.** Your lessons,
   and Home Assistant dashboards brAIn keeps, stay as they are now.
-- **Edit the files by hand** if you like. Morph commits your edit as *Edited outside Morph*.
+- **Edit the files by hand** if you like. Morph commits your edit under the name of what you
+  changed, such as *Card doors edited outside Morph*. History shows an hour of edits as one row that
+  opens.
 - **A broken file never blanks the page.** If `dashboard.yaml` stops parsing, the panel keeps
   showing the last version that did, with the parser's message and line above it.
 - **A renamed entity is followed.** When you change an entity id in Home Assistant while
@@ -469,12 +505,14 @@ edits the copy. Morph serves your copy after a page reload.
 - A copy that does not load is not a blank page. Morph runs its own copy for that page load
   and says what went wrong.
 - Your dashboard and your own cards (`cards/`) are never touched by an update.
+- An update that leaves the files you changed alone leaves your copies in use. One that changes such
+  a file somewhere else brings your change onto the new file, as one change you can undo.
 
 <details>
 <summary>When an update pauses your change, and when Morph's own code fails</summary>
 
-If a brAIn update changes a file you changed, or a module your copy builds on, your change is
-paused and Morph's own runs. A note offers:
+If a brAIn update rewrote the same lines you did, or took away something your copy uses, your change
+is paused and Morph's own runs. A note offers:
 
 | Button | What it does |
 | --- | --- |
@@ -759,8 +797,8 @@ over your Morph dashboard…**. It asks three things first:
 **Bring it over** makes a new Home Assistant dashboard in the sidebar, named after your Morph
 dashboard (**Home** unless you renamed it). Each room becomes a section with its icon, a
 switch from its title row goes on its heading, every card becomes its Morph card at the width
-you had set, hosted Lovelace cards stay as they were, and a room with an area gets a
-**Morph · brAIn's cases** card for it. It lists what did not come along
+you had set, and hosted Lovelace cards stay as they were. brAIn's cases stay in Needs you; add
+**Morph · brAIn's cases** yourself where you want them. It lists what did not come along
 exactly. Coming up and the verdict line stay with the Morph tab, which is left as it was. A
 dashboard kept in step offers **Stop keeping it in step with the Morph dashboard** in the
 brAIn button's menu.
@@ -799,8 +837,10 @@ glance, so a low tap count says nothing.
 - **New choices on a device** (a light's new effects, a select's new options) get one
   suggestion to add them to the card that lists the old ones.
 - **Your own cards** in `/config/morph/cards/` are measured at phone width as you use them.
-  A name cut off with "…", a button under 44 pixels, a diagram label too small to read or an
-  entity that no longer exists comes back as one suggestion to fix that card's file.
+  A name cut off with "…", a button too small for a finger or a diagram label too small to read is
+  asked about in one note on the Morph page, however many cards have it. A card that will not load, or
+  that lost an entity, is a card in [Needs you](/brain/watch/#needs-you) that says what is wrong,
+  where it is and what **Yes** changes.
 
 ### Answer a suggestion
 
@@ -834,6 +874,10 @@ pass.
 
 - A line you write, or any line with no mark, is never reworded or dropped by Morph. Add
   *"Lights are always one row, never two."* and every Tell follows it.
+- A line can be about one room or card. Put it under a heading with that name (`# Kitchen`), and the
+  rest under `# The whole page`.
+- Say the opposite of an earlier rule in a Tell and the new one replaces it, with **Undo**. When two
+  lines cannot both be followed, the Morph page asks once which one holds.
 - A pass adds a lesson only with two pieces of evidence or a reason you typed.
 - A reason you give for a No is read as evidence. It is not written down as a rule.
 
@@ -855,14 +899,11 @@ Features**. Each takes effect at once, with no restart.
 Morph's own settings are the **Dashboard** section of brAIn's ⚙. It shows while the Morph
 dashboard is on.
 
-![brAIn's Settings, dark theme, on the Dashboard section: the experimental notice, Changes with "Model for changes" set to brAIn's default and "How long a hold takes" set to Normal, Appearance with "When it is dark" set to Dark, a note that light and dark are the switch in the header, a Reduce motion switch, and Header tabs with the first tab's name and icon](./images/dashboard-settings.webp)
-
 | Part | Setting | Choices |
 | --- | --- | --- |
 | **Changes** | Model for changes: the model a Tell uses | **brAIn's default**, Sonnet, Opus, Haiku |
 | | How long a hold takes | Quick, **Normal**, Slow |
-| **Appearance** | When it is dark: the shade Morph uses in dark mode | **Dark**, Medium |
-| | Reduce motion: things move straight to where they belong | Off |
+| **Appearance** | Reduce motion: things move straight to where they belong | Off |
 | **Header tabs** | Each of brAIn's four tabs: its name and its icon (the first is **Morph UI** with a dashboard icon unless you change it) | |
 | **Learning loop** | How often | Twice a day, **Daily**, Every 3 days, Weekly |
 | | Model for learning | **brAIn's default**, Haiku, Sonnet, Opus |
@@ -871,13 +912,14 @@ dashboard is on.
 | **History** | The last 60 changes with who made each (You, brAIn, Learning, Outside, Morph), and **Undo** or **Restore** for each | |
 | **Rebuild** | **Rebuild from the house** (select it twice), itself a commit you can undo | |
 
-Light, dark or follow the device is not here: it is the theme switch in brAIn's top bar
-(**Auto**, **Light**, **Dark**), and it sets Home Assistant's own mode in that browser too.
+The theme is not here: it is the switch in brAIn's top bar (**Auto**, **Light**, **Medium**,
+**Dark**). It changes only the screen you press it on, Home Assistant's own mode in that browser
+included.
 
 ### The files
 
 `/config/morph/` is a git repository. Edit any of these by hand and Morph commits your edit
-as *Edited outside Morph*. Everything Morph knows about your dashboard is here, so a normal
+under the name of what you changed. Everything Morph knows about your dashboard is here, so a normal
 Home Assistant backup carries it, history included.
 
 <FileTree>
@@ -889,6 +931,7 @@ Home Assistant backup carries it, history included.
     - cards/ custom card code brAIn writes, a Lovelace custom element per file
     - frontend/ your copies of Morph's own modules, when brAIn changed one
     - dashboards/ Home Assistant dashboards brAIn looks after, one YAML each
+    - archive/ the last version of each of those you deleted in Home Assistant
     - types/ card types, used on HA dashboards
     - themes/ Morph's Home Assistant themes
 </FileTree>
