@@ -94,8 +94,8 @@ end scene, that scene is used instead.
 
 ### `bright.get_status`
 
-Returns what is playing, the saved sets, and the tracks with a show ready, as response data. It
-changes nothing.
+Returns what is playing, whether there is a speaker to play on, the saved sets, and the tracks with a
+show ready, as response data. It changes nothing.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -117,11 +117,12 @@ the reason. Either way, the show that was playing stays.
 
 | Entity | State | Attributes worth keying on |
 | --- | --- | --- |
-| `sensor.bright_show_status` | What BRight is doing, from the table below | `active` (a run is in progress), `lights_busy` (cues still going out), `track`, `media_player`, `position_s`, `party` (the running set), `queue_left` (songs still to play, the one playing included), `cues_sent` / `cues_total`, `parties` (every saved set's name), `playback_warning`, `error` |
+| `sensor.bright_show_status` | What BRight is doing, from the table below | `active` (a run is in progress), `lights_busy` (cues still going out), `track`, `media_player`, `position_s`, `party` (the running set), `queue_left` (songs still to play, the one playing included), `cues_sent` / `cues_total`, `parties` (every saved set's name), `playback_warning`, `error`, and `can_play`, `cannot_play_reason`, `missing_speaker` and `replacement`, below |
 
 | State | Meaning |
 | --- | --- |
 | `idle` | Nothing is running |
+| `stopped` | The app has not answered for a minute |
 | `starting` | The speaker was told to play and has not said it is playing yet |
 | `playing` | One track's show is running |
 | `party` | A party is running |
@@ -129,7 +130,13 @@ the reason. Either way, the show that was playing stays.
 | `manual` | A Manual session is running |
 | `error` | The last start failed. The `error` attribute says why |
 
-A template can read `active`, which is true in every state except `idle` and `error`. A card's
+`can_play` is false when a show started without naming a speaker has none to play on, and
+`cannot_play_reason` says why. If the speaker BRight was calibrated on has left Home Assistant,
+`missing_speaker` names it and `replacement` is the speaker that looks like the same one, when there
+is one. After five minutes a message under **Settings › System › Repairs** says so too, and goes away
+once BRight has a speaker to play on.
+
+A template can read `active`, which is true in every state except `idle`, `stopped` and `error`. A card's
 visibility rule compares the state, as in
 [Add a Stop button to a dashboard](/bright/parties/#add-a-stop-button-to-a-dashboard).
 

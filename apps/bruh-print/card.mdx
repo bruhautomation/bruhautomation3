@@ -10,9 +10,9 @@ house can print a label from a phone.
 
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:start">
 
-![The card titled Label the freezer: a LabelWriter 450 Twin Turbo status pill, left and right roll tiles, the left marked Your text prints here with about 989 remaining, Leftovers and Dated freezer bag quick buttons, a What should it say box reading Chili, Copies and Print](./images/card.webp)
+![The card titled Label the freezer: a LabelWriter 450 Twin Turbo status pill, left and right roll tiles, the left marked Your text prints here with about 989 remaining, Leftovers and Dated freezer bag quick buttons, a row of Text, Food, Freezer bag and Pantry jar buttons, a What should it say box reading Chili, Copies and Print](./images/card.webp)
 
-![The card with show_templates on: the roll tiles, the text form, then Freezer bag, Pantry jar and Moving box buttons under Templates, with Pantry jar picked and its Contents and Link boxes above a Print Pantry jar button](./images/card-templates.webp)
+![The card with Pantry jar chosen in the template row: the left roll reads Pantry jar prints here, and its Contents and Link boxes and Copies stand above a Print Pantry jar button](./images/card-templates.webp)
 
 </div>
 
@@ -36,11 +36,18 @@ The card works on mobile data through Home Assistant Cloud the same way it does 
 | Status pill | Shows the printer and whether it is ready | `show_status` |
 | Roll tiles | Show each roll's label, size and *about N remaining*. The roll typed text goes to says *Your text prints here*; tap the other (*Tap to print here instead*) to move it. | `show_rolls` |
 | Text form | Type a label and select **Print**. While the box is empty the button reads *Type something to print*. | `mode: text` |
+| Template row | Above the text box once a template is saved: **Text**, then a button per template. Tap one, fill in its fields, then select **Print**. Swipe the row sideways when there are many. | `show_templates` |
 | Template form | Fill in one template's fields and print | `mode: template` |
 | Quick buttons | Print a fixed text or a filled-in template in one tap | `quick` |
-| Template list | A button per saved template. Tap one, fill in its fields, print. | `show_templates` |
 
 Tapping a roll tile changes the same setting as the **Prints on** line on the panel's Quick tab.
+
+With a template chosen, **Copies** starts at the template's own number, a numbered template starts at
+the number after the last one printed, and the roll tiles say where it prints. Choosing prints
+nothing.
+
+A card you saved in the visual editor before BRUH Print 0.16.3 has the row switched off. Edit the card
+and switch on **Offer the saved templates**.
 
 ## Examples
 
@@ -71,11 +78,11 @@ fields:
     label: Recipe link
 ```
 
-Every saved template, one press each:
+Only the text box, without the row of templates:
 
 ```yaml
 type: custom:bruh-print-card
-show_templates: true
+show_templates: false
 ```
 
 ## Options
@@ -87,11 +94,11 @@ show_templates: true
 | `template` | | The template's name. Required with `mode: template`. |
 | `fields` | `[]` | With `mode: template`, the fields the form asks for: a name, or `key` with an optional `label` and `default` |
 | `stock` | | The id of the label stock text prints on, instead of the roll marked *Your text prints here*. A roll sensor's `stock` attribute shows it. |
-| `copies` | `1` | Copies per press |
+| `copies` | `1` | Copies per press. A template starts at its own number of copies unless this is 2 or more. |
 | `quick` | `[]` | One-press buttons: `label` plus `text`, or `label` plus `template` with `fields` |
 | `show_status` | `true` | Show the printer status pill |
 | `show_rolls` | `true` | Show the roll tiles |
-| `show_templates` | `false` | List the saved templates as buttons |
+| `show_templates` | `true`, or `false` with `mode: template` | Offer the saved templates in a row above the form |
 | `printer_entity`, `left_roll_entity`, `right_roll_entity`, `problem_entity` | found automatically | Point the card at renamed entities |
 
 ## What the card says after a print

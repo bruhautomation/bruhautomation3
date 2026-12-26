@@ -54,7 +54,8 @@ The last kind is a rule. Put the things you would otherwise repeat in every requ
 A voice assistant files what you teach it during the conversation, and a preference is
 remembered as the speaker's. `brain learn <topic>`, the `brain.study` service or `/learn`
 in the terminal runs a deep study session on one subject. With no topic it picks whatever
-has gone stalest.
+has gone stalest. With the **Learning loop** on, brAIn also studies one topic a week by itself,
+in the small hours.
 
 New facts are used straight away and written into the memory document once a day, or
 sooner when more than 20 are waiting. A fact from an automation, another app, a web page or
@@ -71,7 +72,7 @@ thing.
 | Find a fact | **Search facts**. A device's friendly name works. |
 | Narrow the list | The **Rooms**, **Devices**, **House**, **Rules you set**, **Not watched** and **Kept by brAIn** pills, **Taught by** and the sort. **All** leaves out the last three groups. |
 | Remove a wrong fact | The bin beside it. |
-| See where a fact came from | Each fact records who taught it and the conversation it came from. |
+| See where a fact came from | Open it. It says who taught it, when it was last confirmed and last used, what replaced it, and the conversation it came from. Your own words, or the question you answered, are under it. |
 | Have brAIn review its own memory | **Clean up**. It checks its memory against the house and removes what is wrong, said twice or out of date straight away (`brain memory undo` brings back a removed line of the memory document). Lines it thinks have no value, or record an error, are listed for you: untick what to keep, then **Apply**. With the **Learning loop** off (**⚙ › Features**) every line is listed. It never offers something a person told it, or a guess you said **Yes** to. |
 
 Forgetting reaches everything. A line you delete, a `brain memory forget`, a cleared
@@ -90,7 +91,7 @@ Guesses appear on [Needs you](/brain/watch/#needs-you) under **Questions for you
 | **Yes** | It becomes a plain fact in memory. |
 | **No** | A dead end. The same guess is not asked again. Say why if you can: the reason is kept as a correction, and brAIn reads it before it guesses next time. |
 | **Snooze** | It leaves every screen and stops counting against the limit. Its fortnight starts again when it returns. |
-| **Doesn't apply** | The card closes with no answer filed, and the guess is not asked again. |
+| **Dismiss** | The card closes with no answer filed, and the guess is not asked again. |
 
 Three rules hold in code, whatever a model does: at most **3 open** at a time, an
 unanswered guess expires after **14 days**, and a guess is **never proposed again in the
@@ -123,8 +124,13 @@ it is never about a person's health, sleep or whereabouts.
 working on, what they care about, their routines and their open questions. Every line is
 dated and says where it came from. Each has **Edit** and **Remove**, and a removal offers
 **Undo**.
-The daily filing pass adds lines from what each person says, and the chat is told who it is
-talking with.
+The daily filing pass adds lines from what each person types in **Ask › Chat** or teaches on
+**Knowledge**, in the words they typed. What is said by voice or in the terminal is remembered, but
+not on a profile. The chat is told who it is talking with.
+
+Under each profile is what Knowledge holds about that person. **Add someone** makes a profile for
+somebody with no person in Home Assistant, such as a child. A profile marked **Child** is for the
+adults: somebody signed in as a child sees none of its notes.
 
 To bring in what claude.ai knows about you, export your data from claude.ai (**Settings ›
 Privacy › Export data**) and choose the file, or paste your memory text, under **⚙ ›
@@ -247,7 +253,8 @@ All of it lives under `/config/.brain/memory/`.
 - **It cannot quietly erase what it knows.** A pass that would cut the document by more
   than 40% is refused, and a failed pass leaves memory untouched with the queue still
   waiting. When the document is full, the lowest-value lines go first (unverified ones,
-  then old ones brAIn wrote), never a person's, and `brain memory undo` brings them back.
+  then old ones brAIn wrote), never a person's, and `brain memory undo` brings them back. A line that
+  left for room is still found when its subject comes up.
 - **Runs get the facts that matter**: facts about the rooms and devices a run is reading,
   with facts that share words with your question first.
 - **Some facts expire.** A note about a device's health expires after thirty days, and a
@@ -474,7 +481,8 @@ brAIn cannot see that you emptied a machine: end the chore by ticking it off in 
 list, pressing the notification button, or pressing it in the panel.
 
 **When the house gets up.** The wake time is the first change a person causes each day. A
-motion sensor or an automation's light does not count. A voice command does. A day runs
+motion sensor or an automation's light does not count. A voice command does. A house run from its
+walls is also measured by its alarm keypad and its wall buttons, and brAIn says which one it used. A day runs
 from 04:00 to 04:00, and weekdays and weekends are measured apart, so a weekend answer
 takes about five weeks.
 
@@ -662,6 +670,8 @@ has learned.
   looking after the house.
 - **Your words survive** when brAIn rewrites the book, which it does weekly and only when
   something it reads has changed.
+- **What is switched off is left out.** A line about an automation you switched off comes back when
+  you switch it on, and the top of the page says how many are left out.
 - **Gaps become questions** on Needs you, such as *where is the water shutoff?*
 
 **⋯ › Share a copy** gives you a private link to a read-only, redacted copy under your Home

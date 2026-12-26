@@ -113,9 +113,9 @@ serial. Leave it out when the account has one appliance.
 |---|---|---|
 | `bruh_cooking.get_status` | `appliance` (optional) | `appliances`: each one's state, temperatures, time left, mode, door, error, whether control is allowed, and its next cook |
 | `bruh_cooking.get_presets` | `appliance` (optional) | `presets`: the built-in and saved presets, with the appliances each fits |
-| `bruh_cooking.start` | `appliance`, `preset`, and the `start_cook` fields | What was sent (for the oven, kept to the mode's limits, with what was changed to fit them), and for the oven that it waits for Start on its panel. Refused while the appliance is offline |
+| `bruh_cooking.start` | `appliance`, `preset`, and the `start_cook` fields | What was sent (for the oven, kept to the mode's limits, with what was changed to fit them), and for the oven that it waits for Start on its panel. Refused while the appliance is offline, and for the few seconds the connection to Breville's cloud is being renewed |
 | `bruh_cooking.stop` | `appliance` | Whether there was a cook to stop. Refused when the appliance went offline while cooking, because nothing can be stopped then |
-| `bruh_cooking.continue_cook` | `appliance` | Continue pressed. Refused unless the appliance is waiting for it. |
+| `bruh_cooking.continue_cook` | `appliance` | Continue pressed. Refused unless the appliance is waiting for it, and while the connection is being renewed. |
 
 `bruh_cooking.start` over a running cook, or one an error stopped, is refused: it never
 replaces the cook. Settings
@@ -206,7 +206,7 @@ reload.
 | | |
 |---|---|
 | **Changes** | Pushed by Breville's cloud over one open connection, usually within a second or two |
-| **Reconnecting** | By itself: first after 5 seconds, then less often, up to 5 minutes apart. Until then Status says Offline, and readings keep their last value, marked `stale` |
+| **Reconnecting** | By itself: first after 5 seconds, then less often, up to 5 minutes apart. Breville's cloud closes a working connection from time to time, and one replaced within 30 seconds is not shown as a drop. For those seconds only a stop is sent; anything else asks you to try again in half a minute. After that Status says Offline, and readings keep their last value, marked `stale` |
 | **The appliance list** | Checked every **30 minutes**. New appliances appear by themselves. Ones that left the account become unavailable and can be deleted from their device page. |
 
 ## Languages
