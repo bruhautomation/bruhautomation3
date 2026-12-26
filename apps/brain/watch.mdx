@@ -8,10 +8,10 @@ import Try from '../../site/components/brain/Try.astro';
 import Bento from '../../site/components/brain/Bento.astro';
 import Tile from '../../site/components/brain/Tile.astro';
 
-<p class="br-lede">Eighty-one checks read your house every six hours. Claude looks into what they find before you see it. What is left lands on <strong>Needs you</strong> as a card you answer with one press, in the panel, on your phone or in Repairs.</p>
+<p class="br-lede">Eighty-two checks read your house every six hours. Claude looks into what they find before you see it. What is left lands on <strong>Needs you</strong> as a card you answer with one press, in the panel, on your phone or in Repairs.</p>
 
 <Bento cols={3}>
-  <Tile icon="eye" title="House checks" href="#house-checks" kind="reflex">81 checks, every six hours, with no Claude run.</Tile>
+  <Tile icon="eye" title="House checks" href="#house-checks" kind="reflex">82 checks, every six hours, with no Claude run.</Tile>
   <Tile icon="spark" title="A look before you see it" href="#a-look-before-you-see-it" kind="thought">Explained properly, or set aside with a reason.</Tile>
   <Tile icon="check" title="Needs you" href="#needs-you" kind="both">One list of decisions. One press each. Undo on every one.</Tile>
   <Tile icon="phone" title="Notifications" href="#notifications" kind="reflex">Alarms that never wait, quiet hours, answers from the lock screen.</Tile>
@@ -30,7 +30,7 @@ Things to try once it has run for a few minutes:
 
 <Badge text="Reflex" variant="success" />
 
-brAIn runs 81 checks over your house every six hours, plus one pass around your measured bedtime. A pass takes seconds, uses no Claude run, and clears each row by itself when its problem goes away.
+brAIn runs 82 checks over your house every six hours, plus one pass around your measured bedtime. A pass takes seconds, uses no Claude run, and clears each row by itself when its problem goes away.
 
 | How | What it does |
 | --- | --- |
@@ -79,7 +79,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 </details>
 
 <details>
-<summary>Devices (6)</summary>
+<summary>Devices (7)</summary>
 
 | Check | What it finds | How to fix it |
 | --- | --- | --- |
@@ -88,7 +88,8 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | `dev.implausible` | A reading that is physically impossible for what the sensor measures | Check its wiring or pairing, and keep it out of automations until it reads sanely. |
 | `dev.frozen` | A sensor stuck on one value for a week | Power-cycle it. If its own battery reads low, the card names the battery first. |
 | `dev.restored` | An entity whose integration is gone | Set the integration up again, or remove the entities under **Settings › Devices & services › Entities**. |
-| `dev.door_disagree` | A lock's door sensor that contradicts the door's contact sensor | Calibrate the lock's door sensor again in the lock's own app. |
+| `dev.door_disagree` | A lock's door sensor that contradicts the door's contact sensor. One that is stuck is reported once, with the date it last changed | The card says which of the two seems wrong and how the door really reads. For the contact sensor, check that its magnet lines up and its battery is good. For the lock's own sensor, check nothing is in its way, then calibrate it again in the lock's app. |
+| `dev.lock_stale` | A door that opened while its lock still read locked, with both times | Look at the bolt and compare it with Home Assistant, then lock and unlock it once. If Home Assistant does not follow, the lock has lost its connection. |
 
 </details>
 
@@ -313,7 +314,7 @@ Under **⋯**:
 | Press | Use it when | What happens |
 | --- | --- | --- |
 | **Done** | You already fixed it. | Closes the card. A check raises it again if it finds it again. |
-| **Respond** | You would rather say it in words. | *"I replaced it"* is Done, *"it's off on purpose"* is Ignore with that reason, *"do it, but at 23:00"* starts a plan. If brAIn could not read it, the card says so and offers **Ignore for that reason**. |
+| **Respond** | You would rather say it in words. | *"I replaced it"* is Done, *"it's off on purpose"* is Ignore with that reason, *"do it, but at 23:00"* starts a plan. If brAIn could not read it, the card says so and offers **Ignore for that reason**. If brAIn stopped before answering, your reply is kept: brAIn reads it again by itself once, or **Try again** sends your words for you. Something you asked it to do is never done twice by itself. |
 | **Check again** | You want to know if it is still true. | Runs the one check that filed it. The card goes, or says *confirmed just now*. |
 | **Dismiss** | It is old news, and you have nothing to teach brAIn. | Clears the card and records nothing. A problem that is still real comes back on the next look. |
 | **Ask** | You want to talk it through. | Opens a new chat that already holds everything brAIn knows about the card. |
@@ -391,6 +392,8 @@ To Do is the work you have already decided to do. It sits under the queue.
 | Put it off, or refuse it | **Snooze** and **Ignore** under its **⋯**. |
 
 Some items close without you. When the check that raised one finds it put right twice, hours apart, brAIn moves it to **History › Done** and says why, with **Undo**. What you typed yourself and safety warnings always wait for you.
+
+An item about a device that went quiet says when the device started working again, with **Clear** to take it off. brAIn does not close it at the first sign of life, because a dying battery can come back for a minute.
 
 To Do is also Home Assistant's **brAIn to-do** list (`todo.brain_to_do`; an older install keeps `todo.brain_system_brain`), in the To-do panel and the companion app. Ticking an item there is **Done**. It needs Home Assistant 2023.11 or later.
 
