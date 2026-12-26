@@ -186,7 +186,8 @@ binary sensor turns on. Both numbers are options.
   is only 12.5% and would never reach 80%. The sensor's `apps` attribute says which of the
   two it was, and how much of the machine the app used at its most.
 - **Each time is kept for a week**, also over a restart. **Runaway apps** on the Settings tab says how
-  often each app did it and when it last did.
+  often each app did it, since what date, and when it last did. An app counts once each time it is
+  marked as running away.
 - **Nothing is stopped automatically.**
 
 ### Restart a runaway app
@@ -244,11 +245,11 @@ Assistant offers to set it up. It adds one *BRUH Task Manager* device:
 |---|---|
 | **Machine CPU** | The whole machine's CPU, %, not the app's own. The number of CPUs and the load average are attributes. |
 | **Machine memory used** | The whole machine's memory, %. Used and total bytes are attributes. |
-| **Machine swap used** | The whole machine's swap, %. 0 on a machine without swap. `needs_attention` is true when the machine is short of memory, `verdict` says it in words, and `apps` lists who holds the most swap (Level 2 on). |
+| **Machine swap used** | The whole machine's swap, %. 0 on a machine without swap. `needs_attention` is true when the machine is short of memory, `swap_state` is `fine`, `full`, `short` (of memory), `none` or `unknown`, `swap_says` says it in words (also as `verdict`), and `apps` lists who holds the most swap (Level 2 on). |
 | **Busiest app** | The app using the most CPU, averaged over the last five minutes. Another app takes its place only after leading clearly for a few minutes, and when no app averages 5% of the machine it reads *Nothing notably busy*. Its slug, average CPU and memory and the top ten are attributes. While the app named is not the top of that list, a `note` attribute says who is higher and why. |
 | **Busiest app CPU** | That app's CPU over the same five minutes, %, with the app's name as an attribute. |
 | **Most memory** | The app using the most memory. Its size in MB, its share of the machine's memory and the top ten by memory are attributes. |
-| **Runaway app** (binary sensor) | On while an app is running away. The apps (with their slugs and why each counted), the threshold and the time are attributes. When off, it keeps the last app that ran away (peak, start and end), or says since when none has, and when the app last checked. `rule` states the limit in words, `recent_episodes` lists the newest ten of the last week, and `episodes_by_app` counts that week per app. |
+| **Runaway app** (binary sensor) | On while an app is running away. The apps (with their slugs and why each counted), the threshold and the time are attributes. When off, it keeps the last app that ran away (peak, start and end), or says since when none has, and when the app last checked. `rule` states the limit in words, `recent_episodes` lists the newest ten of the last week, and `episodes_by_app` counts that week per app, one for each time the sensor turned on. `episodes_since` is when the count begins, and `episodes_note` says what it leaves out. |
 
 A new install gets ids like `sensor.bruh_task_manager_cpu` and
 `binary_sensor.bruh_task_manager_runaway_app`. An entity set up earlier keeps the id Home
