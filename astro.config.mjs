@@ -327,7 +327,7 @@ export default defineConfig({
 				// site answers about the wrong one.
 				starlightLlmsTxt({
 					description:
-						'Docs for the BRUH Automation apps for Home Assistant (brAIn and the apps around it), for Acapella Studio, and for a library of smart home builds and 3D printed parts.',
+						'Docs for the BRUH Automation apps for Home Assistant (brAIn and the apps around it), for Acapella Studio and Keepers, and for a library of smart home builds and 3D printed parts.',
 					details:
 						'Each app is separate, with its own options and version. To answer about one, read the set with its name. Every app for Home Assistant installs from https://github.com/bruhautomation/BRUH-HA-Apps.',
 					customSets: [
@@ -678,8 +678,8 @@ export default defineConfig({
 						},
 					],
 				},
-				// Acapella Studio is desktop software whose docs do live here
-				// (under `apps/`, published at `/acapella-studio/`).
+				// Desktop software whose docs do live here (under `apps/`,
+				// published at `/acapella-studio/` and `/keepers/`).
 				{
 					label: OTHER_PROJECTS.label,
 					collapsed: true,
@@ -695,6 +695,18 @@ export default defineConfig({
 								{ label: 'Shortcuts & Troubleshooting', slug: 'acapella-studio/reference' },
 								{ label: 'Changelog', slug: 'acapella-studio/changelog' },
 								{ label: 'Download', link: 'https://github.com/bruhautomation/acapella-studio/releases/latest' },
+							],
+						},
+						{
+							label: 'Keepers',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'keepers' },
+								{ label: 'Quick Start', slug: 'keepers/quickstart' },
+								{ label: 'User Guide', slug: 'keepers/guide' },
+								{ label: 'Shortcuts & Troubleshooting', slug: 'keepers/reference' },
+								{ label: 'Changelog', slug: 'keepers/changelog' },
+								{ label: 'Download', link: 'https://github.com/bruhautomation/Keepers/releases/latest' },
 							],
 						},
 					],

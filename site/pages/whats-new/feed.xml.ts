@@ -30,7 +30,7 @@ export const GET: APIRoute = ({ site }) => {
 <title>What's new in the BRUH apps</title>
 <link>${url('/whats-new/')}</link>
 <atom:link href="${url('/whats-new/feed.xml')}" rel="self" type="application/rss+xml"/>
-<description>New releases of brAIn, the other BRUH apps for Home Assistant and Acapella Studio.</description>
+<description>New releases of brAIn, the other BRUH apps for Home Assistant, Acapella Studio and Keepers.</description>
 <language>en</language>
 ${items.join('\n')}
 </channel>

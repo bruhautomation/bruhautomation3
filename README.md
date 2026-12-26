@@ -30,7 +30,7 @@ bruhautomation3/
 │   ├── bright/  bruh-print/  bruh-minecraft/  bruh-bambu-studio/
 │   ├── gardenrx/  bruh-task-manager/  bruh-cooking/  bruh-browser/
 │   ├── bruh-twinkly/  bruh-books/  boxes/
-│   └── acapella-studio/     # desktop app, not an add-on → /acapella-studio/
+│   └── acapella-studio/  keepers/   # desktop apps, not add-ons → /acapella-studio/, /keepers/
 └── site/                    # the website that renders all of the above
     ├── pages/               # landing page, command generator
     ├── components/          # StlViewer, ThemeToggle, changelog/*
@@ -78,11 +78,13 @@ never from a real house.
 ## Desktop Apps
 
 [Acapella Studio](https://bruhautomation.com/acapella-studio/), a free a cappella
-recording app for Windows, is documented under `apps/acapella-studio/` like the
-add-ons, but it is not a Home Assistant app: it has its own sidebar group
-(`DESKTOP_APPS` in `site/catalog.mjs`) and is left out of `APP_LIST` and the
-apps hub. Its source and releases are in
-[acapella-studio](https://github.com/bruhautomation/acapella-studio).
+recording app, and [Keepers](https://bruhautomation.com/keepers/), a free app for
+picking the good photos out of a folder, both run on Windows and Mac. They are
+documented under `apps/` like the add-ons, but they are not Home Assistant apps:
+they have their own sidebar group (`SOFTWARE_LIST` in `site/catalog.mjs`) and are
+left out of `APP_LIST` and the apps hub. Their source and releases are in
+[acapella-studio](https://github.com/bruhautomation/acapella-studio) and
+[Keepers](https://github.com/bruhautomation/Keepers).
 
 ## Getting Started
 
