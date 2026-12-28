@@ -1,0 +1,110 @@
+---
+title: Quick Start
+description: Install BRUH Cast, add its Home Assistant integration, and put a dashboard on an Echo Show running TECHO5 or on any tablet, TV or phone with a browser. About ten minutes.
+---
+
+import { Steps, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+{/* Checked against BRUH-HA-Apps bruh-cast 0.1.0: config.yaml, DOCS.md, panel/index.html, panel/app.js, panel/screens.py. */}
+
+Install the app, restart Home Assistant once, and put a dashboard on your first screen. It
+takes about ten minutes, most of it the install and the restart.
+
+BRUH Cast is experimental: it has not been tested on a real Echo Show yet.
+
+## What you need
+
+| | |
+| --- | --- |
+| **Home Assistant** | OS or Supervised, 2024.8 or newer, on `amd64` or `aarch64` |
+| **Memory** | About 450 MB free for the first screen, and 110 MB for each one after it with a small dashboard. A heavy dashboard uses more. |
+| **A screen** | Anything with a web browser on your home network, or an Echo Show running [TECHO5](https://github.com/HuskerMinion/techo5), open firmware that replaces Amazon's. An Echo Show with Amazon's own software cannot be connected. Neither can a Chromecast or a Nest Hub. |
+| **An admin account** | Cast only appears in the sidebar for administrators. |
+
+## Install
+
+Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
+**Settings › Add-ons** wherever this page says **Settings › Apps**.
+
+<Steps>
+
+1. **Add the repository.** Select the button, and Home Assistant offers to add it.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or do it by hand: open **Settings › Apps › Install app**, then **⋮ › Repositories**, and
+   paste:
+
+   ```text title="Repository URL"
+   https://github.com/bruhautomation/BRUH-HA-Apps
+   ```
+
+2. **Install BRUH Cast**, then select **Start**. It pulls a prebuilt image, so nothing is
+   built on your machine.
+
+3. **Restart Home Assistant** (**Settings › System › Restart**), so it loads the integration
+   the app installed.
+
+4. **Add the integration.** Open **Settings › Devices & services**. **BRUH Cast** is under
+   *Discovered*. Select **Add**.
+   [Not there?](/bruh-cast/guide/#troubleshooting)
+
+5. **Open Cast** in the sidebar. If it is not there, turn on **Show in sidebar** on the app's
+   Info page.
+
+</Steps>
+
+Step 4 gives the app the sign-in your dashboards are drawn with. It adds a Home
+Assistant user called **BRUH Cast**, which is not an administrator, has no password and works
+on your local network only. Without it, a screen can only show web pages.
+
+## Add an Echo Show running TECHO5
+
+This finds a device that is already in Home Assistant, which TECHO5 joins through ESPHome. For
+one that is not, use **Set one up by hand** in the same window.
+
+<Steps>
+
+1. **Select Add a screen** in Cast.
+
+2. **Select Connect** beside the device, under **An Echo Show running TECHO5**.
+
+</Steps>
+
+Check it worked: the Echo Show shows a dashboard, and a card with its name and a small
+picture of that dashboard is under **Screens**. Cast set the device's address, key and
+**Dashboard** setting through Home Assistant.
+
+![The Add a screen window: the address for a browser with a box for its code, and Bedroom Show with a Connect button under An Echo Show running TECHO5](./images/add.webp)
+
+## Add a tablet, phone, TV or computer
+
+<Steps>
+
+1. **Select Add a screen** in Cast. It shows an address, such as `http://192.168.1.20:8112`.
+
+2. **Open that address in the screen's browser.** The screen shows a six-digit code.
+
+3. **Type the code in Cast**, in the same window, and select **Let it in**.
+
+</Steps>
+
+Check it worked: the screen changes from the code to Home Assistant's own dashboard, *Overview*,
+and you can use it by touch.
+The browser is remembered, so you do this once per screen.
+
+![A tablet showing a Home Assistant dashboard with lights, a thermostat and the weather](./images/tablet.webp)
+
+A code lasts 15 minutes. After that, the screen shows a new one.
+
+## Choose its dashboard
+
+Select **Settings** on the screen's card and choose the page it always starts on. To put
+something else on it for now, select **Show something**.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Using Cast" description="What a screen can show, its settings, web pages, what a person at a screen can do, and fixes." href="/bruh-cast/guide/" />
+  <LinkCard title="Home Assistant & brAIn" description="Show a camera when the doorbell rings, or ask brAIn to change a screen." href="/bruh-cast/home-assistant/" />
+</CardGrid>

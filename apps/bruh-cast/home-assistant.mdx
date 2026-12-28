@@ -1,0 +1,98 @@
+---
+title: Home Assistant & brAIn
+description: The bruh_cast integration's Dashboard select, sensor, buttons and actions, a doorbell automation, the app's options, and what brAIn and a voice agent may do with your screens.
+---
+
+{/* Checked against BRUH-HA-Apps bruh-cast 0.1.0: config.yaml, translations/en.yaml, custom_components/bruh_cast (services.yaml, strings.json, select.py, button.py, binary_sensor.py), and brain 5.10.0 ha-mcp-server/addon_tools.py (cast_*). */}
+
+Each screen is a Home Assistant device, so a dashboard, an automation or [brAIn](/brain/) can
+change what it shows. The [Quick Start](/bruh-cast/quickstart/#install) adds the integration.
+
+## What each screen gets
+
+| Entity | What it does |
+|---|---|
+| **Dashboard** select | What the screen shows. Choosing one shows it. |
+| **Connected** sensor | On while the screen is connected |
+| **Back to its dashboard** button | Returns to the page it usually shows |
+| **Reload** button | Loads the page again |
+
+## Show a camera when the doorbell rings
+
+```yaml title="automations.yaml"
+- alias: Doorbell on the kitchen screen
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.front_door_bell
+      to: "on"
+  actions:
+    - action: bruh_cast.show
+      data:
+        screen: Kitchen
+        target: Overview / Cameras
+        seconds: 30
+```
+
+Replace the sensor, the screen's name and the view with yours. After 30 seconds the screen
+goes back to what it had.
+
+## Actions
+
+Each action answers with a sentence, and fails with the reason when it cannot do what was
+asked, so the reason shows in the automation's trace.
+
+`screen` is the screen's name. `target` is a dashboard's name, a view as `Dashboard / View`, a
+path such as `/lovelace/cameras`, or a web page's name.
+
+| Action | What it does |
+|---|---|
+| `bruh_cast.show` | Puts `target` on `screen`. With `seconds`, it goes back by itself. |
+| `bruh_cast.go_home` | Goes back to the screen's own dashboard. |
+| `bruh_cast.reload` | Loads the page again. |
+| `bruh_cast.hide` | Closes the dashboard on an Echo Show, which goes back to its own clock. |
+| `bruh_cast.set_screen` | Changes [its settings](/bruh-cast/guide/#a-screens-settings): `name`, `home` (its dashboard), `kiosk` (hide the header), `zoom`, `theme`, `return_minutes` (go back to its dashboard). |
+| `bruh_cast.approve_screen` | Lets in the browser that shows `code`. |
+| `bruh_cast.connect_device` | Connects a TECHO5 device by name. |
+| `bruh_cast.remove_screen` | Forgets a screen. |
+| `bruh_cast.set_page`, `bruh_cast.remove_page` | Adds, changes or removes a [web page](/bruh-cast/guide/#web-pages). |
+| `bruh_cast.get_status` | Returns every screen, what it shows, and every page. |
+| `bruh_cast.look` | Returns what a screen shows now, as a picture. |
+
+From `set_screen` down, a person who runs the action has to be an administrator. Automations
+can run all of them.
+
+## Ask brAIn
+
+With [brAIn](/brain/) 5.10.0 or newer installed, ask in the chat:
+
+- *"Show the cameras on the kitchen screen for a minute."*
+- *"Put the kitchen screen back."*
+- *"Make Garden the dashboard the bedroom Show always shows."*
+- *"Let in the tablet, its code is 123 456."*
+- *"Does the hallway screen look right?"*
+
+A code is only ever on the screen itself. brAIn cannot see it, so you tell it.
+
+| Who is asking | What they may do |
+|---|---|
+| brAIn's chat and terminal | Everything, through brAIn's [action gate](/brain/safety/) |
+| A voice agent set to **Voice assistant** | Show a page, reload it, put the usual one back |
+
+Adding a screen, its settings and looking at one are for the chat. brAIn's tools for this are
+`cast_status`, `cast_show`, `cast_look` and `cast_setup`.
+[What brAIn can do with each BRUH app →](/brain/apps/#bruh-cast)
+
+## Options
+
+On the app's **Configuration** tab:
+
+| Option | Default | What it does |
+|---|---|---|
+| **Home Assistant integration** | On | Deploys the `bruh_cast` integration. Dashboards need it. |
+| **Keep dashboards ready** | 10 | Minutes a dashboard stays open after its screen goes away, 0 to 240. 0 closes it right away. |
+| **Log level** | `info` | How much the app writes to its log. |
+
+Under **Network** are its two ports: 9555 for Echo Shows and 8112 for browsers. Clear a port to
+close that way in.
+
+Removing the integration also removes the **BRUH Cast** user.
