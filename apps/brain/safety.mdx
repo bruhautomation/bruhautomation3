@@ -201,7 +201,8 @@ choices.
 | **No limits** | brAIn makes any change on its own, everywhere. House rules, the protected list and the tripwire do not stop it. It applies to [voice agents](/brain/voice/) as well: what you did not expose and an agent's blocked services no longer stop an action asked for by voice. A plan is applied the moment it is written, and a change you asked for is accepted at once instead of waiting as a draft. |
 
 Choosing *No limits* asks you to confirm once. Stepping back down is never asked about. Edit
-snapshots stay, so `brain undo` still reverses a file, and a purchase still asks. Unless a
+snapshots stay, so `brain undo` still reverses a file, a purchase still asks, and a command
+that sets brAIn's own app options is still refused (see below). Unless a
 section names *No limits*, the rest of this page describes *Ask first* and *Act*.
 
 **Talk it through in chat**, under the levels, sends anything that would become a draft to
@@ -494,11 +495,13 @@ off-limits list.
 | A template switch, button or lock with actions of its own | Not checked: Home Assistant does not say what it does. If a template switch opens your front door, put that switch on the list as well. |
 | A service call typed as a **shell command** (`ha service call`, `ha entity set`, a `curl` to the services API, a WebSocket `call_service`) | Refused, and Claude is pointed at the Home Assistant tool that can be checked. |
 | A **YAML edit** that names a protected entity | Refused. |
+| A command that sets **brAIn's own app options** directly (`curl`, `wget` or the `ha` command) | Refused everywhere, at every level of **⚙ › Permissions**, *No limits* included. Change them in **⚙** or on the app's **Configuration** tab. brAIn may still read them, restart itself and set another app's options. |
 
 </details>
 
 <Aside type="caution" title="A shell cannot be checked completely">
-A command line cannot be read for its targets. A script written to a file and run later
+A command line cannot be read for its targets. The refusal of commands that set brAIn's own
+options is a safeguard, not a lock: a script or another program that changes them is not caught. A script written to a file and run later
 relies on Claude keeping the rule it was told, which is one reason
 [Let brAIn act without asking](#let-brain-act-without-asking) is off by default.
 </Aside>
