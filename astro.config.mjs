@@ -109,6 +109,12 @@ const retiredAppUrls = {
 	'/bruh-print/labels/': '/bruh-print/designer/',
 	// The add-on's PLUGINS.md links here.
 	'/bruh-minecraft/commands/': '/bruh-minecraft/command-generator/',
+	// BRUH Garden's first name (December 2026).
+	'/gardenrx/': '/bruh-garden/',
+	'/gardenrx/quickstart/': '/bruh-garden/quickstart/',
+	'/gardenrx/guide/': '/bruh-garden/guide/',
+	'/gardenrx/home-assistant/': '/bruh-garden/home-assistant/',
+	'/gardenrx/changelog/': '/bruh-garden/changelog/',
 };
 
 // brAIn's docs were 77 pages and are 16 (December 2026). Every page that went
@@ -626,6 +632,17 @@ export default defineConfig({
 							],
 						},
 						{
+							label: 'BRUH Garden',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-garden' },
+								{ label: 'Quick Start', slug: 'bruh-garden/quickstart' },
+								{ label: 'Using BRUH Garden', slug: 'bruh-garden/guide' },
+								{ label: 'Cards, Sensors & Services', slug: 'bruh-garden/home-assistant' },
+								{ label: 'Changelog', slug: 'bruh-garden/changelog' },
+							],
+						},
+						{
 							label: 'BRUH Minecraft',
 							collapsed: true,
 							items: [
@@ -674,17 +691,6 @@ export default defineConfig({
 								{ label: 'Looks & Memory', slug: 'bruh-twinkly/guide' },
 								{ label: 'Home Assistant & brAIn', slug: 'bruh-twinkly/home-assistant' },
 								{ label: 'Changelog', slug: 'bruh-twinkly/changelog' },
-							],
-						},
-						{
-							label: 'GardenRX',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'gardenrx' },
-								{ label: 'Quick Start', slug: 'gardenrx/quickstart' },
-								{ label: 'Using GardenRX', slug: 'gardenrx/guide' },
-								{ label: 'Cards, Sensors & Services', slug: 'gardenrx/home-assistant' },
-								{ label: 'Changelog', slug: 'gardenrx/changelog' },
 							],
 						},
 					],
