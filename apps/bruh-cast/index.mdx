@@ -1,0 +1,78 @@
+---
+title: BRUH Cast
+description: Show and use your Home Assistant dashboards on any screen in the house. Echo Shows running TECHO5, tablets, TVs and old phones, by touch, set up with one button or a six-digit code.
+template: splash
+tableOfContents: false
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Screens from '../../site/components/landing/scenes/Cast.astro';
+import screens from './images/screens.webp';
+import code from './images/code.webp';
+
+{/* Checked against BRUH-HA-Apps bruh-cast 0.1.0: config.yaml, DOCS.md, panel/index.html, panel/app.js, panel/viewer.html, panel/screens.py, custom_components/bruh_cast. */}
+
+<Hero
+  eyebrow="BRUH Cast · a Home Assistant app · experimental"
+  sub="An Echo Show running TECHO5, a tablet, a TV or an old phone shows a dashboard and works by touch. The page runs on your Home Assistant machine and the screen gets its picture, so a screen too old for Home Assistant's own page still works."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-cast/quickstart/', primary: true },
+    { text: 'Using Cast', href: '/bruh-cast/guide/' },
+  ]}
+  facts={['Up to 8 screens at once', 'Touch and typing', 'Works with brAIn']}
+  accent={{ dark: '#ffc15e', light: '#7d5200', ink: '#1d1404' }}
+>
+  <Fragment slot="title">Your dashboards, on <span class="ld-ink">any screen.</span></Fragment>
+  <Screens />
+</Hero>
+
+<Section id="add" title="One button for an Echo Show. Six digits for everything else.">
+  <Split>
+    <Fragment slot="words">
+      <ul>
+        <li><strong>An Echo Show running TECHO5</strong> is found through Home Assistant. Select <strong>Connect</strong> and it shows a dashboard. You type nothing on the device.</li>
+        <li><strong>Anything with a browser</strong> opens one address and shows a code. Type the code in Cast, once per screen.</li>
+        <li>A screen that has not been let in shows its code and nothing else.</li>
+      </ul>
+      <a href="/bruh-cast/quickstart/">Add your first screen →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <Shot src={code} alt="A new screen in its browser: Let this screen in, a six-digit code, and a line saying to open Cast in Home Assistant and type it" label="The new screen" />
+    </Fragment>
+  </Split>
+</Section>
+
+<Section id="screens" title="Every screen in one place, and what it shows right now.">
+  <Shot src={screens} alt="The Cast page: a computer asking to be let in with its code, and three screens, Bedroom Show, Hallway and Kitchen tablet, each with a small picture of its dashboard and the buttons Show something and Settings" label="Cast" caption="Demo data." />
+  <Split>
+    <Fragment slot="words">
+      <p><strong>Show something</strong> puts a dashboard, one view of it or a web page on a screen: until you change it, or for 1 minute to 1 hour.</p>
+      <a href="/bruh-cast/guide/#choose-what-a-screen-shows">What a screen can show →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <p>Each screen has its own usual dashboard, name, zoom and theme, and can hide Home Assistant's header. It can go back to its usual dashboard after a few minutes without a touch.</p>
+    </Fragment>
+  </Split>
+</Section>
+
+<Section id="home-assistant" title="The doorbell rings. The kitchen screen shows the camera.">
+  <Split>
+    <Fragment slot="words">
+      <p>Each screen is a Home Assistant device with a <strong>Dashboard</strong> select, and <code>bruh_cast.show</code> puts a page on it from an automation, for as many seconds as you say.</p>
+      <p>With <a href="/brain/">brAIn</a> installed, ask for it: <em>"show the cameras on the kitchen screen for a minute"</em>, or <em>"does the bedroom screen look right?"</em></p>
+      <a href="/bruh-cast/home-assistant/">Home Assistant &amp; brAIn →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <Aside type="caution" title="Experimental">
+        BRUH Cast has been tested with the Echo Show's own connection code against a real Home Assistant, not yet on an Echo Show. If something does not work on yours, [open an issue](https://github.com/bruhautomation/BRUH-HA-Apps/issues) with the model and its TECHO5 version. Chromecasts and Nest Hubs are not supported, and there is no sound.
+      </Aside>
+    </Fragment>
+  </Split>
+</Section>
+
+<Install app="BRUH Cast" quickstart="/bruh-cast/quickstart/" needs="Home Assistant OS or Supervised 2024.8 or newer on a 64-bit machine with about 450 MB of free memory for the first screen, and an admin account: Cast only shows in the sidebar for administrators. Dashboards also need one Home Assistant restart, which the Quick Start covers." />

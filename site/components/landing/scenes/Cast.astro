@@ -1,0 +1,253 @@
+---
+// BRUH Cast's hero: one house, three screens. Somebody asks for the cameras on
+// the kitchen tablet, its picture changes, and after the time asked for it goes
+// back to its own dashboard while the other two never move.
+//
+// Only opacity animates. Finished state (and reduced motion, and no script):
+// all three screens on their dashboards.
+const screens = [
+	{ id: 'show', name: 'Bedroom Show' },
+	{ id: 'tablet', name: 'Kitchen tablet' },
+	{ id: 'phone', name: 'Old phone' },
+];
+---
+
+<figure class="ld-panel cs" data-ld-scene="cast">
+	<div class="ld-panel__bar">
+		<span class="cs-dot" aria-hidden="true"></span>
+		<span>Cast</span>
+		<span class="cs-now" data-cs-now>3 of 3 on</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+	<div class="cs-room" role="img" aria-labelledby="cs-cap">
+		{screens.map((s) => (
+			<div class:list={['cs-dev', `cs-${s.id}`]}>
+				<div class="cs-glass">
+					<div class="cs-dash">
+						<span class="cs-tile is-lit"><i></i><b>Ceiling</b><em></em></span>
+						<span class="cs-tile is-rose"><i></i><b>Kitchen</b><em></em></span>
+						<svg class="cs-dial" viewBox="0 0 60 60" aria-hidden="true">
+							<path d="M14 46a22 22 0 1 1 32 0" class="cs-dial__track" />
+							<path d="M30 8a22 22 0 0 1 16 38" class="cs-dial__on" />
+							<text x="30" y="35">21°</text>
+						</svg>
+					</div>
+					{s.id === 'tablet' && (
+						<div class="cs-cam">
+							<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+								<rect width="160" height="100" fill="#1b2a38" />
+								<path d="M0 62h160v38H0z" fill="#2b3b2f" />
+								<path d="M62 100 74 62h14l14 38z" fill="#566270" />
+								<path d="M104 62V36l20-14 20 14v26z" fill="#3b4c5e" />
+								<path d="M119 62V46h10v16z" fill="#ffc15e" />
+								<path d="M22 62V44m-9 6 9-14 9 14z" fill="#3f5a45" stroke="#3f5a45" stroke-width="3" />
+							</svg>
+							<span>Front door</span>
+						</div>
+					)}
+				</div>
+				<p>{s.name}</p>
+			</div>
+		))}
+	</div>
+	<p class="cs-say"><span data-cs-say>Every screen on its own dashboard</span></p>
+	<figcaption id="cs-cap" class="ld-sr">
+		An illustration: an Echo Show, a tablet and an old phone each showing a dashboard with lights
+		and a thermostat. The kitchen tablet shows the front door camera for a moment, then goes back
+		to its dashboard.
+	</figcaption>
+</figure>
+
+<style>
+	.cs {
+		max-width: 34rem;
+		margin-inline: auto;
+		background: radial-gradient(120% 80% at 50% 100%, #14202c, #070b10);
+		border-color: #1f2a36;
+		color: #c9d3dd;
+	}
+	.cs .ld-panel__bar {
+		color: #c9d3dd;
+	}
+	.cs-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: #ffc15e;
+	}
+	.cs-now {
+		color: #fff;
+		font-weight: 600;
+	}
+	.cs-room {
+		display: grid;
+		grid-template-columns: 1.25fr 1.7fr 0.62fr;
+		gap: 0.9rem;
+		align-items: end;
+		padding: 1.4rem 0.4rem 0.4rem;
+	}
+	.cs-dev {
+		min-width: 0;
+	}
+	.cs-dev p {
+		margin: 0.55rem 0 0;
+		font-size: var(--sl-text-xs);
+		line-height: 1.3;
+		text-align: center;
+		color: #a9b6c3;
+	}
+	.cs-glass {
+		position: relative;
+		overflow: hidden;
+		border: 0.3rem solid #232e3a;
+		border-radius: 0.7rem;
+		background: #0e1318;
+		aspect-ratio: 16 / 10;
+	}
+	.cs-show .cs-glass {
+		border-bottom-width: 0.7rem;
+	}
+	.cs-phone .cs-glass {
+		aspect-ratio: 9 / 17;
+	}
+	.cs-dash {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		grid-template-rows: 1fr 1fr;
+		gap: 6%;
+		padding: 7%;
+	}
+	.cs-phone .cs-dash {
+		grid-template-columns: 1fr;
+		grid-template-rows: 1fr 1fr 1.7fr;
+	}
+	.cs-tile {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-content: center;
+		align-items: center;
+		gap: 0.25rem 0.3rem;
+		padding: 0 0.4rem;
+		border-radius: 0.35rem;
+		background: #1a222b;
+		min-width: 0;
+	}
+	.cs-tile i {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 50%;
+		background: var(--c);
+	}
+	.cs-tile b {
+		font-size: 0.6rem;
+		font-weight: 600;
+		line-height: 1;
+		color: #e8eef4;
+		overflow: hidden;
+	}
+	.cs-tile em {
+		grid-column: 1 / -1;
+		height: 0.32rem;
+		border-radius: 99px;
+		background: linear-gradient(90deg, var(--c) 70%, #2b3641 70%);
+	}
+	.is-lit {
+		--c: #ffa64d;
+	}
+	.is-rose {
+		--c: #ff4d7a;
+	}
+	.cs-dial {
+		grid-column: 2;
+		grid-row: 1 / 3;
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		border-radius: 0.35rem;
+		background: #1a222b;
+	}
+	.cs-phone .cs-dial {
+		grid-column: 1;
+		grid-row: 3;
+	}
+	.cs-dial path {
+		fill: none;
+		stroke-width: 5;
+		stroke-linecap: round;
+	}
+	.cs-dial__track {
+		stroke: #2b3641;
+	}
+	.cs-dial__on {
+		stroke: #2f9ae0;
+	}
+	.cs-dial text {
+		fill: #fff;
+		font-size: 13px;
+		font-weight: 600;
+		text-anchor: middle;
+	}
+	.cs-cam {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 0.6s ease;
+	}
+	.cs.is-cam .cs-cam {
+		opacity: 1;
+	}
+	.cs-cam svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.cs-cam span {
+		position: absolute;
+		left: 0.5rem;
+		bottom: 0.4rem;
+		font-size: 0.65rem;
+		font-weight: 600;
+		color: #fff;
+	}
+	@media (max-width: 40rem) {
+		.cs-tile b {
+			display: none;
+		}
+	}
+	.cs-say {
+		margin: 0.9rem 0 0;
+		padding: 0.6rem 0.9rem;
+		border-radius: 0.6rem;
+		background: #131c25;
+		font-size: var(--sl-text-sm);
+		line-height: 1.4;
+		text-align: center;
+		color: #e8eef4;
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="cast"]').forEach((el) => {
+		const say = el.querySelector<HTMLElement>('[data-cs-say]')!;
+		scene(el, async ({ wait, alive }) => {
+			el.classList.remove('is-cam');
+			say.textContent = 'Every screen on its own dashboard';
+			await wait(1800);
+			if (!alive()) return;
+			say.textContent = '“Show the cameras on the kitchen tablet”';
+			await wait(1500);
+			if (!alive()) return;
+			el.classList.add('is-cam');
+			await wait(3600);
+			if (!alive()) return;
+			el.classList.remove('is-cam');
+			say.textContent = 'Then back to its own dashboard';
+			await wait(2200);
+			if (!alive()) return;
+			say.textContent = 'Every screen on its own dashboard';
+		});
+	});
+</script>

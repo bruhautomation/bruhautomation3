@@ -183,6 +183,15 @@ export const APP_LIST = [
 		tags: ['Planning', 'Experimental'],
 		experimental: true,
 	},
+	{
+		slug: 'bruh-cast',
+		name: 'BRUH Cast',
+		tagline: 'Your dashboards, on any screen.',
+		blurb:
+			'Home Assistant dashboards on an Echo Show running TECHO5, a tablet, a TV or an old phone, by touch. Set up with one button or a six-digit code, and changed from automations or by asking brAIn.',
+		tags: ['Dashboard', 'Experimental'],
+		experimental: true,
+	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**

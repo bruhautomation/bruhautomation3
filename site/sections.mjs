@@ -63,6 +63,7 @@ const TROUBLESHOOTING = {
 	'bruh-bambu-studio': '/bruh-bambu-studio/troubleshooting/',
 	'bruh-books': '/bruh-books/guide/#troubleshooting',
 	'bruh-browser': '/bruh-browser/guide/#troubleshooting',
+	'bruh-cast': '/bruh-cast/guide/#troubleshooting',
 	'bruh-cooking': '/bruh-cooking/reference/#troubleshooting',
 	'bruh-minecraft': '/bruh-minecraft/quickstart/#fix-a-first-install-problem',
 	'bruh-print': '/bruh-print/reference/#troubleshooting',

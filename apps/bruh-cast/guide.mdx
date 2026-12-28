@@ -1,0 +1,91 @@
+---
+title: Using Cast
+description: What a BRUH Cast screen can show and for how long, each screen's settings, web pages, what a person at a screen can do, how much memory it uses, and what to do when a screen does not work.
+---
+
+{/* Checked against BRUH-HA-Apps bruh-cast 0.1.0: config.yaml, DOCS.md, panel/index.html, panel/app.js, panel/server.py, panel/screens.py, panel/view.py, docs/notes/cast.md. */}
+
+BRUH Cast opens each dashboard in a browser inside the app, on your Home Assistant machine. A
+screen gets the picture and sends back touches and typing. The **Cast** page in the sidebar
+lists every screen with a small picture of what it shows now.
+
+![The Cast page: a computer asking to be let in with its code, and three screens, Bedroom Show, Hallway and Kitchen tablet, each with a small picture of its dashboard](./images/screens.webp)
+
+To add a screen, follow the Quick Start: [an Echo Show](/bruh-cast/quickstart/#add-an-echo-show-running-techo5)
+or [anything with a browser](/bruh-cast/quickstart/#add-a-tablet-phone-tv-or-computer).
+
+## Choose what a screen shows
+
+| Button | What it does |
+|---|---|
+| **Show something** | Puts a dashboard, one of its views or a web page on the screen. **For how long** is *Until I change it*, or 1 minute to 1 hour. |
+| **Back to its dashboard** | Returns to the page the screen usually shows. |
+| **Settings** | The page it always starts on, and everything in the table below. |
+
+![Show on Bedroom Show: a search box, the House dashboard with its views Home, Lists and Cameras, more dashboards below, and For how long set to Until I change it](./images/show.webp)
+
+A dashboard marked **Admin only** is not in the list, because the **BRUH Cast** user is not an
+administrator. To show it, turn off **Admin only** in that dashboard's settings in Home
+Assistant.
+
+## A screen's settings
+
+| Setting | Values |
+|---|---|
+| Name | What you call it here, in Home Assistant and to brAIn |
+| Its dashboard | The page it starts on and goes back to |
+| Hide the header | Leaves out Home Assistant's top bar and sidebar |
+| Zoom | 0.5 to 2.5. Turn it up for a screen across the room. |
+| Theme | Dark or light |
+| Go back to its dashboard | Never by itself, or after 1 minute to 1 hour without a touch |
+
+**Remove screen** is here too. A browser screen has to show a new code to come back.
+
+## Web pages
+
+Add a page that is not Home Assistant's under **Web pages**: a name, its address, and how
+often it reloads. It is then in the list for every screen.
+
+- A screen stays on that page's own site. A link to another site does nothing.
+- Do not add a page that needs you to sign in. Everybody at a screen shares one sign-in, and
+  it is forgotten when the page closes.
+
+## What a person at a screen can do
+
+A screen you add is like a tablet left signed in: anybody who touches it can use what its
+dashboards control. It cannot open Home Assistant's settings, an administrators' page, or
+anything that is not in the list.
+
+- **Port 8112 is plain HTTP.** Keep it on your home network and do not forward it from the
+  internet.
+- **An Echo Show's connection is encrypted**, with a key. Anybody with the key can see and use
+  the dashboards.
+- **Screens and their keys are not in backups.** After a restore, add the screens again.
+
+## Memory and speed
+
+The first screen uses about 450 MB of memory, and each one after it about 110 MB with a small
+dashboard. Up to 8 can be on at once. A dashboard stays open for 10 minutes after its screen
+goes away, so it is there at once when the screen returns.
+[Change that time →](/bruh-cast/home-assistant/#options)
+
+The processor draws the pages. Lights, thermostats, lists and weather suit that. Video does
+not play smoothly, and there is no sound.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| A screen says Cast has no sign-in | Add the **BRUH Cast** integration, or reload it under **Settings › Devices & services**. |
+| **BRUH Cast** is not under *Discovered* | Check that the app is running and **Home Assistant integration** is on in its **Configuration** tab, then restart Home Assistant once more. |
+| The Echo Show is not in **Add a screen** | It has to be on and set up under **ESPHome** in Home Assistant, from a TECHO5 version that can show dashboards. |
+| The Echo Show is in the list but does not connect | It has to reach port 9555 on your Home Assistant machine. Check that port under the app's **Configuration › Network**, and that the two are on the same network. |
+| Your Echo Show is not in Home Assistant at all | Open **Set one up by hand** in **Add a screen** for the address and the key to type on the device. |
+| A browser asks for a code again | Its data was cleared, or it is a private window. Let it in again. |
+| The address does not open | Check port 8112 under the app's **Configuration › Network**, and that the screen is on your home network. |
+| A dashboard is missing from the list | It is marked **Admin only**. [How to show it](#choose-what-a-screen-shows) |
+| It is slow | Turn off screens you do not use, and choose a dashboard with fewer moving cards. |
+
+If something here does not work on yours,
+[report it](https://github.com/bruhautomation/BRUH-HA-Apps/issues/new?template=bug_report.yml)
+with the device's model and, for an Echo Show, its TECHO5 version.

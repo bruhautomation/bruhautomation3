@@ -604,6 +604,17 @@ export default defineConfig({
 							],
 						},
 						{
+							label: 'BRUH Cast',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-cast' },
+								{ label: 'Quick Start', slug: 'bruh-cast/quickstart' },
+								{ label: 'Using Cast', slug: 'bruh-cast/guide' },
+								{ label: 'Home Assistant & brAIn', slug: 'bruh-cast/home-assistant' },
+								{ label: 'Changelog', slug: 'bruh-cast/changelog' },
+							],
+						},
+						{
 							label: 'BRUH Cooking',
 							collapsed: true,
 							items: [
