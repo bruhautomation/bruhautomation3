@@ -65,11 +65,11 @@ const TROUBLESHOOTING = {
 	'bruh-browser': '/bruh-browser/guide/#troubleshooting',
 	'bruh-cast': '/bruh-cast/guide/#troubleshooting',
 	'bruh-cooking': '/bruh-cooking/reference/#troubleshooting',
+	'bruh-garden': '/bruh-garden/guide/#troubleshooting',
 	'bruh-minecraft': '/bruh-minecraft/quickstart/#fix-a-first-install-problem',
 	'bruh-print': '/bruh-print/reference/#troubleshooting',
 	'bruh-task-manager': '/bruh-task-manager/guide/#troubleshooting',
 	'bruh-twinkly': '/bruh-twinkly/guide/#troubleshooting',
-	gardenrx: '/gardenrx/guide/#troubleshooting',
 	keepers: '/keepers/reference/#troubleshooting',
 };
 

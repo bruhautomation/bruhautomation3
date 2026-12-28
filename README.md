@@ -28,7 +28,7 @@ bruhautomation3/
 ├── apps/                    # Home Assistant app docs, one folder per app
 │   ├── brain/               # → /brain/  (Morph is brain/morph/ → /brain/morph/)
 │   ├── bright/  bruh-print/  bruh-minecraft/  bruh-bambu-studio/
-│   ├── gardenrx/  bruh-task-manager/  bruh-cooking/  bruh-browser/
+│   ├── bruh-garden/  bruh-task-manager/  bruh-cooking/  bruh-browser/
 │   ├── bruh-twinkly/  bruh-books/  boxes/  bruh-cast/
 │   └── acapella-studio/  keepers/   # desktop apps, not add-ons → /acapella-studio/, /keepers/
 └── site/                    # the website that renders all of the above

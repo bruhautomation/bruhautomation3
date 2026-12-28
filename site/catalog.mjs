@@ -122,8 +122,8 @@ export const APP_LIST = [
 		tags: ['3D printing', 'Maker'],
 	},
 	{
-		slug: 'gardenrx',
-		name: 'GardenRX',
+		slug: 'bruh-garden',
+		name: 'BRUH Garden',
 		tagline: 'The right spray, on the right day.',
 		blurb:
 			'A spray decision engine for a home orchard and garden — crops, growth stages, weather, treatments, tank mixes, inventory and harvests — with dashboard cards.',

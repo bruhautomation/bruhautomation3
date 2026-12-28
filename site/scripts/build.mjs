@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /**
  * Build wrapper that controls draft-page visibility via the Astro build mode.
@@ -38,4 +39,20 @@ if (result.error) {
 	console.error(result.error);
 	process.exit(1);
 }
-process.exit(result.status ?? 1);
+if (result.status !== 0) process.exit(result.status ?? 1);
+
+// The Vercel adapter writes each redirect as `^/old/page$`, which answers
+// /old/page and is a 404 for /old/page/, the form every link to this site
+// uses. Let each one match with or without the slash.
+const outputConfig = '.vercel/output/config.json';
+if (existsSync(outputConfig)) {
+	const config = JSON.parse(readFileSync(outputConfig, 'utf8'));
+	for (const route of config.routes) {
+		if (route.status !== 301 || !/[^/]\$$/.test(route.src)) continue;
+		route.src = route.src.replace(/\$$/, '/?$');
+		if (new RegExp(route.src).test(route.headers.Location)) {
+			throw new Error(`Redirect ${route.src} leads to itself`);
+		}
+	}
+	writeFileSync(outputConfig, JSON.stringify(config, null, '\t'));
+}
