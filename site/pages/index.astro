@@ -41,6 +41,8 @@ function mainSize(p) {
 	const dir = join(process.cwd(), 'projects', p.slug, 'models');
 	if (!existsSync(dir)) return '';
 	const stls = readdirSync(dir).filter((n) => n.toLowerCase().endsWith('.stl'));
+	const assembly = join(dir, '..', 'preview', p.render);
+	if (p.render && !stls.includes(p.render) && existsSync(assembly)) return formatSize(stlSize(assembly));
 	const name = (p.render && stls.includes(p.render) && p.render) || stls.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0];
 	return name ? formatSize(stlSize(join(dir, name))) : '';
 }
