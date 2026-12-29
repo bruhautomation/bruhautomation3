@@ -51,7 +51,7 @@ const viewable = ordered.map((m) => ({
 	src: `/models/${slug}/${m.sub === 'preview' ? 'preview/' : ''}${m.name}`,
 }));
 const size = main ? formatSize(stlSize(join(dir, main.sub, main.name))) : '';
-const step = cad.find((c) => /\.(step|stp)$/i.test(c.name));
+const steps = cad.filter((c) => /\.(step|stp)$/i.test(c.name));
 const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const REPO = 'https://github.com/bruhautomation/bruhautomation3';
 
@@ -96,9 +96,14 @@ const specs = [
 						Download the {models.length} STL files
 					</a>
 				)}
-				{step && (
-					<a class="part-btn" href={`${REPO}/raw/main/projects/${slug}/cad/${step.name}`}>
-						STEP for CAD <span>{kb(step.size)}</span>
+				{steps.length === 1 && (
+					<a class="part-btn" href={`${REPO}/raw/main/projects/${slug}/cad/${steps[0].name}`}>
+						STEP for CAD <span>{kb(steps[0].size)}</span>
+					</a>
+				)}
+				{steps.length > 1 && (
+					<a class="part-btn" href="#cad-source">
+						The {steps.length} STEP files
 					</a>
 				)}
 				<a class="part-btn" href={folderUrl(part)}>All files on GitHub</a>

@@ -36,6 +36,9 @@ function mainModel(slug: string, render: string) {
 	const dir = join(process.cwd(), 'projects', slug, 'models');
 	if (!existsSync(dir)) return null;
 	const stls = readdirSync(dir).filter((n) => n.toLowerCase().endsWith('.stl'));
+	// A `render:` file can be an assembly, which lives in preview/ and isn't printed.
+	const assembly = join(dir, '..', 'preview', render);
+	if (render && !stls.includes(render) && existsSync(assembly)) return { path: assembly, count: stls.length };
 	const name = (render && stls.includes(render) && render) || stls.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0];
 	return name ? { path: join(dir, name), count: stls.length } : null;
 }
