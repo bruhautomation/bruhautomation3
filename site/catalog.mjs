@@ -73,9 +73,8 @@ export const CATEGORIES = [
 
 /**
  * Every Home Assistant app in the BRUH-HA-Apps repository, in the order the
- * site shows them: brAIn first (the others plug into it), then the stable
- * apps, then the experimental ones. The landing page, the /apps/ hub and the
- * front-page count all read this list, so adding an app is one entry here
+ * site shows them: brAIn first (the others plug into it), then the
+ * rest. The landing page, the /apps/ hub and the front-page count all read this list, so adding an app is one entry here
  * plus its docs folder under `apps/`.
  *
  * `icon` is the add-on's own icon.png, resized into site/public/images/apps/.
@@ -135,8 +134,7 @@ export const APP_LIST = [
 		tagline: 'What is my Home Assistant doing?',
 		blurb:
 			'CPU, memory, network and disk app by app — and, if you choose, process by process — with restart, stop and a runaway-app sensor.',
-		tags: ['System', 'Experimental'],
-		experimental: true,
+		tags: ['System'],
 	},
 	{
 		slug: 'bruh-cooking',
@@ -144,8 +142,7 @@ export const APP_LIST = [
 		tagline: 'Dinner, on cue.',
 		blurb:
 			'Breville+ and Sage appliances — Joule sous vide, Joule Turbo and the Joule Oven Air Fryer Pro — in Home Assistant and brAIn, with a panel that draws each one.',
-		tags: ['Kitchen', 'Experimental'],
-		experimental: true,
+		tags: ['Kitchen'],
 	},
 	{
 		slug: 'bruh-browser',
@@ -153,8 +150,7 @@ export const APP_LIST = [
 		tagline: "brAIn's hands on the web.",
 		blurb:
 			'A real Chrome with Claude in Chrome, so brAIn can run errands on websites — and stop for your approval before anything is bought.',
-		tags: ['AI', 'Experimental'],
-		experimental: true,
+		tags: ['AI'],
 	},
 	{
 		slug: 'bruh-twinkly',
@@ -162,8 +158,7 @@ export const APP_LIST = [
 		tagline: 'Calm looks for your Twinkly tree.',
 		blurb:
 			'Slow twinkles, warm whites and classic colors for Twinkly lights, made in a simple editor and written into the lights\' own memory, so they keep playing with Home Assistant off.',
-		tags: ['Lighting', 'Experimental'],
-		experimental: true,
+		tags: ['Lighting'],
 	},
 	{
 		slug: 'bruh-books',
@@ -171,8 +166,7 @@ export const APP_LIST = [
 		tagline: 'The books your family makes, on every tablet.',
 		blurb:
 			'A bookshelf for homemade books: read-aloud video storybooks that wait for you to turn the page, picture-book PDFs with pages that turn, and a novel reader, served to any tablet at home.',
-		tags: ['Family', 'Experimental'],
-		experimental: true,
+		tags: ['Family'],
 	},
 	{
 		slug: 'boxes',
@@ -180,8 +174,7 @@ export const APP_LIST = [
 		tagline: 'The whole house, in boxes.',
 		blurb:
 			'The projects around your house, each with a date, hours, a cost and steps. Add one in a line, drag it to another month, or work from a calendar, a to-do list, dashboard cards or brAIn.',
-		tags: ['Planning', 'Experimental'],
-		experimental: true,
+		tags: ['Planning'],
 	},
 	{
 		slug: 'bruh-cast',
@@ -189,8 +182,7 @@ export const APP_LIST = [
 		tagline: 'Your dashboards, on any screen.',
 		blurb:
 			'Home Assistant dashboards on an Echo Show running TECHO5, a tablet, a TV or an old phone, by touch. Set up with one button or a six-digit code, and changed from automations or by asking brAIn.',
-		tags: ['Dashboard', 'Experimental'],
-		experimental: true,
+		tags: ['Dashboard'],
 	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
