@@ -3,7 +3,7 @@ title: Using Cast
 description: What a BRUH Cast screen can show and for how long, room controls for an Echo Show, each screen's settings, web pages, what a person at a screen can do, how much memory it uses, and what to do when a screen does not work.
 ---
 
-{/* Checked against BRUH-HA-Apps bruh-cast 0.2.0: config.yaml, DOCS.md, panel/rooms.py, panel/controls.py, panel/controls.js, controls/, panel/index.html, panel/app.js, panel/server.py, panel/screens.py, panel/view.py, docs/notes/cast.md. */}
+{/* Checked against BRUH-HA-Apps bruh-cast 0.3.0: config.yaml, DOCS.md, panel/rooms.py, panel/controls.py, panel/controls.js, controls/, panel/index.html, panel/app.js, panel/server.py, panel/screens.py, panel/view.py, docs/notes/cast.md. */}
 
 BRUH Cast opens each dashboard in a browser inside the app, on your Home Assistant machine. A
 screen gets the picture and sends back touches and typing. The **Cast** page in the sidebar
@@ -60,8 +60,9 @@ phone.
    `room-controls.json`.
 2. In Home Assistant, turn on the Show's **Setup page** switch. Open
    `http://<the Show's address>:8181/setup` in the browser, ask to be let in, and tap
-   **Allow** on the Show. Then go to **Add-ons › Install your own add-on**.
-3. Paste the address and select **Look at it**. TECHO5 warns that the add-on is not from its
+   **Allow** on the Show. Then go to **System › Add-ons › Install your own add-on**.
+3. Paste the address and select **Look at it**. If TECHO5 answers *plain http is only for
+   addresses on your own network*, see [below](#troubleshooting). TECHO5 warns that the add-on is not from its
    catalog. Tick the box and install it.
 4. On the Show, open the **Add-ons** tab and select **Room controls**. It shows a six-digit code.
 5. In Cast, check that the code matches and select **Let it in**.
@@ -99,7 +100,18 @@ A lock and up to 3 switches take the blinds' place, so they show in a room witho
 only when you add them. A lock that needs a code cannot be added. Neither can a garage door, a
 gate or a door.
 
-A screen can reach what is in that list and nothing else.
+A screen can reach only things in its own room and what you add here. **Also allowed** is for
+things that only [a layout of your own](/bruh-cast/layouts/) uses.
+
+### Change how they look
+
+Sizes, colors, more pages, and controls of your own: ask brAIn, or edit the layout yourself.
+[Design room controls →](/bruh-cast/layouts/)
+
+### Update them
+
+A new version of Cast can bring a new version of the controls. The Show offers it on its setup
+page, under **System › Add-ons**. Until you update it, the Show draws the standard layout.
 
 ## Web pages
 
@@ -145,6 +157,7 @@ not play smoothly, and there is no sound.
 | A browser asks for a code again | Its data was cleared, or it is a private window. Let it in again. |
 | The address does not open | Check port 8112 under the app's **Configuration › Network**, and that the screen is on your home network. |
 | A dashboard is missing from the list | It is marked **Admin only**. [How to show it](#choose-what-a-screen-shows) |
+| TECHO5 refuses the room controls' address: *plain http is only for addresses on your own network* | Your home uses addresses that belong to the internet, such as 11.0.0.x. Update Cast to 0.3.0, restart Home Assistant once, and use the address Cast shows then. It needs IPv6 on your network. |
 | A swipe at the edge of an Echo Show does something else | The Show keeps the sides and the top of its screen for itself: its clock, its drawer and its settings. Start a swipe about a finger's width in. |
 | brAIn's room bar does not swipe open | On a TECHO5 screen, tap it instead. Then slide along it and let go, or tap a room. Needs brAIn 5.10.3. |
 | Animations are missing | Cast asks pages for less motion, because your machine has to draw every step of an animation. |
