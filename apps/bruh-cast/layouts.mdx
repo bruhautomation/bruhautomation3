@@ -1,0 +1,147 @@
+---
+title: Design Room Controls
+description: Change what an Echo Show's room controls look like by asking brAIn or in a file — sizes, colors, pages, icons, live values, and new controls made from shapes.
+---
+
+{/* Checked against BRUH-HA-Apps bruh-cast 0.3.0: panel/layout.py, panel/layouts.py, panel/layout_guide.md, panel/rooms.py, panel/controls.py, panel/controls.js, panel/index.html, controls/surface; and brain 5.11.0 ha-mcp-server/addon_tools.py (cast_layout). The picture is this page's own example, drawn by controls/cmd/drawroom. */}
+
+[Room controls](/bruh-cast/guide/#room-controls-on-an-echo-show) draw a **layout**: what goes
+where, how big, in which colors, on how many pages. Until you change it, Cast makes the layout
+from what is in the room. This needs Cast 0.3.0 or newer.
+
+![A bedroom's room controls with a layout of its own: two wide pill-shaped sliders, a large ring for the fan at speed 2, keys named Bright and TV, and a wide Wind down key](./images/layout.webp)
+
+## Ask brAIn
+
+With [brAIn](/brain/) 5.11.0 or newer, say what you want in the chat:
+
+- *"Make the fan dial bigger on the bedroom Show."*
+- *"Add a page for the TV."*
+- *"Start over with something minimal."*
+- *"Undo that."*
+
+brAIn draws the change, looks at the picture, and saves it. The screen shows it about a second
+later. Nothing is installed again.
+
+## Change it yourself
+
+1. In Cast, find the screen under **Room controls** and select **Layout**. You see a picture of
+   each page.
+2. Open **Edit it as text**. The layout the screen has now is there, so change that rather than
+   start from nothing.
+3. Select **Show me**. The picture is the new layout. Nothing is saved yet.
+4. Select **Save**. A layout with a mistake is not saved, and Cast says which page and part to fix.
+
+**Undo** takes back the last change, and the 29 before it. That includes a change made in an
+editor while a screen in the room is connected. **Standard layout** goes back to the one Cast
+makes.
+
+Your layout is the file `/config/bruh_cast/<area>.yaml`, where `<area>` is the room's area ID in
+Home Assistant. You can also write it in any editor. The **Layout** window shows its exact name.
+
+A mistake in a file you wrote elsewhere does not leave the screen empty. Cast leaves out the part it cannot draw, and says what
+is wrong next to the screen. A file it cannot read at all shows the standard layout.
+
+## A small layout
+
+```yaml title="/config/bruh_cast/bedroom.yaml"
+pages:
+  - name: Room
+    parts:
+      - {kind: header, at: [58, 18, 1164, 92]}
+      - {kind: dial, at: [58, 140, 600, 400], of: fan.bedroom, name: Fan}
+      - {kind: fader, at: [760, 130, 160, 440], of: light.nightstands, name: Nightstands}
+      - {kind: key, at: [58, 610, 300, 130], name: TV, page: TV}
+  - name: TV
+    parts:
+      - {kind: header, at: [58, 18, 1164, 92]}
+      - {kind: key, at: [58, 140, 300, 130], name: Play, of: media_player.tv, do: play_pause}
+      - {kind: key, at: [58, 610, 300, 130], name: Back, page: Room}
+```
+
+A page is 1280 wide and 800 high on every screen, and is stretched to fit. `at` is left, top,
+width and height. Leave 58 free at the left and right, where an Echo Show takes swipes for
+itself, and make anything a finger uses at least 80 by 80. A layout has up to 6 pages. The file
+holds everything on the screen: what is not in it is not there.
+
+## Ready-made parts
+
+| `kind` | What it is | What it takes |
+|---|---|---|
+| `header` | The room's name, how it is, and the clock | |
+| `fader` | A slider that goes up and down | `of`: a light, fan, speaker, blind or thermostat, or lights that move together: `[light.a, light.b]` |
+| `dial` | A knob you turn | `of`: one of the same |
+| `blind` | A blind you pull | `of`: a cover |
+| `slide` | A lock's bolt | `of`: a lock |
+| `switches` | Up to 6 on or off, side by side | `of`: a list; `names` |
+| `key` | A key you press | `name`, and one line of the table below |
+
+| A key with | Does |
+|---|---|
+| `run: scene.movie` | Runs a scene or script. `run: now` is the key that changes with the time of day. |
+| `page: TV` | Shows another page |
+| `do: toggle` with `of:` | `toggle`, `on` or `off`. A speaker or TV also takes `play_pause`, `next`, `previous`, `stop`, `volume_up`, `volume_down` and `source`. A cover takes `open`, `close` and `stop`, a remote `send`, and a button `press`. |
+
+`source` and `send` say which one in `with:`, such as `with: "HDMI 1"` or `with: "DPAD_UP"`.
+`main: true` makes a key the big colored one.
+
+## Text, icons and shapes
+
+- **`text`** can hold `{room}`, `{clock}`, `{status}`, any entity's state such as
+  `{sensor.outdoor_temperature}`, or an attribute such as `{media_player.tv:media_title}`.
+- **`icon`** is any of Home Assistant's icons: `icon: mdi:television`.
+- **`box`**, **`circle`**, **`arc`**, **`line`** and **`path`** (an SVG path) are for everything
+  else.
+
+Set the colors for the whole room at the top of the file. `day`, `evening` and `night` can each
+have their own.
+
+```yaml
+colors:
+  all: {accent: "#4fd1c5"}
+  night: {plate: "#000000"}
+```
+
+## Make a control of your own
+
+A control is shapes that move. Any number in it can be a pair, `[at 0, at 100]`, and the shape
+goes from one to the other as you drag. This is the ring in the picture:
+
+```yaml title="A ring you turn"
+controls:
+  ring:
+    box: [300, 300]
+    by: turn
+    parts:
+      - {kind: circle, at: [0, 0, 300, 300], look: sunk}
+      - {kind: arc, at: [14, 14, 272, 272], from: -135, to: [-135, 135], wide: 18, color: accent}
+      - {kind: circle, at: [48, 48, 204, 204], look: raised}
+      - {kind: icon, icon: "mdi:fan", at: [118, 78, 64, 64], spin: [0, 720], color: quiet}
+      - {kind: text, text: "{value}", at: [60, 150, 180, 44], size: 34, bold: true, align: middle}
+pages:
+  - name: Room
+    parts:
+      - {kind: ring, at: [800, 130, 420, 420], of: fan.bedroom, name: Fan}
+```
+
+- `box` is the size its shapes are placed in. The control is scaled to fit `at`.
+- `by` is how a finger works it: `up`, `down`, `left`, `right`, `turn` or `tap`. Every drag
+  clicks, and a fan stops at its own speeds.
+- A tap turns the thing in `of` on or off. Give the control `do`, `run` or `page`, as for a key,
+  to make a tap do that instead.
+- `look: raised` is a key or a cap with its shadow, and `look: sunk` a hole. `{value}` is what the
+  thing is at: *40%*, *Speed 2* or *Off*.
+
+The [full list of settings](https://github.com/bruhautomation/BRUH-HA-Apps/blob/main/bruh-cast/panel/layout_guide.md)
+is what brAIn reads too.
+
+## What a layout cannot do
+
+- **Show a web page, a camera or a Home Assistant card.** The Show draws everything itself.
+  For those, [show a dashboard](/bruh-cast/guide/#choose-what-a-screen-shows).
+- **Control something the screen is not allowed to.** A layout can use its own room's lights,
+  fans, speakers and TVs, blinds, thermostats and scenes. For a lock, a switch, a script, or
+  another room's things, select **Edit room** and add them under **Also allowed** first. brAIn
+  cannot do that for you.
+- **Open a garage door, a gate or a door.** A lock is allowed, once you add it. Only sliding its
+  bolt works it, so a tap by accident cannot unlock it.
