@@ -418,6 +418,8 @@ export function readProjects() {
 			// The picture the library card leads with, when the guide's first
 			// picture is not the right one (a path inside the folder).
 			hero: meta.hero || '',
+			// What that picture shows, for the top of a printed part's page.
+			heroAlt: meta.heroAlt || '',
 			title: guide?.title || fallback.title || slug,
 			summary: guide?.description || fallback.summary || '',
 			category: meta.category,

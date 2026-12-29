@@ -4,6 +4,8 @@ tags: [3d-print]
 status: complete
 kind: part
 render: couch_cupholder_v2_assembled.stl
+hero: images/v2-modular.webp
+heroAlt: "V2 on a grey couch arm: a black band with a green phone tray in the left bay and a round black cup in the right"
 ---
 
 # Couch Cupholder
@@ -22,7 +24,7 @@ no strap.
 Measure the arm before printing; neither version adjusts.
 
 - V2: 260 mm between the legs, pinching to 257 mm. Takes up 188 mm of the arm's
-  length. On a narrower arm it rests on top without gripping.
+  length.
 - V1: 194 mm at its widest, pinching to about 187 mm at the mouth. Takes up 93 mm
   of the arm's length.
 

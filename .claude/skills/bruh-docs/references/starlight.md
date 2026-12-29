@@ -28,7 +28,8 @@ content collection reads three roots (`site/content.config.ts`):
 - Every project, printed parts included, is at `/projects/<folder>/` and in the Project
   Library at `/projects/`. A folder whose README says `kind: part` is a 3D printed part, and
   its page opens with the part sheet (model, size, print settings from the page's `print:`
-  frontmatter, downloads). `hero: images/<file>` in the README picks the library card's photo.
+  frontmatter, downloads). `hero: images/<file>` in the README picks the library card's photo,
+  and a printed part's page opens on it, with the model below. Give it a `heroAlt:` too.
   After adding or changing a part's STL, run `node site/scripts/build-part-renders.mjs
   <folder>` and commit the `render/` pictures it writes.
 - `archive:` in a project page's frontmatter marks a project kept as a record, not as a

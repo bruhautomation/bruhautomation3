@@ -4,6 +4,9 @@
  * need before you slice it — what it is for, how big it is, the settings, and
  * the files. Everything below it on the page is the write-up.
  *
+ * A part whose README names a photo (`hero:`) opens on that photo instead, and
+ * the model follows the facts: the finished thing says more than its CAD.
+ *
  * Rendered by the PageTitle override for every 3D printed part's page, so each
  * part page has the same sheet without any page having to include it. The
  * facts come from the part's own folder and frontmatter at build time: the
@@ -12,6 +15,8 @@
  */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import StlViewer from './StlViewer.astro';
 import { CATEGORIES, folderUrl, readProjects } from '../catalog.mjs';
 import { stlSize, formatSize } from '../stl.mjs';
@@ -55,6 +60,10 @@ const steps = cad.filter((c) => /\.(step|stp)$/i.test(c.name));
 const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const REPO = 'https://github.com/bruhautomation/bruhautomation3';
 
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/images/*.{jpg,jpeg,png,webp}', { eager: true });
+const photo = part.hero ? photos[`../../projects/${slug}/${part.hero}`]?.default : undefined;
+if (part.hero && !photo) throw new Error(`projects/${slug}/README.md: hero: ${part.hero} is not in its images/ folder.`);
+
 const specs = [
 	['Size', size + (ordered.length > 1 ? ', main part' : '')],
 	['Material', print?.material],
@@ -69,9 +78,13 @@ const specs = [
 <div class="part-sheet">
 	<a class="part-sheet__back" href="/projects/">← Project Library</a>
 	<div class="part-sheet__grid">
-		<div class="part-sheet__model">
-			{viewable.length > 0 && <StlViewer models={viewable} height="420px" />}
-		</div>
+		{photo ? (
+			<Image src={photo} alt={part.heroAlt} class="part-sheet__photo" widths={[480, 800, 1280]} sizes="(min-width: 50rem) 45rem, 100vw" loading="eager" fetchpriority="high" />
+		) : (
+			<div class="part-sheet__model">
+				{viewable.length > 0 && <StlViewer models={viewable} height="420px" />}
+			</div>
+		)}
 		<div class="part-sheet__facts">
 			{category && (
 				<a class="part-sheet__type" href={`/projects/#${category.id}`}>{category.label}</a>
@@ -109,6 +122,11 @@ const specs = [
 				<a class="part-btn" href={folderUrl(part)}>All files on GitHub</a>
 			</div>
 		</div>
+		{photo && viewable.length > 0 && (
+			<div class="part-sheet__model">
+				<StlViewer models={viewable} height="420px" />
+			</div>
+		)}
 	</div>
 </div>
 
@@ -131,6 +149,12 @@ const specs = [
 	.part-sheet__grid {
 		display: grid;
 		gap: 1.1rem;
+	}
+	.part-sheet__photo {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 0.6rem;
 	}
 	.part-sheet__model :global(.stl-viewer),
 	.part-sheet__model :global(.stl-wrap) {
