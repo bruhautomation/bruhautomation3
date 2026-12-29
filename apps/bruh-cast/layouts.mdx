@@ -1,13 +1,14 @@
 ---
 title: Design Room Controls
-description: Change what an Echo Show's room controls look like by asking brAIn or in a file — sizes, colors, pages, icons, live values, and new controls made from shapes.
+description: Change what an Echo Show's room controls look like by asking brAIn or in a file — sizes, colors, tabs, cameras, thermostats, charts, an alarm, and new controls made from shapes.
 ---
 
-{/* Checked against BRUH-HA-Apps bruh-cast 0.3.0: panel/layout.py, panel/layouts.py, panel/layout_guide.md, panel/rooms.py, panel/controls.py, panel/controls.js, panel/index.html, controls/surface; and brain 5.11.0 ha-mcp-server/addon_tools.py (cast_layout). The picture is this page's own example, drawn by controls/cmd/drawroom. */}
+{/* Checked against BRUH-HA-Apps bruh-cast 0.4.0: panel/layout.py, panel/cameras.py, panel/charts.py, panel/layouts.py, panel/layout_guide.md, panel/rooms.py, panel/controls.py, panel/controls.js, panel/index.html, controls/surface; and brain 5.11.0 ha-mcp-server/addon_tools.py (cast_layout). The pictures are this page's own examples, drawn by controls/cmd/drawroom. */}
 
 [Room controls](/bruh-cast/guide/#room-controls-on-an-echo-show) draw a **layout**: what goes
 where, how big, in which colors, on how many pages. Until you change it, Cast makes the layout
-from what is in the room. This needs Cast 0.3.0 or newer.
+from what is in the room. This needs Cast 0.3.0 or newer, and the parts marked *0.4* need 0.4.0
+and room controls 0.3.0 [on the Show](/bruh-cast/guide/#update-them).
 
 ![A bedroom's room controls with a layout of its own: two wide pill-shaped sliders, a large ring for the fan at speed 2, keys named Bright and TV, and a wide Wind down key](./images/layout.webp)
 
@@ -17,6 +18,7 @@ With [brAIn](/brain/) 5.11.0 or newer, say what you want in the chat:
 
 - *"Make the fan dial bigger on the bedroom Show."*
 - *"Add a page for the TV."*
+- *"Put tabs along the bottom: Home, Climate and Cameras."*
 - *"Start over with something minimal."*
 - *"Undo that."*
 
@@ -61,7 +63,7 @@ pages:
 
 A page is 1280 wide and 800 high on every screen, and is stretched to fit. `at` is left, top,
 width and height. Leave 58 free at the left and right, where an Echo Show takes swipes for
-itself, and make anything a finger uses at least 80 by 80. A layout has up to 6 pages. The file
+itself, and make anything a finger uses at least 80 by 80. A layout has up to 16 pages. The file
 holds everything on the screen: what is not in it is not there.
 
 ## Ready-made parts
@@ -72,9 +74,13 @@ holds everything on the screen: what is not in it is not there.
 | `fader` | A slider that goes up and down | `of`: a light, fan, speaker, blind or thermostat, or lights that move together: `[light.a, light.b]` |
 | `dial` | A knob you turn | `of`: one of the same |
 | `blind` | A blind you pull | `of`: a cover |
-| `slide` | A lock's bolt | `of`: a lock |
+| `slide` | A lock's bolt, or the slide that turns an alarm off | `of`: a lock or an alarm |
 | `switches` | Up to 6 on or off, side by side | `of`: a list; `names` |
 | `key` | A key you press | `name`, and one line of the table below |
+| `whites` *0.4* | Color temperatures to tap: Candle, Warm, White and Daylight | `of`: a list of lights. It changes the ones that are on. |
+| `thermostats` *0.4* | What each is set to with **−** and **+**, and its mode | `of`: up to 3; `names` |
+| `chart` *0.4* | The last 24 hours, and the weather to come | `rooms`, `heating`, `weather`: [see below](#tabs-climate-cameras-and-an-alarm) |
+| `cameras` *0.4* | One large picture and the others beside it | `of`: up to 8; `names` |
 
 | A key with | Does |
 |---|---|
@@ -83,18 +89,117 @@ holds everything on the screen: what is not in it is not there.
 | `do: toggle` with `of:` | `toggle`, `on` or `off`. A speaker or TV also takes `play_pause`, `next`, `previous`, `stop`, `volume_up`, `volume_down` and `source`. A cover takes `open`, `close` and `stop`, a remote `send`, and a button `press`. |
 
 `source` and `send` say which one in `with:`, such as `with: "HDMI 1"` or `with: "DPAD_UP"`.
+Cast 0.4.0 adds four more:
+
+| A key with | Does |
+|---|---|
+| `set: {light.a: 40, light.b: 0}` | Brings each light to that level. Its lamp is lit while they are all there. |
+| `match: [light.a, light.b]` | Brings the lights to the level of those that are on |
+| `do: lock` with `of:` | Locks one lock or a list of them |
+| `do: arm` with `of:` | Turns an alarm on. `with:` is `home`, `away` or `night`. |
+
+`wait: 5` makes a key that runs something count down 5 seconds first, so that you can cancel.
+`icon: mdi:play-pause` puts an icon in place of a key's words.
 `main: true` makes a key the big colored one.
+
+## Tabs, climate, cameras and an alarm
+
+*Cast 0.4.0.* This panel has a tab along the bottom for each page.
+
+![The Home page: large keys for Bright, Dim and Nightstands, four color temperatures, a tall Bedtime key, and tabs for Home, Climate at 66 degrees, Cameras and Alarm](./images/panel-home.webp)
+
+```yaml title="Tabs, scenes, and a Bedtime that counts down"
+look: vesper
+bar:
+  - {name: Home, icon: mdi:home}
+  - {name: Climate, text: "{climate.bedroom:current_temperature}°"}
+  - {name: Cameras, icon: mdi:cctv}
+  - name: Alarm
+    icon: mdi:shield
+    tones: {lock.front_door: bad, alarm_control_panel.home: good}
+pages:
+  - name: Home
+    parts:
+      - {kind: header, at: [58, 14, 1164, 76], date: true}
+      - {kind: key, at: [58, 110, 348, 200], name: Bright, run: scene.bright, size: 42}
+      - {kind: key, at: [422, 110, 348, 200], name: Dim, run: scene.dim, size: 42}
+      - {kind: key, at: [58, 330, 712, 200], name: Nightstands, size: 42, set: {light.nightstands: 40, light.ceiling: 0}}
+      - {kind: whites, at: [58, 548, 712, 84], of: [light.nightstands, light.ceiling]}
+      - kind: key
+        at: [787, 110, 435, 522]
+        name: Bedtime
+        sub: Door, alarm and lights
+        main: true
+        size: 60
+        run: script.bedtime
+        wait: 5
+        over: [58, 90, 1164, 542]
+        does: [Lock the door, Turn on the alarm, Turn off the lights]
+```
+
+- **`bar`** puts 2 to 8 tabs on every page. A tab has an `icon` or a live `text`. `tones` colors
+  the icon while something is on: red here while the door is unlocked. The tabs start 645 down,
+  so keep everything else above 632.
+- **`over`** is where the countdown shows, and **`does`** is the list it shows there.
+- **`look: vesper`** is gray by day and dark from 10 PM to 6 AM. `medium` and `dark` are always
+  one of the two.
+- **`under: Controls`** on a page keeps it off the swipes, for a page you open from a key. A
+  slider with `page:` opens one from its name.
+- **`when`** shows a part only sometimes: `when: {any: [lock.front_door]}` while it is unlocked,
+  `when: {none: [lock.front_door]}` while it is not.
+
+![The Climate page: a thermostat that heats to 66 and cools to 70 degrees, and a chart of two rooms over 24 hours, with Outside switched off](./images/panel-climate.webp)
+
+```yaml title="The other three pages"
+  - name: Climate
+    parts:
+      - {kind: header, at: [58, 14, 1164, 76], date: true}
+      - {kind: thermostats, at: [58, 90, 400, 542], of: [climate.bedroom, climate.downstairs], names: [Bedroom, Downstairs]}
+      - kind: chart
+        at: [480, 90, 742, 542]
+        rooms:
+          - {of: climate.bedroom, name: Bedroom, color: "#7f8ff0"}
+          - {of: climate.downstairs, name: Downstairs, short: Down, color: "#c98a2b"}
+          - {of: sensor.outdoor_temperature, name: Outside, color: "#2fa898", shown: false}
+        heating:
+          - {of: climate.bedroom, name: Bedroom, color: "#7f8ff0"}
+          - {of: set, name: Set to}
+        weather: weather.home
+  - name: Cameras
+    parts:
+      - {kind: header, at: [58, 14, 1164, 76], date: true}
+      - {kind: cameras, at: [58, 90, 1164, 542], of: [camera.driveway, camera.back_yard]}
+  - name: Alarm
+    parts:
+      - {kind: header, at: [58, 14, 1164, 76], date: true}
+      - {kind: key, at: [58, 200, 1164, 200], name: Turn on, main: true, do: arm, of: alarm_control_panel.home, with: home, when: {none: [alarm_control_panel.home]}}
+      - {kind: slide, at: [58, 240, 1164, 120], of: alarm_control_panel.home, name: Alarm, when: {any: [alarm_control_panel.home]}}
+      - {kind: slide, at: [58, 470, 1164, 120], of: lock.front_door, name: Front door}
+```
+
+Tap a name under the chart to draw or hide its line. The scale resizes to what is drawn. Drag
+along the chart to read a time. **Heating** marks when the heat or the cooling ran.
+
+Tap a small camera to make it the large one, and the large one to fill the screen. These are
+pictures, about one a second, not video. Cast asks your cameras for them only while somebody is
+looking, and keeps none.
+
+To work or watch a lock, an alarm, a script, a camera, or anything from another room, add it under
+[**Also allowed**](#what-a-layout-cannot-do) first. In this example that is the alarm, the front
+door, the Bedtime script, both cameras and the downstairs thermostat. Reading a value, as the
+chart and the weather do, needs nothing.
 
 ## Text, icons and shapes
 
 - **`text`** can hold `{room}`, `{clock}`, `{status}`, any entity's state such as
-  `{sensor.outdoor_temperature}`, or an attribute such as `{media_player.tv:media_title}`.
+  `{sensor.outdoor_temperature}`, or an attribute such as `{media_player.tv:media_title}`. From 0.4.0 also `{date}` and `{ampm}`,
+  words between `**` are bold, and `lines: 3` lets it run over that many lines.
 - **`icon`** is any of Home Assistant's icons: `icon: mdi:television`.
 - **`box`**, **`circle`**, **`arc`**, **`line`** and **`path`** (an SVG path) are for everything
   else.
 
-Set the colors for the whole room at the top of the file. `day`, `evening` and `night` can each
-have their own.
+Set the colors for the whole room at the top of the file. `day`, `evening`, `night`, `medium` and
+`dark` can each have their own.
 
 ```yaml
 colors:
@@ -137,11 +242,13 @@ is what brAIn reads too.
 
 ## What a layout cannot do
 
-- **Show a web page, a camera or a Home Assistant card.** The Show draws everything itself.
+- **Show a web page, a Home Assistant card or moving video.** The Show draws everything itself.
   For those, [show a dashboard](/bruh-cast/guide/#choose-what-a-screen-shows).
 - **Control something the screen is not allowed to.** A layout can use its own room's lights,
-  fans, speakers and TVs, blinds, thermostats and scenes. For a lock, a switch, a script, or
-  another room's things, select **Edit room** and add them under **Also allowed** first. brAIn
-  cannot do that for you.
+  fans, speakers and TVs, blinds, thermostats and scenes. For a lock, a switch, a script, an
+  alarm, a camera, or another room's things, select **Edit room** and add them under **Also
+  allowed** first. brAIn cannot do that for you. Anybody at that screen can see a camera you add.
 - **Open a garage door, a gate or a door.** A lock is allowed, once you add it. Only sliding its
-  bolt works it, so a tap by accident cannot unlock it.
+  bolt unlocks it, so a tap by accident cannot.
+- **Turn an alarm off with a tap.** That takes a slide too. An alarm or a lock that wants a code
+  cannot be added.
