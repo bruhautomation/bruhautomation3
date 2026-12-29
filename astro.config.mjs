@@ -326,6 +326,14 @@ export default defineConfig({
 	integrations: [
 		compactTables(),
 		starlight({
+			// The pages live outside src/content/docs (see site/content.config.ts), and
+			// Starlight only turns `:::note` and `:::caution` into boxes in folders it
+			// is told about. Without this they print as plain paragraphs.
+			markdown: {
+				// That setting would also put a link icon beside every heading.
+				headingLinks: false,
+				processedDirs: ['projects', 'apps', 'site/content/docs'],
+			},
 			plugins: [
 				starlightImageZoom(),
 				// The docs as plain text for AI assistants: /llms.txt is the index,
