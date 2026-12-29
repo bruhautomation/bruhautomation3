@@ -68,7 +68,6 @@ be copied rather than reworded.
 
 | What to shoot | Alt text to use | Status |
 |---|---|---|
-| Hero shot — the holder on the couch arm with a glass in the insert, shot low and from the side so the skirts hugging the arm are visible. | `The printed couch cupholder sitting on the arm of a sofa with a drink in it` | placeholder |
 | The measurement shot — calipers or a tape across the widest part of the couch arm, so the number in the table above is obvious. | `A digital caliper measuring the width of a couch arm` | placeholder |
 | Slicer screenshot of the body in the correct orientation — flat face down, supports visible under and inside the pocket only. | `The cupholder body on a print bed standing on its flat side face with supports under the pocket` | placeholder |
 

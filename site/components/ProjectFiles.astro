@@ -125,6 +125,10 @@ const models = filesIn('models', ['.stl']);
 const modelNames = new Set(models.map((model) => model.name));
 const previews = filesIn('preview', ['.stl']).filter((preview) => !modelNames.has(preview.name));
 
+// Slicer projects: the same parts, already turned the right way up and carrying
+// their walls and infill, which an STL cannot.
+const prints = filesIn('print', ['.3mf']);
+
 const configs = filesIn('esphome', ['.yaml', '.yml']).map((entry) => {
 	const code = readFileSync(join(projectDir, entry.path), 'utf8').replace(/\s+$/, '');
 	return { ...entry, code, lines: code.split('\n').length };
@@ -235,6 +239,26 @@ const configsToRender = configs.map((config) => ({ ...config, open: config.lines
 						exact. Download the STEP for the real model.
 					</p>
 				)}
+			</>
+		)
+	}
+
+	{
+		prints.length > 0 && (
+			<>
+				<h3 id="ready-to-slice">Ready to slice</h3>
+				<p>
+					3MF files, turned the right way up, with their walls and infill set. Open one in Bambu
+					Studio or OrcaSlicer.
+				</p>
+				<ul class="file-list">
+					{prints.map((file) => (
+						<li>
+							<a href={rawUrl(file.path)}>{file.name}</a>
+							<span class="file-meta">{formatSize(file.size)}</span>
+						</li>
+					))}
+				</ul>
 			</>
 		)
 	}
