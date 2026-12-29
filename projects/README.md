@@ -80,8 +80,8 @@ the photo named by `hero: images/<file>` in the README, else the first picture
 the write-up shows, else the part's render.
 
 A folder whose README says `kind: part` is a 3D printed part. Its page opens
-with its model, size, print settings (the page's `print:` frontmatter) and
-downloads. Its pictures in `render/` come from
+with its `hero:` photo (described in `heroAlt:`) or, without one, its model, then
+its size, print settings (the page's `print:` frontmatter) and downloads. Its pictures in `render/` come from
   `node site/scripts/build-part-renders.mjs <folder>`: run it after adding or
   changing an STL, and commit what it writes. `render: <file>.stl` in the README
   picks which model is drawn when the largest one is not it.
@@ -129,7 +129,7 @@ folder.
 | Project | What it is | Guide |
 |---|---|---|
 | [Childproof Doorknob](childproof-doorknob/) | A printed slip-ring cover for Schlage Bowery knobs. It is trapped behind the knob, spins in a small hand, and an adult turns the knob through two side windows. | [Guide](https://bruhautomation.com/projects/childproof-doorknob/) |
-| [Couch Cupholder](couch-cupholder/) | Two printed cupholders for a couch arm. V2 is a wide band with two bays and slide-in cups and a phone tray. V1 is a slim saddle for one drink. | [Guide](https://bruhautomation.com/projects/couch-cupholder/) |
+| [Couch Cupholder](couch-cupholder/) | A place for a drink and a phone on the arm of a couch. V1 is a slim saddle for one drink. V2 is wider, with two bays and cups and a phone tray that swap. | [Guide](https://bruhautomation.com/projects/couch-cupholder/) |
 | [Garden Air Injector](garden-air-injector/) | A T-handle air lance for loosening compacted garden soil. A DeWalt 20V battery opens a solenoid valve at the press of a handlebar button, and short bursts of shop air crack the soil open around the roots. | [Guide](https://bruhautomation.com/projects/garden-air-injector/) |
 | [Kitchen Chair Footrest](kitchen-chair-footrest/) | A printed bracket that slides onto a 1 inch square chair leg and locks at any height on one bolt, so a child at the table can rest their feet. | [Guide](https://bruhautomation.com/projects/kitchen-chair-footrest/) |
 | [Peltier Bottle Warmer](peltier-bottle-warmer/) | A baby bottle warmer built from a Peltier module, a CPU cooler and a copper mug. It holds a set temperature, and reversing the current chills. | [Guide](https://bruhautomation.com/projects/peltier-bottle-warmer/) |
