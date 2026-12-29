@@ -1,9 +1,9 @@
 ---
 title: Using Cast
-description: What a BRUH Cast screen can show and for how long, each screen's settings, web pages, what a person at a screen can do, how much memory it uses, and what to do when a screen does not work.
+description: What a BRUH Cast screen can show and for how long, room controls for an Echo Show, each screen's settings, web pages, what a person at a screen can do, how much memory it uses, and what to do when a screen does not work.
 ---
 
-{/* Checked against BRUH-HA-Apps bruh-cast 0.1.0: config.yaml, DOCS.md, panel/index.html, panel/app.js, panel/server.py, panel/screens.py, panel/view.py, docs/notes/cast.md. */}
+{/* Checked against BRUH-HA-Apps bruh-cast 0.2.0: config.yaml, DOCS.md, panel/rooms.py, panel/controls.py, panel/controls.js, controls/, panel/index.html, panel/app.js, panel/server.py, panel/screens.py, panel/view.py, docs/notes/cast.md. */}
 
 BRUH Cast opens each dashboard in a browser inside the app, on your Home Assistant machine. A
 screen gets the picture and sends back touches and typing. The **Cast** page in the sidebar
@@ -40,6 +40,66 @@ Assistant.
 | Go back to its dashboard | Never by itself, or after 1 minute to 1 hour without a touch |
 
 **Remove screen** is here too. A browser screen has to show a new code to come back.
+
+## Room controls on an Echo Show
+
+Room controls put one room on one screen: a slider for each light, a dial for the fan or
+speaker, blinds, and a key for each scene. The Show draws them itself, so nothing is streamed.
+They need Cast 0.2.0 or newer (its version is beside its name at the top of the page) and an
+Echo Show running TECHO5 1.6.90 or newer. A tablet cannot run them yet. They have run on a
+simulated Show only, not yet on a real one.
+
+![Room controls for a bedroom in the evening: sliders for the whole room and five lights, a fan dial at speed 2, two blinds 60% open, four scene keys and a wide Wind down key](./images/room-controls.webp)
+
+### Put them on the Show
+
+The Show does not have to be one of your Cast screens. Do this in a browser on a computer or
+phone.
+
+1. In Cast, open **Room controls › Put it on an Echo Show**. It shows an address that ends in
+   `room-controls.json`.
+2. In Home Assistant, turn on the Show's **Setup page** switch. Open
+   `http://<the Show's address>:8181/setup` in the browser, ask to be let in, and tap
+   **Allow** on the Show. Then go to **Add-ons › Install your own add-on**.
+3. Paste the address and select **Look at it**. TECHO5 warns that the add-on is not from its
+   catalog. Tick the box and install it.
+4. On the Show, open the **Add-ons** tab and select **Room controls**. It shows a six-digit code.
+5. In Cast, check that the code matches and select **Let it in**.
+
+The Show starts with the room it is in, when Home Assistant knows it. If not, select
+**Pick its room** beside it in Cast. To take them off again, remove the add-on on the setup
+page, then select **Settings › Remove** in Cast.
+
+### Use them
+
+| Control | What it does |
+|---|---|
+| A light's slider | Drag up or down to dim, sideways for warmer or cooler. Tap for on or off. |
+| **Room** | Dims the lights that are on together and keeps their balance. At the top, every light is full. |
+| The dial | Turn it for the fan's speed or the volume. It clicks at each step. Tap for on or off. |
+| A blind | Pull it to where you want it. |
+| The wide key | Changes with the time of day: **Good morning**, **All off**, **Wind down**, then **Bedtime**. The line under its name says what it will do. |
+
+Swipe down from the top of the screen to leave. The Show also goes back to its clock after
+5 minutes without a touch, which you can change under
+**Room controls › Settings** in Cast.
+
+Talking to the Show, an alarm or a call takes the screen back. After talking, the controls open
+again by themselves, unless you turn that off in the same place.
+
+### Choose what a room holds
+
+Cast finds the room's lights, fan, blinds and scenes. Select **Edit room** to rename them,
+put them in order, remove them, or add others with **Add…**, from this room or elsewhere in the
+house. There is room for 8 lights, 3 blinds, 4 scenes or scripts, and one dial. The dial is the
+fan when the room has one, otherwise a speaker. To swap it, remove it and add the other. What
+the wide key does at each time of day is there too.
+
+A lock and up to 3 switches take the blinds' place, so they show in a room without blinds, and
+only when you add them. A lock that needs a code cannot be added. Neither can a garage door, a
+gate or a door.
+
+A screen can reach what is in that list and nothing else.
 
 ## Web pages
 
