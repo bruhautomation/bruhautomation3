@@ -624,6 +624,7 @@ export default defineConfig({
 								{ label: 'Overview', slug: 'bruh-cast' },
 								{ label: 'Quick Start', slug: 'bruh-cast/quickstart' },
 								{ label: 'Using Cast', slug: 'bruh-cast/guide' },
+								{ label: 'Design Room Controls', slug: 'bruh-cast/layouts' },
 								{ label: 'Home Assistant & brAIn', slug: 'bruh-cast/home-assistant' },
 								{ label: 'Changelog', slug: 'bruh-cast/changelog' },
 							],
