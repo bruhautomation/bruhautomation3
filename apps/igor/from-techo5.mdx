@@ -1,0 +1,123 @@
+---
+title: Moving from TECHO5
+description: Move an Echo from TECHO5 to Igor over Wi-Fi. What it keeps, what you set again, which devices are tested, and how to go back.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+{/* Checked against igor 0.3.13: docs/MOVING-FROM-TECHO5.md, tools/install-echo.py, tools/usbconsole.py, base/echo/{move-in,image.py,firewall,install}, devices/*. */}
+
+An Echo that runs [TECHO5](https://github.com/HuskerMinion/techo5) moves to Igor over your Wi-Fi, with no cable, and
+stays where it stands. Home Assistant sees the same device under the same name. Sending it takes about three
+minutes for an Echo Dot and ten for an Echo Show, once you have built the image.
+
+TECHO5 stays on the Echo as the second of its two systems, so you can [go back](#go-back).
+
+## Check your device
+
+| Device | Over Wi-Fi | Over USB |
+|---|---|---|
+| **Echo Dot, 2nd generation** (2016) | Tested | Tested |
+| **Echo Show 8, 2nd generation** (2021) | Tested on one | Not tested |
+| **Vizio XR6M10** | No | Tested, as [a full install](/igor/devices/#install-on-the-vizio-xr6m10) that keeps nothing |
+| **Echo, 2nd generation**, and **Echo Dot, 3rd generation** | No installer yet | No installer yet |
+
+Igor does not run on the other devices TECHO5 supports. [What works on each device](/igor/devices/#what-works-on-each-device)
+lists what is still unchecked, such as touch on the Echo Show.
+
+## What it keeps
+
+| It keeps | You set it again on the Igor page |
+|---|---|
+| Its name and its Wi-Fi | Which wake words it listens for |
+| Its place in Home Assistant, with its room and its encryption key | The voice agent for each wake word |
+| Its volume and time zone | Colors, light effects and sounds |
+| The files of microWakeWord models you added | Everything about the screen |
+
+Four things on TECHO5 have no match in Igor: AirPlay, Bluetooth, Tailscale and SSH. [BRUH Cast](/bruh-cast/) does not reach
+an Igor device either. Make its pages as [panels](/igor/panels/) instead.
+
+**Automations** that use the device's room or the device itself go on working. One that uses an entity only TECHO5 had
+needs Igor's own. [Here is what Igor adds](/igor/home-assistant/).
+
+## Before you start
+
+- **[The Igor app](/igor/quickstart/#install-the-app)** in Home Assistant, so you see the device arrive.
+- **The image for your device.** [Build it](/igor/devices/#build-it) and skip the first step there, because TECHO5 is on already.
+  Python and Igor's source are on that page too.
+- **An SSH key pair** on that computer. `ssh-keygen -t ed25519` makes one.
+- **The Echo's address** on your network. Your router lists it.
+- **For an Echo Show, TECHO5's own 6.18 kernel.** Igor keeps the kernel it finds.
+
+Write down the wake words, voice agent and colors you use now. Igor does not read them.
+
+## Move it over Wi-Fi
+
+<Steps>
+
+1. **Let your key in.** In Home Assistant's developer tools, open **Actions**, choose
+   `esphome.<device>_ssh_keys`, paste your *public* key, the `.pub` file, and run it.
+
+2. **Turn on SSH** with the switch on the device's page in Home Assistant.
+
+3. **Send Igor**, from the folder of its source, with the Echo's address, the image, and your *private* key:
+
+   ```sh title="Echo Dot 2"
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-biscuit-0.3.13.tar.gz ~/.ssh/id_ed25519
+   ```
+
+   ```sh title="Echo Show 8 (2nd gen)"
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-athena-0.3.13.tar.gz ~/.ssh/id_ed25519
+   ```
+
+   It checks that the image fits this Echo, copies it into the spare system, and restarts. Leave the Echo plugged in.
+
+4. **Wait for** *It runs, and is here to stay*. The Echo keeps Igor only after it has run for a minute and a half on a Dot,
+   or five minutes on a Show.
+
+</Steps>
+
+Check it worked: the Igor page shows the device under the name it had, and **About** shows its version.
+
+An Echo Dot can also go [over USB](/igor/devices/#install-an-echo-dot-over-usb). It keeps the same things.
+
+## Finish on the Igor page
+
+1. **Choose its wake words and voice agents** again under [Voice](/igor/voice/#two-wake-words-two-assistants).
+2. **Set its colors and screen.** For several devices, [change them all at once](/igor/settings/#change-one-device-or-all-of-them).
+3. **Delete what TECHO5 left.** Its own entities, such as the SSH switch, stay on the device's page in Home Assistant as
+   unavailable.
+
+From now on, [updates](/igor/devices/#updates) come from the Igor page.
+
+## Go back
+
+**If Igor does not stay up,** the Echo goes back to TECHO5 by itself. An Echo Show tries three times, 15 minutes each, so
+give it 45 minutes before you do anything.
+
+**To go back yourself,** connect the Echo by USB, because Igor has no SSH. In Windows, from the folder of Igor's source:
+
+```sh
+python tools/usbconsole.py
+python tools/usbconsole.py <serial> run "slotctl rollback"
+python tools/usbconsole.py <serial> run "reboot"
+```
+
+The first command lists the serial numbers. On Linux and Mac the console is a serial port: run `slotctl rollback` and then
+`reboot` there. This is tested on the Echo Dot, and not yet on the Echo Show.
+
+<Aside type="caution" title="A second system takes TECHO5's place">
+Updates of the program, the usual kind, leave TECHO5 where it is. The first time you send
+[a whole new system](/igor/devices/#send-a-system-over-wi-fi), it goes where TECHO5 was, and going back then leads to the
+Igor before. After that you install TECHO5 again the way its own page describes.
+</Aside>
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| *It cannot be reached* | Check the address, that the SSH switch is on, and that you gave the action the `.pub` file and the command the other one. |
+| *This is another device than the image is for* | The image is for another model. Build the one for yours. |
+| *There is not enough room on /data* | The Echo needs free space for twice the size of the image. |
+| *It did not come back in time* | Look on the Igor page first. If the Echo is not there, unplug it and plug it in again. An Echo Show may still be trying, so give it its 45 minutes. |
+| *The Echo went back to what it had* | It runs TECHO5 as before, and nothing is lost. Check that you built from [a release known to work](/igor/devices/#build-it). |

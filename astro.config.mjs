@@ -538,6 +538,7 @@ export default defineConfig({
 								{ label: 'Overview', slug: 'igor' },
 								{ label: 'Quick Start', slug: 'igor/quickstart' },
 								{ label: 'Devices & Installing', slug: 'igor/devices' },
+								{ label: 'Moving from TECHO5', slug: 'igor/from-techo5' },
 								{ label: 'Changing Settings', slug: 'igor/settings' },
 								{ label: 'Panels', slug: 'igor/panels' },
 								{ label: 'Voice, Intercom & Music', slug: 'igor/voice' },
