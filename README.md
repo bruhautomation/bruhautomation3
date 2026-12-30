@@ -30,7 +30,7 @@ bruhautomation3/
 │   ├── bright/  bruh-print/  bruh-minecraft/  bruh-bambu-studio/
 │   ├── bruh-garden/  bruh-task-manager/  bruh-cooking/  bruh-browser/
 │   ├── bruh-twinkly/  bruh-books/  boxes/  bruh-cast/  bruh-photos/
-│   ├── openigor/            # its code is in bruhautomation/igor
+│   ├── igor/                # its code is in bruhautomation/igor
 │   └── acapella-studio/  keepers/   # desktop apps, not add-ons → /acapella-studio/, /keepers/
 └── site/                    # the website that renders all of the above
     ├── pages/               # landing page, command generator

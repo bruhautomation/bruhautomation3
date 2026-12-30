@@ -81,6 +81,15 @@ export const CATEGORIES = [
  */
 export const APP_LIST = [
 	{
+		slug: 'igor',
+		name: 'Igor',
+		tagline: 'Bring your old hardware back to life.',
+		blurb:
+			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',
+		tags: ['Voice', 'Dashboard'],
+		repo: 'igor', // installs from a repository of its own
+	},
+	{
 		slug: 'brain',
 		name: 'brAIn',
 		tagline: 'Give your house a mind.',
@@ -192,15 +201,6 @@ export const APP_LIST = [
 			"Copies a shared Google Photos or iCloud album into Home Assistant's media folder and keeps it in step. Paste the link; there is no account, sign-in or API key.",
 		tags: ['Family', 'Media'],
 	},
-	{
-		slug: 'openigor',
-		name: 'Igor',
-		tagline: 'Bring your old hardware back to life.',
-		blurb:
-			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',
-		tags: ['Voice', 'Dashboard'],
-		repo: 'igor', // installs from a repository of its own
-	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**
@@ -220,7 +220,7 @@ export const LIBRARY = {
 export const APPS = {
 	id: 'apps',
 	label: 'Home Assistant Apps',
-	blurb: `${APP_LIST.length} Home Assistant apps — brAIn, Morph, BRUH BRight, BRUH Print, Minecraft, Bambu Studio and more.`,
+	blurb: `${APP_LIST.length} Home Assistant apps — Igor, brAIn, Morph, BRUH BRight, BRUH Print, Minecraft, Bambu Studio and more.`,
 	icon: `<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
 };
 

@@ -49,7 +49,7 @@ const SEARCH_WORDS = {
 	'bruh-photos': 'google photos icloud shared album sync photo frame',
 	'bruh-print': 'label printer',
 	keepers: 'photo culling picker sort photos blurry',
-	openigor: 'openigor open igor hey igor alexa replacement echo dot echo show wall tablet voice assistant intercom',
+	igor: 'igor hey igor alexa replacement echo dot echo show wall tablet voice assistant intercom',
 	'projects/couch-cupholder': 'cup holder',
 };
 
@@ -74,7 +74,7 @@ const TROUBLESHOOTING = {
 	'bruh-task-manager': '/bruh-task-manager/guide/#troubleshooting',
 	'bruh-twinkly': '/bruh-twinkly/guide/#troubleshooting',
 	keepers: '/keepers/reference/#troubleshooting',
-	openigor: '/openigor/reference/#troubleshooting',
+	igor: '/igor/reference/#troubleshooting',
 };
 
 /** Where to go when a product's page did not answer the question (Footer.astro). */
