@@ -115,6 +115,16 @@ const retiredAppUrls = {
 	'/gardenrx/guide/': '/bruh-garden/guide/',
 	'/gardenrx/home-assistant/': '/bruh-garden/home-assistant/',
 	'/gardenrx/changelog/': '/bruh-garden/changelog/',
+	// Igor's first address (December 2026).
+	'/openigor/': '/igor/',
+	'/openigor/quickstart/': '/igor/quickstart/',
+	'/openigor/devices/': '/igor/devices/',
+	'/openigor/settings/': '/igor/settings/',
+	'/openigor/panels/': '/igor/panels/',
+	'/openigor/voice/': '/igor/voice/',
+	'/openigor/home-assistant/': '/igor/home-assistant/',
+	'/openigor/reference/': '/igor/reference/',
+	'/openigor/changelog/': '/igor/changelog/',
 };
 
 // brAIn's docs were 77 pages and are 16 (December 2026). Every page that went
@@ -522,6 +532,21 @@ export default defineConfig({
 						{ label: 'All apps', slug: 'apps' },
 						{ label: "What's New", slug: 'whats-new' },
 						{
+							label: 'Igor',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'igor' },
+								{ label: 'Quick Start', slug: 'igor/quickstart' },
+								{ label: 'Devices & Installing', slug: 'igor/devices' },
+								{ label: 'Changing Settings', slug: 'igor/settings' },
+								{ label: 'Panels', slug: 'igor/panels' },
+								{ label: 'Voice, Intercom & Music', slug: 'igor/voice' },
+								{ label: 'Home Assistant', slug: 'igor/home-assistant' },
+								{ label: 'Reference', slug: 'igor/reference' },
+								{ label: 'Changelog', slug: 'igor/changelog' },
+							],
+						},
+						{
 							label: 'brAIn',
 							items: [
 								// One level, in the order someone meets it: what it does, what to
@@ -711,21 +736,6 @@ export default defineConfig({
 								{ label: 'Looks & Memory', slug: 'bruh-twinkly/guide' },
 								{ label: 'Home Assistant & brAIn', slug: 'bruh-twinkly/home-assistant' },
 								{ label: 'Changelog', slug: 'bruh-twinkly/changelog' },
-							],
-						},
-						{
-							label: 'Igor',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'openigor' },
-								{ label: 'Quick Start', slug: 'openigor/quickstart' },
-								{ label: 'Devices & Installing', slug: 'openigor/devices' },
-								{ label: 'Changing Settings', slug: 'openigor/settings' },
-								{ label: 'Panels', slug: 'openigor/panels' },
-								{ label: 'Voice, Intercom & Music', slug: 'openigor/voice' },
-								{ label: 'Home Assistant', slug: 'openigor/home-assistant' },
-								{ label: 'Reference', slug: 'openigor/reference' },
-								{ label: 'Changelog', slug: 'openigor/changelog' },
 							],
 						},
 					],
