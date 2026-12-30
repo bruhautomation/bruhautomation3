@@ -60,7 +60,8 @@ per crop, and the recent picks, each with a bin icon to delete it (the second ta
 **Tap again**).
 
 To log a pick, choose the crop under **Log a harvest**, then its variety, the amount, the
-unit and the date. Select **Log harvest**. Until the form is complete, the card says what
+unit and the date. The unit starts on the one last used for that crop, or on the last unit used at
+all. Select **Log harvest**. Until the form is complete, the card says what
 it still needs.
 
 | Option | Default | What it does |
@@ -198,7 +199,7 @@ When [brAIn](/brain/) is installed:
 
 | Sensor | State | Attributes |
 |---|---|---|
-| **Harvest this year** | pounds picked this calendar year | `year`, `picks`, `by_crop`, `recent` (each pick with its `id`), `crops` (with varieties), `units`, `total_value` |
+| **Harvest this year** | pounds picked this calendar year | `year`, `picks`, `by_crop`, `recent` (each pick with its `id`, and its `amount` in the unit it was logged in), `crops` (with varieties, and `last_unit`), `units`, `total_value` |
 | **Harvest value this year** | dollars, at each crop's $/lb | `year` |
 | **Last spray** | the date | `days_ago`, `summary`, `count` (sprays that day), `products`, `crops`, `this_year`, `this_year_text`, `recent`, `queued`, `phi` |
 | **Queued sprays** | how many | `queued` (each with its `id`) |
@@ -218,7 +219,7 @@ BRUH Garden** if you renamed anything.
 |---|---|---|
 | `bruh_garden.log_harvest` | `crop`, `weight`; optional `variety`, `unit` (`lb` default, `oz`, `kg`, `g`, `ct`), `date`, `notes` | Logs a pick. One inside a pre-harvest interval is saved, and the response's `phi_warning` says so. |
 | `bruh_garden.delete_harvest` | `id` | Deletes a pick. |
-| `bruh_garden.log_spray` | `product` (one or a list), `crop` (one or a list) **or** `area` (`Orchard`, `Garden`, `Landscape`); optional `rate`, `rate_unit`, `volume_gallons`, `date`, `notes` | Logs a spray that wasn't queued. Without a rate it uses the lowest label maximum among those crops. Clears a queued spray it carried out (all of its crops and products) and takes what was used out of stock. The spray is always saved. `label_warning` says when a product is not labelled for a crop, when a crop has no group so its label cannot be checked, when the planner would have blocked the mix, and when a product has reached its label's season maximum. |
+| `bruh_garden.log_spray` | `product` (one or a list), `crop` (one or a list) **or** `area` (`Orchard`, `Garden`, `Landscape`); optional `rate`, `rate_unit`, `volume_gallons`, `date`, `notes` | Logs a spray that wasn't queued. Without a rate it uses the lowest label maximum among those crops. Clears a queued spray it carried out (all of its crops and products) and takes what was used out of stock. The spray is always saved. `label_warning` says when a product is not labelled for a crop, when a crop has no group so its label cannot be checked, when the planner would have blocked the mix, and when a product has reached its label's season maximum. `note` names a product that is not in **Your stock**. |
 | `bruh_garden.queue_spray` | `product`, and `crop` **or** `area`, as for `log_spray`; optional `rate`, `rate_unit`, `planned_date`, `notes` | Queues a spray, with the same `label_warning`. It shows on the Spray page and the spray card. |
 | `bruh_garden.complete_queued_spray` | `id`; optional `volume_gallons`, `date` | Logs the queued spray, removes it from the queue and takes what it used out of stock, the same as **Log Spray** in the app. |
 | `bruh_garden.delete_queued_spray` | `id` | Removes a queued spray. |

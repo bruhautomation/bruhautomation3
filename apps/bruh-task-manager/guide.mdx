@@ -29,7 +29,8 @@ being read back from swap, averaged over the last five minutes:
 - **Short of memory**: under 10% of memory is free, or at least 1 MB a second is being read back while
   less than half the memory is free. A banner names the two apps using the most memory. Stopping or
   restarting one of them helps.
-- **Nothing needs doing**: anything else.
+- **Nothing needs doing**: anything else. When swap is almost full, filling up or missing, it also says at what
+  level the machine needs attention, and names the app using the most memory with its size.
 - **Not known**: the first minute after the app starts, or when the machine does not say.
 
 With [Level 2](#see-every-process-level-2) on, it also names the apps that hold the most swap.
@@ -246,8 +247,8 @@ Assistant offers to set it up. It adds one *BRUH Task Manager* device:
 | **Machine CPU** | The whole machine's CPU, %, not the app's own. The number of CPUs and the load average are attributes. |
 | **Machine memory used** | The whole machine's memory, %. Used and total bytes are attributes. |
 | **Machine swap used** | The whole machine's swap, %. 0 on a machine without swap. `needs_attention` is true when the machine is short of memory, `swap_state` is `fine`, `full`, `short` (of memory), `none` or `unknown`, `swap_says` says it in words (also as `verdict`), and `apps` lists who holds the most swap (Level 2 on). |
-| **Busiest app** | The app using the most CPU, averaged over the last five minutes. Another app takes its place only after leading clearly for a few minutes, and when no app averages 5% of the machine it reads *Nothing notably busy*. Its slug, average CPU and memory and the top ten are attributes. While the app named is not the top of that list, a `note` attribute says who is higher and why. |
-| **Busiest app CPU** | That app's CPU over the same five minutes, %, with the app's name as an attribute. |
+| **Busiest app** | The app using the most CPU, averaged over the last five minutes. Another app takes its place only after leading clearly for a few minutes, and when no app averages 5% of the machine it reads *Nothing notably busy*. Its slug, average CPU and memory and the top ten are attributes. While the app named is not the top of that list, a `note` attribute says who is higher and why. `checked_at` is when the reading shown was taken. |
+| **Busiest app CPU** | That app's CPU over the same five minutes, %, with the app's name and `checked_at` as attributes. Always from the same reading as **Busiest app**. |
 | **Most memory** | The app using the most memory. Its size in MB, its share of the machine's memory and the top ten by memory are attributes. |
 | **Runaway app** (binary sensor) | On while an app is running away. The apps (with their slugs and why each counted), the threshold and the time are attributes. When off, it keeps the last app that ran away (peak, start and end), or says since when none has, and when the app last checked. `rule` states the limit in words, `recent_episodes` lists the newest ten of the last week, and `episodes_by_app` counts that week per app, one for each time an app was marked. `episodes_since` is when the count begins, and `episodes_note` says what it leaves out. An episode in the list that began before the count says so in its reason. |
 
@@ -262,7 +263,8 @@ that leaves an app out could name the wrong one. **Runaway app** goes **unknown*
 with the reason as an attribute.
 
 The sensors write to history at most once a minute, and only when a figure moves by a point
-or more or the app named changes. The top ten lists are not kept in history.
+or more, the app named changes, or five minutes have passed for the swap, busiest app and most
+memory sensors. The top ten lists are not kept in history.
 
 There are no services. Home Assistant's own `hassio.*` actions restart and stop apps.
 
