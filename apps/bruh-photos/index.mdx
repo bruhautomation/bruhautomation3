@@ -1,0 +1,97 @@
+---
+title: BRUH Photos
+description: Copies a shared Google Photos or iCloud album into Home Assistant's media folder and keeps it in step. Paste the album's link; no account, sign-in or API key.
+template: splash
+tableOfContents: false
+---
+
+import Hero from '../../site/components/landing/Hero.astro';
+import Section from '../../site/components/landing/Section.astro';
+import Split from '../../site/components/landing/Split.astro';
+import Shot from '../../site/components/landing/Shot.astro';
+import Install from '../../site/components/landing/Install.astro';
+import Copying from '../../site/components/landing/scenes/Photos.astro';
+import albums from './images/albums.webp';
+
+{/* Checked against BRUH-HA-Apps bruh-photos 0.1.0: config.yaml, panel/app.js, panel/sources.py, panel/sync.py, custom_components/bruh_photos. */}
+
+<Hero
+  eyebrow="BRUH Photos · a Home Assistant app"
+  sub="Paste the link to a shared album from Google Photos or iCloud. BRUH Photos copies its photos into Home Assistant's media folder, then checks the album every six hours for new ones. No account, no sign-in, no API key."
+  actions={[
+    { text: 'Quick Start', href: '/bruh-photos/quickstart/', primary: true },
+    { text: 'Albums & Settings', href: '/bruh-photos/guide/' },
+  ]}
+  facts={['Google Photos and iCloud links', 'Up to 50 albums', 'Files stay on your disk']}
+  accent={{ dark: '#5cc8ff', light: '#0b6397', ink: '#06202f' }}
+>
+  <Fragment slot="title">Add a photo on your phone. It <span class="ld-ink">turns up at home.</span></Fragment>
+  <Copying />
+</Hero>
+
+<Section id="albums" title="One folder for each album, kept in step.">
+  <Shot src={albums} label="Photos" alt="The Photos page with two albums, Workshop with 21 photos and Kitchen gadgets with 6. Each has a strip of its newest pictures, the folder it is in, when it last synced and when it syncs next, and Sync now and Settings buttons." />
+</Section>
+
+<Section id="use" title="Real files, so anything can show them.">
+  <Split>
+    <Fragment slot="words">
+      <p>The photos are ordinary files in <code>media/bruh-photos</code>. Browse them under <strong>Media</strong> in Home Assistant, or point a photo-frame card or a wall tablet's screensaver at the folder.</p>
+      <p>They stay when the internet is out. Each file is named by when its photo was taken, so a folder sorts itself.</p>
+      <a href="/bruh-photos/home-assistant/#show-the-photos">Show them on a wall tablet →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <ul class="ph-files not-content" data-ld-reveal>
+        <li>2026-12-24_18-02-11_4be1f07c93.jpg</li>
+        <li>2026-12-25_07-41-36_a90d2c51e8.jpg</li>
+        <li>2026-12-25_07-43-02_17c6be4f0a.jpg</li>
+        <li>2026-12-27_15-20-59_e35b8d9042.jpg</li>
+      </ul>
+    </Fragment>
+  </Split>
+</Section>
+
+<Section id="removing" title="Choose what comes in, and what goes.">
+  <Split flip>
+    <Fragment slot="words">
+      <p>Take a photo out of the album and it leaves the folder too, unless you choose to keep it. Before anything goes:</p>
+      <ul>
+        <li>Two syncs in a row must find it missing.</li>
+        <li>It waits 30 days in a hidden folder.</li>
+        <li>An album that suddenly reads as empty removes nothing.</li>
+        <li>Files BRUH Photos did not save are never touched.</li>
+      </ul>
+      <a href="/bruh-photos/guide/#what-it-removes-and-when">What it removes, and when →</a>
+    </Fragment>
+    <Fragment slot="default">
+      <dl class="ph-choices not-content" data-ld-reveal>
+        <dt>Photo size</dt><dd>As shared, 4K or HD</dd>
+        <dt>Which photos</dt><dd>All, or the newest 50 to 1,000</dd>
+        <dt>Sync</dt><dd>Every hour, every 6 hours, daily, or when you ask</dd>
+        <dt>Videos too</dt><dd>Off until you turn it on</dd>
+      </dl>
+    </Fragment>
+  </Split>
+</Section>
+
+<Section id="limits" title="Know before you install">
+  <ul class="ph-know not-content">
+    <li><strong>Anyone with an album's link can see the album.</strong> That is how both services share by link, and it is why BRUH Photos needs no sign-in.</li>
+    <li><strong>Apple's newest links do not work yet.</strong> Albums made with iOS 27 or later give a <code>photos.icloud.com/shared/album</code> link, which BRUH Photos cannot read. Links that start with <code>www.icloud.com/sharedalbum</code> work.</li>
+    <li><strong>It reads the album's public page.</strong> Google and Apple publish no other way in, so a change on their side can stop syncing until the app is updated. The photos you have stay.</li>
+  </ul>
+</Section>
+
+<Install app="BRUH Photos" quickstart="/bruh-photos/quickstart/" needs="Home Assistant OS or Supervised 2024.4 or newer on a 64-bit machine (amd64 or aarch64), more than 2 GB of free disk, a shared album's link, and an admin account: Photos only shows in the sidebar for administrators." />
+
+<style>{`
+  .ph-files { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .ph-files li { margin: 0 !important; padding: 0.7rem 0.9rem; overflow-wrap: anywhere; border-radius: 0.6rem; border: 1px solid var(--ld-line); background: var(--ld-panel); color: var(--ld-soft); font-family: var(--sl-font-mono, monospace); font-size: var(--sl-text-xs); }
+  .ph-choices { margin: 0; padding: 1.2rem 1.4rem; border-radius: var(--ld-radius); border: 1px solid var(--ld-line); background: var(--ld-panel); }
+  .ph-choices dt { margin: 0; font-weight: 700; color: var(--sl-color-white); }
+  .ph-choices dd { margin: 0.1rem 0 0.9rem; color: var(--ld-soft); }
+  .ph-choices dd:last-child { margin-bottom: 0; }
+  .ph-know { display: grid; gap: 0.9rem; max-width: 48rem; margin: 0; padding: 0; list-style: none; color: var(--ld-soft); line-height: 1.6; }
+  .ph-know li { margin: 0 !important; }
+  .ph-know strong { color: var(--sl-color-white); }
+`}</style>

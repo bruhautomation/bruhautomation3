@@ -184,6 +184,14 @@ export const APP_LIST = [
 			'Home Assistant dashboards on an Echo Show running TECHO5, a tablet, a TV or an old phone, by touch. Set up with one button or a six-digit code, and changed from automations or by asking brAIn.',
 		tags: ['Dashboard'],
 	},
+	{
+		slug: 'bruh-photos',
+		name: 'BRUH Photos',
+		tagline: 'Add a photo on your phone. It turns up at home.',
+		blurb:
+			"Copies a shared Google Photos or iCloud album into Home Assistant's media folder and keeps it in step. Paste the link; there is no account, sign-in or API key.",
+		tags: ['Family', 'Media'],
+	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 
 /**

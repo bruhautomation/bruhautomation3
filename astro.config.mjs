@@ -668,6 +668,17 @@ export default defineConfig({
 							],
 						},
 						{
+							label: 'BRUH Photos',
+							collapsed: true,
+							items: [
+								{ label: 'Overview', slug: 'bruh-photos' },
+								{ label: 'Quick Start', slug: 'bruh-photos/quickstart' },
+								{ label: 'Albums & Settings', slug: 'bruh-photos/guide' },
+								{ label: 'Home Assistant', slug: 'bruh-photos/home-assistant' },
+								{ label: 'Changelog', slug: 'bruh-photos/changelog' },
+							],
+						},
+						{
 							label: 'BRUH Print',
 							collapsed: true,
 							items: [

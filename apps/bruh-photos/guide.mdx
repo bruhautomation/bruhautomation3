@@ -1,0 +1,113 @@
+---
+title: Albums & Settings
+description: Every setting for an album in BRUH Photos, how syncing works, what it removes and when, the limits of Google Photos and iCloud links, and what to do when a sync fails.
+---
+
+{/* Checked against BRUH-HA-Apps bruh-photos 0.1.0: panel/app.js, panel/sources.py, panel/sync.py, config.yaml, translations/en.yaml. */}
+
+Each shared album is a card on the Photos page and a folder in Home Assistant's media. Copying
+goes one way: nothing is ever sent to the album.
+
+![The Photos page with two albums, Workshop and Kitchen gadgets. Each card has a strip of its newest pictures, its photo count, size and folder, when it last synced and syncs next, and Sync now and Settings buttons](./images/albums.webp)
+
+## Settings for each album
+
+You choose these when you add an album. **Settings** on its card changes them later.
+
+| Setting | Choices | Starts as |
+|---|---|---|
+| **Name** | Up to 60 characters. Also the device's name in Home Assistant. | The album's title |
+| **Folder** | Any folder inside `media`. Each album needs its own. | `bruh-photos/` and the album's title |
+| **Photo size** | **As shared**, **Up to 3840 pixels (4K)** or **Up to 1920 pixels (HD)**, measured on the longest side | As shared |
+| **Which photos** | **All of them**, or the newest 50, 100, 250, 500 or 1,000 | All of them |
+| **Sync** | **Every hour**, **Every 6 hours**, **Once a day** or **Only when I ask** | Every 6 hours |
+| **When a photo leaves the album** | **Remove it here too** or **Keep it here** | Remove it here too |
+| **Videos too** | On or off | Off |
+
+A change takes effect with a sync that starts when you select **Save**:
+
+- A new folder moves the photos there.
+- A new size downloads them again. **Up to 1920 pixels** is enough for most wall tablets and
+  takes far less disk.
+- Asking for fewer photos, or turning videos off, removes the rest at that sync, unless the
+  album is set to **Keep it here**. They wait 30 days in the hidden folder too.
+
+## Syncing
+
+**Sync now** on a card checks the album straight away. **Stop** ends a sync that is running;
+the photos already saved stay, and the next sync carries on from there.
+
+If a sync fails, the card says why. It is tried again within the hour, whatever the schedule,
+unless the album is set to **Only when I ask**.
+
+Files are named by when the photo was taken, such as `2026-12-25_07-41-36_a90d2c51e8.jpg`. The
+last part belongs to that photo, so two photos taken in the same second both fit.
+
+BRUH Photos holds up to 50 albums.
+
+## What it removes, and when
+
+- It only touches files it saved itself. Anything else in the folder is left alone.
+- A photo is removed after two syncs in a row do not find it in the album.
+- Removed photos go to the hidden folder `media/bruh-photos/.removed` and are deleted after
+  30 days. Until then they still take up disk.
+- If an album suddenly reads as empty, or its list arrives incomplete, nothing is removed.
+- If you turn the album's link off, syncing stops with a problem on the card. The photos you
+  have stay.
+- A photo you delete from the folder yourself comes back at the next sync. Take it out of the
+  album instead.
+
+### Get a photo back
+
+Put it back in the shared album. The next sync downloads it again.
+
+If it is gone from there too, copy the file out of `.removed` within 30 days. Home
+Assistant's media browser does not show that folder; the Samba share app does, in its `media`
+share, once your computer shows hidden files. Copy it to a folder BRUH Photos does not use, and
+it is yours to keep.
+
+### Remove an album
+
+Select **Settings**, then **Remove album**, and choose what happens to the files:
+
+| Button | What it does |
+|---|---|
+| **Keep the photos** | Stops syncing. The files stay where they are. |
+| **Remove the photos too** | Stops syncing and moves the files to the hidden folder for 30 days. |
+
+The shared album itself is not touched.
+
+## Limits
+
+- **iCloud links from iOS 27 and later** start with `photos.icloud.com/shared/album`. BRUH
+  Photos cannot read them yet, and says so when you paste one.
+- **iCloud keeps smaller copies** in a shared album: up to 2,048 pixels for a photo and 720p
+  for a video.
+- **Google and Apple publish no way to read shared albums.** BRUH Photos reads the album's
+  public page. A change they make can stop syncing until the app is updated. The photos you
+  have stay.
+- **Edits**: a photo cropped or rotated in Google Photos is downloaded again. Other edits made
+  after it was copied are not noticed.
+
+## Options
+
+On the app's **Configuration** tab:
+
+| Option | Default | What it does |
+|---|---|---|
+| **Home Assistant integration** | On | Installs the `bruh_photos` integration: [four entities for each album](/bruh-photos/home-assistant/). |
+| **Log level** | `info` | How much the app writes to its log. |
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| *That address only works for you* | You pasted the address from the browser's bar. In Google Photos, open the album, select **Share**, then **Create link**. |
+| *Google Photos has no album at this link* | Link sharing was turned off, or part of the link is missing. Turning it off and on again in Google Photos makes a new link: remove the album here, then add the new link. Choose **Remove the photos too**, so the new copy does not leave you with two of each. |
+| *iCloud has no album at this link* | **Public Website** was turned off, or part of the link is missing. The link must include the `#` and what follows it. |
+| *This is Apple's newer kind of album link* | BRUH Photos [cannot read it yet](#limits). Sharing the same photos in a Google Photos album works. |
+| *…was asked too often* | Google or Apple is limiting requests. It is tried again by itself. If it keeps happening, sync less often. |
+| *Only … is free, so downloading stopped* | Free some disk space, or choose fewer photos or a smaller size for the album. |
+| *… did not download* | Some photos failed and the rest are saved. The next sync tries those again. |
+| *Google Photos answered, but not with an album BRUH Photos can read* | Open the link in a private browser window. If the album shows, Google has changed its page: [report it](https://github.com/bruhautomation/BRUH-HA-Apps/issues/new?template=bug_report.yml), without the link, since anyone who has it can see the album. |
+| Photos are missing from the folder | Check **Which photos** and **Videos too** in the album's settings. |
