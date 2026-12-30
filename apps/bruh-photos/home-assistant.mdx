@@ -1,11 +1,11 @@
 ---
 title: Home Assistant
-description: Show synced photos on a dashboard or a wall tablet's screensaver, and use the BRUH Photos integration's photo count, last sync, sync problem sensor and Sync now button in automations.
+description: Show synced photos on a dashboard or a wall tablet's screensaver, and use the BRUH Photos integration's photo count, last sync, sync problem sensor, Sync now button and actions in automations.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-{/* Checked against BRUH-HA-Apps bruh-photos 0.1.0: run.sh, custom_components/bruh_photos (sensor.py, binary_sensor.py, button.py, coordinator.py, strings.json). WallPanel's image_url: its own media-sources page. */}
+{/* Checked against BRUH-HA-Apps bruh-photos 0.2.0: run.sh, panel/server.py (ha_action), custom_components/bruh_photos (services.py, sensor.py, binary_sensor.py, button.py, coordinator.py, strings.json). WallPanel's image_url: its own media-sources page. */}
 
 The photos are files in Home Assistant's media, so anything that reads media can show them. The
 integration adds a device for each album, for automations.
@@ -58,12 +58,90 @@ For an album named *Workshop*:
 
 | Entity | What it says |
 |---|---|
-| `sensor.workshop_photos` | How many files the folder holds, videos included. Attributes: `videos`, `folder`, `media_content_id`, `size_mb`, and `last_added` and `last_removed` from the last sync. |
+| `sensor.workshop_photos` | How many files the folder holds, videos included. Attributes: `videos`, `folder`, `media_content_id`, `size_mb`, and `last_added` and `last_removed`, how many files came and went in the last sync. |
 | `sensor.workshop_last_sync` | When a sync last finished without a problem. |
 | `binary_sensor.workshop_sync_problem` | On when the last sync failed. Attributes: `reason` and `since`. |
 | `button.workshop_sync_now` | Syncs the album. |
 
 Rename an entity in Home Assistant as you would any other.
+
+## Actions
+
+Each one starts with `bruh_photos.` and does what the app's page does. `album` is the album's name, part of its name, or its id.
+If it fits two albums, the action fails and names them.
+
+| Action | What it does |
+|---|---|
+| `sync_album` | Syncs `album`, or every album if you leave it out. |
+| `stop_sync` | Stops a sync of `album` that is running. The next one comes on schedule. |
+| `get_albums` | Answers with every album: its photo count, folder, last and next sync, problem and settings. Never its link. See [Read the albums in a script](#read-the-albums-in-a-script). |
+| `add_album` | Adds the album at `link` and syncs it. The settings below are optional. A link that is already added is refused. |
+| `change_album` | Changes the settings you give for `album`, then syncs it. The rest stay as they are. |
+| `remove_album` | Takes `album` off the list. `photos: keep` leaves the files and is what you get if you say nothing. `photos: remove` moves them to `media/bruh-photos/.removed` and deletes them after 30 days. |
+
+These are the settings for `add_album` and `change_album`. What each one does, and what it starts as, is in
+[Settings for each album](/bruh-photos/guide/#settings-for-each-album).
+
+| Field | Values |
+|---|---|
+| `name` | Any |
+| `folder` | A folder inside `media`, such as `frames/holiday` |
+| `size` | `original` (as shared), `large` (up to 3840 pixels), `medium` (up to 1920 pixels) |
+| `newest` | `0` (all photos), `50`, `100`, `250`, `500`, `1000` |
+| `videos` | `true`, `false` |
+| `sync` | `hourly`, `every_6_hours`, `daily`, `when_asked` |
+| `when_removed` | `remove`, `keep` |
+
+A person who adds, changes or removes an album has to be an administrator. Automations are not
+held to that.
+
+This syncs every album at 5 PM:
+
+```yaml title="automations.yaml"
+- alias: Sync the albums before dinner
+  triggers:
+    - trigger: time
+      at: "17:00:00"
+  actions:
+    - action: bruh_photos.sync_album
+```
+
+This adds an album with its newest 100 photos and syncs it every day. Use your album's link:
+
+```yaml title="Developer tools › Actions"
+action: bruh_photos.add_album
+data:
+  link: https://photos.app.goo.gl/your-album
+  newest: 100
+  sync: daily
+```
+
+### Read the albums in a script
+
+`get_albums` answers with a list called `albums`. Each one has `id`, `name`, `from`, `photos`,
+`videos_saved`, `size_mb`, `folder`, `syncing`, `last_sync`, `last_added`, `last_removed`,
+`next_sync`, `problem` and `settings`. `last_added` and `last_removed` are how many photos came
+and went. This sends each album's photo count to your phone:
+
+```yaml title="scripts.yaml"
+album_counts:
+  alias: Album counts
+  sequence:
+    - action: bruh_photos.get_albums
+      response_variable: answer
+    - action: notify.mobile_app_phone
+      data:
+        message: >-
+          {% for album in answer.albums %}{{ album.name }}: {{ album.photos }}. {% endfor %}
+```
+
+The other actions answer with a sentence called `message`.
+
+## With brAIn
+
+BRUH Photos does not need [brAIn](/brain/). If you have both, brAIn can look after your albums:
+*"did the holiday album sync?"*, or *"add this album"* with its link. See
+[brAIn and BRUH Photos](/brain/apps/#bruh-photos).
 
 ## Example automations
 
