@@ -79,7 +79,9 @@ type: custom:bruh-garden-inventory-card
 
 The stock card counts the treatments at 20% or less, then lists every product in stock,
 lowest first, with a level bar. When nothing is low it says *Nothing at 20% or less* and
-lists the three lowest.
+lists the three lowest. It also says how many levels need checking, and marks them: a logged spray
+used the product and its level was not updated.
+[Set the level](/bruh-garden/guide/#keep-track-of-stock) in BRUH Garden.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -201,7 +203,7 @@ When [brAIn](/brain/) is installed:
 | **Last spray** | the date | `days_ago`, `summary`, `count` (sprays that day), `products`, `crops`, `this_year`, `this_year_text`, `recent`, `queued`, `phi` |
 | **Queued sprays** | how many | `queued` (each with its `id`) |
 | **Crops in a pre-harvest interval** | how many | `crops` (days left, the date it clears, the product) |
-| **Treatments running low** | how many are at 20% or less | `items` (every product in stock), `low_pct` |
+| **Treatments running low** | how many are at 20% or less | `items` (every product in stock; `level_unsure_since` is the day of a spray that used it after its level was last set), `low_pct`, `unsure_count` (levels to check) |
 
 A count is valued with the crop's *average weight each* and its $/lb, the same as the
 Harvest page.
@@ -220,7 +222,7 @@ BRUH Garden** if you renamed anything.
 | `bruh_garden.queue_spray` | `product`, and `crop` **or** `area`, as for `log_spray`; optional `rate`, `rate_unit`, `planned_date`, `notes` | Queues a spray, with the same `label_warning`. It shows on the Spray page and the spray card. |
 | `bruh_garden.complete_queued_spray` | `id`; optional `volume_gallons`, `date` | Logs the queued spray, removes it from the queue and takes what it used out of stock, the same as **Log Spray** in the app. |
 | `bruh_garden.delete_queued_spray` | `id` | Removes a queued spray. |
-| `bruh_garden.adjust_inventory` | `product`, and `change` (above zero adds, below zero takes out) **or** `quantity` (how much is on hand); optional `unit`, `notes` | Sets or changes stock. A product not stocked yet is added, counted in `unit` or the unit its label is sold in. |
+| `bruh_garden.adjust_inventory` | `product`, and `change` (above zero adds, below zero takes out) **or** `quantity` (how much is on hand); optional `unit`, `notes` | Sets or changes stock. A product not stocked yet is added, counted in `unit` or the unit its label is sold in. Adding to a level that needs checking leaves it marked. `quantity`, or taking some out, clears the mark. |
 | `bruh_garden.add_crop` | `name`; optional `crop_group` | Adds a crop. One the catalog knows gets its group without being told. |
 | `bruh_garden.add_variety` | `crop`, `name` | Adds a variety. |
 | `bruh_garden.log_note` | `place`, `note`; optional `date` | Adds a dated line to a place on the Garden map (a bed, a tree), shown in its Edit dialog. |

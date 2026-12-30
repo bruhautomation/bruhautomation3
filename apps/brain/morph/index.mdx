@@ -132,7 +132,8 @@ A sensor whose battery has died keeps its last value in Home Assistant. Its tile
 An opened card shows:
 
 - **Its options.** A light's color is one track: the whites, then a rainbow dot for the full
-  spectrum. A light or blind group ends with an **All** slider that sets every member.
+  spectrum. A group of lights, blinds or fans ends with an **All** slider that sets every member
+  (for fans, when they have speeds).
 - **Its history**, as Home Assistant records it: a light's day as a strip of on and off, a
   sensor's readings as a line you can scrub, a meter's week as bars. Tap a day or a bar for
   its hours and the logbook's "who".
@@ -146,6 +147,10 @@ An opened card shows:
   switch, an automation, another phone.
 - Tap a number or name that comes from a sensor to open that sensor's own card.
 - A running fan spins faster with its speed.
+- An opened group's **All** slider stands at the average, and says **Mixed** while its lights, fans or
+  blinds are not all the same.
+- A time such as *open since 4:02 PM* comes from Home Assistant's history, so a restart does not
+  change it. Where the history does not say, no time is shown.
 - Charts with many lines have drag-to-zoom and a chip per line.
 - In the Home Assistant app, every action, slide detent and rail notch has a haptic.
 - A room with a single card is that card alone, with no box around it. Tiles sit on one grid
@@ -221,7 +226,7 @@ type to use [on a Home Assistant dashboard](#on-home-assistant-dashboards).
 | **Switch** | A switch, helper, siren or automation. | `custom:morph-switch-card` |
 | **Person** | Who is home, and since when. | `custom:morph-person-card` |
 | **Button** | A button, script or scene, with when it last ran. | `custom:morph-button-card` |
-| **Scenes** | A row of scenes, with the one last set lit. | `custom:morph-scenes-card` |
+| **Scenes** | A row of scenes. One is highlighted while its lights are still as it set them. | `custom:morph-scenes-card` |
 | **Entity** | Any entity as a strip with its state. | `custom:morph-entity-card` |
 | **Note** | A line of words. | `custom:morph-note-card` |
 
@@ -798,10 +803,23 @@ over your Morph dashboard…**. It asks three things first:
 **Bring it over** makes a new Home Assistant dashboard in the sidebar, named after your Morph
 dashboard (**Home** unless you renamed it). Each room becomes a section with its icon, a
 switch from its title row goes on its heading, every card becomes its Morph card at the width
-you had set, and hosted Lovelace cards stay as they were. brAIn's cases stay in Needs you; add
-**Morph · brAIn's cases** yourself where you want them. It lists what did not come along
-exactly. Coming up and the verdict line stay with the Morph tab, which is left as it was. A
-dashboard kept in step offers **Stop keeping it in step with the Morph dashboard** in the
+you had set, and hosted Lovelace cards stay as they were. A card or group that Morph shows only at
+times is shown at the same times: the condition is on each card's **Visibility** tab, where you can
+change it.
+
+Morph shows some lists in a room's title row instead of on a card, such as its doors or its motion
+sensors. What becomes of one depends on what is in it:
+
+- **Other cards already show everything in it:** it is left out.
+- **Otherwise it becomes a card** that appears only while something in it needs a look: a door open, a
+  lock unlocked, motion seen, or a device that does not answer.
+- **brAIn cannot tell what is normal for something in it:** the card is always shown.
+
+When it is done, the same box says **Your Morph dashboard is here now**, with a list under *What did
+not come along exactly*. Read it before you select **Open it** or **Later**: it is shown only there.
+
+brAIn's cases stay in Needs you; add **Morph · brAIn's cases** yourself where you want them. Coming up
+and the verdict line stay with the Morph tab, which is left as it was. A dashboard kept in step offers **Stop keeping it in step with the Morph dashboard** in the
 brAIn button's menu.
 
 ## How it learns
@@ -849,6 +867,9 @@ glance, so a low tap count says nothing.
 | --- | --- | --- |
 | **A layout change** (a move or a restyle) | On the dashboard itself, as *Morph suggests a layout change*, for administrators | **Do it** makes it as an ordinary [Tell](#tell-brain), with Keep and Undo. **Not now** hides it for now. **No** asks *Why not?* (optional), then **Don't suggest it again**. |
 | **Anything else** | brAIn's [Needs you](/brain/watch/#needs-you), as a question | **Yes** makes it as a Tell. **No**, with a reason if you like, means it is not suggested again. You can also answer in words. |
+
+A suggestion that only puts things in another order says what moves and why, and shows the order now
+and after in full, with what moves in bold.
 
 A No is kept against that card, however the suggestion is worded next time, and a No to a
 move is kept for every section the move would change. A reason you give is read as evidence
@@ -1022,7 +1043,7 @@ floors:
 | --- | --- | --- |
 | `title` | none | The room's name. |
 | `color` | in turn | `amber`, `sand`, `sky`, `violet`, `teal`, `lime`, `rose`, `peach` or `indigo`. |
-| `width` | `2` | Its share of the page, `1`–`4`. |
+| `width` | `2` | Its share of the page: `1` one column, `2` half, `3` two thirds, `4` all of it. Two halves sit side by side on a wide screen. A section alone on its row fills it, unless it is set to two thirds. |
 | `icon` | none | A faint icon before its name (`mdi:…`). |
 | `area` | none | The Home Assistant area it is about. |
 | `sleep_guard` | off | `true` holds what the page would do to this room while its sleeper is asleep, and asks first. |
