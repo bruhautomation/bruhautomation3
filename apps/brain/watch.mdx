@@ -83,7 +83,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 
 | Check | What it finds | How to fix it |
 | --- | --- | --- |
-| `dev.unavailable` | A device unavailable for a day. The card starts with what you can no longer do, and says since which day, or *for at least* so many days when nothing recorded it. Template readings that go blank together are one card | Check its power and connection, then reload what it reports through in **Settings › Devices & services**. For a group, check its members. |
+| `dev.unavailable` | A device unavailable for a day. The card starts with what you can no longer do, also when only part of a device answers, and says since which day, or *for at least* so many days when nothing recorded it. Template readings that go blank together are one card | Check its power and connection, then reload what it reports through in **Settings › Devices & services**. For a group, check its members. |
 | `dev.battery_low` | A battery at 15 % or below, or a battery device silent for a week | Replace the battery, or wake the device with its button. If it runs off mains, disable its battery entity. |
 | `dev.implausible` | A reading that is physically impossible for what the sensor measures | Check its wiring or pairing, and keep it out of automations until it reads sanely. |
 | `dev.frozen` | A sensor stuck on one value for a week | Power-cycle it. If its own battery reads low, the card names the battery first. |
@@ -177,7 +177,7 @@ What they look at, by area. Open one for every check in it, what it finds and ho
 | --- | --- | --- |
 | `forecast.battery` | A battery above 15 % that will be flat within three weeks at its current rate | Have a replacement ready. |
 | `forecast.decline` | A reading that has drifted one way for weeks | Look at what it measures before it reaches a number that matters. |
-| `base.unusual` | A reading far outside its usual range for this hour of the week, with the reading, whether it is higher or lower than usual, and the range. Readings of one appliance share a card | Look for a change brAIn cannot see: something added, moved or used differently near it. |
+| `base.unusual` | A reading far outside its usual range for this hour of the week, with the reading, whether it is higher or lower than usual, and the range. A reading the sensor often gives at other hours of the month is not reported. One that climbs and resets, such as a tank or a counter, is compared with its lowest and highest of the month. Readings of one appliance share a card | Look for a change brAIn cannot see: something added, moved or used differently near it. |
 | `base.stale` | The measurements themselves have stopped being taken | Restart the app. |
 | `base.heater_idle` | A 3D printer's heater still hot well after the printer went idle | Turn the heater off from the printer or its app. |
 
@@ -247,6 +247,8 @@ Before a card reaches you, brAIn checks it against your house's own history. The
 | A leak sensor tripped at 3 am | Filed and sent it straight away, with no model run first | A phone alert through quiet hours |
 
 brAIn sets a card aside only when the problem has already cleared, was a moment that passed, is normal for that device, or is something it already knows. Every one is listed with its reason, and **Restore** puts it back. It looks again when the report grows: more things named, a bigger count, or a failure that happens again.
+
+When brAIn finds that a reading, or a device that went quiet, is normal for that device, it sets the next report like it aside too, for up to 30 days. It looks again if the report gets worse, lasts much longer, or the reason it was normal stops being true, such as a switch that was off and is now on. **Restore** ends it. Locks, alarms, leaks, smoke, doors and cold storage always get a fresh look.
 
 ![Insights → History with Set aside by brAIn selected: "Garage freezer is reading outside its usual range", set aside because it rose to −12 °C for 25 minutes after the door opened and is back at −19 °C, and two more rows, each with Restore and a bin](./images/think-set-aside.webp)
 
@@ -340,6 +342,10 @@ Every answer that ends a card hands back an **Undo** in the toast, for about eig
 
 </details>
 
+### When your own automation is the reason
+
+Sometimes a card is there because one of your automations does not cover what happened. The card then says what to do now, and offers the smallest change to that automation. Select **Fix** to see it. Nothing is written until you approve it. When brAIn has no change to offer, the card says why.
+
 ### Plan, Apply and Undo
 
 ![A Problem card, "Evening lights fires at 3 pm on Wi-Fi presence flaps", marked "brAIn can fix this", after Go ahead was pressed: under the Fix line a box asks "What should brAIn change? Edit its suggestion or write your own." with the suggestion already typed, and Fix and Cancel buttons](./images/panel2-goahead.webp)
@@ -365,7 +371,7 @@ brAIn checks its own fixes. Three minutes after one, it runs the check that foun
 brAIn works out how far you meant it: this device, a whole room or the whole check (for those two it asks first), until a date or for good. Two kinds of reason are read differently:
 
 - **Out of use for now** (*"waiting on a part"*) is a snooze of 14 days, not a rule.
-- **Not used at all** (*"not in use"*) leaves the device out of every check until you remove the rule under **Knowledge › Rules you set**. Leak, smoke, lock and freeze warnings are never left out this way.
+- **Not used at all** (*"not in use"*) leaves the device out of every check until you remove the rule under **Knowledge › Rules you set**. Leak, smoke, lock and freeze warnings are never left out this way. The same goes for a sentence you gave brAIn before 5.11.5, if it says only this, such as *"the garage plug is not in use"*. An old one that says more, such as *"not in use, just this week"*, silences nothing.
 
 Two tick boxes in the same box go further:
 
@@ -519,7 +525,7 @@ A reply that ends a card gets one line back with an **Undo** button that works f
 ### Repairs, voice and reports
 
 - **Repairs.** Every card that is a decision also appears under **Settings › System › Repairs** with the same answers. Urgent cards always get an entry. The rest fill up to 25 entries, oldest first. Answering there is answering on Needs you.
-- **Said aloud.** **⚙ › Notifications › Say urgent problems aloud** is off by default. When on, a serious problem from a house check that cannot wait is announced on the voice satellite in a room where somebody is, then sent to your phone. It needs **What may notify you** at **Serious problems too** or lower: at **Urgent only** nothing is announced. One that is critical too, such as a freeze, goes straight to your phone and is not announced. [When it stays silent →](/brain/voice/#spoken-alerts)
+- **Said aloud.** **⚙ › Notifications › Say urgent problems aloud** is off by default. The switch says what is spoken at the level you chose. When on, a serious problem from a house check that cannot wait is announced on the voice satellite in a room where somebody is, then sent to your phone. It needs **What may notify you** at **Serious problems too** or lower: at **Urgent only** nothing is announced. One that is critical too, such as a freeze, goes straight to your phone and is not announced. [When it stays silent →](/brain/voice/#spoken-alerts)
 - **The morning brief** (`morning_brief`) is one short message a day at the hour your house starts moving (`morning_brief_hour` until brAIn has measured it), sent only when there is something to say. Once a year each it also says the longest night, the longest day, the first frost and the first day the heating runs.
 - **The weekly report** (`weekly_report`) is a note in **Insights › Notes** on `weekly_report_day`, with a message saying it is there: what the house used, what was found and answered, what brAIn learned, any part of your backups that grew by more than 1 GB, and the one thing to do this week. With [BRUH Boxes](/boxes/) installed it also names at most two open boxes that suit the coming days, with their hours, cost and the reason. Outdoor work is never put on a wet or snowy day. A note can ask you one question: press an answer or type one.
 

@@ -241,7 +241,7 @@ needs internet.
 |---------|-----|
 | Cannot connect from the internet | Forward `25565/tcp` for Java and `19132/udp` for Bedrock. Never forward `8099` or `25575`. |
 | Opening the panel by IP shows `forbidden: open this panel from Home Assistant` | This is intended. Open it from the sidebar. Each refusal is in the app log. |
-| "Please log into Xbox" | The world's `online-mode=false` on **Properties** (home network only). |
+| "Please log into Xbox" | Set the world's `online-mode` to **Off** on **Properties** (home network only). |
 | iOS hangs on "Connecting…" | `geyser_mtu: 1200`. |
 | "You are already connected" | The ghost-session kicker clears it; or kick from **Players**. |
 | Bedrock not in the Friends tab | Same subnet/VLAN? Add the server by IPv4 and port 19132. |
