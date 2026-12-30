@@ -199,7 +199,7 @@ export const APP_LIST = [
 		blurb:
 			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',
 		tags: ['Voice', 'Dashboard'],
-		repo: 'openigor', // installs from a repository of its own
+		repo: 'igor', // installs from a repository of its own
 	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 

@@ -5,7 +5,7 @@ description: Set up one Igor device or all of them at once. Previews, saved sets
 
 import { Steps } from '@astrojs/starlight/components';
 
-{/* Checked against openigor 0.3.8: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
+{/* Checked against openigor 0.3.13: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
 
 **Settings**, the first part of the Igor page, holds every setting of every device. Each one, with its default, is in the
 [Reference](/openigor/reference/).
@@ -104,9 +104,9 @@ At night the screen dims to 12%, its colors turn warm, and the screensaver becom
 | **When the room is dark** | By the device's light sensor |
 
 For a dark room, **Dark means below** is the light under which the room counts as dark, 3 lux to begin with. A
-lit room is 50 lux or more, one lamp in a corner about 10, and a dark bedroom under 3. The light has to stay
-below it for 45 seconds. Night ends when it has been at least 9 lux above that, or twice as bright if that is
-more, for as long. The page shows the light in the room now.
+lit room is 50 lux or more, one lamp in a corner about 10, and a dark bedroom under 3. Night starts when
+the light has stayed below it for 45 seconds. It ends when the light has stayed at least 9 lux above that, or twice as
+bright if that is more, for another 45. Two sliders change these waits, from **At once** to 30 minutes. The page shows the light in the room now.
 
 Night can also limit the volume, turn off clicks and chimes, and stop calls and announcements from other devices.
 
@@ -126,7 +126,9 @@ A microphone that is off and an alarm always show, also with **Lights** off.
 ## Buttons and swipes
 
 Each button has a job for a press, a double press and a hold, and on a screen another one while the
-screensaver shows. **Gestures** does the same for swipes and taps. There are
+screensaver shows. **Gestures** does the same for swipes and taps, also taps with two, three or four fingers and
+swipes with three. Those with more fingers do nothing until you choose what, except that two fingers sliding up or down
+change the brightness. There are
 [26 things they can do](/openigor/reference/#what-a-button-or-a-swipe-can-do), from **Talk** to **Next photo**.
 
 To begin with:
@@ -145,8 +147,9 @@ timer rings, any button stops it. Home Assistant
 
 ## Sensors
 
-**Sensors** shows what a device measures right now, with the settings that use it: the light in the room, how
-the device is held, battery, temperatures inside it, sound, and Wi-Fi.
+**Sensors** shows what a device measures right now: the light in the room, how
+the device is held, battery, temperatures inside it, sound, and Wi-Fi. **Used by** leads to the settings that go by
+a measurement, which are on pages such as **Night**, **Display** and **Battery**.
 
 ![The Sensors page for a hallway tablet: 200 lux on a bar from dark to bright, portrait and leaning back 12 degrees, and a battery at 76% and 26 degrees](./images/sensors.webp)
 
@@ -159,7 +162,7 @@ device's **Camera**. These are still pictures of 1056×784, not video.
 - **Turning the microphone off** turns the camera off too.
 - **It needs a new system.** An Echo Show from before 0.3.8 gets it with [a system file](/openigor/devices/#send-a-system-over-wi-fi), and not with **Update**.
 
-OpenIgor lists this camera as not checked yet.
+Igor's own list of devices has this camera as not checked yet.
 
 ## Batteries
 
@@ -174,5 +177,7 @@ The device's own safety limits always hold, whatever you set.
 
 ## Name, room and version
 
-**About** has each device's name and room, which change in Home Assistant too. Its name is also what you say
+**About** has each device's name and room, which change in Home Assistant too. On a device with a screen, open
+**Settings › About** and tap either one to write it there. Home Assistant gets it when the device is
+[signed in](#show-your-photos). Its name is also what you say
 to call it on the intercom. Updates are here as well: [how they work](/openigor/devices/#updates).
