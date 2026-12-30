@@ -1,0 +1,290 @@
+---
+// Igor's hero: somebody asks for the kitchen lights. The Echo Show and the
+// Dot both hear it, only the closer one answers, and the slider on the wall
+// tablet goes up with the light.
+//
+// Only opacity and transform animate. Finished state (and reduced motion, and
+// no script): the answer on the Show, the light on, the Dot dark.
+const leds = Array.from({ length: 12 }, (_, i) => {
+	const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+	return { x: 50 + 33 * Math.cos(a), y: 50 + 33 * Math.sin(a) };
+});
+---
+
+<figure class="ld-panel ig is-lit" data-ld-scene="igor" data-ig="reply">
+	<div class="ld-panel__bar">
+		<span class="ig-dot" aria-hidden="true"></span>
+		<span>Kitchen</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+	<div class="ig-room" role="img" aria-labelledby="ig-cap">
+		<div class="ig-show">
+			<div class="ig-glass">
+				<div class="ig-clock"><b>7:42</b><span>Tuesday, 64°</span></div>
+				<div class="ig-edge"></div>
+				<p class="ig-listen">Listening</p>
+				<p class="ig-reply"><span>Turn on the kitchen lights</span>The kitchen lights are on.</p>
+			</div>
+			<small>Echo Show 8</small>
+		</div>
+		<div class="ig-side">
+			<div class="ig-tablet">
+				<div class="ig-panel">
+					<div class="ig-keys"><i>Dinner</i><i>Clean up</i></div>
+					<div class="ig-fader"><em></em><u></u></div>
+				</div>
+				<small>Vizio tablet</small>
+			</div>
+			<div class="ig-puck">
+				<svg viewBox="0 0 100 100" aria-hidden="true">
+					<circle cx="50" cy="50" r="46" fill="#161b1a" stroke="#2a3230" stroke-width="2" />
+					<g class="ig-ring">{leds.map((l) => <circle cx={l.x} cy={l.y} r="3.6" />)}</g>
+				</svg>
+				<small>Echo Dot</small>
+			</div>
+		</div>
+	</div>
+	<p class="ig-say"><span data-ig-say>Only the closest one answers</span></p>
+	<figcaption id="ig-cap" class="ld-sr">
+		An illustration: an Echo Show, a tablet and an Echo Dot in a kitchen. Somebody says Hey Igor,
+		turn on the kitchen lights. The Show and the Dot hear it, only the Show answers, and the light
+		slider on the tablet goes up.
+	</figcaption>
+</figure>
+
+<style>
+	.ig {
+		max-width: 34rem;
+		margin-inline: auto;
+		background: radial-gradient(120% 80% at 50% 100%, #12241d, #080c0b);
+		border-color: #1f2c27;
+		color: #c8d5cf;
+	}
+	.ig .ld-panel__bar {
+		color: #c8d5cf;
+	}
+	.ig-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: #4fd6a0;
+	}
+	.ig-room {
+		display: grid;
+		grid-template-columns: 1.75fr 1fr;
+		gap: 1.1rem;
+		align-items: center;
+		padding: 1.3rem 0.4rem 0.3rem;
+	}
+	.ig small {
+		display: block;
+		margin-top: 0.5rem;
+		font-size: var(--sl-text-xs);
+		line-height: 1.3;
+		text-align: center;
+		color: #a3b5ad;
+	}
+	.ig p {
+		margin: 0;
+	}
+	.ig-glass {
+		position: relative;
+		overflow: hidden;
+		aspect-ratio: 16 / 10;
+		border: 0.35rem solid #242c2a;
+		border-bottom-width: 0.8rem;
+		border-radius: 0.8rem;
+		background: #0b0f0e;
+	}
+	.ig-glass > * {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		text-align: center;
+		transition: opacity 0.5s ease;
+	}
+	.ig-clock b {
+		font-size: clamp(2rem, 7vw, 3.4rem);
+		font-weight: 400;
+		line-height: 1.1;
+		color: #fff;
+	}
+	.ig-clock span {
+		font-size: var(--sl-text-xs);
+		color: #a3b5ad;
+	}
+	.ig-edge {
+		box-shadow:
+			inset 0 0 1.6rem 0.35rem #4fd6a0,
+			inset 0 0 0.35rem 0.1rem #7fb0ff;
+	}
+	.ig-listen {
+		font-size: var(--sl-text-base);
+		color: #fff;
+	}
+	.ig-reply {
+		gap: 0.3rem;
+		padding: 0 1.4rem;
+		font-size: var(--sl-text-base);
+		line-height: 1.3;
+		color: #fff;
+	}
+	.ig-reply span {
+		font-size: var(--sl-text-xs);
+		color: #a3b5ad;
+	}
+	.ig-edge,
+	.ig-listen,
+	.ig-reply {
+		opacity: 0;
+	}
+	[data-ig='listen'] .ig-clock,
+	[data-ig='reply'] .ig-clock {
+		opacity: 0;
+	}
+	[data-ig='listen'] .ig-edge,
+	[data-ig='listen'] .ig-listen,
+	[data-ig='reply'] .ig-edge,
+	[data-ig='reply'] .ig-reply {
+		opacity: 1;
+	}
+	[data-ig='listen'].is-playing .ig-edge {
+		animation: ig-breathe 1.3s ease-in-out infinite;
+	}
+	@keyframes ig-breathe {
+		50% {
+			opacity: 0.55;
+		}
+	}
+	.ig-side {
+		display: grid;
+		gap: 0.9rem;
+	}
+	.ig-panel {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: 0.4rem;
+		aspect-ratio: 16 / 10;
+		padding: 0.45rem;
+		border: 0.25rem solid #242c2a;
+		border-radius: 0.6rem;
+		background: #d8d3ca;
+	}
+	.ig-keys {
+		display: grid;
+		gap: 0.35rem;
+	}
+	.ig-keys i {
+		display: grid;
+		place-content: center;
+		border-radius: 0.3rem;
+		background: #f1ede6;
+		box-shadow: 0 0.12rem 0.2rem #0003;
+		font-size: 0.62rem;
+		font-style: normal;
+		font-weight: 600;
+		color: #2b2824;
+	}
+	.ig-fader {
+		position: relative;
+		overflow: hidden;
+		border-radius: 0.3rem;
+		background: #8f897d;
+	}
+	/* Both move by transform alone: the fill slides up from below, and the cap with it. */
+	.ig-fader em {
+		position: absolute;
+		inset: 0;
+		background: #f0be7c;
+		transform: translateY(88%);
+		transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.ig-fader u {
+		position: absolute;
+		inset: 0;
+		transform: translateY(78%);
+		transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.ig-fader u::before {
+		content: '';
+		position: absolute;
+		inset: 0 6% auto;
+		height: 20%;
+		border-radius: 0.2rem;
+		background: linear-gradient(#fff 45%, #d8432e 45% 58%, #f1ede6 58%);
+		box-shadow: 0 0.1rem 0.25rem #0005;
+	}
+	.is-lit .ig-fader em {
+		transform: translateY(25%);
+	}
+	.is-lit .ig-fader u {
+		transform: translateY(15%);
+	}
+	.ig-puck svg {
+		display: block;
+		width: 58%;
+		margin-inline: auto;
+	}
+	.ig-ring {
+		fill: #28ff96;
+		opacity: 0;
+		transition: opacity 0.4s ease;
+	}
+	[data-ig='heard'] .ig-ring {
+		opacity: 1;
+	}
+	.ig-say {
+		margin-top: 0.9rem !important;
+		padding: 0.6rem 0.9rem;
+		border-radius: 0.6rem;
+		background: #12201b;
+		font-size: var(--sl-text-sm);
+		line-height: 1.4;
+		text-align: center;
+		color: #e6f0eb;
+	}
+	[data-ig='heard'] .ig-edge {
+		opacity: 1;
+	}
+	.is-off * {
+		animation-play-state: paused;
+	}
+	@media (max-width: 30rem) {
+		.ig-reply {
+			padding: 0 0.6rem;
+			font-size: var(--sl-text-sm);
+		}
+		.ig-reply span {
+			display: none;
+		}
+		.ig-listen {
+			font-size: var(--sl-text-sm);
+		}
+	}
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="igor"]').forEach((el) => {
+		const say = el.querySelector<HTMLElement>('[data-ig-say]')!;
+		scene(el, async ({ wait, alive }) => {
+			el.dataset.ig = 'rest';
+			el.classList.remove('is-lit');
+			say.textContent = 'An Echo Show, a tablet and an Echo Dot';
+			await wait(1900);
+			if (!alive()) return;
+			el.dataset.ig = 'heard';
+			say.textContent = '“Hey Igor…”';
+			await wait(1200);
+			if (!alive()) return;
+			el.dataset.ig = 'listen';
+			say.textContent = '“…turn on the kitchen lights”';
+			await wait(2200);
+			if (!alive()) return;
+			el.dataset.ig = 'reply';
+			el.classList.add('is-lit');
+			say.textContent = 'Only the closest one answers';
+		});
+	});
+</script>

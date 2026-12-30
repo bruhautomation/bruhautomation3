@@ -1,0 +1,137 @@
+---
+title: Voice, Intercom & Music
+description: Wake words and voice agents, calling another room, playing music in step with other speakers, and training a wake word of your own on a PC at home.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+{/* Checked against openigor 0.3.8: internal/voice, internal/kin/{words,call}.go, internal/panel/{lists.go,words.js}, base/models, docs/WAKE-WORDS.md, tools/trainer.py, homeassistant/DOCS.md. */}
+
+A device recognizes its wake word by itself. Only then does it send what you say to Home Assistant, whose
+voice assistant understands it and answers. Whether anything leaves your house then depends on the assistant you
+chose there: some work at home, and some use a cloud.
+
+## Wake words
+
+Choose one under **Settings › Voice › Wake word**: **Hey Igor**, **Hey Jarvis**, **Hey Mycroft**, **Okay Nabu**,
+**Alexa**, or [one of your own](#a-wake-word-of-your-own). *Stop* ends an answer or an alarm without a wake
+word.
+
+### Two wake words, two assistants
+
+Each device can listen for a second one. **Voice agent** and **Second voice agent** choose which of Home
+Assistant's assistants answers each, so *"Hey Igor"* and *"Hey Jarvis"* can have a voice and a character of their
+own. Make more assistants in Home Assistant under **Settings › Voice assistants**.
+
+### When it does not wake, or wakes too often
+
+| What happens | What to change |
+|---|---|
+| It does not hear you from across the room | **How easily it wakes** to **More easily** |
+| The television wakes it | **How easily it wakes** to **Less easily** |
+| It answers before you have finished | **When you stop talking** to **Waits longer** |
+| Two devices answer at once | Check that **Only the closest device answers** is on for both, and that they are on the same network |
+
+When several devices hear you, they agree on the one that heard you best, and only that one answers. When the
+assistant asks you something back, answer without the wake word.
+
+## What a screen shows
+
+**Listening display** has four looks: **Glowing edge**, **Waves**, **Orb** and **Bars**. All of them move with
+the voice.
+
+![The four listening displays: a glowing edge, waves, an orb and bars](./images/listening.webp)
+
+**Show what was said** writes your words and the answer on the screen. The answer stays for five seconds.
+
+![A screen with a glowing edge and the words Turn on the lights in the kitchen, and below them The kitchen lights are on](./images/reply.webp)
+
+## Call another room
+
+Every device with a microphone and a speaker is an intercom. Sound goes straight from device to device, encrypted.
+
+- **By voice:** *"Hey Igor, call the kitchen"* or *"Hey Igor, talk to everyone"*. Any device's name or room works.
+- **On a screen:** swipe down from the top, tap **Intercom**, then tap a room or **Everyone**.
+- **With a button or a swipe:** choose one on the **Intercom** page.
+- **From Home Assistant:** [run an action](/openigor/home-assistant/#actions).
+
+![The Intercom page: how to call by voice, on the screen, with a button and from Home Assistant, and what happens when another device calls](./images/intercom.webp)
+
+A call rings for 35 seconds. **When another device calls** can instead be **Answer by itself**, which opens the call at
+once, so whoever calls can hear the room. **Do not take calls** turns them off. Night mode can hold them back until
+morning.
+
+## Play music
+
+With [Music Assistant](https://www.music-assistant.io/) in Home Assistant, each device shows up there as a player by itself and
+keeps time with the other players of a group. If Music Assistant asks, allow the device once.
+
+- **An Echo Dot** needs a 0.3.0 [system](/openigor/devices/#updates) or newer for this, not only the program.
+- **One room is ahead of the others:** raise **Play later by** on that device, under **Sound and touch**.
+- **While you talk**, the music drops to 15%.
+
+Without Music Assistant, each device is still a media player in Home Assistant, on its own.
+
+## A wake word of your own
+
+Your devices record you saying a phrase, a PC in your house learns it, and any of your devices can listen for it. The
+training uses no cloud.
+
+<Aside type="note" title="What it takes">
+A PC with Linux, or Windows with WSL, about 60 GB of free space, and
+[wakesmith](https://github.com/HuskerMinion/wakesmith) installed as its own page describes. An NVIDIA graphics card makes
+it much faster: with an RTX 2070 SUPER, *Hey Igor* took a little over two hours. wakesmith and the models it makes
+are for personal, non-commercial use only.
+</Aside>
+
+<Steps>
+
+1. **Choose the phrase.** Three or four syllables work best, and the more unusual the better. Open **Wake words** on
+   the Igor page, write it and select **Add**.
+
+2. **Record it.** Select **Record**, choose a device, and select **Start recording**. Say the phrase once after each
+   chime. About 20 in all are a good start.
+
+3. **Connect the PC.** In the folder of [Igor's source](/openigor/devices/#what-you-need), leave the line running that the page shows under
+   **Training computer**. It has your address and key in it:
+
+   ```sh
+   python3 tools/trainer.py http://192.168.1.10:8098 <the key>
+   ```
+
+   WSL often cannot find names that end in `.local`. Use the numbers of the address there.
+
+4. **Select Train.** The page shows how far it is.
+
+5. **Choose the phrase** under **Settings › Voice › Wake word**, for each device that should use it, and select
+   **Apply**. It can also be the second wake word.
+
+</Steps>
+
+Check it worked: the page says **Ready** and how many of your recordings it hears. Most of those were used
+to train it, so the real test is to say the phrase in your rooms.
+
+![The Wake words page: Hey house with 12 of about 20 recordings, and the buttons Start recording, Record other talk, Train and Add a model file](./images/words.webp)
+
+### Better recordings
+
+- **Everybody who will use it should record some**, children above all: the computer voices it also learns from are adults'.
+- **Record from near and far**, calmly and in a hurry, on more than one device.
+- **Record other talk** takes twelve seconds of anything but the phrase, and teaches the model what to ignore.
+
+You can train without any recordings, on computer voices alone. That is how *Hey Igor* was made.
+
+### Try a phrase first
+
+`--quick` at the end of the line trains a simpler model. That took 14 minutes on the same computer.
+
+### Use a model you already have
+
+**Add a model file** takes any wake word made for microWakeWord. Choose its `.tflite` and its `.json` together.
+
+### Where the recordings are
+
+They stay in the app, so they are part of Home Assistant's backups, and on the PC in
+`~/.local/share/openigor-trainer`. **Delete** removes a wake word with its recordings from the app, and takes it off the devices.
+The key lets a computer on your network fetch recordings while a training was asked for, so keep it to
+yourself.

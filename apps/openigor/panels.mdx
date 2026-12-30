@@ -1,0 +1,158 @@
+---
+title: Panels
+description: "Draw the page of controls a screen shows for its room: start from what is in the room, drag and resize, add things from your home, and make a second version for an upright screen."
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+{/* Checked against openigor 0.3.8: internal/panel/panels.js, internal/panel/guide.md, internal/pages/{starter,layout,book}.go, homeassistant/DOCS.md. */}
+
+A panel is the pages a screen shows for a room. Several screens can share one, and the device draws it
+itself, so a slider moves under your finger at once.
+
+![A kitchen panel in light colors: Cooking, Dinner, Clean up and Night buttons, two light sliders, a music player and a five-day forecast, with tabs for Home, Lights and Today](./images/kitchen.webp)
+
+## Make a panel
+
+<Steps>
+
+1. **Open Panels** at the top of the Igor page and select **New panel**.
+
+2. **Choose the room.** **What is in the room** starts it with the room's scenes, lights and the rest, on as many pages
+   as they need, each with an upright version. **An empty page** and a copy of another panel are there too.
+
+3. **Select Make it**, and change what you like.
+
+4. **Select Save**, choose the screens, and select **Show it**.
+
+</Steps>
+
+Check it worked: the screens show the new panel within seconds. **Panels** lists every screen with the
+panel it has, and you can change it there.
+
+![The Panels page: which panel each of four screens shows, and pictures of the Bedroom, Kitchen and Living room panels](./images/panels.webp)
+
+A new panel leaves out locks and alarms. Add them yourself, where you want them. A panel can only
+work what it shows, in the ways it shows it.
+
+### Keep the panel on the screen
+
+Swipe left on the clock to get to the panel, which other pages call the **room page**. After three minutes without
+a touch, the clock comes back. Under **Settings › Home screen**, set **Go back to** to **The room's first page** to return to
+the panel instead. A button or a swipe can open it as well, with **Room page**.
+
+The panel comes from the app. When the app is stopped, the screen has no panel, and voice goes on working.
+
+## Change it
+
+![The editor with the Dinner button selected: what a tap does, its name, icon, color, letter size, when it lights up and when it is shown](./images/part.webp)
+
+| To do this | Do that |
+|---|---|
+| Move or resize a part | Drag it, or pull one of its handles. Parts snap to each other. Hold <kbd>Alt</kbd> to place them freely. |
+| Move it a little | Arrow keys. With <kbd>Shift</kbd>, ten steps at a time. |
+| Add a light, a camera, a lock | Find it under **Add from your home** and select it. It goes where there is room. |
+| Add something else | Choose one under **Or a building block** |
+| Change what it does | Select it. Its settings are at the side. |
+| Move several together | Hold <kbd>Shift</kbd> and select each |
+| Copy, paste or delete | <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd>, <kbd>Delete</kbd>. <kbd>Ctrl</kbd>+<kbd>D</kbd> makes a copy at once. |
+| Undo | <kbd>Ctrl</kbd>+<kbd>Z</kbd>, also after a save |
+
+**More › Go back to what was saved before** returns to an older save. The last 20 are kept.
+
+### What a tap on a button does
+
+- **Runs a scene or script**
+- **Controls a device**: turns it on or off, opens a blind, plays the next track
+- **Opens a page**
+- **Sets several to a level**, such as three lights at 40%
+- **Brings lights to one level**
+- **Runs what suits the time of day**
+
+### Show a part only sometimes
+
+Under **Shown**, choose **While one of these is on** or **While none of these is on**, and pick the things it
+depends on. A music player can stay away until the speaker plays.
+
+## Pages and tabs
+
+Select **+** for another page. A panel holds up to 16, and an upright version counts as one. With two pages or
+more, **Add tabs at the bottom** puts a bar under them all with 2 to 8 tabs.
+
+**Belongs to** makes a page one that opens from another, for example the lights from a slider's name.
+
+![The Today page of the kitchen panel: a calendar for the coming days beside the weather](./images/today.webp)
+
+## A screen that hangs upright
+
+Select **+ Upright** to make a second version of the page. It starts as the same page stretched, and what
+you change there stays there. Without one, an upright screen shows the wide page, stretched.
+
+<div style="max-width: 22rem">
+
+![The living room panel on an upright screen, with its scenes, slider, blind and music player stacked](./images/upright.webp)
+
+</div>
+
+## Colors
+
+The list beside the name sets the look: **Gray**, **Day**, **Evening**, **Night**, **Medium** or **Dark**. **By
+the time of day** changes through them. **As the layout says** leaves it to the panel's text.
+
+## The parts
+
+| Part | What it is |
+|---|---|
+| **Button** | One tap: a scene, a device, a page |
+| **Slider** | 1 to 12 lights, fans, players, blinds or thermostats, moved together |
+| **Dial** | A knob for a light, fan, player, blind or thermostat |
+| **Switches** | 1 to 6 switches, lights or fans in one block |
+| **Blind** | A picture of the window that you pull |
+| **Lock or alarm** | Slid, not tapped, so nobody opens a door by accident |
+| **Thermostat** | 1 to 3 of them |
+| **Music player** | Cover, title, buttons and volume of one player |
+| **Weather** | Now, and up to 7 days |
+| **Calendar** | 1 to 8 calendars, up to 31 days ahead |
+| **White tones** | Lights from candle to daylight |
+| **Cameras** | 1 to 8 cameras |
+| **Title and clock** | The page's name, the time and, if you like, the date |
+| **Text**, **Icon**, **Box**, **Circle** | For your own labels. A text can hold a value from Home Assistant. |
+
+A button can lock a door or turn an alarm on. It cannot unlock or disarm: that takes the slide.
+
+## The layout as text
+
+**Edit as text** shows the whole panel as YAML. Use it for what the editor has no button for, such as which
+lines a chart shows, and to keep a copy.
+
+```yaml title="A small panel"
+room: Kitchen            # its name or area id
+look: auto               # auto, gray, day, evening, night, medium or dark
+bar:                     # tabs at the bottom of every page, 2 to 8
+  - { name: Home, icon: mdi:home }
+  - { name: Lights, page: Lights, icon: mdi:lightbulb }
+pages:                   # up to 16, with up to 80 parts each
+  - name: Home
+    parts:
+      - { kind: header, at: [58, 14, 1164, 76], name: Kitchen, date: true }
+      - { kind: key, at: [58, 98, 260, 130], name: Dinner, run: scene.kitchen_dinner }
+      - { kind: fader, at: [560, 98, 165, 446], of: light.kitchen_table, name: Table }
+  - name: Lights
+    parts:
+      - { kind: header, at: [58, 14, 1164, 76], name: Lights }
+      - { kind: switches, at: [58, 98, 360, 260], of: [switch.coffee_maker, switch.kettle] }
+```
+
+- `at` is left, top, width and height on a page of 1280 by 800, whatever the screen. Leave 58 at the sides.
+  With tabs, parts end at 632.
+- A page with the same name and ` tall` after it is the upright version, in the same units.
+- `{sensor.outside}` inside a text shows that value. `{room}`, `{clock}` and `{date}` work too.
+- Parts later in the list are on top.
+
+[Every kind of part and what it takes](https://github.com/bruhautomation/openigor/blob/main/internal/panel/guide.md#the-layout)
+is listed in the source.
+
+<Aside type="tip" title="Coming from BRUH Cast">
+Room controls from [BRUH Cast](/bruh-cast/layouts/) use the same format. Copy the layout there, then choose **New panel**
+and **A layout I paste, also from BRUH Cast**. Igor does not need BRUH Cast.
+</Aside>
