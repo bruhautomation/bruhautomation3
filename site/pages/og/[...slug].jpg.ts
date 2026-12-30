@@ -19,7 +19,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 			id: 'home',
 			title: 'Home Automation for Everyone',
 			description:
-				'DIY smart home devices, Home Assistant apps, 3D prints, workshop builds and biotech lab tools. Open-source designs and honest build guides.',
+				'Free, open-source Home Assistant apps, plus smart home builds and 3D printable parts with their files.',
 		},
 	});
 	return pages;

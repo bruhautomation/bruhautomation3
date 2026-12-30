@@ -1,63 +1,37 @@
 ---
-// The landing page. Standalone, outside Starlight. It is four sections (the
-// Home Assistant apps, the projects, the 3D parts library and the software),
-// and every picture on it is the work itself: a part from the library turning
-// on the bench, brAIn's dashboard, the candle, the Acapella Studio window.
-// Counts and parts come from the project folders (site/catalog.mjs), so the
-// page is the repo, not figures anyone has to remember to bump.
+// The landing page. Standalone, outside Starlight. The Home Assistant apps lead
+// it: real screenshots in the hero, then every app, then what changed in them.
+// The Project Library comes after, then the software and the other sites.
+// Apps, counts and projects come from site/catalog.mjs, so the page is the
+// repo, not figures anyone has to remember to bump.
 import { Image } from 'astro:assets';
 import logoLight from '../assets/bruh-logo-light.svg';
 import logoDark from '../assets/bruh-logo-dark.svg';
-import brainHero from '../assets/images/apps/brain-hero.webp';
 import headshot from '../assets/images/ben-headshot.jpg';
-import acapella from '../../apps/acapella-studio/images/overview.webp';
-import candleVideo from '../../projects/smart-candle/images/candle-arc-ignition.webm?url';
-import candlePoster from '../../projects/smart-candle/images/candle-lit.webp';
-import { join } from 'node:path';
-import { existsSync, readdirSync, statSync } from 'node:fs';
 import { APP_LIST, CATEGORIES, OTHER_PROJECTS, SOFTWARE_LIST, WEBSITE_LIST, readProjects } from '../catalog.mjs';
-import { formatSize, stlSize } from '../stl.mjs';
 import { projectPhoto } from '../photo.mjs';
 import { inline, readReleases } from '../releases.mjs';
 import HomeSearch from '../components/HomeSearch.astro';
 import { relative } from 'node:path';
 
 const stills = import.meta.glob<string>('../../projects/*/render/hero.webp', { eager: true, query: '?url', import: 'default' });
-const spins = import.meta.glob<string>('../../projects/*/render/spin.webp', { eager: true, query: '?url', import: 'default' });
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../apps/*/images/*.webp', { eager: true });
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../projects/*/images/*.{jpg,jpeg,png,webp}', { eager: true });
 
-// What the live site builds: drafts are pages on Vercel Preview and in local
-// dev only, the same signal Starlight uses.
-const showDrafts = import.meta.env.MODE !== 'production';
 const folders = readProjects();
-const built = (p) => p.guide && (showDrafts || !p.draft);
 // Archived projects stay out of the counts and the shelf, as they do in the
 // library until its Archived switch is on.
 const live = folders.filter((p) => p.guide && !p.draft && !p.archived);
 const buildCount = live.filter((p) => p.kind !== 'part').length;
 const partCount = live.filter((p) => p.kind === 'part').length;
 
-function mainSize(p) {
-	const dir = join(process.cwd(), 'projects', p.slug, 'models');
-	if (!existsSync(dir)) return '';
-	const stls = readdirSync(dir).filter((n) => n.toLowerCase().endsWith('.stl'));
-	const assembly = join(dir, '..', 'preview', p.render);
-	if (p.render && !stls.includes(p.render) && existsSync(assembly)) return formatSize(stlSize(assembly));
-	const name = (p.render && stls.includes(p.render) && p.render) || stls.sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size)[0];
-	return name ? formatSize(stlSize(join(dir, name))) : '';
-}
-
-const parts = folders
-	.filter((p) => p.kind === 'part' && p.guide && !p.draft && !p.archived)
-	.sort((a, b) => a.title.localeCompare(b.title))
-	.map((p) => ({
-		slug: p.slug,
-		title: p.title,
-		category: CATEGORIES.find((c) => c.id === p.category)?.label ?? '',
-		still: stills[`../../projects/${p.slug}/render/hero.webp`],
-		spin: spins[`../../projects/${p.slug}/render/spin.webp`],
-		size: mainSize(p),
-	}));
+// The apps the hero shows: the ones with a `shot` in the catalog, in its order.
+// A shot that is not there stops the build rather than leave a hole up top.
+const showcase = APP_LIST.filter((a) => 'shot' in a).map((a) => {
+	const picture = shots[`../../apps/${a.slug}/images/${a.shot}`]?.default;
+	if (!picture) throw new Error(`site/catalog.mjs: ${a.slug} has shot: ${a.shot}, which is not in apps/${a.slug}/images/.`);
+	return { ...a, picture };
+});
 
 // The shelf: everything in the library, each by its photo, or its render when
 // it has no photo yet. Photos come first: a finished thing says more at a
@@ -83,13 +57,7 @@ const newest = readReleases()
 	.slice(0, 3);
 // A release's own summary, or the first thing on its list.
 const headline = (r) => inline(r.intro || r.items[0] || '').replace(/<\/?(a|strong)\b[^>]*>/g, '');
-
-// The parts that read best turning, first; then the rest that have a strip.
-const FAVOURITES = ['couch-cupholder', 'childproof-doorknob', 'honda-cupholder', 'pi-camera-mount', 'vinyl-mounting-block'];
-const benchParts = [
-	...FAVOURITES.map((slug) => parts.find((p) => p.slug === slug)),
-	...parts.filter((p) => !FAVOURITES.includes(p.slug)),
-].filter((p) => p && p.spin && p.still);
+const description = `${APP_LIST.length} free, open-source Home Assistant apps, from Claude running your house to wall panels on old Echos. Plus smart home builds and 3D printable parts, with their files.`;
 ---
 
 <!doctype html>
@@ -100,7 +68,7 @@ const benchParts = [
 		<title>BRUH Automation — Home Automation for Everyone</title>
 		<meta
 			name="description"
-			content="Smart home devices, Home Assistant apps and 3D printable parts, each with the files to build it yourself: print files, CAD, firmware and write-ups."
+			content={description}
 		/>
 		<link rel="canonical" href="https://www.bruhautomation.com/" />
 		<meta property="og:type" content="website" />
@@ -109,17 +77,17 @@ const benchParts = [
 		<meta property="og:url" content="https://www.bruhautomation.com/" />
 		<meta
 			property="og:description"
-			content="Smart home devices, Home Assistant apps and 3D printable parts, each with the files to build it yourself: print files, CAD, firmware and write-ups."
+			content={description}
 		/>
 		<meta property="og:image" content="https://www.bruhautomation.com/og/home.jpg" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="BRUH Automation — smart home, 3D printing, and lab projects" />
+		<meta property="og:image:alt" content="BRUH Automation: Home Assistant apps, smart home builds and 3D prints" />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content="BRUH Automation — Home Automation for Everyone" />
 		<meta
 			name="twitter:description"
-			content="Smart home devices, Home Assistant apps and 3D printable parts, each with the files to build it yourself: print files, CAD, firmware and write-ups."
+			content={description}
 		/>
 		<meta name="twitter:image" content="https://www.bruhautomation.com/og/home.jpg" />
 		<meta name="theme-color" content="#1e90ff" />
@@ -288,11 +256,6 @@ const benchParts = [
 			.top nav a {
 				white-space: nowrap;
 			}
-			@media (max-width: 760px) {
-				.bench .open {
-					display: none;
-				}
-			}
 			.top .tools {
 				display: flex;
 				align-items: center;
@@ -435,93 +398,91 @@ const benchParts = [
 				}
 			}
 
-			/* The turntable: a real part from the library, turning. */
-			.bench {
-				position: relative;
-				display: block;
-				aspect-ratio: 4 / 3;
+			/* The showcase: one app's real screen at a time, picked by its icon. */
+			.show {
 				border: 1px solid var(--line);
 				border-radius: calc(var(--radius) + 6px);
-				background:
-					radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%),
-					var(--panel);
+				background: var(--panel);
 				overflow: hidden;
 			}
-			.bench::after {
-				content: '';
-				position: absolute;
-				left: 18%;
-				right: 18%;
-				bottom: 12%;
-				height: 10%;
-				border-radius: 50%;
-				background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), transparent);
-				pointer-events: none;
+			.show .slide {
+				display: none;
 			}
-			[data-theme='light'] .bench::after {
-				background: radial-gradient(closest-side, rgba(20, 30, 60, 0.14), transparent);
+			.show .slide.is-on {
+				display: block;
 			}
-			.bench .still,
-			.bench .spin {
-				position: absolute;
-				inset: 4% 6% 10%;
-				z-index: 1;
+			.show .pic {
+				aspect-ratio: 16 / 10;
+				overflow: hidden;
+				border-bottom: 1px solid var(--line);
 			}
-			.bench .still img {
+			.show .pic img {
 				width: 100%;
 				height: 100%;
-				object-fit: contain;
+				object-fit: cover;
+				object-position: 50% 0;
 			}
-			.bench .spin {
-				overflow: hidden;
-				opacity: 0;
-				transition: opacity 0.6s var(--ease);
+			.show .cap {
+				padding: 1rem 1.2rem 0.9rem;
 			}
-			.bench .spin.is-on {
+			.show .cap strong {
+				font-size: 1.1rem;
+				letter-spacing: -0.01em;
+			}
+			.show .cap span {
+				display: block;
+				margin-top: 0.15rem;
+				color: var(--muted);
+				font-size: 0.95rem;
+				line-height: 1.4;
+			}
+			.show .slide:hover strong {
+				color: var(--accent);
+			}
+			.show .picks {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.35rem;
+				padding: 0 1rem 1.1rem;
+			}
+			.show .picks[hidden] {
+				display: none;
+			}
+			.show .picks button {
+				padding: 3px;
+				border: 2px solid transparent;
+				border-radius: 13px;
+				background: none;
+				cursor: pointer;
+				opacity: 0.6;
+				transition: opacity 0.2s, border-color 0.2s;
+			}
+			.show .picks button:hover,
+			.show .picks button[aria-pressed='true'] {
 				opacity: 1;
 			}
-			.bench .spin img {
-				width: 2400%;
-				max-width: none;
-				height: 100%;
-				animation: turn 4.8s steps(24) infinite;
+			.show .picks button[aria-pressed='true'] {
+				border-color: var(--accent);
 			}
-			.bench.is-paused .spin img {
-				animation-play-state: paused;
+			.show .picks img {
+				width: 36px;
+				height: 36px;
+				border-radius: 8px;
 			}
-			@keyframes turn {
-				to {
-					transform: translateX(-100%);
+			@media (prefers-reduced-motion: no-preference) {
+				.show.is-live .slide.is-on {
+					animation: arrive 0.5s var(--ease);
 				}
 			}
-			.bench .tag {
-				position: absolute;
-				left: 1rem;
-				bottom: 0.9rem;
-				z-index: 2;
-				display: flex;
-				gap: 0.6rem;
-				align-items: baseline;
-				font-size: 0.85rem;
-			}
-			.bench .tag strong {
-				font-weight: 650;
-			}
-			.bench .tag span {
-				color: var(--faint);
-			}
-			.bench .open {
-				position: absolute;
-				right: 1rem;
-				bottom: 0.85rem;
-				z-index: 2;
-				font-size: 0.85rem;
-				color: var(--accent);
+			@keyframes arrive {
+				from {
+					opacity: 0.25;
+				}
 			}
 
 			/* ── Sections ── */
 			section.block {
-				padding-block: clamp(2.5rem, 6vw, 4.5rem);
+				padding-block: clamp(2rem, 4vw, 3rem);
 			}
 			.head {
 				display: flex;
@@ -548,26 +509,58 @@ const benchParts = [
 				white-space: nowrap;
 			}
 
-			/* ── The four doors ── */
+			/* ── Every app ── */
+			.apps {
+				display: grid;
+				gap: 0 2.5rem;
+				list-style: none;
+			}
+			@media (min-width: 640px) {
+				.apps {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+			@media (min-width: 1000px) {
+				.apps {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+			}
+			.apps a {
+				display: grid;
+				grid-template-columns: 52px minmax(0, 1fr);
+				gap: 1rem;
+				align-items: center;
+				height: 100%;
+				padding: 1.05rem 0;
+				border-top: 1px solid var(--line);
+			}
+			.apps img {
+				width: 52px;
+				height: 52px;
+				border-radius: 13px;
+			}
+			.apps h3 {
+				font-size: 1.1rem;
+				letter-spacing: -0.01em;
+			}
+			.apps p {
+				margin-top: 0.2rem;
+				color: var(--muted);
+				font-size: 0.95rem;
+				line-height: 1.4;
+			}
+			.apps a:hover h3 {
+				color: var(--accent);
+			}
+
+			/* ── Software and sites ── */
 			.doors {
 				display: grid;
 				gap: 1rem;
 			}
 			@media (min-width: 900px) {
 				.doors {
-					grid-template-columns: repeat(6, minmax(0, 1fr));
-				}
-				.door--library {
-					grid-column: span 4;
-				}
-				.door--apps {
-					grid-column: span 2;
-				}
-				.door--software {
-					grid-column: span 4;
-				}
-				.door--websites {
-					grid-column: span 2;
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 			}
 			.door {
@@ -578,13 +571,6 @@ const benchParts = [
 				border: 1px solid var(--line);
 				border-radius: var(--radius);
 				background: var(--panel);
-				transition: border-color 0.25s;
-			}
-			.door-link::after {
-				content: '';
-				position: absolute;
-				inset: 0;
-				z-index: 1;
 			}
 			.door .text {
 				padding: 1.4rem 1.5rem 1.2rem;
@@ -598,125 +584,7 @@ const benchParts = [
 				font-size: 1.4rem;
 				letter-spacing: -0.02em;
 			}
-			.door p {
-				margin-top: 0.5rem;
-				color: var(--muted);
-				line-height: 1.5;
-				font-size: 0.98rem;
-			}
-			.door .go {
-				display: inline-block;
-				margin-top: 0.9rem;
-				color: var(--accent);
-				font-weight: 600;
-				font-size: 0.93rem;
-			}
-			.door .art {
-				position: relative;
-				margin-top: auto;
-				overflow: hidden;
-			}
-			.door .art img,
-			.door .art video {
-				width: 100%;
-				transition: transform 0.5s var(--ease);
-			}
-			@media (hover: hover) {
-				.door:hover {
-					border-color: var(--line-strong);
-				}
-				.door:hover .art img,
-				.door:hover .art video {
-					transform: scale(1.025);
-				}
-			}
-			.door .sub {
-				position: relative;
-				z-index: 2;
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.4rem 1rem;
-				margin-top: 0.9rem;
-				font-size: 0.9rem;
-			}
-			.door .sub a {
-				color: var(--muted);
-				text-decoration: underline;
-				text-decoration-color: var(--line-strong);
-				text-underline-offset: 3px;
-			}
-			.door .sub a:hover {
-				color: var(--text);
-			}
-			/* Apps: the brAIn screenshot leaning out of the corner, icons above it. */
-			.door--apps .art {
-				padding: 0 0 0 1.5rem;
-			}
-			.door--apps .art img {
-				height: auto;
-				aspect-ratio: 4 / 3;
-				object-fit: cover;
-				object-position: 0 0;
-				border: 1px solid var(--line);
-				border-bottom: 0;
-				border-right: 0;
-				border-radius: 12px 0 0 0;
-			}
-			.icons {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.45rem;
-				margin-top: 1rem;
-			}
-			.icons img {
-				width: 34px;
-				height: 34px;
-				border-radius: 9px;
-			}
-			/* Library: the candle beside two printed parts on the bench colour. */
-			.door--library .art {
-				display: grid;
-				grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-				gap: 0.75rem;
-				padding: 0 1.5rem;
-			}
-			.door--library .art video {
-				width: 100%;
-				height: 100%;
-				aspect-ratio: 4 / 3;
-				object-fit: cover;
-				object-position: 50% 12%;
-				border: 1px solid var(--line);
-				border-bottom: 0;
-				border-radius: 12px 12px 0 0;
-			}
-			.door--library .renders {
-				display: grid;
-				grid-template-rows: 1fr 1fr;
-				border: 1px solid var(--line);
-				border-bottom: 0;
-				border-radius: 12px 12px 0 0;
-				background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%);
-			}
-			.door--library .renders img {
-				width: 100%;
-				height: 100%;
-				object-fit: contain;
-			}
-			.door--software .art {
-				padding: 0 1.5rem;
-			}
-			.door--software .art img {
-				width: 100%;
-				height: auto;
-				border: 1px solid var(--line);
-				border-bottom: 0;
-				border-radius: 12px 12px 0 0;
-				aspect-ratio: 3 / 1;
-				object-fit: cover;
-				object-position: 50% 0;
-			}
-			/* Websites: no picture, the two sites as a list. */
+			/* Each a list of links, no picture. */
 			.door .sites {
 				display: grid;
 				gap: 0.6rem;
@@ -941,9 +809,6 @@ const benchParts = [
 			}
 
 			@media (prefers-reduced-motion: reduce) {
-				.bench .spin {
-					display: none;
-				}
 				*,
 				*::before,
 				*::after {
@@ -962,8 +827,8 @@ const benchParts = [
 					<img class="logo-for-light" src={logoDark.src} alt="BRUH Automation" width="120" height="34" />
 				</a>
 				<nav aria-label="Sections">
-					<a href="/projects/">Project Library</a>
 					<a href="/apps/">HA Apps</a>
+					<a href="/projects/">Project Library</a>
 					<a href="/#software">Software</a>
 				</nav>
 				<div class="tools">
@@ -1038,101 +903,57 @@ const benchParts = [
 					<div>
 						<h1>Home Automation for Everyone</h1>
 						<p class="lede">
-							Home Assistant apps, smart home builds and parts you can print, each with the
-							files to make it yourself. Free and open source.
+							{APP_LIST.length} free, open-source apps for Home Assistant. Ask Claude to run the house,
+							turn an old Echo into a wall panel, design a part and print it.
 						</p>
 						<div class="actions">
-							<a href="/projects/" class="btn btn-primary">Browse the Project Library</a>
-							<a href="/apps/" class="btn">Home Assistant apps</a>
+							<a href="/apps/" class="btn btn-primary">Browse the apps</a>
+							<a href="/projects/" class="btn">Project Library</a>
 						</div>
 					</div>
-					{benchParts.length > 0 && (
-						<a
-							class="bench"
-							href={`/projects/${benchParts[0].slug}/`}
-							data-bench={JSON.stringify(benchParts.map((p) => ({ slug: p.slug, title: p.title, size: p.size, spin: p.spin })))}
-						>
-							<div class="still">
-								<img src={benchParts[0].still} alt={`A 3D render of the ${benchParts[0].title}`} width="1200" height="900" fetchpriority="high" />
-							</div>
-							<div class="spin" aria-hidden="true"><img alt="" /></div>
-							<p class="tag">
-								<strong data-bench-title>{benchParts[0].title}</strong>
-								<span data-bench-size>{benchParts[0].size}</span>
-							</p>
-							<span class="open">Open the part →</span>
-						</a>
-					)}
+					<div class="show" data-show>
+						{showcase.map((a, i) => (
+							<a class:list={['slide', { 'is-on': i === 0 }]} href={a.href}>
+								<div class="pic">
+									<Image src={a.picture} alt={a.shotAlt} widths={[400, 600, 900, 1200]} sizes="(min-width: 900px) 570px, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+								</div>
+								<p class="cap">
+									<strong>{a.name}</strong>
+									<span>{a.tagline}</span>
+								</p>
+							</a>
+						))}
+						{/* Shown by the script below, which is what makes them work. */}
+						<div class="picks" role="group" aria-label="Choose an app to show" hidden>
+							{showcase.map((a, i) => (
+								<button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={a.name} title={a.name}>
+									<img src={a.icon} alt="" width="36" height="36" />
+								</button>
+							))}
+						</div>
+					</div>
 				</div>
 			</section>
 
-			<section class="block" aria-labelledby="doors-heading">
+			<section class="block" aria-labelledby="apps-heading">
 				<div class="wrap">
-					<h2 id="doors-heading" class="sr-only">What's here</h2>
-					<div class="doors">
-						<article class="door door--library">
-							<div class="text">
-								<p class="count">{buildCount} guides and {partCount} parts to print</p>
-								<h3><a class="door-link" href="/projects/">Project Library</a></h3>
-								<p>
-									Mounts and fixes you can print today, devices for the house, and the odd bad idea,
-									like a candle Home Assistant lights with an arc. Each with its files.
-								</p>
-							</div>
-							<div class="art">
-								{candleVideo && (
-									<video src={candleVideo} poster={candlePoster.src} muted loop playsinline preload="none" aria-label="The smart candle's arc lighter igniting the wick" data-hover-play></video>
-								)}
-								<div class="renders" aria-hidden="true">
-									{benchParts.slice(0, 2).map((p) => p.still && <img src={p.still} alt="" width="600" height="450" loading="lazy" />)}
-								</div>
-							</div>
-						</article>
-
-						<article class="door door--apps">
-							<div class="text">
-								<p class="count">{APP_LIST.length} apps for Home Assistant</p>
-								<h3><a class="door-link" href="/apps/">Home Assistant Apps</a></h3>
-								<p>
-									Add-ons from one repository. Start with brAIn: Claude with the run of your
-									house, a dashboard that knows what matters, and one memory that learns your home.
-								</p>
-								<div class="icons" aria-hidden="true">
-									{APP_LIST.map((a) => <img src={a.icon} alt="" width="34" height="34" loading="lazy" />)}
-								</div>
-							</div>
-							<div class="art">
-								<Image src={brainHero} alt="brAIn's Home tab: the Morph dashboard with a plain-language summary of the house and rooms of live controls" widths={[400, 600, 900]} sizes="(min-width: 900px) 380px, 100vw" loading="lazy" />
-							</div>
-						</article>
-
-						<article class="door door--software" id="software">
-							<div class="text">
-								<p class="count">Windows and Mac</p>
-								<h3>Software</h3>
-								<ul class="sites">
-									{SOFTWARE_LIST.map((s) => (
-										<li><a href={s.href}>{s.name}<span>{s.blurb}</span></a></li>
-									))}
-								</ul>
-							</div>
-							<div class="art">
-								<Image src={acapella} alt="The Acapella Studio window with stacked vocal tracks and the notes piano roll" widths={[600, 900]} sizes="(min-width: 900px) 560px, 100vw" loading="lazy" />
-							</div>
-						</article>
-
-						<article class="door door--websites">
-							<div class="text">
-								<p class="count">On their own sites</p>
-								<h3>Sites I've Built</h3>
-								<ul class="sites">
-									{WEBSITE_LIST.map((w) => (
-										<li><a href={w.href}>{w.name}<span>{w.blurb}</span></a></li>
-									))}
-								</ul>
-							</div>
-						</article>
+					<div class="head">
+						<h2 id="apps-heading">Home Assistant apps</h2>
+						<a class="more" href="/apps/">Compare and install →</a>
 					</div>
+					<ul class="apps">
+						{APP_LIST.map((a) => (
+							<li>
+								<a href={a.href}>
+									<img src={a.icon} alt="" width="52" height="52" loading="lazy" />
+									<div>
+										<h3>{a.name}</h3>
+										<p>{a.tagline}</p>
+									</div>
+								</a>
+							</li>
+						))}
+					</ul>
 				</div>
 			</section>
 
@@ -1163,7 +984,10 @@ const benchParts = [
 				<section class="block" aria-labelledby="shelf-heading">
 					<div class="wrap">
 						<div class="head">
-							<h2 id="shelf-heading">From the Project Library</h2>
+							<div>
+								<h2 id="shelf-heading">Project Library</h2>
+								<p>{buildCount} guides and {partCount} parts to print, each with its files.</p>
+							</div>
 							<a class="more" href="/projects/">The whole library →</a>
 						</div>
 						<div class="shelf">
@@ -1186,6 +1010,37 @@ const benchParts = [
 					</div>
 				</section>
 			)}
+
+			<section class="block" aria-labelledby="doors-heading">
+				<div class="wrap">
+					<h2 id="doors-heading" class="sr-only">Software and sites</h2>
+					<div class="doors">
+						<article class="door" id="software">
+							<div class="text">
+								<p class="count">Windows and Mac</p>
+								<h3>Software</h3>
+								<ul class="sites">
+									{SOFTWARE_LIST.map((s) => (
+										<li><a href={s.href}>{s.name}<span>{s.blurb}</span></a></li>
+									))}
+								</ul>
+							</div>
+						</article>
+
+						<article class="door">
+							<div class="text">
+								<p class="count">On their own sites</p>
+								<h3>Sites I've Built</h3>
+								<ul class="sites">
+									{WEBSITE_LIST.map((w) => (
+										<li><a href={w.href}>{w.name}<span>{w.blurb}</span></a></li>
+									))}
+								</ul>
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
 
 			<section class="block" aria-labelledby="who-heading">
 				<div class="wrap">
@@ -1212,8 +1067,8 @@ const benchParts = [
 			<div class="wrap">
 				<span>&copy; 2015–2026 BRUH Automation · Open source</span>
 				<nav aria-label="Footer">
-					<a href="/projects/">Project Library</a>
 					<a href="/apps/">Home Assistant Apps</a>
+					<a href="/projects/">Project Library</a>
 					<a href="/#software">Software</a>
 					<a href="/whats-new/">What's New</a>
 					<a href="/changelog/">Changelog</a>
@@ -1222,65 +1077,52 @@ const benchParts = [
 		</footer>
 
 		<script is:inline>
-			// The bench: one part at a time from the library, turning twice, then the
-			// next. The still is in the HTML, so with scripts off, reduced motion, or a
-			// strip that fails to load, the page shows a part and nothing moves.
+			// The showcase moves to the next app every seven seconds. It waits while
+			// it is off screen or being pointed at, and stops for good once somebody
+			// picks an app. With scripts off or reduced motion nothing moves.
 			(function () {
-				var bench = document.querySelector('[data-bench]');
-				if (!bench || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-				var parts = JSON.parse(bench.dataset.bench);
-				var spin = bench.querySelector('.spin');
-				var strip = spin.querySelector('img');
-				var still = bench.querySelector('.still img');
-				var title = bench.querySelector('[data-bench-title]');
-				var size = bench.querySelector('[data-bench-size]');
-				var i = 0, timer = 0, visible = true;
-				function show(n) {
-					var p = parts[n];
-					var next = new Image();
-					next.onload = function () {
-						strip.src = p.spin;
-						bench.href = '/projects/' + p.slug + '/';
-						title.textContent = p.title;
-						size.textContent = p.size;
-						still.alt = 'A 3D render of the ' + p.title;
-						spin.classList.add('is-on');
-						still.style.opacity = '0';
-					};
-					next.src = p.spin;
+				var show = document.querySelector('[data-show]');
+				if (!show) return;
+				var slides = show.querySelectorAll('.slide');
+				var picks = show.querySelector('.picks');
+				var buttons = picks.querySelectorAll('button');
+				var at = 0, timer = 0, seen = true, held = false;
+				var done = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				picks.hidden = false;
+				function go(n) {
+					slides[at].classList.remove('is-on');
+					buttons[at].setAttribute('aria-pressed', 'false');
+					at = n;
+					show.classList.add('is-live');
+					slides[at].classList.add('is-on');
+					buttons[at].setAttribute('aria-pressed', 'true');
 				}
-				function cycle() {
+				function wait() {
 					clearTimeout(timer);
-					if (!visible || document.hidden || parts.length < 2) return;
+					if (done || held || !seen || document.hidden) return;
 					timer = setTimeout(function () {
-						spin.classList.remove('is-on');
-						setTimeout(function () {
-							i = (i + 1) % parts.length;
-							show(i);
-							cycle();
-						}, 600);
-					}, 9600);
+						// Fetch the next picture first, so the slide never opens empty.
+						var next = (at + 1) % slides.length;
+						var img = slides[next].querySelector('img');
+						img.loading = 'eager';
+						img.decode().catch(function () {}).then(function () {
+							if (!done && !held && seen) go(next);
+							wait();
+						});
+					}, 7000);
 				}
-				new IntersectionObserver(function (entries) {
-					visible = entries[0].isIntersecting;
-					bench.classList.toggle('is-paused', !visible);
-					if (visible) cycle(); else clearTimeout(timer);
-				}).observe(bench);
-				document.addEventListener('visibilitychange', function () {
-					bench.classList.toggle('is-paused', document.hidden);
-					if (!document.hidden) cycle();
+				buttons.forEach(function (b, n) {
+					b.addEventListener('click', function () { done = true; wait(); go(n); });
 				});
-				show(0);
-				cycle();
+				function hold(on) { return function () { held = on; wait(); }; }
+				show.addEventListener('pointerenter', hold(true));
+				show.addEventListener('pointerleave', hold(false));
+				show.addEventListener('focusin', hold(true));
+				show.addEventListener('focusout', hold(false));
+				document.addEventListener('visibilitychange', wait);
+				new IntersectionObserver(function (e) { seen = e[0].isIntersecting; wait(); }).observe(show);
+				wait();
 			})();
-
-			// The candle plays while the pointer is over its card, never on its own.
-			document.querySelectorAll('[data-hover-play]').forEach(function (v) {
-				if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-				var card = v.closest('.door');
-				card.addEventListener('pointerenter', function () { v.play().catch(function () {}); });
-				card.addEventListener('pointerleave', function () { v.pause(); });
-			});
 		</script>
 		<script is:inline>
 			// Theme toggle logic for the landing page

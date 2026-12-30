@@ -73,9 +73,12 @@ export const CATEGORIES = [
 
 /**
  * Every Home Assistant app, in the order the site shows them. They live in the
- * BRUH-HA-Apps repository, unless an entry names its own in `repo`. The order: brAIn first (the others plug into it), then the
- * rest. The landing page, the /apps/ hub and the front-page count all read this list, so adding an app is one entry here
+ * BRUH-HA-Apps repository, unless an entry names its own in `repo`. The order: Igor, then brAIn (the others plug
+ * into it), then the rest. The landing page, the /apps/ hub and the front-page count all read this list, so adding an app is one entry here
  * plus its docs folder under `apps/`.
+ *
+ * `shot` puts an app in the front page's showcase: a wide picture from the app's own `images/` folder, described by
+ * `shotAlt`.
  *
  * `icon` is the add-on's own icon.png, resized into site/public/images/apps/.
  */
@@ -87,6 +90,8 @@ export const APP_LIST = [
 		blurb:
 			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',
 		tags: ['Voice', 'Dashboard'],
+		shot: 'kitchen.webp',
+		shotAlt: 'A kitchen wall panel: scene buttons, two light sliders, a music player and the forecast',
 		repo: 'igor', // installs from a repository of its own
 	},
 	{
@@ -96,6 +101,8 @@ export const APP_LIST = [
 		blurb:
 			'Claude with the full run of Home Assistant — a dashboard that knows what matters right now and says why, a Resident that notices and investigates, one memory that learns your house, voice, chat and a real terminal.',
 		tags: ['AI', 'Dashboard', 'Voice'],
+		shot: 'overview-home-dark.webp',
+		shotAlt: "brAIn's Home tab: the Morph dashboard, with the house summed up in a sentence and live controls for each room",
 	},
 	{
 		slug: 'bright',
@@ -120,6 +127,8 @@ export const APP_LIST = [
 		blurb:
 			'Minecraft Java Edition with Bedrock cross-play, git-versioned worlds, a Modrinth add-on browser, an in-game brAIn companion and deep Home Assistant integration.',
 		tags: ['Games', 'Family'],
+		shot: 'panel-dashboard.webp',
+		shotAlt: 'The BRUH Minecraft panel: a server online with two players, its performance and quick commands',
 	},
 	{
 		slug: 'bruh-bambu-studio',
@@ -128,6 +137,8 @@ export const APP_LIST = [
 		blurb:
 			'Bambu Studio in your sidebar and Bambu Lab printers over the LAN — design a part with brAIn, slice, upload, start and watch prints from Home Assistant.',
 		tags: ['3D printing', 'Maker'],
+		shot: 'design.webp',
+		shotAlt: 'A headphone hook designed by describing it, turning in 3D beside the conversation that made it',
 	},
 	{
 		slug: 'bruh-garden',
@@ -152,6 +163,8 @@ export const APP_LIST = [
 		blurb:
 			'Breville+ and Sage appliances — Joule sous vide, Joule Turbo and the Joule Oven Air Fryer Pro — in Home Assistant and brAIn, with a panel that draws each one.',
 		tags: ['Kitchen'],
+		shot: 'overview-dark.webp',
+		shotAlt: 'A Joule oven air frying and a sous vide cooking, each drawn with its temperature and time left',
 	},
 	{
 		slug: 'bruh-browser',
@@ -168,6 +181,8 @@ export const APP_LIST = [
 		blurb:
 			'Slow twinkles, warm whites and classic colors for Twinkly lights, made in a simple editor and written into the lights\' own memory, so they keep playing with Home Assistant off.',
 		tags: ['Lighting'],
+		shot: 'looks.webp',
+		shotAlt: 'Ten warm and cool white looks, each drawn on a small tree',
 	},
 	{
 		slug: 'bruh-books',
