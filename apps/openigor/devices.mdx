@@ -1,13 +1,13 @@
 ---
 title: Devices & Installing
-description: Which Echos and tablets run OpenIgor, what works on each one, how to install it over Wi-Fi or USB, how to go back, and how updates work.
+description: Which Echos and tablets run Igor, what works on each one, how to install it over Wi-Fi or USB, how to go back, and how updates work.
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* Checked against openigor 0.3.7: devices/{vizio-xr6m10,amazon-biscuit,amazon-athena,amazon-radar,amazon-crumpet}/README.md, docs/MOVING-FROM-TECHO5.md, tools/build, tools/env.sh, tools/install-echo.py, base/echo, cmd/igorpack. */}
+{/* Checked against openigor 0.3.8: devices/{vizio-xr6m10,amazon-biscuit,amazon-athena,amazon-radar,amazon-crumpet}/README.md, docs/MOVING-FROM-TECHO5.md, tools/build, tools/env.sh, tools/install-echo.py, base/echo, cmd/igorpack. */}
 
-Three devices run OpenIgor today. You build the software for yours on your own computer, because it
+Three devices run Igor today. You build the software for yours on your own computer, because it
 holds the maker's files, which cannot be shared.
 
 <Aside type="caution" title="Installing erases the device">
@@ -17,7 +17,7 @@ can do without. Stop if its battery is swollen or gets hot.
 
 ## Check your model
 
-| Device | OpenIgor on it | Install |
+| Device | Igor on it | Install |
 |---|---|---|
 | **Vizio XR6M10** tablet remote | Installed and in use | USB |
 | **Echo Dot, 2nd generation** (2016) | Installed and in use | Wi-Fi from TECHO5, or USB |
@@ -46,7 +46,7 @@ to be opened, and three points inside connected.
 | **Motion** | Yes | None | None |
 | **Wi-Fi** | Yes. 2.4 GHz is steadier than 5 GHz | WPA2. WPA3 does not work | Yes |
 | **Bluetooth** | No | No | No |
-| **Camera** | It has none | It has none | No |
+| **Camera** | It has none | It has none | Not checked yet. [Still pictures, off until you turn it on](/openigor/settings/#the-echo-shows-camera) |
 | **Live camera pictures** | Up to 1920×1080. A 4K camera shows single pictures | None | Not checked yet |
 
 An Echo Dot answers about 25 seconds after it starts, and the Vizio shows its clock after about the
@@ -55,7 +55,7 @@ same time.
 ## What you need
 
 - **A computer with Linux, or Windows with WSL**, to build on, and **Go 1.27 or newer**.
-- **OpenIgor's source.** Every command on this page runs from its folder.
+- **Igor's source.** The project is called OpenIgor on GitHub. Every command on this page runs from its folder.
 
   ```sh title="Terminal"
   git clone https://github.com/bruhautomation/openigor
@@ -64,7 +64,7 @@ same time.
 
 - **Python**, for sending an image to an Echo.
 - **For an Echo: [TECHO5](https://github.com/HuskerMinion/techo5) on it first.** This is the small Linux
-  that OpenIgor starts from. It starts the hardware and keeps two systems on the Echo, so a bad install
+  that Igor starts from. It starts the hardware and keeps two systems on the Echo, so a bad install
   goes back by itself. Its own pages have the unlock for each model, such as
   [the one for the Echo Dot](https://github.com/HuskerMinion/techo5-dot). Neither Echo has to be opened.
 
@@ -131,7 +131,7 @@ ends in `.tar.gz`. That is the image. The one that ends in `.igor` is for [later
 
 An Echo that runs TECHO5 and is in Home Assistant needs no cable. It keeps its name, its Wi-Fi, and its
 place in Home Assistant with the room and the automations that use it. Settings TECHO5 kept for itself,
-such as colors, are set again in Igor.
+such as colors, are set again on the Igor page.
 
 You need an SSH key pair on the computer. `ssh-keygen -t ed25519` makes one.
 
@@ -142,21 +142,21 @@ You need an SSH key pair on the computer. `ssh-keygen -t ed25519` makes one.
 
 2. **Turn on SSH** with the switch on the device's page in Home Assistant.
 
-3. **Send OpenIgor**, with the Echo's address, the image, and your *private* key:
+3. **Send Igor**, with the Echo's address, the image, and your *private* key:
 
    ```sh title="Echo Dot 2"
-   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-biscuit-0.3.7.tar.gz ~/.ssh/id_ed25519
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-biscuit-0.3.8.tar.gz ~/.ssh/id_ed25519
    ```
 
    ```sh title="Echo Show 8 (2nd gen)"
-   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-athena-0.3.7.tar.gz ~/.ssh/id_ed25519
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-athena-0.3.8.tar.gz ~/.ssh/id_ed25519
    ```
 
 </Steps>
 
 This takes about three minutes on an Echo Dot and about ten on an Echo Show. Do not unplug it meanwhile.
 
-Check it worked: [Igor](/openigor/quickstart/#install-the-app) shows the device under the name it had, and **About** shows an OpenIgor version.
+Check it worked: [the Igor page](/openigor/quickstart/#install-the-app) shows the device under the name it had, and **About** shows its version.
 TECHO5's own entities, such as its SSH switch, stay in Home Assistant as unavailable. Delete them on
 the device's page.
 
@@ -169,7 +169,7 @@ Copy the image out of WSL first if you built it there. The first command lists t
 
 ```sh
 python tools/usbconsole.py
-python tools/install-echo.py <serial> out/openigor-amazon-biscuit-0.3.7.tar.gz
+python tools/install-echo.py <serial> out/openigor-amazon-biscuit-0.3.8.tar.gz
 ```
 
 This takes about four minutes. On Linux and Mac the Dot's console is a serial port: copy the image to
@@ -205,13 +205,13 @@ anything.
 
 ## Go back
 
-**When OpenIgor does not start**, an Echo goes back to TECHO5 by itself. It has to stay up for a minute
+**When Igor does not start**, an Echo goes back to TECHO5 by itself. It has to stay up for a minute
 and a half on an Echo Dot, and five minutes on an Echo Show. An Echo Show tries three times, 15
 minutes each, so give it 45 minutes.
 
 **To go back yourself**, run `slotctl rollback` and then `reboot` on the Echo's USB console. This is
 tested on the Echo Dot, and not yet on the Echo Show. This leads
-to TECHO5 until you have installed OpenIgor a second time. After that it leads to the OpenIgor before.
+to TECHO5 until you have installed Igor a second time. After that it leads to the version of Igor before.
 
 For the Vizio, writing back the maker's software in the emergency mode should work. Nobody has tried it.
 
@@ -221,14 +221,14 @@ There are two kinds, and nearly every one is the first.
 
 | | What it is | How it gets there |
 |---|---|---|
-| **The program** | OpenIgor itself. It takes seconds and the device does not restart. | The app brings it. Select **Update** or **Update all** in Igor, or use Home Assistant's own update page. |
+| **The program** | Igor itself. It takes seconds and the device does not restart. | The app brings it. Select **Update** or **Update all** on the Igor page, or use Home Assistant's own update page. |
 | **The system** | Everything around it: kernel, drivers, base system. It changes rarely. | You build it and send it with **Install a system file**, under **About**. |
 
 After you update the app in Home Assistant, its devices offer the same version. A device tries the new
 one and goes back to the one before by itself when it does not start properly.
 
 **About** says **Needs one update over USB first** for a device that cannot take updates from the app
-yet. It needs OpenIgor 0.3.0 or newer once, put on the way you installed it.
+yet. It needs Igor 0.3.0 or newer once, put on the way you installed it.
 
 ### Send a system over Wi-Fi
 
@@ -243,4 +243,4 @@ Without your own key, a new system has to go on over USB. Nobody has tried that 
 - Ready images to download
 - Installers for the other Echos
 - Android and iPad apps
-- Bluetooth, cameras, and the Echo Dot's light sensor
+- Bluetooth, and the Echo Dot's light sensor

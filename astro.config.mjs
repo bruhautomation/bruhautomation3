@@ -714,7 +714,7 @@ export default defineConfig({
 							],
 						},
 						{
-							label: 'OpenIgor',
+							label: 'Igor',
 							collapsed: true,
 							items: [
 								{ label: 'Overview', slug: 'openigor' },

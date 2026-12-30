@@ -1,12 +1,12 @@
 ---
 title: Home Assistant
-description: The entities and actions an OpenIgor device adds to Home Assistant, automations that use its buttons and screen, and how the app and the devices reach each other.
+description: The entities and actions an Igor device adds to Home Assistant, automations that use its buttons and screen, and how the app and the devices reach each other.
 ---
 
-{/* Checked against openigor 0.3.7: cmd/igord/{entities,buttons,lights}.go, internal/ha/device.go, internal/web/web.go, internal/panel/app.js, homeassistant/config.yaml. */}
+{/* Checked against openigor 0.3.8: cmd/igord/{entities,buttons,lights}.go, internal/ha/device.go, internal/web/web.go, internal/panel/app.js, homeassistant/config.yaml. */}
 
 Each device joins Home Assistant through the built-in ESPHome integration, encrypted. That carries voice, sound
-and every control, and keeps working when the OpenIgor app is stopped or not installed. [Panels](/openigor/panels/) come from the
+and every control, and keeps working when the Igor app is stopped or not installed. [Panels](/openigor/panels/) come from the
 app and need it running.
 
 ## What a device adds
@@ -29,15 +29,16 @@ What you see depends on the device: an Echo Dot has no screen entities.
 | **Firmware** | Updates to the program |
 | **Restart** button | Restarts it |
 | **IP address**, **Settings code**, **Wifi signal**, **Processor temperature** | For finding out what is wrong |
-| **Screen** camera | A picture of what the screen shows. Off until you enable it. |
+| **Screen** camera | A picture of what the screen shows. Off until you enable it. A device with a camera of its own does not have this. |
+| **Camera** | On an Echo Show, what its camera sees, once you [turn it on](/openigor/settings/#the-echo-shows-camera) |
 
 The ring of an Echo Dot is a light of its own there. The settings people change most are entities too, such as
 **Brightness**, **Color**, **Microphone off**, **Clock face** and **Alarm volume**.
 
 ## Actions
 
-Each device adds actions that start with the name it joined Home Assistant with, such as `openigor_1a2b3c`. That
-name stays when you rename the device. The **Intercom** page in Igor shows it.
+Each device adds actions that start with the name it joined Home Assistant with, such as `igor_1a2b3c`. That
+name stays when you rename the device. **Intercom** on the Igor page shows it.
 
 | Action | Field | What it does |
 |---|---|---|
@@ -56,7 +57,7 @@ name stays when you rename the device. The **Intercom** page in Igor shows it.
       from: "on"
       to: "off"
   actions:
-    - action: esphome.openigor_1a2b3c_show_message
+    - action: esphome.igor_1a2b3c_show_message
       data:
         message: The washer is done.
 ```
@@ -101,6 +102,8 @@ It asks for a six-digit code, which is new each time the device starts. Read it:
 - **Intercom sound** goes from device to device, encrypted.
 - **A device's own web page is not encrypted.** The app uses it to change settings. Keep the devices on a network
   you trust.
+- **The Echo Show's camera** is off until you turn it on. After that, Home Assistant and the Igor page can ask it for
+  pictures, and the screen shows a small camera while it is on.
 - **The Igor page** shows for administrators only.
 - **Port 8098** of the app is where screens get their panels and the training computer gets its work, each with a key.
 - **A panel** can only work the things it shows, in the ways it shows them.

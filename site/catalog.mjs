@@ -194,7 +194,7 @@ export const APP_LIST = [
 	},
 	{
 		slug: 'openigor',
-		name: 'OpenIgor',
+		name: 'Igor',
 		tagline: 'Bring your old hardware back to life.',
 		blurb:
 			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',

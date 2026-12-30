@@ -49,7 +49,7 @@ const SEARCH_WORDS = {
 	'bruh-photos': 'google photos icloud shared album sync photo frame',
 	'bruh-print': 'label printer',
 	keepers: 'photo culling picker sort photos blurry',
-	openigor: 'open igor hey igor alexa replacement echo dot echo show wall tablet voice assistant intercom',
+	openigor: 'openigor open igor hey igor alexa replacement echo dot echo show wall tablet voice assistant intercom',
 	'projects/couch-cupholder': 'cup holder',
 };
 
