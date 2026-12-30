@@ -1,0 +1,106 @@
+---
+// BRUH Photos' hero: a shared album on top, Home Assistant's media folder
+// below. Each photo is copied down in turn with the app's own progress line
+// (bruh-photos/panel/app.js: "Saving photos: 3 of 7", "Synced just now (7
+// added)"), then a photo is added to the album and the next sync brings it.
+// The pictures are this site's own project photos.
+//
+// Only transform and opacity animate. Finished state (and reduced motion, and
+// no script): all eight in both places.
+import { Image } from 'astro:assets';
+import p1 from '../../../assets/images/photos-hero/1.webp';
+import p2 from '../../../assets/images/photos-hero/2.webp';
+import p3 from '../../../assets/images/photos-hero/3.webp';
+import p4 from '../../../assets/images/photos-hero/4.webp';
+import p5 from '../../../assets/images/photos-hero/5.webp';
+import p6 from '../../../assets/images/photos-hero/6.webp';
+import p7 from '../../../assets/images/photos-hero/7.webp';
+import p8 from '../../../assets/images/photos-hero/8.webp';
+const photos = [p1, p2, p3, p4, p5, p6, p7, p8];
+---
+
+<figure class="ld-panel ph" data-ld-scene="photos">
+	<div class="ld-panel__bar">
+		<span class="ph-dot" aria-hidden="true"></span>
+		<span>Shared album: Workshop</span>
+		<button class="ld-again" type="button" data-ld-again>Play again</button>
+	</div>
+	<div class="ph-grid ph-album" aria-hidden="true">
+		{photos.map((p) => <span><Image src={p} alt="" width={240} height={240} loading="eager" /></span>)}
+	</div>
+	<p class="ph-link" aria-hidden="true">photos.app.goo.gl/…</p>
+	<div class="ph-home">
+		<p class="ph-path">media/bruh-photos/<b>Workshop</b></p>
+		<div class="ph-grid ph-folder" aria-hidden="true">
+			{photos.map((p) => <span><Image src={p} alt="" width={240} height={240} loading="eager" /></span>)}
+		</div>
+		<p class="ph-said" data-ph-said>Synced just now (1 added)</p>
+		<span class="ph-track" aria-hidden="true"><i></i></span>
+	</div>
+	<figcaption class="ld-sr">
+		An illustration: seven photos in a shared album are copied one by one into a folder in Home
+		Assistant's media. An eighth photo is added to the album, and the next sync brings it too.
+	</figcaption>
+</figure>
+
+<style>
+	.ph { max-width: 30rem; margin-inline: auto; }
+	.ph-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ld-a); }
+	.ph-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.3rem; }
+	.ph-folder { grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+	.ph-grid span { aspect-ratio: 1; overflow: hidden; border-radius: 0.35rem; background: var(--ld-line); }
+	.ph-grid :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.ph-link { margin: 0.8rem 0; text-align: center; font-family: var(--sl-font-mono, monospace); font-size: var(--sl-text-xs); color: var(--ld-a); }
+	.ph-link::after { content: ''; display: block; width: 0; margin: 0.35rem auto 0; border: 0.35rem solid transparent; border-top-color: var(--ld-a); border-bottom: 0; }
+	.ph-home { padding: 0.9rem; border-radius: 0.7rem; border: 1px solid var(--ld-line); }
+	.ph-path { margin: 0 0 0.7rem; font-size: var(--sl-text-sm); color: var(--ld-soft); }
+	.ph-path b { color: var(--sl-color-white); }
+	.ph-said { margin: 0.8rem 0 0.4rem; font-size: var(--sl-text-sm); color: var(--ld-soft); font-variant-numeric: tabular-nums; }
+	.ph-track { display: block; height: 0.3rem; border-radius: 99px; overflow: hidden; background: var(--ld-line); }
+	.ph-track i { display: block; height: 100%; background: var(--ld-a); transform-origin: left; }
+
+	:global(.ld-motion) .ph :global(img) { transition: opacity 0.45s ease, transform 0.45s var(--ld-ease); }
+	:global(.ld-motion) .ph.is-playing .ph-folder span:not(.is-in) :global(img) { opacity: 0; transform: translateY(-1.2rem); }
+	:global(.ld-motion) .ph.is-playing:not(.has-new) .ph-album span:last-child :global(img) { opacity: 0; transform: scale(0.8); }
+	:global(.ld-motion) .ph .ph-track i { transition: transform 0.4s linear; }
+</style>
+
+<script>
+	import { scene } from '../scene';
+	document.querySelectorAll<HTMLElement>('[data-ld-scene="photos"]').forEach((el) => {
+		const kept = [...el.querySelectorAll<HTMLElement>('.ph-folder span')];
+		const said = el.querySelector<HTMLElement>('[data-ph-said]')!;
+		const bar = el.querySelector<HTMLElement>('.ph-track i')!;
+		const fill = (part: number) => (bar.style.transform = `scaleX(${part})`);
+		scene(el, async ({ wait, alive }) => {
+			kept.forEach((k) => k.classList.remove('is-in'));
+			el.classList.remove('has-new');
+			said.textContent = 'Reading the album…';
+			fill(0);
+			await wait(1100);
+			for (let i = 0; i < 7; i++) {
+				if (!alive()) return;
+				kept[i].classList.add('is-in');
+				said.textContent = `Saving photos: ${i + 1} of 7`;
+				fill((i + 1) / 7);
+				await wait(420);
+			}
+			if (!alive()) return;
+			said.textContent = 'Synced just now (7 added)';
+			await wait(2200);
+			if (!alive()) return;
+			el.classList.add('has-new');
+			said.textContent = 'Next sync in 6 hours';
+			await wait(2200);
+			if (!alive()) return;
+			said.textContent = 'Saving photos: 1 of 1';
+			fill(0);
+			await wait(700);
+			if (!alive()) return;
+			kept[7].classList.add('is-in');
+			fill(1);
+			await wait(700);
+			if (alive()) said.textContent = 'Synced just now (1 added)';
+		});
+	});
+</script>

@@ -1,0 +1,88 @@
+---
+title: Quick Start
+description: Install BRUH Photos, get a shared album's link from Google Photos or iCloud, and copy its photos into Home Assistant's media folder. About ten minutes.
+---
+
+import { Steps, LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+{/* Checked against BRUH-HA-Apps bruh-photos 0.1.0: config.yaml, panel/app.js, panel/sources.py, panel/sync.py. */}
+
+Install the app, paste an album's link, and its photos are in Home Assistant's media folder.
+It takes about ten minutes, plus the time the photos take to download.
+
+## What you need
+
+| | |
+| --- | --- |
+| **Home Assistant** | OS or Supervised, 2024.4 or newer, on `amd64` or `aarch64` |
+| **A shared album** | In Google Photos or iCloud, with sharing by link turned on. An album made with iOS 27 or later gives a kind of link [BRUH Photos cannot read yet](/bruh-photos/guide/#limits). |
+| **Free disk** | More than 2 GB, plus room for the photos. A phone photo at full size is often 2 to 5 MB, so 1,000 of them is a few gigabytes; [a smaller size](/bruh-photos/guide/#settings-for-each-album) takes much less. Downloading stops when less than 2 GB is free. |
+| **An admin account** | Photos only appears in the sidebar for administrators. |
+
+## Install
+
+Home Assistant 2026.2 renamed add-ons to apps. On an older Home Assistant, read
+**Settings › Add-ons** wherever this page says **Settings › Apps**.
+
+<Steps>
+
+1. **Add the repository.** Select the button, and Home Assistant offers to add it.
+
+   <LinkButton href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbruhautomation%2FBRUH-HA-Apps" icon="external">Add the repository to my Home Assistant</LinkButton>
+
+   Or do it by hand: open **Settings › Apps › Install app**, then **⋮ › Repositories**, and
+   paste:
+
+   ```text title="Repository URL"
+   https://github.com/bruhautomation/BRUH-HA-Apps
+   ```
+
+2. **Install BRUH Photos**, then select **Start**. It pulls a prebuilt image, so nothing is
+   built on your machine.
+
+3. **Open Photos** in the sidebar. If it is not there, turn on **Show in sidebar** on the
+   app's Info page.
+
+</Steps>
+
+## Get the album's link
+
+Only the person who made the album can turn its link on. Anyone who has the link can see the
+album, so share it with care.
+
+| | |
+| --- | --- |
+| **Google Photos** | Open the album, select **Share**, then **Create link**. Copy the link: it starts with `photos.app.goo.gl`. The address in your browser's bar is a different one and only works for you. |
+| **iCloud** | In Photos on an iPhone or iPad, open the shared album, tap the button at the top that opens the album's details, and turn on **Public Website**. Then tap **Share Link** and copy it: it starts with `www.icloud.com/sharedalbum`. |
+
+## Copy the album
+
+<Steps>
+
+1. **Paste the link** into **Album link** and select **Look at the album**. BRUH Photos
+   reads the album and says how many photos it found. Nothing is copied yet.
+
+2. **Check the settings.** Every one can be left as it is: all the photos at the size they
+   were shared, in a folder named after the album, checked every 6 hours.
+   [What each setting does →](/bruh-photos/guide/#settings-for-each-album)
+
+3. **Select Start syncing.** The album's card counts the photos as they arrive. You can leave
+   the page; it carries on.
+
+</Steps>
+
+![The Set up this album window: Found 21 photos, the name Workshop, the folder media/bruh-photos/Workshop, and choices for photo size, which photos, sync, and when a photo leaves the album, with Videos too unticked](./images/setup.webp)
+
+Check it worked: the card says **Synced just now**, with how many photos were added. Open
+**Media** in Home Assistant's sidebar, then **My media › bruh-photos** and the album's
+folder. The photos are there.
+
+To use the album in automations as well, [add the integration](/bruh-photos/home-assistant/#add-the-integration).
+It takes one restart of Home Assistant.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Show the photos" description="On a wall tablet's screensaver, in a card, or from an automation." href="/bruh-photos/home-assistant/" />
+  <LinkCard title="Albums & Settings" description="Every setting, what is removed and when, and what to do when a sync fails." href="/bruh-photos/guide/" />
+</CardGrid>

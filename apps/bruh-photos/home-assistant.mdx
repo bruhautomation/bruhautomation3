@@ -1,0 +1,101 @@
+---
+title: Home Assistant
+description: Show synced photos on a dashboard or a wall tablet's screensaver, and use the BRUH Photos integration's photo count, last sync, sync problem sensor and Sync now button in automations.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+{/* Checked against BRUH-HA-Apps bruh-photos 0.1.0: run.sh, custom_components/bruh_photos (sensor.py, binary_sensor.py, button.py, coordinator.py, strings.json). WallPanel's image_url: its own media-sources page. */}
+
+The photos are files in Home Assistant's media, so anything that reads media can show them. The
+integration adds a device for each album, for automations.
+
+## Show the photos
+
+| To | Do this |
+|---|---|
+| Browse them | Open **Media › My media › bruh-photos** and the album's folder. |
+| Give a card the folder | Use the media source address `media-source://media_source/local/bruh-photos/` followed by the folder's name, typed as it is, spaces included. If you chose another folder for the album, put that after `local/` instead. With [the integration](#add-the-integration) added, the album's **Photos** entity has the whole address in its `media_content_id` attribute. |
+| Open the files another way | They are in `/media/bruh-photos`, which the Samba share app shares as `media`. |
+
+### A wall tablet's screensaver
+
+[WallPanel](https://j-a-n.github.io/lovelace-wallpanel/media-sources), a dashboard add-on from
+HACS, shows a folder of photos when nobody has touched the screen for a while. With it
+installed, add this to the dashboard's YAML (**Edit dashboard › ⋮ › Raw configuration
+editor**), at the top level, with your album's folder:
+
+```yaml title="Dashboard YAML"
+wallpanel:
+  enabled: true
+  idle_time: 60
+  image_url: media-source://media_source/local/bruh-photos/Workshop
+```
+
+Check it worked: leave the dashboard alone for 60 seconds, and the photos fill the screen.
+
+## Add the integration
+
+The app installs the `bruh_photos` integration when **Home Assistant integration** is on, which
+it is by default.
+
+<Steps>
+
+1. **Restart Home Assistant once** (**Settings › System › Restart**), so it loads the
+   integration.
+
+2. **Accept it.** Open **Settings › Devices & services**. **BRUH Photos** is under
+   *Discovered*. Select **Add**.
+
+</Steps>
+
+Check it worked: each album is now a device. Albums you add or remove later appear and go on
+their own.
+
+## What each album gets
+
+For an album named *Workshop*:
+
+| Entity | What it says |
+|---|---|
+| `sensor.workshop_photos` | How many files the folder holds, videos included. Attributes: `videos`, `folder`, `media_content_id`, `size_mb`, and `last_added` and `last_removed` from the last sync. |
+| `sensor.workshop_last_sync` | When a sync last finished without a problem. |
+| `binary_sensor.workshop_sync_problem` | On when the last sync failed. Attributes: `reason` and `since`. |
+| `button.workshop_sync_now` | Syncs the album. |
+
+Rename an entity in Home Assistant as you would any other.
+
+## Example automations
+
+Say when new photos have arrived, and when an album stops syncing. Replace `workshop` with your
+album and `notify.mobile_app_phone` with your phone.
+
+```yaml title="automations.yaml"
+- alias: New photos in the album
+  triggers:
+    - trigger: state
+      entity_id: sensor.workshop_photos
+      not_from: [unknown, unavailable]
+      not_to: [unknown, unavailable]
+      for: "00:05:00"
+  conditions:
+    - "{{ trigger.to_state.state | int > trigger.from_state.state | int }}"
+  actions:
+    - action: notify.mobile_app_phone
+      data:
+        message: "New photos: {{ state_attr('sensor.workshop_photos', 'last_added') }}"
+
+- alias: An album stopped syncing
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.workshop_sync_problem
+      to: "on"
+      for: "24:00:00"
+  actions:
+    - action: notify.mobile_app_phone
+      data:
+        message: "{{ state_attr('binary_sensor.workshop_sync_problem', 'reason') }}"
+```
+
+The five minutes in the first one let a large sync finish, so you hear once and not for every
+few photos.
