@@ -72,8 +72,8 @@ export const CATEGORIES = [
 ];
 
 /**
- * Every Home Assistant app in the BRUH-HA-Apps repository, in the order the
- * site shows them: brAIn first (the others plug into it), then the
+ * Every Home Assistant app, in the order the site shows them. They live in the
+ * BRUH-HA-Apps repository, unless an entry names its own in `repo`. The order: brAIn first (the others plug into it), then the
  * rest. The landing page, the /apps/ hub and the front-page count all read this list, so adding an app is one entry here
  * plus its docs folder under `apps/`.
  *
@@ -191,6 +191,15 @@ export const APP_LIST = [
 		blurb:
 			"Copies a shared Google Photos or iCloud album into Home Assistant's media folder and keeps it in step. Paste the link; there is no account, sign-in or API key.",
 		tags: ['Family', 'Media'],
+	},
+	{
+		slug: 'openigor',
+		name: 'OpenIgor',
+		tagline: 'Bring your old hardware back to life.',
+		blurb:
+			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',
+		tags: ['Voice', 'Dashboard'],
+		repo: 'openigor', // installs from a repository of its own
 	},
 ].map((app) => ({ ...app, href: `/${app.slug}/`, icon: `/images/apps/${app.slug}.webp` }));
 

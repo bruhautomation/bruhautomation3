@@ -1,0 +1,164 @@
+---
+title: Changing Settings
+description: Set up one OpenIgor device or all of them at once. Previews, saved sets, screensavers, night mode, the light ring, buttons, battery care and updates.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+{/* Checked against openigor 0.3.7: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
+
+**Settings**, the first page of Igor, holds every setting of every device. Each one, with its default, is in the
+[Reference](/openigor/reference/).
+
+## Change one device, or all of them
+
+<Steps>
+
+1. **Choose the devices** in the list, or select **Choose all**. The list sorts by room, name, model or
+   status. **By status** puts the ones you cannot reach first, then the ones with an update waiting.
+
+2. **Open a page** and change what you like. Settings are in sections: first those every chosen
+   device has, then those only some have, such as devices with a screen.
+
+3. **Select Apply.** Changes are collected first and sent together.
+
+</Steps>
+
+![Five devices chosen in the list, the Screensaver page with a picture for each choice, and a large preview of a sunset with the time and weather](./images/settings.webp)
+
+- **Mixed** means that the chosen devices differ. What you do not touch stays different.
+- **The small button at the end of a setting** opens it for each device by itself.
+- **The small i** says what the setting does.
+- **The preview** shows screensavers, clocks, night, the listening display and the light ring as they will
+  look. Select it for full size.
+
+The page works on a phone too.
+
+### Use the same settings again
+
+Before you select **Apply**, select **Save as a set** and give your changes a name. The set then stands
+under **Saved sets**. Choose other devices, select the set, then select **Apply**. A device skips the settings it has no
+hardware for.
+
+A set holds the changes you just made, not everything a device is set to. To give two devices the same settings,
+choose both and change them together.
+
+### On the device itself
+
+A screen has the same settings. Swipe down from the top for the quick panel, then tap **Settings**.
+Each device also has [a web page of its own](/openigor/home-assistant/#a-devices-own-web-page).
+
+![The quick panel on a device: a brightness slider, and buttons for Night mode, Screensaver, Screen off, Home and Settings](./images/quick-panel.webp)
+
+## Screensavers
+
+The screensaver starts after five minutes without a touch. Choose **Photos**, **Clock**, **Aurora**,
+**Stars**, **A mix** of them, or **Nothing**, which turns the screen off.
+
+![Two photos side by side with the time and weather, an aurora, a dial clock, and a clock in words](./images/screensavers.webp)
+
+### Show your photos
+
+Photos come from a folder in Home Assistant's media, and a device has to be signed in to Home Assistant
+to read them. The weather on the home screen needs the same sign-in.
+
+<Steps>
+
+1. **Put photos in a folder** under Home Assistant's media, for example by uploading them on Home Assistant's
+   **Media** page under **My media**. The device looks in `photos` until you choose another.
+
+2. **Open the device's own web page** in a browser, at the address that **About** shows. Enter the
+   [six-digit code](/openigor/home-assistant/#a-devices-own-web-page).
+
+3. **Select Sign in** under **Home Assistant**, and sign in there. Do this once for each device.
+
+4. **Choose the folder** in Igor, under **Screensaver › Photo folder**, and select **Apply**.
+
+</Steps>
+
+Check it worked: **About** in Igor shows *Signed in* beside **Photos and weather**.
+
+[BRUH Photos](/bruh-photos/) can fill such a folder from a shared Google Photos or iCloud album.
+
+Two upright photos stand side by side on a wide screen, and two wide ones are stacked on an upright screen,
+when one alone would leave much of it empty. **Which photos** can limit them to landscape, portrait, or
+those that match the screen.
+
+## Night mode
+
+At night the screen dims to 12%, its colors turn warm, and the screensaver becomes a clock. The
+**Night** page says what will change on the device you chose.
+
+![The Night page: What changes at night, set times from 10 PM to 7 AM, brightness 12%, warm colors, and a preview of a dim clock in warm red](./images/night.webp)
+
+**Turn night mode on** has four choices:
+
+| Choice | When it is night |
+|---|---|
+| **At set times** | From 10 PM to 7 AM, until you choose other times |
+| **From sunset to sunrise** | By the sun where you live |
+| **Always** | Day and night |
+| **When the room is dark** | By the device's light sensor |
+
+For a dark room, **Dark means below** is the light under which the room counts as dark, 3 lux to begin with. A
+lit room is 50 lux or more, one lamp in a corner about 10, and a dark bedroom under 3. The light has to stay
+below it for 45 seconds. Night ends when it has been at least 9 lux above that, or twice as bright if that is
+more, for as long. The page shows the light in the room now.
+
+Night can also limit the volume, turn off clicks and chimes, and stop calls and announcements from other devices.
+
+The ring of an Echo Dot dims to 30% at night and never below 5%. If you use it [as a lamp](#the-light-ring) and want it dark at
+night, turn its light off in Home Assistant with an automation.
+
+## The light ring
+
+An Echo Dot shows what it does with its ring. **Lights** sets a color and a movement for listening, thinking,
+answering, alarms, and a microphone that is off. **When nothing happens** can make it a small lamp the rest
+of the time.
+
+![The Lights page for the Living room Dot: colors, movements for listening, thinking and answering, and a preview of the ring in amber](./images/ring.webp)
+
+A microphone that is off and an alarm always show, also with **Lights** off.
+
+## Buttons and swipes
+
+Each button has a job for a press, a double press and a hold, and on a screen another one while the
+screensaver shows. **Gestures** does the same for swipes and taps. There are
+[26 things they can do](/openigor/reference/#what-a-button-or-a-swipe-can-do), from **Talk** to **Next photo**.
+
+To begin with:
+
+| | Press | Hold |
+|---|---|---|
+| **Power** | Screen on or off | Quick panel |
+| **Volume up**, **Volume down** | Louder, quieter. During photos: next photo, photo before | Repeats |
+| **Action** (Echo Dot) | Talk | Nothing |
+| **Mute** (Echo Dot) | Microphone on or off | Nothing |
+
+A double press does nothing until you give it a job, which keeps a single press fast. Until then, two quick presses are
+two presses. While an alarm or
+timer rings, any button stops it. Home Assistant
+[hears of the presses too](/openigor/home-assistant/#use-a-button-in-an-automation).
+
+## Sensors
+
+**Sensors** shows what a device measures right now, with the settings that use it: the light in the room, how
+the device is held, battery, temperatures inside it, sound, and Wi-Fi.
+
+![The Sensors page for a hallway tablet: 200 lux on a bar from dark to bright, portrait and leaning back 12 degrees, and a battery at 76% and 26 degrees](./images/sensors.webp)
+
+## Batteries
+
+A tablet on the wall is always plugged in, and a battery that is kept full ages fast. **Battery** pauses
+charging above 38 °C. On a device that can run from its cable meanwhile, it also stops charging at
+80% and starts again below 60%.
+
+The Vizio remote cannot run from its cable while charging is paused, so it does not offer that limit. Its own charger
+holds the battery at about 80%.
+
+The device's own safety limits always hold, whatever you set.
+
+## Name, room and version
+
+**About** has each device's name and room, which change in Home Assistant too. Its name is also what you say
+to call it on the intercom. Updates are here as well: [how they work](/openigor/devices/#updates).

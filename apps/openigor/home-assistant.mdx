@@ -1,0 +1,106 @@
+---
+title: Home Assistant
+description: The entities and actions an OpenIgor device adds to Home Assistant, automations that use its buttons and screen, and how the app and the devices reach each other.
+---
+
+{/* Checked against openigor 0.3.7: cmd/igord/{entities,buttons,lights}.go, internal/ha/device.go, internal/web/web.go, internal/panel/app.js, homeassistant/config.yaml. */}
+
+Each device joins Home Assistant through the built-in ESPHome integration, encrypted. That carries voice, sound
+and every control, and keeps working when the OpenIgor app is stopped or not installed. [Panels](/openigor/panels/) come from the
+app and need it running.
+
+## What a device adds
+
+What you see depends on the device: an Echo Dot has no screen entities.
+
+| Entity | What it does |
+|---|---|
+| **Speaker** media player, **Volume** | Plays sound and announcements |
+| **Talk** button | Starts listening, as if you said the wake word |
+| **Last heard**, **Last reply** | What it understood, and what it answered |
+| **Timers**, **Next timer**, **Stop alarm or timer** | The timers that run on it |
+| **Intercom** | Whether it is in a call |
+| A **button** event for each button | A press, a double press or a hold |
+| **Screen power** switch | The screen, on or off |
+| **Show screensaver**, **Hide screensaver** buttons | Starts or ends it now |
+| **Night now** switch | Night mode, on or off now |
+| **Lux** | The light in the room |
+| **Battery**, **Battery voltage**, **Battery temperature** | On a device with a battery |
+| **Firmware** | Updates to the program |
+| **Restart** button | Restarts it |
+| **IP address**, **Settings code**, **Wifi signal**, **Processor temperature** | For finding out what is wrong |
+| **Screen** camera | A picture of what the screen shows. Off until you enable it. |
+
+The ring of an Echo Dot is a light of its own there. The settings people change most are entities too, such as
+**Brightness**, **Color**, **Microphone off**, **Clock face** and **Alarm volume**.
+
+## Actions
+
+Each device adds actions that start with the name it joined Home Assistant with, such as `openigor_1a2b3c`. That
+name stays when you rename the device. The **Intercom** page in Igor shows it.
+
+| Action | Field | What it does |
+|---|---|---|
+| `esphome.<device>_show_message` | `message` | Wakes the screen and shows a short text |
+| `esphome.<device>_show_page` | `page`: `home`, `weather`, `room` or `settings` | Turns the screen to a page |
+| `esphome.<device>_intercom` | `to`: a device, a room or `everyone` | Starts a call from this device |
+| `esphome.<device>_intercom_end` | | Hangs up, or does not take the call |
+
+### Show a message when the washer is done
+
+```yaml title="automations.yaml"
+- alias: Washer done on the kitchen screen
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.washer_running
+      from: "on"
+      to: "off"
+  actions:
+    - action: esphome.openigor_1a2b3c_show_message
+      data:
+        message: The washer is done.
+```
+
+### Use a button in an automation
+
+A press always reaches Home Assistant, whatever it does on the device. A double press and a hold only do once
+they have a job. For this automation, open **Buttons**, set **Action: press twice** to **Only tell Home Assistant**, and
+select **Apply**.
+
+```yaml title="automations.yaml"
+- alias: Double press on the office Dot turns on the desk lamp
+  triggers:
+    - trigger: state
+      entity_id: event.office_dot_action_button
+      not_from: unavailable
+      not_to: unavailable
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.attributes.event_type == 'double' }}"
+  actions:
+    - action: light.toggle
+      target:
+        entity_id: light.office_desk
+```
+
+`event_type` is `press`, `double` or `hold`. Your entity names will differ: pick them in the automation editor.
+
+## A device's own web page
+
+Each device has a page at its address, such as `http://192.168.1.40`, with all its settings and what its
+screen shows. It is also where you [sign in for photos and the weather](/openigor/settings/#show-your-photos).
+
+It asks for a six-digit code, which is new each time the device starts. Read it:
+
+- on its screen, in **Settings › About**, as **Access code**
+- in Home Assistant, as the device's **Settings code**. For an Echo Dot, this is the only place.
+
+## Who can reach what
+
+- **Voice and controls** between a device and Home Assistant are encrypted, with a key of its own for each device.
+- **Intercom sound** goes from device to device, encrypted.
+- **A device's own web page is not encrypted.** The app uses it to change settings. Keep the devices on a network
+  you trust.
+- **The Igor page** shows for administrators only.
+- **Port 8098** of the app is where screens get their panels and the training computer gets its work, each with a key.
+- **A panel** can only work the things it shows, in the ways it shows them.
