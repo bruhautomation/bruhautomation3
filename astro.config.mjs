@@ -115,6 +115,8 @@ const retiredAppUrls = {
 	'/gardenrx/guide/': '/bruh-garden/guide/',
 	'/gardenrx/home-assistant/': '/bruh-garden/home-assistant/',
 	'/gardenrx/changelog/': '/bruh-garden/changelog/',
+	// Igor installs by itself now (December 2026).
+	'/igor/from-techo5/': '/igor/devices/',
 	// Igor's first address (December 2026).
 	'/openigor/': '/igor/',
 	'/openigor/quickstart/': '/igor/quickstart/',
@@ -538,7 +540,6 @@ export default defineConfig({
 								{ label: 'Overview', slug: 'igor' },
 								{ label: 'Quick Start', slug: 'igor/quickstart' },
 								{ label: 'Devices & Installing', slug: 'igor/devices' },
-								{ label: 'Moving from TECHO5', slug: 'igor/from-techo5' },
 								{ label: 'Changing Settings', slug: 'igor/settings' },
 								{ label: 'Panels', slug: 'igor/panels' },
 								{ label: 'Voice, Intercom & Music', slug: 'igor/voice' },
