@@ -1,11 +1,11 @@
 ---
 title: Changing Settings
-description: Set up one Igor device or all of them at once. Search, house settings, screensavers, calendars, night mode, the light ring, buttons, battery care and updates.
+description: Set up one Igor device or all of them at once. Search, house settings, screensavers, calendars, night mode, the light ring, buttons, sliders, sounds, power, battery and updates.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-{/* Checked against igor 0.4.2: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
+{/* Checked against igor 0.9.7: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
 
 **Settings**, the first part of the Igor page, holds every setting of every device. Each one, with its default, is in the
 [Reference](/igor/reference/).
@@ -98,8 +98,7 @@ Photos come from a folder in Home Assistant's media. The Igor app hands them to 
 
 </Steps>
 
-Check it worked: **About** on the Igor page shows *Through this app* beside **Photos, calendars and weather**. *Signed in by hand* is fine too: that is a
-device from before version 0.5.
+Check it worked: **About** on the Igor page shows *Through this app* beside **Photos, calendars and weather**.
 
 [BRUH Photos](/bruh-photos/) can fill such a folder from a shared Google Photos or iCloud album.
 
@@ -165,7 +164,7 @@ A microphone that is off and an alarm always show, also with **Lights** off.
 
 Each button has a job for a press, a double press and a hold, and on a screen another one while the
 screensaver shows. There are
-[27 things they can do](/igor/reference/#what-a-button-or-a-swipe-can-do), from **Talk** to **Next photo**.
+[28 things they can do](/igor/reference/#what-a-button-or-a-swipe-can-do), from **Talk** to **Next photo**.
 
 To begin with:
 
@@ -191,11 +190,22 @@ Two, three and four fingers can also **slide**. For up and down, and for left an
 **Slide: brightness**, and the value follows your fingers. About the whole screen is all of it. With **Swipe: an action each way**, two
 more settings say what each direction does. To begin with, two fingers up or down change the brightness.
 
-### Sliders in steps
+### Sliders
 
-**Sliders and knobs go in steps of**, on the same page, has lights, blinds and volumes on the screen snap to 5, 10, 20, 25 or 50
-percent, and its own volume and brightness too. In the [panel editor](/igor/panels/), a slider, a dial, a blind, a player or a volume button can
-have steps of its own. What something was set to elsewhere is shown as it is.
+Light sliders are **dynamic**: how fast you slide says how exact you want to be.
+
+| Your finger | The light goes in steps of |
+|---|---|
+| **Quick** | 10% |
+| **Unhurried** | 5% |
+| **Slow** | 1%, with more room for each |
+| **Below 10%**, at any speed | 1% |
+
+So slide to about where you want the light, slow down, and dial it in without letting go.
+
+For fixed steps instead, choose 1, 5, 10, 20, 25 or 50% under **Sliders and knobs go in steps of**. Lights, blinds and volumes on that screen then
+snap to them, and so do its own volume and brightness. One slider can also be different from the others:
+[choose it in the panel editor](/igor/panels/#how-a-slider-moves).
 
 ## Sounds
 
@@ -219,15 +229,14 @@ another theme, one of some thirty other sounds, or none. If some do not follow t
 
 ### Touch sounds
 
-- **A button** sounds like a key: you hear it go down and come up again when you press it, but not when a swipe begins on it. Each one keeps its
-  sound however often you press it, and those beside it can differ a little.
+- **Every button** has the same press sound, equally loud. You hear it go down and come up again.
 - **A slider or a knob** sounds as you take hold of it and as you let go, and is silent on the way. The one for the volume lets you hear how
   loud it is as you let go.
-- **The home page** makes no sounds. The date, the weather and the events light up when you touch them.
+- **The home page** is silent. The date, the weather and the events light up when you touch them.
 - **A swipe**, such as turning a page, is silent. Choose a sound under **When you swipe** if you want one.
 
-A button and a swipe can each be one of ten recorded keys instead: **Clicky**, **Tactile**, **Thock**, **Creamy**, **Smooth**, **Buckling spring**, **Typewriter**,
-**Laptop**, **Push button** and **Toggle switch**. Turn **Touch sounds** off for silence, or only at night with **No clicks or chimes**.
+Instead of the theme's press sound, choose one of ten recorded keys: **Clicky**, **Tactile**, **Thock**, **Creamy**, **Smooth**, **Buckling spring**,
+**Typewriter**, **Laptop**, **Push button** or **Toggle switch**. Turn **Touch sounds** off for silence, or only at night with **No clicks or chimes**.
 
 ### Your own sounds
 
@@ -260,7 +269,7 @@ This was tested with another device in the place of the phone, not with a real o
 
 **Sensors** shows what a device measures right now: the light in the room, how
 the device is held, battery, temperatures inside it, sound, Bluetooth, and Wi-Fi. **Used by** leads to the settings that go by
-a measurement, which are on pages such as **Night**, **Display** and **Battery**.
+a measurement, which are on pages such as **Night**, **Display** and **Power**.
 
 ![The Sensors page for a hallway tablet: 200 lux on a bar from dark to bright, portrait and leaning back 12 degrees, and a battery at 76% and 26 degrees](./images/sensors.webp)
 
@@ -272,14 +281,25 @@ device's **Camera**. It is a moving picture of 1056×784 there.
 - **It is on only while somebody looks**, and a few seconds longer. The screen shows a small camera then.
 - **Turning the microphone off** turns the camera off too.
 
-## Batteries
+## Power and battery
 
-A tablet on the wall is always plugged in, and a battery that is kept full ages fast. **Battery** pauses
-charging above 38 °C. On a device that can run from its cable meanwhile, it also stops charging at
-80% and starts again below 60%.
+On the device's screen, **Settings › Power** has **Restart**, and on tablets **Power off** and the battery's level. Both ask once more before they
+do it. They are on [the device's own web page](/igor/home-assistant/#a-devices-own-web-page) too. You can also give
+**Restart or power off** to a [button or a swipe](#buttons-and-swipes).
 
-The Vizio remote cannot run from its cable while charging is paused, so it does not offer that limit. Its own charger
-holds the battery at about 80%.
+:::tip
+Unplug a tablet before you power it off. On the cable, it starts again by itself. To start it, hold its power button.
+:::
+
+**Battery on the home screen** chooses what the corner shows: an icon, the percentage, both, or only when it runs low.
+
+### Battery care
+
+A tablet on the wall is always plugged in, and a battery that is kept full ages fast. Charging pauses above 38 °C. On a device that can run
+from its cable meanwhile, it also stops at 80% and starts again below 60%.
+
+The Vizio remote cannot run from its cable while charging is paused, so it does not offer that limit. Its own charger holds the battery at
+about 80%.
 
 The device's own safety limits always hold, whatever you set.
 

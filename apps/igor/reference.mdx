@@ -1,11 +1,11 @@
 ---
 title: Reference
-description: Every Igor setting with its choices and default, the 27 things a button or swipe can do, and what to do when a device does not answer, hear you or show its panel.
+description: Every Igor setting with its choices and default, the 28 things a button or swipe can do, and what to do when a device does not answer, hear you or show its panel.
 tableOfContents:
   maxHeadingLevel: 3
 ---
 
-{/* The tables are made from igor 0.4.2: internal/settings/list.go, tips.go and buttons.go, and internal/panel/lists.go. Troubleshooting: homeassistant/DOCS.md, internal/panel, docs/. */}
+{/* The tables are checked against igor 0.9.7: internal/settings/list.go, tips.go and buttons.go, and internal/panel/lists.go. Troubleshooting: homeassistant/DOCS.md, internal/panel, docs/. */}
 
 Every setting is on the Igor page, on the device's own web page and, on a device with a screen, on the device. A
 device only shows the settings it has the hardware for, and some appear once the setting above them is on.
@@ -140,7 +140,7 @@ For devices with a screen.
 | **Four fingers left or right** | A slide sets the volume or the brightness while four or more fingers move left and right. A swipe does one thing for left and another for right. | Nothing · Slide: volume · Slide: brightness · Swipe: an action each way | Nothing |
 | **Swipe four fingers up**, **down**, **left**, **right** | What each direction does, once the line above it is set to a swipe. | [Any action](#what-a-button-or-a-swipe-can-do) | Nothing |
 | **Swipe between pages** | Swipe left and right to go from page to page. Turn it off to keep the screen on one. | On, Off | On |
-| **Sliders and knobs go in steps of** | Lights, blinds and volumes snap to these steps under your finger, and so do louder and quieter. At 1% each goes as finely as it always did. A part of a panel can have steps of its own. What Home Assistant sets in between is shown as it is. | 1% · 5% · 10% · 20% · 25% · 50% | 1% |
+| **Sliders and knobs go in steps of** | Dynamic: lights go in steps of 10% under a quick finger, 5% if you take your time, and 1% if you go slowly or are below 10%. With a percentage, lights, blinds and volumes snap to it, and so do louder and quieter. [More](/igor/settings/#sliders) | Dynamic for lights · 1% · 5% · 10% · 20% · 25% · 50% | Dynamic for lights |
 
 ### Buttons
 
@@ -214,11 +214,12 @@ For a device with a ring of lights.
 
 ### Camera
 
-For a device with a camera, which today is the [Echo Show 8](/igor/settings/#the-echo-shows-camera).
+For a device with a camera: the [Echo Show 8](/igor/settings/#the-echo-shows-camera) and the Lenovo Tab M10 FHD Plus.
 
 | Setting | What it does | Choices | Default |
 |---|---|---|---|
 | **Camera** | Lets Home Assistant and the Igor page ask for pictures. It is on only while somebody looks, and a small camera shows on the screen then. Turning the microphone off turns the camera off too. | On, Off | Off |
+| **Which camera** | The one Home Assistant and the Igor page see. Only the chosen one is ever on. For a device with two. | Front · Back | Front |
 
 ### Volume
 
@@ -262,12 +263,27 @@ Where a sound can come **From the theme**, it can also be the same moment from a
 | **When Home Assistant is back** | Plays when it reaches Home Assistant again after that. | From the theme · Any short sound · Your own · No sound | No sound |
 | **When it starts** | Plays when the device has started. In night mode it starts without a sound. | Igor · From the theme · Any short sound · Your own · No sound | Igor |
 
-### Battery
+### Bluetooth
+
+For devices [with Bluetooth](/igor/devices/#check-your-model).
+
+| Setting | What it does | Choices | Default |
+|---|---|---|---|
+| **Bluetooth for Home Assistant** | Makes this device a Bluetooth proxy: thermometers, plant sensors, locks and the like near it show up in Home Assistant. | On, Off | On |
+| **Play music from phones** | A paired phone finds this device among its speakers. Off lets no phone in. | On, Off | On |
+| **Let a phone pair** | Only while this is on can a new phone find this device. It turns off after one phone, or after three minutes. | On, Off | Off |
+| **Forget all phones** | Removes those that are paired. | On, Off | Off |
+
+### Power
+
+On the device and on its own web page, **Restart** and **Power off** are here too. The settings below are for devices with a battery.
+
 
 **Charge**, **Stop at**, **Charge again below** and **Fill it up once** need a device that can run from its cable while charging is paused. The Vizio XR6M10 cannot.
 
 | Setting | What it does | Choices | Default |
 |---|---|---|---|
+| **Battery on the home screen** | How its level shows in the corner. | Icon and percent · Percent · Icon · Only when it runs low | Icon and percent |
 | **Charge** | Up to a limit is easier on a battery that is always plugged in. Always full suits a device you carry around. | Up to a limit · Always full | Up to a limit |
 | **Stop at** | Charging stops when the battery reaches this. | 50% to 95% | 80% |
 | **Charge again below** | Charging starts again when the battery falls to this. | 30% to 90% | 60% |
@@ -291,7 +307,7 @@ Where a sound can come **From the theme**, it can also be the same moment from a
 | **Screensaver** | Screensaver · Next photo · Photo before |
 | **Voice** | Talk · Intercom · Talk to everyone · Microphone on or off |
 | **Sound** | Louder · Quieter · Play or pause · Stop all sound |
-| **Other** | Restart · Nothing |
+| **Other** | Restart · Restart or power off · Nothing |
 
 A button can also be set to **Only tell Home Assistant**. A device without a screen offers only what works without one.
 
@@ -307,14 +323,14 @@ A button can also be set to **Only tell Home Assistant**. A device without a scr
 | It does not wake | Look at **Microphone off** under **Voice**, and at the device's own mute button. Then set **How easily it wakes** to **More easily**. |
 | It wakes, but gives no useful answer | Try the same sentence in Home Assistant's own Assist window. If it fails there too, change the assistant there. |
 | The wrong assistant answers | Check **Voice agent** under **Voice**. |
-| No photos, no calendars, or no weather | [Sign the device in](/igor/settings/#show-your-photos) to Home Assistant, and check the photo folder, or the calendars you chose. |
-| **Update** and **Update all** do nothing | The app is 0.3.16 to 0.3.18. Update the app itself in Home Assistant, then the devices. |
+| No photos, no calendars, or no weather | They come through the Igor app: check that it runs. Then check the [photo folder](/igor/settings/#show-your-photos), or the calendars you chose. |
 | The Echo Show gives no picture from its camera | Turn **Camera** on. No picture comes while the microphone is off. |
 | A screen has no room page | Open **Panels** and choose a panel beside that screen. |
 | *The app cannot reach Home Assistant right now* on **Panels** | Wait until Home Assistant has started, then open **Panels** again. |
 | Music Assistant does not show an Echo Dot | Look whether it is there and waiting: allow it once in Music Assistant. |
 | A device is back on what it had after an install | Igor did not stay up long enough, so it [went back by itself](/igor/devices/#go-back). Run the installer again, or let Claude Code look at the reason. |
-| The intercom howls or repeats itself | Put 0.4.0 or newer on every device. They have to agree on taking turns. |
+| The intercom howls or repeats itself | Two devices hear each other. Turn the volume down on the one nearer to the other, or close a door between them. |
+| A tablet starts again after **Power off** | It is on its cable. Unplug it first. |
 | The training computer cannot connect | Use your Home Assistant's numeric address in the line, such as `http://192.168.1.10:8098`. |
 
 Something else? [Open an issue](https://github.com/bruhautomation/igor/issues) with the device's model and the
