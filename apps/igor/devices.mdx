@@ -1,12 +1,12 @@
 ---
 title: Devices & Installing
-description: Put Igor on an Echo or a tablet with one sentence to Claude Code or one command. Which devices it runs on, how to unlock yours, and how updates work.
+description: Put Igor on an Echo or a tablet with one sentence to Claude Code or one command. Which devices it runs on, how to unlock yours, how to move from TECHO5, and how updates work.
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 import Devices from '../../site/components/igor/Devices.astro';
 
-{/* Checked against igor 0.7.1: install.py, base/{takeover,settle,pick}, each device's README.md and install.md, tools/build, cmd/igorpack. */}
+{/* Checked against igor 0.8.0: install.py, base/{takeover,settle,pick}, each device's README.md and install.md, tools/build, cmd/igorpack. */}
 
 Plug the device into your computer and give Claude Code one sentence, or run one command. Igor is a whole system of its
 own: nothing else has to be on the device first, and nothing of what was there stays.
@@ -128,6 +128,78 @@ anything.
 5. **Restart it.** The clock appears after about 25 seconds.
 
 </Steps>
+
+## Move from TECHO5
+
+An Echo that runs TECHO5 has its lock off already, so you skip [the unlock](#unlock-an-echo). Igor takes TECHO5's place: it does not run on
+top of it or beside it.
+
+| It keeps | You set it again |
+|---|---|
+| Your Wi-Fi | Its name and its room |
+| What belongs to this one unit, such as its speaker's tuning | Wake words and voice agents |
+| | Colors, sounds, volume and everything about the screen |
+
+[Check your model](#check-your-model) first: TECHO5 runs on some devices that Igor does not know yet. Write down the wake words, voice agents and
+colors you use, because Igor does not read them.
+
+<Steps>
+
+1. **Note the automations that use it.** Igor's entities have other names, and an action such as `esphome.<device>_…` is gone. [Here is what Igor
+   adds](/igor/home-assistant/).
+
+2. **Remove the device from Home Assistant**, under **Settings › Devices & services › ESPHome**. Igor comes with a key of its own, so the old
+   entry cannot reach it.
+
+3. **Put Igor on it**, over the cable or over Wi-Fi.
+
+   <Tabs>
+     <TabItem label="Over the cable">
+
+   Plug it into your computer and [install Igor](#install-it) like on any other device, with Claude Code or with `python install.py`. The installer
+   talks to TECHO5's own USB console, and saves what only this device has before it changes anything.
+
+     </TabItem>
+     <TabItem label="Over Wi-Fi, with Claude Code">
+
+   The Echo stays where it stands. Let your computer in first: send your public SSH key with the action `esphome.<device>_ssh_keys`, and turn on the
+   device's SSH switch. Then paste this, with the Echo's address:
+
+   ```text wrap title="Claude Code"
+   Clone https://github.com/bruhautomation/igor. My Echo at 192.168.1.40 runs another Linux and lets me in over SSH. Put Igor on it over the network.
+   ```
+
+     </TabItem>
+     <TabItem label="Over Wi-Fi, by yourself">
+
+   Let your computer in first: send your public SSH key with the action `esphome.<device>_ssh_keys`, and turn on the device's SSH switch. Download the file for
+   your model from [the newest release](https://github.com/bruhautomation/igor/releases/latest): `igor-amazon-biscuit.tar.gz` for the Echo Dot,
+   `igor-amazon-athena.tar.gz` for the Echo Show 8, `igor-amazon-radar.tar.gz` for the Echo. Then, in Git Bash on Windows, or in a terminal on Mac
+   and Linux:
+
+   ```sh title="Echo Dot, with your Echo's address"
+   ssh root@192.168.1.40 'mkdir -p /data/igor-new && cat > /data/igor-new/all.tar.gz' < igor-amazon-biscuit.tar.gz
+   ssh root@192.168.1.40 'cd /data/igor-new && gunzip -c all.tar.gz | tar xf - && rm all.tar.gz && sh ./takeover'
+   ```
+
+   It checks that the file fits this device and arrived whole, and ends with a line that begins with `DONE`. This way saves no copy of
+   what only your device has.
+
+     </TabItem>
+   </Tabs>
+
+4. **Leave it plugged in** for ten minutes. The first start takes two or three.
+
+5. **Add it** on the [Igor page](/igor/quickstart/#add-your-device), where it shows up under **New on your network**, and choose its settings. If you have
+   several devices, [set them all at once](/igor/settings/#change-one-device-or-all-of-them).
+
+</Steps>
+
+**If Igor does not run**, the device goes back to TECHO5 by itself, and nothing is lost. Once Igor has shown that it runs, it clears away what TECHO5
+left. To return after that, install TECHO5 again the way its own instructions say.
+
+*What was tested:* the way over Wi-Fi, on an Echo Dot, an Echo and an Echo Show 8. They had TECHO5's system with an early Igor on it, not TECHO5 alone.
+The cable is not tested from TECHO5 yet. The Vizio has [its own way](#install-on-the-vizio-xr6m10).
 
 ## Go back
 

@@ -116,7 +116,7 @@ const retiredAppUrls = {
 	'/gardenrx/home-assistant/': '/bruh-garden/home-assistant/',
 	'/gardenrx/changelog/': '/bruh-garden/changelog/',
 	// Igor installs by itself now (December 2026).
-	'/igor/from-techo5/': '/igor/devices/',
+	'/igor/from-techo5/': '/igor/devices/#move-from-techo5',
 	// Igor's first address (December 2026).
 	'/openigor/': '/igor/',
 	'/openigor/quickstart/': '/igor/quickstart/',
