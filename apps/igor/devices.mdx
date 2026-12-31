@@ -11,28 +11,32 @@ Plug the device into your computer and give Claude Code one sentence, or run one
 own: nothing else has to be on the device first, and nothing of what was there stays.
 
 <Aside type="caution" title="Installing erases the device">
-Everything on it goes, and an Echo no longer works with Alexa. Only do this to a device you own and
-can do without. Stop if its battery is swollen or gets hot.
+Everything on it goes, and an Echo no longer works with Alexa. Taking the lock off an Echo, which comes first, can break it for good if
+the power goes at the wrong moment. Only do this to a device you own and can do without. Stop if its battery is swollen or gets hot.
 </Aside>
 
 ## Install it
 
+An Echo that still runs Amazon's software is locked. The lock comes off once, before the first install. Claude does it with you, and
+[each model has a guide](#unlock-an-echo) to do it yourself.
+
 <Tabs>
   <TabItem label="With Claude Code">
 
-Open [Claude Code](https://claude.com/claude-code) on the computer the device is plugged into, and paste:
+Plug the device in with a cable that carries data. Open [Claude Code](https://claude.com/claude-code) on the same computer, and paste the
+sentence below. Claude Code is an assistant that works on your computer; it needs a Claude subscription.
 
-```text title="Claude Code"
+```text wrap title="Claude Code"
 Clone https://github.com/bruhautomation/igor and install Igor on the device I plugged in.
 ```
 
 Claude finds out which device it is, takes the maker's lock off with you if there is one, installs Igor, and stays until
-the device answers in Home Assistant. It asks before anything is erased, and tells you when to press a button.
+the device answers in Home Assistant. It asks before anything is erased, and tells you when it needs something from you, such as a program or a press of a button.
 
   </TabItem>
   <TabItem label="By yourself">
 
-You need [Python](https://www.python.org/downloads/), Git, and a cable that carries data. On Mac and Linux, write `python3`.
+You need [Python](https://www.python.org/downloads/) (tick **Add to PATH**), [Git](https://git-scm.com/downloads), and a cable that carries data. Unlock an Echo first. On Mac and Linux, write `python3`.
 
 ```sh title="Terminal"
 git clone https://github.com/bruhautomation/igor
@@ -40,18 +44,19 @@ cd igor
 python install.py
 ```
 
-It says which device it found, asks for your Wi-Fi, saves what only this device has, puts Igor on it, and waits until it
-runs. `python install.py --check` only says what is plugged in and what comes next, and changes nothing.
+It says which device it found, asks before it goes on, and for your Wi-Fi if the device knows none. Then it saves what only this device
+has, puts Igor on it, and waits until it runs. If your computer has no `adb`, Google's tool for such devices, it gets it from Google, about
+8 MB. `python install.py --check` says whether the device is ready, and puts nothing on it.
 
   </TabItem>
 </Tabs>
 
-An Echo that still runs Amazon's software is locked. [Take the lock off](#unlock-an-echo) once, before the first install; Claude does that with you.
+Check it worked: the device shows up under **New on your network** on the [Igor page](/igor/quickstart/#add-your-device), where you add it to its
+room. Without the app, it is in Home Assistant under **Settings › Devices & services**.
 
-Check it worked: Home Assistant finds the device by itself, under **Settings › Devices & services**. [Add it to its room](/igor/quickstart/#add-your-device).
-
-:::tip[It cannot get stuck half way]
-The device keeps what it had until Igor has shown that it runs. If it does not, the device goes back by itself, in ten minutes or less.
+:::tip[If Igor does not run]
+The device keeps what it had right before until Igor has shown that it runs. If it does not, it goes back to that by itself, after two tries of
+seven minutes. For an Echo, that is the software the unlock left, not Alexa.
 :::
 
 ## Check your model
@@ -71,7 +76,7 @@ The device keeps what it had until Igor has shown that it runs. If it does not, 
 
 **Yours is not here?** Open Claude Code with the device beside you, and paste:
 
-```text title="Claude Code"
+```text wrap title="Claude Code"
 Clone https://github.com/bruhautomation/igor. I have an old tablet, can it run Igor? If it can, let's add it.
 ```
 
@@ -104,7 +109,7 @@ This comes once, and takes about half an hour, most of it waiting. Igor's source
 | Echo Show 8, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-athena/install.md) | A micro-USB cable and its power supply. Often several tries |
 | Echo, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-radar/install.md) | Opening it, and three contacts inside, soldered or with spring pins |
 
-- **Do not connect a new Echo to Wi-Fi before.** Amazon may update it to a version that cannot be unlocked.
+- **Keep it off the Wi-Fi until you begin.** Amazon may update it to a version that cannot be unlocked. One that was in use for years is worth a try: the unlock knows most versions, and says so when it does not know yours.
 - **Never unplug it while something is being written.**
 - **On the Echo of 2017, never connect five volts.**
 
@@ -144,9 +149,10 @@ anything.
 ## Go back
 
 **When a version does not run**, the device goes back by itself: to what it had before Igor, or to the Igor before. A new version
-has two starts and seven minutes to show that it answers.
+has two starts, of seven minutes each, to show that it answers.
 
-**To go back to Amazon's software**, use the tool that unlocked the Echo: its guide says how. What only your device has is in the
+**To go back to Amazon's software**, use the tool that unlocked the Echo: [its guide](#unlock-an-echo) says how. Nobody has tried it with an Echo that ran
+Igor, or looked whether Alexa works afterwards. What only your device has is in the
 `backups` folder of Igor's source, where the installer put it. Keep that folder.
 
 For the Vizio, writing back the maker's software in the emergency mode should work. Nobody has tried it.
