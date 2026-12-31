@@ -90,8 +90,8 @@ export const APP_LIST = [
 		blurb:
 			'Turns an old Echo or tablet into a Home Assistant voice assistant and wall panel: wake words on the device, room pages you draw yourself, an intercom, and every device set up from one page.',
 		tags: ['Voice', 'Dashboard'],
-		shot: 'kitchen.webp',
-		shotAlt: 'A kitchen wall panel: scene buttons, two light sliders, a music player and the forecast',
+		shot: 'family.webp',
+		shotAlt: 'Igor on three devices: an aurora screensaver with the time, a living room panel with scenes, light sliders and music, and an Echo Dot with its ring lit',
 		repo: 'igor', // installs from a repository of its own
 	},
 	{
