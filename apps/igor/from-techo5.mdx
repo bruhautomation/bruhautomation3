@@ -5,11 +5,11 @@ description: Move an Echo from TECHO5 to Igor over Wi-Fi. What it keeps, what yo
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-{/* Checked against igor 0.3.13: docs/MOVING-FROM-TECHO5.md, tools/install-echo.py, tools/usbconsole.py, base/echo/{move-in,image.py,firewall,install}, devices/*. */}
+{/* Checked against igor 0.3.19: docs/MOVING-FROM-TECHO5.md, tools/install-echo.py, tools/usbconsole.py, base/echo/{move-in,image.py,firewall,install}, devices/*. */}
 
 An Echo that runs [TECHO5](https://github.com/HuskerMinion/techo5) moves to Igor over your Wi-Fi, with no cable, and
 stays where it stands. Home Assistant sees the same device under the same name. Sending it takes about three
-minutes for an Echo Dot and ten for an Echo Show, once you have built the image.
+minutes for an Echo or an Echo Dot and ten for an Echo Show, once you have built the image.
 
 TECHO5 stays on the Echo as the second of its two systems, so you can [go back](#go-back).
 
@@ -20,7 +20,8 @@ TECHO5 stays on the Echo as the second of its two systems, so you can [go back](
 | **Echo Dot, 2nd generation** (2016) | Tested | Tested |
 | **Echo Show 8, 2nd generation** (2021) | Tested on one | Not tested |
 | **Vizio XR6M10** | No | Tested, as [a full install](/igor/devices/#install-on-the-vizio-xr6m10) that keeps nothing |
-| **Echo, 2nd generation**, and **Echo Dot, 3rd generation** | No installer yet | No installer yet |
+| **Echo, 2nd generation** (2017) | Tested on one | Not tested |
+| **Echo Dot, 3rd generation** | No installer yet | No installer yet |
 
 Igor does not run on the other devices TECHO5 supports. [What works on each device](/igor/devices/#what-works-on-each-device)
 lists what is still unchecked, such as touch on the Echo Show.
@@ -63,16 +64,20 @@ Write down the wake words, voice agent and colors you use now. Igor does not rea
 3. **Send Igor**, from the folder of its source, with the Echo's address, the image, and your *private* key:
 
    ```sh title="Echo Dot 2"
-   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-biscuit-0.3.13.tar.gz ~/.ssh/id_ed25519
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-biscuit-0.3.19.tar.gz ~/.ssh/id_ed25519
    ```
 
    ```sh title="Echo Show 8 (2nd gen)"
-   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-athena-0.3.13.tar.gz ~/.ssh/id_ed25519
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-athena-0.3.19.tar.gz ~/.ssh/id_ed25519
+   ```
+
+   ```sh title="Echo, 2nd gen"
+   python tools/install-echo.py wifi:192.168.1.40 out/openigor-amazon-radar-0.3.19.tar.gz ~/.ssh/id_ed25519
    ```
 
    It checks that the image fits this Echo, copies it into the spare system, and restarts. Leave the Echo plugged in.
 
-4. **Wait for** *It runs, and is here to stay*. The Echo keeps Igor only after it has run for a minute and a half on a Dot,
+4. **Wait for** *It runs, and is here to stay*. The Echo keeps Igor only after it has run for a minute and a half on an Echo or a Dot,
    or five minutes on a Show.
 
 </Steps>
@@ -84,7 +89,7 @@ An Echo Dot can also go [over USB](/igor/devices/#install-an-echo-dot-over-usb).
 ## Finish on the Igor page
 
 1. **Choose its wake words and voice agents** again under [Voice](/igor/voice/#two-wake-words-two-assistants).
-2. **Set its colors and screen.** For several devices, [change them all at once](/igor/settings/#change-one-device-or-all-of-them).
+2. **Set its colors and screen.** [**Compare settings**](/igor/settings/#bring-a-new-device-into-line) gives it those of your other devices.
 3. **Delete what TECHO5 left.** Its own entities, such as the SSH switch, stay on the device's page in Home Assistant as
    unavailable.
 
@@ -104,7 +109,7 @@ python tools/usbconsole.py <serial> run "reboot"
 ```
 
 The first command lists the serial numbers. On Linux and Mac the console is a serial port: run `slotctl rollback` and then
-`reboot` there. This is tested on the Echo Dot, and not yet on the Echo Show.
+`reboot` there. This is tested on the Echo Dot, and not yet on the other Echos.
 
 <Aside type="caution" title="A second system takes TECHO5's place">
 Updates of the program, the usual kind, leave TECHO5 where it is. The first time you send
