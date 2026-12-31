@@ -1,155 +1,126 @@
 ---
 title: Devices & Installing
-description: Which Echos and tablets run Igor, what works on each one, how to install it over Wi-Fi or USB, how to go back, and how updates work.
+description: Put Igor on an Echo or a tablet with one sentence to Claude Code or one command. Which devices it runs on, how to unlock yours, and how updates work.
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* Checked against igor 0.3.13: devices/{vizio-xr6m10,amazon-biscuit,amazon-athena,amazon-radar,amazon-crumpet}/README.md, docs/MOVING-FROM-TECHO5.md, tools/build, tools/env.sh, tools/install-echo.py, base/echo, cmd/igorpack. */}
+{/* Checked against igor 0.4.2: install.py, base/{takeover,settle,pick}, each device's README.md and install.md, tools/build, cmd/igorpack. */}
 
-Three devices run Igor today. You build the software for yours on your own computer, because it
-holds the maker's files, which cannot be shared.
+Plug the device into your computer and give Claude Code one sentence, or run one command. Igor is a whole system of its
+own: nothing else has to be on the device first, and nothing of what was there stays.
 
 <Aside type="caution" title="Installing erases the device">
-Everything on it goes, and an Echo no longer works with Alexa. Only do this to a device you own and
-can do without. Stop if its battery is swollen or gets hot.
+Everything on it goes, and an Echo no longer works with Alexa. Taking the lock off an Echo, which comes first, can break it for good if
+the power goes at the wrong moment. Only do this to a device you own and can do without. Stop if its battery is swollen or gets hot.
 </Aside>
+
+## Install it
+
+An Echo that still runs Amazon's software is locked. The lock comes off once, before the first install. Claude does it with you, and
+[each model has a guide](#unlock-an-echo) to do it yourself.
+
+<Tabs>
+  <TabItem label="With Claude Code">
+
+Plug the device in with a cable that carries data. Open [Claude Code](https://claude.com/claude-code) on the same computer, and paste the
+sentence below. Claude Code is an assistant that works on your computer; it needs a Claude subscription.
+
+```text wrap title="Claude Code"
+Clone https://github.com/bruhautomation/igor and install Igor on the device I plugged in.
+```
+
+Claude finds out which device it is, takes the maker's lock off with you if there is one, installs Igor, and stays until
+the device answers in Home Assistant. It asks before anything is erased, and tells you when it needs something from you, such as a program or a press of a button.
+
+  </TabItem>
+  <TabItem label="By yourself">
+
+You need [Python](https://www.python.org/downloads/) (tick **Add to PATH**), [Git](https://git-scm.com/downloads), and a cable that carries data. Unlock an Echo first. On Mac and Linux, write `python3`.
+
+```sh title="Terminal"
+git clone https://github.com/bruhautomation/igor
+cd igor
+python install.py
+```
+
+It says which device it found, asks before it goes on, and for your Wi-Fi if the device knows none. Then it saves what only this device
+has, puts Igor on it, and waits until it runs. If your computer has no `adb`, Google's tool for such devices, it gets it from Google, about
+8 MB. `python install.py --check` says whether the device is ready, and puts nothing on it.
+
+  </TabItem>
+</Tabs>
+
+Check it worked: the device shows up under **New on your network** on the [Igor page](/igor/quickstart/#add-your-device), where you add it to its
+room. Without the app, it is in Home Assistant under **Settings › Devices & services**.
+
+:::tip[If Igor does not run]
+The device keeps what it had right before until Igor has shown that it runs. If it does not, it goes back to that by itself, after two tries of
+seven minutes. For an Echo, that is the software the unlock left, not Alexa.
+:::
 
 ## Check your model
 
-| Device | Igor on it | Install |
+| Device | How to get in | Igor on it |
 |---|---|---|
-| **Vizio XR6M10** tablet remote | Installed and in use | USB |
-| **Echo Dot, 2nd generation** (2016) | Installed and in use | Wi-Fi from TECHO5, or USB |
-| **Echo Show 8, 2nd generation** (2021) | Installed on one, since December 2026 | Wi-Fi from TECHO5 |
-| **Echo, 2nd generation** (2017) | Nobody has started it on one | No installer yet |
-| **Echo Dot, 3rd generation** (2019) | Nobody has started it on one | No installer yet |
+| **Echo Dot, 2nd generation** (2016) | Over USB, no opening | In use |
+| **Echo Show 8, 2nd generation** (2021) | Over USB, no opening | In use, on one |
+| **Echo, 2nd generation** (2017) | It has to be opened for three contacts | In use, on one |
+| **Vizio XR6M10** tablet remote | [By hand](#install-on-the-vizio-xr6m10) | In use |
+| **Echo Dot, 3rd generation** (2019) | No installer yet | Nobody has started it on one |
 
+- The Echo Dot is the small round one with a flat top and a ring of twelve lights, **RS03QR**.
+- The Echo Show 8 says **A8H3N2**. The first one, from 2019, is another device and does not work.
+- The Echo of 2017 is the cylinder with a cover that comes off, **XC56PY**.
 - The Vizio says **XR6M10** on its back. The XR6P10 looks the same and does not work.
-- The Echo Dot is the small round one with a flat top and a ring of twelve lights.
-- The first Echo Show 8, from 2019, is another device and does not work.
 
-For the last two, the hardware is written down and the drivers are tested on a PC only. Their cases have
-to be opened, and three points inside connected.
+**Yours is not here?** Open Claude Code with the device beside you, and paste:
+
+```text wrap title="Claude Code"
+Clone https://github.com/bruhautomation/igor. I have an old tablet, can it run Igor? If it can, let's add it.
+```
 
 ## What works on each device
 
-| | Vizio XR6M10 | Echo Dot 2 | Echo Show 8 (2nd gen) |
-|---|---|---|---|
-| **Screen** | 6 inches, 1280×720, turns with the tablet | None | 8 inches, 1280×800, on its long side |
-| **Touch** | Yes | None | Not checked yet |
-| **Microphones** | Yes, hears you over its own music | Seven. Not measured with loud music | Four. The wake word by voice is not checked yet |
-| **Speaker** | Yes | Yes | Yes |
-| **Ring of lights** | None | Yes, every color and movement | None |
-| **Buttons** | Yes | Yes, tested by signal and not by hand | Not checked yet |
-| **Light sensor** | Yes | No driver yet | Yes, its lux are not calibrated |
-| **Motion** | Yes | None | None |
-| **Wi-Fi** | Yes. 2.4 GHz is steadier than 5 GHz | WPA2. WPA3 does not work | Yes |
-| **Bluetooth** | No | No | No |
-| **Camera** | It has none | It has none | Not checked yet. [Still pictures, off until you turn it on](/igor/settings/#the-echo-shows-camera) |
-| **Live camera pictures** | Up to 1920×1080. A 4K camera shows single pictures | None | Not checked yet |
+| | Vizio XR6M10 | Echo Dot 2 | Echo Show 8 (2nd gen) | Echo, 2nd gen |
+|---|---|---|---|---|
+| **Screen** | 6 inches, 1280×720, turns with the tablet | None | 8 inches, 1280×800, on its long side | None |
+| **Touch** | Yes | None | Not checked yet | None |
+| **Microphones** | Yes, hears you over its own music | Seven. Not measured with loud music | Four | Seven. Found and started, not tested yet |
+| **Speaker** | Yes | Yes | Yes | Yes |
+| **Ring of lights** | None | Yes, every color and movement | None | Yes, every color and movement |
+| **Buttons** | Yes | Yes, tested by signal and not by hand | Not checked yet | Volume tested by signal. Action not tested |
+| **Light sensor** | Yes | No driver yet | Yes, its lux are not calibrated | Yes |
+| **Motion** | Yes | None | None | None |
+| **Wi-Fi** | Yes. 2.4 GHz is steadier than 5 GHz | WPA2. WPA3 does not work | Yes | WPA2. WPA3 does not work |
+| **Bluetooth** | No | No | No | No |
+| **Camera** | It has none | It has none | Not checked yet. [Still pictures, off until you turn it on](/igor/settings/#the-echo-shows-camera) | It has none |
+| **Live camera video** | Up to 1920×1080. A 4K camera shows single pictures | None | The same. How smoothly it runs was not measured yet | None |
 
-An Echo Dot answers about 25 seconds after it starts, and the Vizio shows its clock after about the
-same time.
+An Echo answers about 20 seconds after it starts, and the Vizio shows its clock after about 25.
 
-## What you need
+## Unlock an Echo
 
-- **A computer with Linux, or Windows with WSL**, to build on, and **Go 1.27 or newer**.
-- **Igor's source.** Every command on this page runs from its folder.
+This comes once, and takes about half an hour, most of it waiting. Igor's source has a guide for each model:
 
-  ```sh title="Terminal"
-  git clone https://github.com/bruhautomation/igor
-  cd igor
-  ```
+| Device | Guide | What it takes |
+|---|---|---|
+| Echo Dot, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-biscuit/install.md) | A micro-USB cable |
+| Echo Show 8, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-athena/install.md) | A micro-USB cable and its power supply. Often several tries |
+| Echo, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-radar/install.md) | Opening it, and three contacts inside, soldered or with spring pins |
 
-- **Python**, for sending an image to an Echo.
-- **For an Echo: [TECHO5](https://github.com/HuskerMinion/techo5) on it first.** This is the small Linux
-  that Igor starts from. It starts the hardware and keeps two systems on the Echo, so a bad install
-  goes back by itself. Its own pages have the unlock for each model, such as
-  [the one for the Echo Dot](https://github.com/HuskerMinion/techo5-dot). Neither Echo has to be opened.
+- **Keep it off the Wi-Fi until you begin.** Amazon may update it to a version that cannot be unlocked. One that was in use for years is worth a try: the unlock knows most versions, and says so when it does not know yours.
+- **Never unplug it while something is being written.**
+- **On the Echo of 2017, never connect five volts.**
 
 :::danger[Never go back to Amazon's old software]
-Going back to Fire OS 5, or to an older unlock, destroys an Echo Dot for good. On an Echo Show, never
+Going back to Fire OS 5, or to an older unlock, destroys an Echo or an Echo Dot for good. On an Echo Show, never
 write `tee1`, `lk` or the preloader: the device cannot be brought back.
 :::
 
-:::tip[With Claude Code]
-The source holds a skill that walks through all of this, and through adding a device nobody has done yet.
-Open the folder in Claude Code and say *"I have an old tablet, can it run this?"*
-:::
-
-## Install on an Echo
-
-### Build it
-
-<Steps>
-
-1. **Unlock the Echo and put TECHO5 on it**, as its page for your model describes. Keep the backup that
-   it makes.
-
-2. **Save the root file system of a TECHO5 release** for your model. It is one of the files of the release, such as
-   `techo5-dot-rootfs-….tar.gz` for the Dot. Rename it and do not unpack it:
-
-   | Device | Save as | Release known to work |
-   |---|---|---|
-   | Echo Dot 2 | `~/openigor-parts/amazon-biscuit/rootfs.tar.gz` | 1.0.119 |
-   | Echo Show 8 (2nd gen) | `~/openigor-parts/amazon-athena/rootfs.tar.gz` | 1.6.88 |
-
-   The Echo Show also has to run TECHO5's own 6.18 kernel. Its TECHO5 page says how to put it on.
-
-3. **Make a signing key**, once. Later you can then send a whole new system over Wi-Fi. An Echo Show has no other
-   tested way to get one.
-
-   ```sh
-   go run ./cmd/igorpack -new-key ~/igor.key
-   ```
-
-   This writes the private half to `~/igor.key` and prints the public half. Put the printed line in
-   `base/update.pub`, in place of what is there. Keep the private half somewhere safe.
-
-4. **Build it.**
-
-   <Tabs>
-     <TabItem label="Echo Dot 2">
-       ```sh
-       IGOR_SIGN=~/igor.key tools/build amazon-biscuit out
-       ```
-     </TabItem>
-     <TabItem label="Echo Show 8 (2nd gen)">
-       ```sh
-       IGOR_SIGN=~/igor.key tools/build amazon-athena out
-       ```
-     </TabItem>
-   </Tabs>
-
-</Steps>
-
-Check it worked: the `out` folder holds a file that starts with `openigor-` and your device's name and
-ends in `.tar.gz`. That is the image. The one that ends in `.igor` is for [later updates](#send-a-system-over-wi-fi).
-
-### Move an Echo over Wi-Fi
-
-An Echo that runs TECHO5 and is in Home Assistant needs no cable. It keeps its name, its Wi-Fi and its
-place in Home Assistant. [Moving from TECHO5](/igor/from-techo5/) has the steps, what you set again, and how to go back.
-
-### Install an Echo Dot over USB
-
-The Dot keeps its name, its Wi-Fi and its place in Home Assistant this way too.
-
-Connect it by USB. These commands run in Windows itself, with Python for Windows, because WSL does not see the USB port.
-Copy the image out of WSL first if you built it there. The first command lists the serial numbers:
-
-```sh
-python tools/usbconsole.py
-python tools/install-echo.py <serial> out/openigor-amazon-biscuit-0.3.13.tar.gz
-```
-
-This takes about four minutes. On Linux and Mac the Dot's console is a serial port: copy the image to
-`/data` on the Dot, run `slotctl install /data/<image>` there, then `reboot`.
-
 ## Install on the Vizio XR6M10
 
-This is the longest route, and there is no package to download. The outline below shows what it takes.
+This is the longest route, and there is no installer for it yet: its files hold each tablet's own calibration, so you build them yourself, on Linux or in WSL. The outline below shows what it takes.
 [The device's page](https://github.com/bruhautomation/igor/tree/main/devices/vizio-xr6m10) has the
 details, and the skill for Claude Code walks through them.
 
@@ -177,13 +148,12 @@ anything.
 
 ## Go back
 
-**When Igor does not start**, an Echo goes back to TECHO5 by itself. It has to stay up for a minute
-and a half on an Echo Dot, and five minutes on an Echo Show. An Echo Show tries three times, 15
-minutes each, so give it 45 minutes.
+**When a version does not run**, the device goes back by itself: to what it had before Igor, or to the Igor before. A new version
+has two starts, of seven minutes each, to show that it answers.
 
-**To go back yourself**, run `slotctl rollback` and then `reboot` on the Echo's USB console. This is
-tested on the Echo Dot, and not yet on the Echo Show. This leads
-to TECHO5 until you have installed Igor a second time. After that it leads to the version of Igor before.
+**To go back to Amazon's software**, use the tool that unlocked the Echo: [its guide](#unlock-an-echo) says how. Nobody has tried it with an Echo that ran
+Igor, or looked whether Alexa works afterwards. What only your device has is in the
+`backups` folder of Igor's source, where the installer put it. Keep that folder.
 
 For the Vizio, writing back the maker's software in the emergency mode should work. Nobody has tried it.
 
@@ -194,25 +164,41 @@ There are two kinds, and nearly every one is the first.
 | | What it is | How it gets there |
 |---|---|---|
 | **The program** | Igor itself. It takes seconds and the device does not restart. | The app brings it. Select **Update** or **Update all** on the Igor page, or use Home Assistant's own update page. |
-| **The system** | Everything around it: kernel, drivers, base system. It changes rarely. | You build it and send it with **Install a system file**, under **About**. |
+| **The firmware** | The system around it: start, kernel, drivers. It changes rarely. | Plug the device in and run `python install.py` once more, from the newest source. All settings stay. |
 
-After you update the app in Home Assistant, its devices offer the same version. A device tries the new
+After you update the app in Home Assistant, its devices offer the same version. The version beside the name at the top of the Igor page
+opens **What's new**, with the program and the firmware each device has. A device tries the new
 one and goes back to the one before by itself when it does not start properly.
 
-**About** says **Needs one update over USB first** for a device that cannot take updates from the app
-yet. It needs Igor 0.3.0 or newer once, put on the way you installed it.
+### Send firmware over Wi-Fi
 
-### Send a system over Wi-Fi
+This is for those who build Igor themselves. A device takes firmware over Wi-Fi only when it is signed with the key the device was built
+with, and the ready images are signed for nobody but their maker.
 
-A device only takes a system signed with the key it was built with. If you made one [before the first build](#build-it),
-get the newer source, build again with the same key, and choose the file that ends in `.igor` under
-**About › Install a system file**. This works for the Vizio too.
+<Steps>
 
-Without your own key, a new system has to go on over USB. Nobody has tried that on an Echo Show.
+1. **Make a key**, once. This needs [Go](https://go.dev/dl/), on Linux or in WSL.
+
+   ```sh
+   go run ./cmd/igorpack -new-key ~/igor.key
+   ```
+
+   It writes the private half to `~/igor.key` and prints the public half. Put the printed line in `base/update.pub`, in place of
+   what is there. Keep the private half somewhere safe.
+
+2. **Build and install** once over the cable.
+
+   ```sh
+   IGOR_SIGN=~/igor.key tools/build amazon-biscuit out
+   python install.py --file out/igor-amazon-biscuit.tar.gz
+   ```
+
+3. **From then on**, build with the same key and choose the file that ends in `.igor` under **About › Install a firmware file**.
+
+</Steps>
 
 ## Not there yet
 
-- Ready images to download
-- Installers for the other Echos
+- Installers for the Vizio and for the Echo Dot, 3rd generation
 - Android and iPad apps
 - Bluetooth, and the Echo Dot's light sensor

@@ -1,11 +1,11 @@
 ---
 title: Changing Settings
-description: Set up one Igor device or all of them at once. Previews, saved sets, screensavers, night mode, the light ring, buttons, battery care and updates.
+description: Set up one Igor device or all of them at once. Search, house settings, screensavers, calendars, night mode, the light ring, buttons, battery care and updates.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-{/* Checked against igor 0.3.13: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
+{/* Checked against igor 0.4.2: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
 
 **Settings**, the first part of the Igor page, holds every setting of every device. Each one, with its default, is in the
 [Reference](/igor/reference/).
@@ -24,7 +24,7 @@ import { Steps } from '@astrojs/starlight/components';
 
 </Steps>
 
-![Five devices chosen in the list, the Screensaver page with a picture for each choice, and a large preview of a sunset with the time and weather](./images/settings.webp)
+![Five devices chosen in the list, two marked with 1 setting differs, the Screensaver page with a picture for each choice, and a large preview of a photo with the time and weather](./images/settings.webp)
 
 - **Mixed** means that the chosen devices differ. What you do not touch stays different.
 - **The small button at the end of a setting** opens it for each device by itself.
@@ -34,14 +34,27 @@ import { Steps } from '@astrojs/starlight/components';
 
 The page works on a phone too.
 
-### Use the same settings again
+### Find a setting
 
-Before you select **Apply**, select **Save as a set** and give your changes a name. The set then stands
-under **Saved sets**. Choose other devices, select the set, then select **Apply**. A device skips the settings it has no
-hardware for.
+**Search** at the top of the Igor page finds a setting by its name or by what it does. You change it right in the results, for the
+devices you chose, and select **Apply**. It finds
+devices, panels and wake words too. Press **/** to start and **Esc** to close it.
 
-A set holds the changes you just made, not everything a device is set to. To give two devices the same settings,
-choose both and change them together.
+### Say how every device should be
+
+Select the small house beside a setting to make its value the **house setting**. If the chosen devices differ, it asks which
+value you mean. This changes no device. Select the house again to undo it.
+
+A device that differs gets a mark in the list. **Use house settings** there sets all of that device's back, once you select
+**Apply**. **House settings** below the list shows every one you made.
+
+Names, rooms and other things that belong to one device cannot be house settings.
+
+### Bring a new device into line
+
+**Compare settings**, also below the list, shows where a device differs from another one, or from most of them. It takes over
+what you leave ticked. Names and rooms are left alone. What depends on the place, such as the volume or a microphone that is off,
+is not ticked to begin with.
 
 ### On the device itself
 
@@ -50,28 +63,41 @@ Each device also has [a web page of its own](/igor/home-assistant/#a-devices-own
 
 ![The quick panel on a device: a brightness slider, and buttons for Night mode, Screensaver, Screen off, Home and Settings](./images/quick-panel.webp)
 
+## Home screen
+
+**Style**, on the **Home screen** page, chooses what a screen shows when nothing else is going on: Clock, Big clock, Clock in the
+corner, Clock and events, Clock and weather, Clock, weather and events, Today's plan, or The week.
+
+![Eight home screens: a clock, a big clock, a clock in the corner, a clock with events, with the weather, with both, today's plan, and the week](./images/home-styles.webp)
+
+The weather and the events come from Home Assistant, so the device has to be [signed in](#show-your-photos). Timers and music show up in
+every style. Touch the date to open the calendar, and the weather for the forecast.
+
 ## Screensavers
 
 The screensaver starts after five minutes without a touch. Choose **Photos**, **Clock**, **Aurora**,
-**Stars**, **A mix** of them, or **Nothing**, which turns the screen off.
+**Stars**, your **Calendar**, **A mix** of them, or **Nothing**, which turns the screen off.
 **Aurora** and **Stars** have sliders for their speed and intensity, and **Still** stops them.
 
 ![Two photos side by side with the time and weather, an aurora, a dial clock, and a clock in words](./images/screensavers.webp)
 
+On a tablet that can tell, such as the Vizio, **When something comes close** wakes the screen as your hand comes near, without a
+touch. It can also listen, or show the clock, the room page or the quick panel. It does nothing until you choose.
+
 ### Show your photos
 
 Photos come from a folder in Home Assistant's media, and a device has to be signed in to Home Assistant
-to read them. The weather on the home screen needs the same sign-in.
+to read them. The weather on the home screen and [calendars](#calendars) need the same sign-in.
 
 <Steps>
 
 1. **Put photos in a folder** under Home Assistant's media, for example by uploading them on Home Assistant's
    **Media** page under **My media**. The device looks in `photos` until you choose another.
 
-2. **Open the device's own web page** in a browser, at the address that **About** shows. Enter the
-   [six-digit code](/igor/home-assistant/#a-devices-own-web-page).
+2. **Choose the screen** on the Igor page and select **Sign in**. The button shows above the settings of a screen that is
+   not signed in yet.
 
-3. **Select Sign in** under **Home Assistant**, and sign in there. Do this once for each device.
+3. **Sign in** on Home Assistant's own page, which opens. Do this once for each device.
    From another network, the browser comes back to an address that ends in `.nip.io`. This is a free service on the internet
    that turns a name with the device's address in it into that address.
 
@@ -79,13 +105,29 @@ to read them. The weather on the home screen needs the same sign-in.
 
 </Steps>
 
-Check it worked: **About** on the Igor page shows *Signed in* beside **Photos and weather**.
+Check it worked: **About** on the Igor page shows *Signed in* beside **Photos, calendars and weather**.
 
 [BRUH Photos](/bruh-photos/) can fill such a folder from a shared Google Photos or iCloud album.
 
 Two upright photos stand side by side on a wide screen, and two wide ones are stacked on an upright screen,
 when one alone would leave much of it empty. **Which photos** can limit them to landscape, portrait, or
 those that match the screen.
+
+## Calendars
+
+A screen can show Home Assistant's calendars. Choose the screen on the Igor page, then the calendars on its **Calendar** page; none show until you do. Each keeps the color it has in
+Home Assistant, and the device has to be [signed in](#show-your-photos).
+
+![A month with colored events, and today's and tomorrow's events listed beside it](./images/calendar-month.webp)
+
+- **A page of their own** is one swipe from the clock, with the month, the week and what is coming up. Tap a day to see it.
+- **The [home screen](#home-screen)** shows the next events, or your day or week at a glance.
+- **The screensaver** can be the calendar. **Next event on top**, on the **Screensaver** page, adds one line to another screensaver. It is off
+  until you turn it on, because everybody who passes by can read it.
+
+![A week in seven columns with colored events](./images/calendar-week.webp)
+
+The device looks for changes every few minutes. It shows events and does not change them.
 
 ## Night mode
 
@@ -103,19 +145,21 @@ At night the screen dims to 12%, its colors turn warm, and the screensaver becom
 | **Always** | Day and night |
 | **When the room is dark** | By the device's light sensor |
 
-For a dark room, **Dark means below** is the light under which the room counts as dark, 3 lux to begin with. A
-lit room is 50 lux or more, one lamp in a corner about 10, and a dark bedroom under 3. Night starts when
-the light has stayed below it for 45 seconds. It ends when the light has stayed at least 9 lux above that, or twice as
-bright if that is more, for another 45. Two sliders change these waits, from **At once** to 30 minutes. The page shows the light in the room now.
+For a dark room, **Dark means at most** is the light up to which the room counts as dark, 3 lux to begin with. A
+lit room is 50 lux or more, one lamp in a corner about 10, a dark bedroom 3 or less, and 0 is no light at all. Night starts when
+the room has stayed that dark for 45 seconds. It ends when it has been clearly brighter for another 45, and the page says from
+how much. Two sliders change these waits, from **At once** to 30 minutes. The page shows the light in the room now.
+
+**Aurora** and **Stars** have a speed and an intensity of their own for the night.
 
 Night can also limit the volume, turn off clicks and chimes, and stop calls and announcements from other devices.
 
-The ring of an Echo Dot dims to 30% at night and never below 5%. If you use it [as a lamp](#the-light-ring) and want it dark at
+The ring of an Echo or an Echo Dot dims to 30% at night and never below 5%. If you use it [as a lamp](#the-light-ring) and want it dark at
 night, turn its light off in Home Assistant with an automation.
 
 ## The light ring
 
-An Echo Dot shows what it does with its ring. **Lights** sets a color and a movement for listening, thinking,
+An Echo or an Echo Dot shows what it does with its ring. **Lights** sets a color and a movement for listening, thinking,
 answering, alarms, and a microphone that is off. **When nothing happens** can make it a small lamp the rest
 of the time.
 
@@ -126,10 +170,8 @@ A microphone that is off and an alarm always show, also with **Lights** off.
 ## Buttons and swipes
 
 Each button has a job for a press, a double press and a hold, and on a screen another one while the
-screensaver shows. **Gestures** does the same for swipes and taps, also taps with two, three or four fingers and
-swipes with three. Those with more fingers do nothing until you choose what, except that two fingers sliding up or down
-change the brightness. There are
-[26 things they can do](/igor/reference/#what-a-button-or-a-swipe-can-do), from **Talk** to **Next photo**.
+screensaver shows. There are
+[27 things they can do](/igor/reference/#what-a-button-or-a-swipe-can-do), from **Talk** to **Next photo**.
 
 To begin with:
 
@@ -137,13 +179,34 @@ To begin with:
 |---|---|---|
 | **Power** | Screen on or off | Quick panel |
 | **Volume up**, **Volume down** | Louder, quieter. During photos: next photo, photo before | Repeats |
-| **Action** (Echo Dot) | Talk | Nothing |
-| **Mute** (Echo Dot) | Microphone on or off | Nothing |
+| **Action** (Echo, Echo Dot) | Talk | Nothing |
+| **Mute** (Echo, Echo Dot) | Microphone on or off | Nothing |
 
 A double press does nothing until you give it a job, which keeps a single press fast. Until then, two quick presses are
 two presses. While an alarm or
 timer rings, any button stops it. Home Assistant
 [hears of the presses too](/igor/home-assistant/#use-a-button-in-an-automation).
+
+### Taps, swipes and slides
+
+**Gestures** chooses what taps with one to four fingers do, a finger that stays, and swipes. It is the same on the clock, on the
+screensaver and at night. On a screen that rests, a touch wakes it too and presses nothing below; when the screen was off, one tap only
+turns it on.
+
+Two, three and four fingers can also **slide**. For up and down, and for left and right, choose **Slide: volume** or
+**Slide: brightness**, and the value follows your fingers. About the whole screen is all of it. With **Swipe: an action each way**, two
+more settings say what each direction does. To begin with, two fingers up or down change the brightness.
+
+### Sliders in steps
+
+**Sliders and knobs go in steps of**, on the same page, has lights, blinds and volumes on the screen snap to 5, 10, 20, 25 or 50
+percent, and its own volume and brightness too. In the [panel editor](/igor/panels/), a slider, a dial, a blind, a player or a volume button can
+have steps of its own. What something was set to elsewhere is shown as it is.
+
+### Touch sounds
+
+A touch sounds like the key of a keyboard: **Clicky**, **Tactile**, **Thock**, **Laptop** or **Typewriter**, on the **Sound and touch** page.
+You hear each one when you choose it. Turn **Touch sounds** off for silence, or only at night with **No clicks or chimes**.
 
 ## Sensors
 
@@ -160,7 +223,6 @@ device's **Camera**. These are still pictures of 1056×784, not video.
 
 - **It is on only while somebody looks**, and a few seconds longer. The screen shows a small camera then.
 - **Turning the microphone off** turns the camera off too.
-- **It needs a new system.** An Echo Show from before 0.3.8 gets it with [a system file](/igor/devices/#send-a-system-over-wi-fi), and not with **Update**.
 
 Igor's own list of devices has this camera as not checked yet.
 
