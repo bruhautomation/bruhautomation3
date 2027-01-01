@@ -5,16 +5,16 @@
  */
 const drawings = import.meta.glob('./devices/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const draw = (id: string) => drawings[`./devices/${id}.svg`].replace('role="img"', 'aria-hidden="true"').replace(/<title>.*?<\/title>/, '');
-const repo = 'https://github.com/bruhautomation/igor/blob/main/devices/';
 
+// anchor: the in-page install section each card jumps to (see devices.mdx "Install your device").
 const devices = [
-	{ id: 'amazon-biscuit', name: 'Echo Dot', which: '2nd generation, 2016', model: 'RS03QR', way: 'Unlock over USB', guide: 'amazon-biscuit/install.md', state: 'In use', short: 'Echo Dot 2' },
-	{ id: 'amazon-athena', name: 'Echo Show 8', which: '2nd generation, 2021', model: 'A8H3N2', way: 'Unlock over USB', guide: 'amazon-athena/install.md', state: 'In use', short: 'Echo Show 8' },
-	{ id: 'amazon-radar', name: 'Echo', which: '2nd generation, 2017', model: 'XC56PY', way: 'Open it, three contacts', guide: 'amazon-radar/install.md', state: 'In use', short: 'Echo 2' },
-	{ id: 'nabucasa-voice-pe', name: 'Voice Preview Edition', which: 'Home Assistant, by Nabu Casa', way: 'No lock, over USB', guide: 'nabucasa-voice-pe/install.md', state: 'New', short: 'Voice PE' },
-	{ id: 'vizio-xr6m10', name: 'Vizio tablet remote', which: '6 inches', model: 'XR6M10', way: 'Build it yourself', guide: 'vizio-xr6m10/README.md', state: 'In use', short: 'Vizio' },
-	{ id: 'amazon-crumpet', name: 'Echo Dot', which: '3rd generation, 2019', model: 'C78MP8', way: 'No installer yet', guide: 'amazon-crumpet/README.md', state: 'Not started yet' },
-	{ id: 'lenovo-tb-x606f', name: 'Lenovo Tab M10 FHD Plus', which: '2nd generation, 2020', model: 'TB-X606F', way: 'Unlock over USB, build it yourself', guide: 'lenovo-tb-x606f/README.md', state: 'New' },
+	{ id: 'amazon-biscuit', name: 'Echo Dot', which: '2nd generation, 2016', model: 'RS03QR', way: 'Unlock over USB', guide: 'amazon-biscuit/install.md', anchor: 'echo-dot-2nd-generation', state: 'In use', short: 'Echo Dot 2' },
+	{ id: 'amazon-athena', name: 'Echo Show 8', which: '2nd generation, 2021', model: 'A8H3N2', way: 'Unlock over USB', guide: 'amazon-athena/install.md', anchor: 'echo-show-8', state: 'In use', short: 'Echo Show 8' },
+	{ id: 'amazon-radar', name: 'Echo', which: '2nd generation, 2017', model: 'XC56PY', way: 'Open it, three contacts', guide: 'amazon-radar/install.md', anchor: 'echo-2nd-generation', state: 'In use', short: 'Echo 2' },
+	{ id: 'nabucasa-voice-pe', name: 'Voice Preview Edition', which: 'Home Assistant, by Nabu Casa', way: 'No lock, over USB', guide: 'nabucasa-voice-pe/install.md', anchor: 'voice-preview-edition', state: 'New', short: 'Voice PE' },
+	{ id: 'vizio-xr6m10', name: 'Vizio tablet remote', which: '6 inches', model: 'XR6M10', way: 'Build it yourself', guide: 'vizio-xr6m10/README.md', anchor: 'vizio-tablet-remote', state: 'In use', short: 'Vizio' },
+	{ id: 'amazon-crumpet', name: 'Echo Dot', which: '3rd generation, 2019', model: 'C78MP8', way: 'No installer yet', guide: 'amazon-crumpet/README.md', anchor: 'echo-dot-3rd-generation', state: 'Not started yet' },
+	{ id: 'lenovo-tb-x606f', name: 'Lenovo Tab M10 FHD Plus', which: '2nd generation, 2020', model: 'TB-X606F', way: 'Unlock over USB, build it yourself', guide: 'lenovo-tb-x606f/README.md', anchor: 'lenovo-tab-m10-fhd-plus', state: 'New' },
 ];
 const columns = devices.filter((d) => d.short);
 
@@ -54,7 +54,7 @@ const icon = (k: string) => `<svg viewBox="0 0 16 16" width="18" height="18" ari
 			<li class:list={['card', { later: !d.short }]}>
 				<span class="drawing" set:html={draw(d.id)} />
 				<span class="words">
-					<a class="name" href={repo + d.guide}>{d.name}</a>
+					<a class="name" href={'#' + d.anchor}>{d.name}</a>
 					<span class="which">{d.which}</span>
 					{d.model && <span class="model">Says <b>{d.model}</b></span>}
 				</span>
