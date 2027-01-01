@@ -544,6 +544,7 @@ export default defineConfig({
 								{ label: 'iPad & Android Apps', slug: 'igor/tablet-apps' },
 								{ label: 'Changing Settings', slug: 'igor/settings' },
 								{ label: 'Panels', slug: 'igor/panels' },
+								{ label: 'Faces, Themes & Sounds', slug: 'igor/customize' },
 								{ label: 'Voice, Intercom & Music', slug: 'igor/voice' },
 								{ label: 'Home Assistant', slug: 'igor/home-assistant' },
 								{ label: 'Reference', slug: 'igor/reference' },

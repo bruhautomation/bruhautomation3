@@ -1,0 +1,132 @@
+---
+title: Faces, Themes & Sounds
+description: "Give Igor a home screen, a screensaver, colors and sounds of your own. Choose one from the gallery, or describe what you want to an AI agent, which makes it, shows you a picture and puts it on the device."
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+{/* Checked against igor 0.9.16: gallery/, skills/customize-igor, internal/face, internal/ui/own.go, internal/web/own.go. Pictures are the gallery's own. */}
+
+You say what you would like to see, and an AI agent makes it and puts it on your device. Or you take one from the
+[gallery](https://github.com/bruhautomation/igor/blob/main/gallery/README.md), where everything has a picture.
+
+| | |
+|:---:|:---:|
+| ![Poster: the time in large display type on warm paper, with an orange sun](./images/gallery/poster.webp) **Poster**, a face | ![Rings: seconds, minutes and hours as three rings beside the weather and the next event](./images/gallery/rings.webp) **Rings**, a face |
+| ![Chronometer: a watch with a red second hand and a date window](./images/gallery/chronometer.webp) **Chronometer**, a face | ![Dusk hills: a low sun behind purple hills, with the time](./images/gallery/dusk-hills.webp) **Dusk hills**, a screensaver |
+| ![Paper: dark ink on a warm light background](./images/gallery/paper.webp) **Paper**, a theme | ![Neon: violet with pink marks](./images/gallery/neon.webp) **Neon**, a theme |
+
+| You can change | With | On |
+|---|---|---|
+| The home screen and the screensaver | A **face** | Devices with a screen |
+| The colors of everything Igor draws | A **theme** | Devices with a screen. On an Echo Dot, a theme sets the color and movement of its light ring |
+| Chimes, timers and alerts | A **sound set** | Devices with a speaker |
+| The controls of a room | A [**panel**](/igor/panels/) | Screens, through the Igor app |
+
+## Before you start
+
+- The device has Igor 0.9.16 or newer. [Update it](/igor/devices/#updates) on the Igor page.
+- Your computer is in the same network as the device. You need no cable, and nothing on the device is erased.
+- The computer has [Python](https://www.python.org/downloads/), Git and an AI agent that can run commands, such as Claude Code, Codex or OpenCode.
+- You know the device's address and its code. In Home Assistant, open **Settings › Devices & services › ESPHome** and your device.
+  **Visit** opens the device's own page, and its address is in the browser's address bar. **Settings code** is the code.
+
+## Use one from the gallery
+
+<Steps>
+
+1. **Choose one** in the [gallery](https://github.com/bruhautomation/igor/blob/main/gallery/README.md).
+
+2. **Tell your agent**, with the folder of the one you chose:
+
+   ```text wrap title="Your AI agent"
+   Clone https://github.com/bruhautomation/igor and put the face gallery/faces/rings on my device.
+   ```
+
+3. **Give it the address and the code** when it asks.
+
+</Steps>
+
+Check it worked: the device shows it within seconds. Tell your agent *"undo that"* to get back what was there before.
+
+A face can be the home screen, the screensaver or both. Say which one you want, or it is used for everything it was made for.
+
+## Make your own
+
+```text wrap title="Your AI agent"
+Clone https://github.com/bruhautomation/igor. Make me an Igor home screen with a large clock and our calendar, and put it on my Echo Show.
+```
+
+The agent draws a picture with a made-up home, looks at it, and shows it to you. Nothing changes on the device until you like it.
+Say what to change in plain words: *"the date is too small"*, *"more like an old railway clock"*.
+
+A face can show the time and date, the weather, the next days of your calendar, what is playing, timers and the battery. It can have
+your own fonts and pictures. A touch can open the weather, the calendar or the room's panel. It cannot switch anything:
+that is what [panels](/igor/panels/) are for.
+
+Timers, music and messages from Igor show on top of every face. At night, its colors turn warm like the rest.
+
+## Change or remove it
+
+What you added is in the device's [settings](/igor/settings/), at the end of each list:
+
+| Added | Where |
+|---|---|
+| A face for the home screen | **Home screen › Style** |
+| A face for the screensaver | **Screensaver › Show** |
+| A theme | **Display › Theme** |
+| Sounds | **Sounds**, for each moment |
+
+Choose something else there at any time. To take one off the device, ask your agent to remove it. A device keeps 24 faces and themes and 40 sounds.
+
+<Aside type="note">
+Home Assistant's own list of home screens and screensavers learns of a new one when the device starts the next time.
+</Aside>
+
+## Share yours
+
+Others can use what you made. Ask your agent:
+
+```text wrap title="Your AI agent"
+Share my Igor face.
+```
+
+**A screenshot is required.** The agent makes one with a made-up home, and shows you everything that would be public before you say yes. With a
+GitHub account and Git, it becomes a pull request. Without Git, you get [a form](https://github.com/bruhautomation/igor/issues/new?template=gallery.yml) that is
+filled in, and you drag in the picture and the files. That needs a GitHub account too.
+
+You choose the name it is shown under and its license. Share only what is yours, or what you may share: no logos, characters or sounds of a company.
+
+## How they are written
+
+Each one is a folder with one small text file, and its pictures, fonts or sounds beside it:
+
+```text
+gallery/
+├── faces/rings/          face.json
+├── themes/deep-sea/      theme.json
+├── sounds/glass-bells/   sounds.json and .wav files
+└── panels/movie-night/   panel.yaml
+```
+
+This is a whole face:
+
+```json title="face.json"
+{
+  "igor": 1,
+  "name": "Plain",
+  "use": ["home", "screensaver"],
+  "background": {"fade": ["#14202b", "#0a1016"]},
+  "parts": [
+    {"kind": "text", "at": [60, 180, 1160, 300], "text": "{time}", "size": 300, "digits": true},
+    {"kind": "text", "at": [60, 500, 1160, 60], "text": "{weekday}, {month} {day}", "size": 44, "color": "quiet"}
+  ]
+}
+```
+
+It is never a program, so one from somebody else cannot run anything on your device. One that cannot be drawn is left out, and Igor shows its own.
+
+Everything a file can hold: [faces](https://github.com/bruhautomation/igor/blob/main/skills/customize-igor/references/faces.md),
+[themes](https://github.com/bruhautomation/igor/blob/main/skills/customize-igor/references/themes.md),
+[sounds](https://github.com/bruhautomation/igor/blob/main/skills/customize-igor/references/sounds.md) and
+[panels](https://github.com/bruhautomation/igor/blob/main/skills/customize-igor/references/panels.md).
