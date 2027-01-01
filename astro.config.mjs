@@ -549,6 +549,7 @@ export default defineConfig({
 								{ label: 'Voice, Intercom & Music', slug: 'igor/voice' },
 								{ label: 'Home Assistant', slug: 'igor/home-assistant' },
 								{ label: 'Reference', slug: 'igor/reference' },
+								{ label: 'Privacy', slug: 'igor/privacy' },
 								{ label: 'Changelog', slug: 'igor/changelog' },
 							],
 						},
