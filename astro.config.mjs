@@ -542,6 +542,7 @@ export default defineConfig({
 								{ label: 'Devices & Installing', slug: 'igor/devices' },
 								{ label: 'Google Home Hub', slug: 'igor/nest-hub', badge: { text: 'In development', variant: 'caution' } },
 								{ label: 'iPad & Android Apps', slug: 'igor/tablet-apps' },
+								{ label: 'Compared With Others', slug: 'igor/compare' },
 								{ label: 'Changing Settings', slug: 'igor/settings' },
 								{ label: 'Panels', slug: 'igor/panels' },
 								{ label: 'Faces, Themes & Sounds', slug: 'igor/customize' },
