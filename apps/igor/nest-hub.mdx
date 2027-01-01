@@ -1,0 +1,64 @@
+---
+title: Google Home Hub & Nest Hub
+description: Can Igor run on a Google Home Hub or a Nest Hub? Not yet. What blocks it, what we found probing two locked units, and how you can help.
+---
+
+import { Aside, LinkButton } from '@astrojs/starlight/components';
+
+{/* An explanation page, not a how-to: there is no install to follow yet. Grounded in the project's own research notes on two owned units (Home Hub Gen 1, astro/S905D2G; Nest Hub 2nd gen, nelson/elaine/S905D3G), January 2027. No recovered secrets or firmware are published here. */}
+
+<Aside type="tip" title="Want to help?">
+This one is unsolved, and that is exactly why it is here. If you have a Nest Hub factory-image dump, a glitching rig you have used against an Amlogic chip, or reverse-engineering notes for the S905D3G boot chain, [open a discussion](https://github.com/bruhautomation/igor/discussions/new/choose). Even a question or a lead helps.
+</Aside>
+
+Igor does not run on a Google Home Hub or a Nest Hub yet. This page says why, what two owned units gave up under probing, and where the real openings are, so anyone who picks it up starts where we left off.
+
+The work covers two devices: the first **Google Home Hub** (2018, Amlogic `S905D2G`) and the **Nest Hub, 2nd generation** (2021, Amlogic `S905D3G`). Both now run Google's Fuchsia, and both are locked from the factory. Everything below was done over the single micro-USB port under the foot, on units we own.
+
+## Why it is hard
+
+Three locks stand between the port and a custom system that survives a reboot. None of them has fallen.
+
+| The lock | What it is | State |
+|---|---|---|
+| **Boot password** | Before the chip accepts anything over USB, it checks a password held in one-time fuses. The check is in the chip's mask ROM, and the password never crosses the USB port. | Solid |
+| **Verified boot (AVB)** | Every system image the chip loads, on all three slots — the two it boots from and a recovery slot — is signature-checked. The only way past is an "unlocked" flag set deep in the firmware, which a locked device never sets. | Solid |
+| **Signed first stage** | The very first code the chip runs is signed against Amlogic's own key. There is no way to read it out or patch it without first beating one of the locks above. | Solid |
+
+The older unlock tools for Amlogic chips (`amlogic-usbdl`, `chipicopwn`) break a different family that left the USB download path open. Both Hubs close it, so those tools do not apply.
+
+## What a locked unit still allows
+
+Probing was not wasted. On a locked Nest Hub 2nd gen, over the port alone:
+
+- **Fastboot and the low-level "burn mode" are both reachable**, with a button held at power-on.
+- **Several partitions accept a write while the device is locked** — `tpl_a/b/r`, `zircon_a/b/r`, `vbmeta_a/b/r` and `fvm`, with `misc` erasable. This is wider than expected, and it matches Google's public U-Boot source (commit `21f9a0a977`), which does not compile the per-partition write protection in.
+- **`fastboot flash tpl_b` returns `OKAY`** on a locked production unit — the first public receipt of a write to a boot-adjacent partition here. The catch: that slot was already marked unbootable, so the write lands in dead space. Running anything from it still means beating verified boot first.
+- **Google's own "unplug it 11 times" recovery trick does not skip verification.** It forces the recovery slot, but the image there is still signature-checked. It is useful plumbing for the day a bypass lands, not a bypass itself.
+- **The boot password is active from the first instant.** In burn mode the chip answers exactly one request (an identify, once per plug-in) and then waits for a password on everything else. A sweep of every request code, and a deeper sweep of the one band of codes that had never been probed before, turned up nothing more. The password gate sits at the chip level, as the community already assumed.
+
+The Nest Hub 2nd gen on the bench took most of the probing, and the findings above are for it. The older Google Home Hub got a lighter look: its fastboot is reachable too, and its verified boot looks weaker than the Nest Hub's in one path, but it re-locks itself on every reboot, and nothing was written to it.
+
+## What we ruled out
+
+So nobody walks these again:
+
+- `amlogic-usbdl` and `chipicopwn` — gated by the boot password on both units.
+- The on-screen recovery mode — shows up on USB but answers no request, so there is no surface there.
+- Fuchsia's network service — compiled out of the shipping build.
+- The bootloader's USB file parsers — hardened; about 885,000 fuzzed inputs, no crash.
+- The unlock-credential chain — fails closed at every step without Google's keys.
+- A downgrade to an older, exploitable build — no public signed image for these exists.
+- A password leak or brute force — the password lives behind the fuse check; none has surfaced, and there is no tractable brute force.
+
+## The real openings
+
+Software probing over USB is spent. What is left needs gear or luck:
+
+1. **Glitch the password check.** Drop the chip's voltage at the exact moment it compares the password, with a tool like a ChipWhisperer. On similar silicon this has worked. Our rough estimate from the bench work: about 1 in 4 for a lasting install, better than 2 in 3 for a one-time break that dumps the chip's state. This is a bench tool only — any install Igor ships has to need no rig.
+2. **A factory-image leak.** One dump of the signed firmware would turn most of this from attack into engineering. Nothing to do but watch.
+3. **Swap the mainboard.** Replace the Amlogic board with a small carrier that runs Igor directly, keeping the Hub's screen, speakers, microphones and touch. The most reliable path, and the most work.
+
+## How to help
+
+These are owned units, and nothing secret or copyrighted is published here. If you can move any of the three openings above — a factory-image dump, a working glitch setup for the S905D3G, or reverse-engineering notes on its boot chain — say so in [GitHub Discussions](https://github.com/bruhautomation/igor/discussions). For the devices Igor does run on today, see [Devices & installing](/igor/devices/).
