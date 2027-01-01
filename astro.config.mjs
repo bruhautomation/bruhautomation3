@@ -545,6 +545,7 @@ export default defineConfig({
 								{ label: 'Compared With Others', slug: 'igor/compare' },
 								{ label: 'Changing Settings', slug: 'igor/settings' },
 								{ label: 'Panels', slug: 'igor/panels' },
+								{ label: 'Faces, Themes & Sounds', slug: 'igor/customize' },
 								{ label: 'Voice, Intercom & Music', slug: 'igor/voice' },
 								{ label: 'Home Assistant', slug: 'igor/home-assistant' },
 								{ label: 'Reference', slug: 'igor/reference' },
