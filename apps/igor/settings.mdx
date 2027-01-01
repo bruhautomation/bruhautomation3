@@ -5,7 +5,7 @@ description: Set up one Igor device or all of them at once. Search, house settin
 
 import { Steps } from '@astrojs/starlight/components';
 
-{/* Checked against igor 0.9.7: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
+{/* Checked against igor 0.9.10: homeassistant/DOCS.md, internal/settings/{list,tips,buttons}.go, internal/panel/app.js, internal/ui/panel.go. */}
 
 **Settings**, the first part of the Igor page, holds every setting of every device. Each one, with its default, is in the
 [Reference](/igor/reference/).
@@ -24,7 +24,7 @@ import { Steps } from '@astrojs/starlight/components';
 
 </Steps>
 
-![Five devices chosen in the list, two marked with 1 setting differs, the Screensaver page with a picture for each choice, and a large preview of a photo with the time and weather](./images/settings.webp)
+![Four devices chosen in the list, another one marked with 1 setting differs, the Screensaver page with a picture for each choice, and a large preview of a photo with the time and weather](./images/settings.webp)
 
 - **Mixed** means that the chosen devices differ. What you do not touch stays different.
 - **The small button at the end of a setting** opens it for each device by itself.
@@ -129,14 +129,18 @@ At night the screen dims to 12%, its colors turn warm, and the screensaver becom
 
 ![The Night page: What changes at night, set times from 10 PM to 7 AM, brightness 12%, warm colors, and a preview of a dim clock in warm red](./images/night.webp)
 
-**Turn night mode on** has four choices:
+**Turn night mode on** has five choices:
 
 | Choice | When it is night |
 |---|---|
 | **At set times** | From 10 PM to 7 AM, until you choose other times |
 | **From sunset to sunrise** | By the sun where you live |
 | **Always** | Day and night |
+| **Only by hand** | When you or an automation turn it on, until one of you turns it off |
 | **When the room is dark** | By the device's light sensor |
+
+You can turn night mode on and off at any time, whatever starts it: with **Night mode** in the quick panel, or with the device's **Night mode** switch in
+[Home Assistant](/igor/home-assistant/#start-the-night-from-an-automation).
 
 For a dark room, **Dark means at most** is the light up to which the room counts as dark, 3 lux to begin with. A
 lit room is 50 lux or more, one lamp in a corner about 10, a dark bedroom 3 or less, and 0 is no light at all. Night starts when
@@ -156,7 +160,7 @@ An Echo or an Echo Dot shows what it does with its ring. **Lights** sets a color
 answering, alarms, and a microphone that is off. **When nothing happens** can make it a small lamp the rest
 of the time.
 
-![The Lights page for the Living room Dot: colors, movements for listening, thinking and answering, and a preview of the ring in amber](./images/ring.webp)
+![The Lights page for the Den Dot: colors, movements for listening, thinking and answering, and a preview of the ring in violet](./images/ring.webp)
 
 A microphone that is off and an alarm always show, also with **Lights** off.
 
@@ -192,20 +196,25 @@ more settings say what each direction does. To begin with, two fingers up or dow
 
 ### Sliders
 
-Light sliders are **dynamic**: how fast you slide says how exact you want to be.
+A light's slider has two scales, so that a dim light is as exact to set as a bright one.
 
-| Your finger | The light goes in steps of |
-|---|---|
-| **Quick** | 10% |
-| **Unhurried** | 5% |
-| **Slow** | 1%, with more room for each |
-| **Below 10%**, at any speed | 1% |
+| Where the light is | The slider's height is | It goes in steps of |
+|---|---|---|
+| **Above 20%** | 0 to 100% | 5% |
+| **Below 20%** | 0 to 20% | 1% |
 
-So slide to about where you want the light, slow down, and dial it in without letting go.
+Slide down past 20% and the slider opens up under your finger. Slide back up past the top and it closes again. To turn the light off, pull down
+in one quick swipe, or past the bottom. The number above the slider is what the light is at, and the small **20** inside shows that the slider is open.
 
-For fixed steps instead, choose 1, 5, 10, 20, 25 or 50% under **Sliders and knobs go in steps of**. Lights, blinds and volumes on that screen then
-snap to them, and so do its own volume and brightness. One slider can also be different from the others:
-[choose it in the panel editor](/igor/panels/#how-a-slider-moves).
+![A kitchen's five light sliders: four show 0 to 100%, and the one named Table is at 12% and shows 0 to 20%, with finer marks at its sides](./images/lights.webp)
+
+**How sliders move**, on the **Gestures** page, changes this for a screen:
+
+- **Lights zoom in below 20%** is how it begins.
+- **Lights go by your speed**: a quick finger goes in steps of 10%, an unhurried one 5%, and a slow one 1%. Below 10% it is always 1%.
+- **Steps of 1%** to **Steps of 50%**: lights, blinds and volumes on that screen snap to them, and so do its own volume and brightness.
+
+One slider can also be different from the others: [choose it in the panel editor](/igor/panels/#how-a-slider-moves).
 
 ## Sounds
 
@@ -221,7 +230,7 @@ press, a finished timer and a ringing intercom belong together.
 | **Chimes** | Hand chimes, which ring the longest |
 | **Soft** | Pure tones, the least noticeable |
 
-Press the triangle to hear a little of the theme that is chosen. **Play on** plays it on a device instead of in your browser.
+Select the triangle to hear a little of the theme that is chosen. **Play on** plays it on a device instead of in your browser.
 
 Below it is a line for each moment in which a device makes a sound: when it starts, when it listens and has heard you, when something goes wrong, when a
 timer ends, when the microphone goes off, and more. Each says **From the theme** until you choose something else for it: the same moment from
@@ -245,8 +254,8 @@ every device gets it. Then choose it for any moment. Your sounds stay in Igor's 
 
 ## Bluetooth
 
-An Echo Dot, an Echo or a Vizio can lend its Bluetooth to Home Assistant, and play music from a phone. The page **Bluetooth** has both, and
-both are on from the start. The [device table](/igor/devices/#check-your-model) says which devices have it.
+Most devices can lend their Bluetooth to Home Assistant, and some also play music from a phone. The
+[device table](/igor/devices/#check-your-model) says which. Both are on from the start, on the **Bluetooth** page.
 
 ### For Home Assistant
 
@@ -271,7 +280,7 @@ This was tested with another device in the place of the phone, not with a real o
 the device is held, battery, temperatures inside it, sound, Bluetooth, and Wi-Fi. **Used by** leads to the settings that go by
 a measurement, which are on pages such as **Night**, **Display** and **Power**.
 
-![The Sensors page for a hallway tablet: 200 lux on a bar from dark to bright, portrait and leaning back 12 degrees, and a battery at 76% and 26 degrees](./images/sensors.webp)
+![The Sensors page for a hallway tablet: 200 lux on a bar from dark to bright, landscape and leaning back 12 degrees, and a battery at 76% and 26 degrees](./images/sensors.webp)
 
 ## The Echo Show's camera
 

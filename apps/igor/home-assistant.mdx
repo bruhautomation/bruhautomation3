@@ -3,7 +3,7 @@ title: Home Assistant
 description: The entities and actions an Igor device adds to Home Assistant, automations that use its buttons and screen, and how the app and the devices reach each other.
 ---
 
-{/* Checked against igor 0.4.2: cmd/igord/{entities,buttons,lights}.go, internal/ha/device.go, internal/web/web.go, internal/panel/app.js, homeassistant/config.yaml. */}
+{/* Checked against igor 0.9.10: cmd/igord/{entities,buttons,lights}.go, internal/ha/device.go, internal/web/web.go, internal/panel/app.js, homeassistant/config.yaml. */}
 
 Each device joins Home Assistant through the built-in ESPHome integration, encrypted. That carries voice, sound
 and every control, and keeps working when the Igor app is stopped or not installed. [Panels](/igor/panels/) come from the
@@ -23,7 +23,7 @@ What you see depends on the device: an Echo Dot has no screen entities.
 | A **button** event for each button | A press, a double press or a hold |
 | **Screen power** switch | The screen, on or off |
 | **Show screensaver**, **Hide screensaver** buttons | Starts or ends it now |
-| **Night now** switch | Night mode, on or off now |
+| **Night mode** switch | [Night mode](/igor/settings/#night-mode), on or off now |
 | **Lux** | The light in the room |
 | **Something close** | Whether something is near the screen, on a tablet that can tell |
 | **Battery**, **Battery voltage**, **Battery temperature** | On a device with a battery |
@@ -61,6 +61,23 @@ name stays when you rename the device. **Intercom** on the Igor page shows it.
     - action: esphome.igor_1a2b3c_show_message
       data:
         message: The washer is done.
+```
+
+### Start the night from an automation
+
+Set **Turn night mode on** to [**Only by hand**](/igor/settings/#night-mode), so that nothing else starts it. This turns it on with a bedtime switch of
+yours, and off in the morning:
+
+```yaml title="automations.yaml"
+- alias: Night mode on the bedroom screen
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.bedtime
+      to: ["on", "off"]
+  actions:
+    - action: "switch.turn_{{ trigger.to_state.state }}"
+      target:
+        entity_id: switch.bedroom_screen_night_mode
 ```
 
 ### Use a button in an automation
@@ -107,5 +124,5 @@ It asks for a six-digit code, which is new each time the device starts. Read it:
 - **The Echo Show's camera** is off until you turn it on. After that, Home Assistant and the Igor page can ask it for
   pictures, and the screen shows a small camera while it is on.
 - **The Igor page** shows for administrators only.
-- **Port 8098** of the app is where devices get their panels, photos, calendars and the weather, and the training computer gets its work, each with a key.
+- **Port 8098** of the app is where devices get their panels, photos, calendars and the weather, and the PC that [trains a wake word](/igor/voice/#a-wake-word-of-your-own) gets its work, each with a key.
 - **A panel** can only work the things it shows, in the ways it shows them.

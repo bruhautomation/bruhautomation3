@@ -6,7 +6,7 @@ description: Put Igor on an Echo or a tablet with one sentence to Claude Code or
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 import Devices from '../../site/components/igor/Devices.astro';
 
-{/* Checked against igor 0.8.0: install.py, base/{takeover,settle,pick}, each device's README.md and install.md, tools/build, cmd/igorpack. */}
+{/* Checked against igor 0.9.10: install.py, base/{takeover,settle,pick}, each device's README.md and install.md, tools/build, cmd/igorpack. */}
 
 Plug the device into your computer and give Claude Code one sentence, or run one command. Igor is a whole system of its
 own: nothing else has to be on the device first, and nothing of what was there stays.
@@ -14,6 +14,8 @@ own: nothing else has to be on the device first, and nothing of what was there s
 <Aside type="caution" title="Installing erases the device">
 Everything on it goes, and an Echo no longer works with Alexa. Taking the lock off an Echo, which comes first, can break it for good if
 the power goes at the wrong moment. Only do this to a device you own and can do without. Stop if its battery is swollen or gets hot.
+
+Keep a locked Echo off the Wi-Fi until you begin. Amazon may update it to a version that cannot be unlocked.
 </Aside>
 
 :::tip[An iPad, or an Android tablet you want to keep as it is?]
@@ -77,21 +79,23 @@ seven minutes. For an Echo, that is the software the unlock left, not Alexa.
 An Echo answers about 20 seconds after it starts, the Vizio shows its clock after about 25, and the Voice Preview Edition is there in
 about 6. The Echo Show's camera is [off until you turn it on](/igor/settings/#the-echo-shows-camera).
 
-The **Lenovo Tab M10 FHD Plus** runs Igor since December 2026, on one tablet so far: its screen, touch, speakers, microphone, Bluetooth and both cameras work.
+On the **Lenovo Tab M10 FHD Plus**, the screen, touch, speakers, microphone, Bluetooth and both cameras work, on one tablet so far.
 There is no ready file for it yet, so you build it yourself. [Its page](https://github.com/bruhautomation/igor/tree/main/devices/lenovo-tb-x606f) says how.
 
-Many more are **prepared** in the same way — a head start for whoever has one, gathered from what others have published, with every fact
-marked known, unknown, or risky, and none of it yet tested on a real device. Old Echos and Echo Shows, Fire tablets, smart displays and
-clocks, a wall panel and a small voice box all have notes now. [The full list](https://github.com/bruhautomation/igor/blob/main/docs/DEVICES.md)
-shows which are ready to try and which cannot be done yet, and when you have one in hand, Claude Code reads its notes and picks up where the
-last person left off. However it goes, [telling us how it went](https://github.com/bruhautomation/igor/issues/new?template=device-result.yml) —
-whether it worked or not — is what keeps the list growing and honest.
+### If yours is not here
 
-**Yours is not here?** Open Claude Code with the device beside you, and paste:
+[The full list](https://github.com/bruhautomation/igor/blob/main/docs/DEVICES.md) has notes on many more devices: Echos, Fire tablets, smart displays,
+clocks and wall panels. They say what is known, what is not, and what is risky. Nobody has started Igor on those yet.
+
+A tablet with Android 7 or later can run Igor as [an app](/igor/tablet-apps/) instead, which erases nothing.
+
+Open Claude Code with the device beside you, and paste this. It reads the notes, or starts new ones:
 
 ```text wrap title="Claude Code"
 Clone https://github.com/bruhautomation/igor. I have an old tablet, can it run Igor? If it can, let's add it.
 ```
+
+[Tell us how it went](https://github.com/bruhautomation/igor/issues/new?template=device-result.yml), also when it did not work.
 
 ## Unlock an Echo
 
@@ -103,13 +107,13 @@ This comes once, and takes about half an hour, most of it waiting. Igor's source
 | Echo Show 8, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-athena/install.md) | A micro-USB cable and its power supply. Often several tries |
 | Echo, 2nd generation | [Unlock it](https://github.com/bruhautomation/igor/blob/main/devices/amazon-radar/install.md) | Opening it, and three contacts inside, soldered or with spring pins |
 
-- **Keep it off the Wi-Fi until you begin.** Amazon may update it to a version that cannot be unlocked. One that was in use for years is worth a try: the unlock knows most versions, and says so when it does not know yours.
+- **One that was in use for years is worth a try.** The unlock knows most of Amazon's versions, and says so when it does not know yours.
 - **Never unplug it while something is being written.**
 - **On the Echo of 2017, never connect five volts.**
 
 :::danger[Never go back to Amazon's old software]
 Going back to Fire OS 5, or to an older unlock, destroys an Echo or an Echo Dot for good. On an Echo Show, never
-write `tee1`, `lk` or the preloader: the device cannot be brought back.
+write the parts named `tee1`, `lk` or preloader. They start the device, and it cannot be brought back without them.
 :::
 
 ## Install on the Vizio XR6M10
@@ -127,10 +131,10 @@ anything.
 
 1. **Save the partitions** in the chip's emergency mode, the calibration above all.
 
-2. **Write lk2nd to `boot`.** From then on the tablet starts in lk2nd's fastboot. Vizio's own fastboot
+2. **Write lk2nd**, a small program that starts other systems, **to `boot`.** From then on the tablet starts in lk2nd's fastboot. Vizio's own fastboot
    takes no commands, and only 15 seconds on the power button lead out of it.
 
-3. **Make the parts** in `~/openigor-parts/vizio-xr6m10`: the kernel and its drivers, a small Alpine
+3. **Make the parts** in `~/igor-parts/vizio-xr6m10`: the kernel and its drivers, a small Alpine
    Linux, and the radio's firmware from the tablet itself.
 
 4. **Build** with `tools/build vizio-xr6m10 out`, then write `system.img` to `system` and `cache.img` to
@@ -142,7 +146,7 @@ anything.
 
 ## Move from TECHO5
 
-An Echo that runs TECHO5 has its lock off already, so you skip [the unlock](#unlock-an-echo). Igor takes TECHO5's place: it does not run on
+TECHO5 is another free system for Echos. An Echo that runs it has its lock off already, so you skip [the unlock](#unlock-an-echo). Igor takes TECHO5's place: it does not run on
 top of it or beside it.
 
 | It keeps | You set it again |
@@ -298,6 +302,6 @@ This is for those who build Igor themselves. A device takes a system over Wi-Fi 
 
 ## Not there yet
 
-- Installers for the Vizio and for the Echo Dot, 3rd generation
+- Installers for the Vizio, the Lenovo and the Echo Dot of the 3rd generation
 - The [iPad app](/igor/tablet-apps/) in the App Store. You sign it yourself for now
-- Bluetooth on the Echo Show 8 and the Voice Preview Edition
+- Bluetooth on the Echo Show 8
