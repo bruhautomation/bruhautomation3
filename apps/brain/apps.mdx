@@ -29,6 +29,7 @@ import Demo from '../../site/components/brain/Demo.astro';
 | [BRUH Twinkly](#bruh-twinkly) | *"Make a slow warm twinkle for the tree."* | Everything but deleting a look |
 | [BRUH Boxes](#bruh-boxes) | *"How many hours does the yard still need?"* | Everything but deleting a box |
 | [BRUH Photos](#bruh-photos) | *"Did the photo frame album sync?"* | Read the albums and sync one |
+| [Igor](#igor) | *"Make the clock bigger."* | Change all of it. Some changes need your yes |
 | [BRUH Cast](#bruh-cast) | *"Show the cameras on the kitchen screen for a minute."* | Show a page, reload it, put the usual one back |
 | [BRUH Print](#bruh-print) | *"Print three freezer-bag labels for bolognese."* | Print up to 10 labels |
 | [BRUH Minecraft](#bruh-minecraft) | *"Teleport Alex to Sam and make it day."* | Play, not administer |
@@ -39,7 +40,7 @@ import Demo from '../../site/components/brain/Demo.astro';
 ## Rules for every app
 
 - **Tools appear only where the app is.** A house without BRUH Bambu Studio is offered no `bambu_*` tool, on any channel.
-- **The app decides.** Each tool calls the app's own Home Assistant services, and the app says no when it should. BRUH Browser has no integration, so brAIn calls its API with a token the app writes.
+- **The app decides.** Each tool calls the app's own Home Assistant services, and the app says no when it should. BRUH Browser and Igor have no integration, so brAIn calls their apps directly.
 - **The usual checks apply.** An agent's [Blocked services](/brain/voice/#what-every-agent-is-held-to) list applies, and [protected entities](/brain/safety/#protected-entities) are refused. A speaker or scene named to a voice agent has to be one that agent can see.
 - **Voice may use, and may not administer.** Each section says what an agent at the default **Voice assistant** level can do. The rest needs **Whole house** or **Full admin**, or the chat. [Voice →](/brain/voice/#your-other-bruh-apps-by-voice)
 - **Ask how they are.** *"Is BRUH Print all right?"* reads each installed app's version, whether it is running, whether an update waits, the errors in its log and whether its integration is set up (`bruh_addon_status`). Not on a voice-level agent.
@@ -215,6 +216,46 @@ BRUH Photos never gives an album's link back, and nothing brAIn runs on its own 
 | --- | --- |
 | `photos_status` | Each album: photos and videos saved, folder, last and next sync, any problem, and its settings. Read-only. |
 | `photos_edit` | Add, change, sync or remove an album, or stop a sync that is running. |
+
+</details>
+
+## Igor
+
+Voice assistants and wall panels on old Echos and tablets. [Igor →](/igor/) Needs brAIn 5.13.0. Faces, themes and sounds need Igor 0.9.17.
+
+Ask: *"Turn the kitchen one down at night"*, *"make the clock bigger"*, *"add the porch light to the den panel"*, *"make the timer sound like a soft bell"*, *"undo that"*.
+
+brAIn changes any setting, every [panel](/igor/panels/) and each part of it, and the [faces, themes and sounds](/igor/customize/). It uses one from Igor's gallery, changes it, or makes what you describe. It also names a device, moves it to another room, updates it, and adds one that is waiting. When a name could be two devices, it asks which.
+
+**Undo that** takes back the newest change brAIn made on Igor. Say it again for the one before, up to 30 changes. By voice, only changes made by voice count. What somebody changed since is left as it is.
+
+**Voice** may do all of this, also at the default **Voice assistant** level. brAIn asks for your yes before:
+
+- turning the microphone off, changing a wake word or which assistant answers
+- changing which Home Assistant a device belongs to, or keeping Igor's tablet app from starting after a restart
+- turning the camera on, or letting the intercom answer by itself
+- pairing or forgetting Bluetooth phones, or no longer lending Bluetooth to Home Assistant
+- updating or adding a device
+- putting a panel you already have on another screen, when it holds something you have not exposed to voice
+- removing a panel, a face or a theme. This cannot be undone, so brAIn asks in the chat too
+
+brAIn never adds anything in [`protected_entities`](/brain/safety/#protected-entities) to a panel. By voice, it does not add what you have not [exposed](/brain/voice/#what-it-sees) either. brAIn cannot change a device's Wi-Fi or its sign-in to Home Assistant.
+
+<details>
+<summary>Tools</summary>
+
+| Tool | What it does |
+| --- | --- |
+| `igor_status` | Each device and panel, a device's settings, and the devices waiting to be added. Read-only. |
+| `igor_set` | Change settings on one or more devices, name or move one, update, add, or make one chime so you find it. |
+| `igor_panel` | One panel as text. Read-only. |
+| `igor_panel_guide` | What a panel can hold and how it is written. Read-only. |
+| `igor_panel_save` | Save a panel or change a part of it, put it on screens, take its last change back, or remove it. |
+| `igor_panel_picture` | A panel as a picture, before it is saved. An agent with a wider level can also see what a screen shows now. |
+| `igor_look` | The gallery, the faces and themes on a device, and how one is written. Read-only. |
+| `igor_look_save` | Use, change or make a face, a theme or sounds, or remove one. |
+| `igor_look_picture` | A face or theme as a picture, with a made-up home on it. |
+| `igor_undo` | Take back the last change brAIn made on Igor. |
 
 </details>
 
