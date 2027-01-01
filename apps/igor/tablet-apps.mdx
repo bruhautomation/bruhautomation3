@@ -1,0 +1,140 @@
+---
+title: iPad & Android Apps
+description: Put Igor on an iPad, iPhone or Android tablet without erasing it. How to install the apps, keep them on the screen of a wall tablet, and what they can and cannot do next to a device that runs Igor itself.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+{/* Checked against igor 0.9.9 on its branch android-app: ios/README.md, android/README.md, internal/hw/helper, internal/settings/list.go. Change the links to main once it is merged. */}
+
+Some tablets cannot give up their own system, and some you want to keep as they are. For those, Igor is an app. It has the same panels, wake
+words, intercom, music and settings as every other Igor device, and you set it up on the same page in Home Assistant. Nothing is unlocked or erased.
+
+The app lives by the rules of iPadOS or Android, so it cannot do everything Igor does when it
+[replaces the system](/igor/devices/). [The table](#what-each-one-can-do) shows where they differ.
+
+<Aside type="note" title="Early versions">
+The iPad app runs on a real iPad. The Android app has run only in emulators so far, with Android 7 and 16. [Tell us how it
+goes](https://github.com/bruhautomation/igor/issues) on yours.
+
+The Igor page in Home Assistant shows these apps from version 0.9.9, which is not out yet. Until then, add them under **Settings › Devices & services**.
+</Aside>
+
+## Install on an iPad or iPhone
+
+For iPadOS and iOS 15 or later. You need a computer, a cable, and an Apple account.
+
+<Aside type="note" title="Why it is not in the App Store">
+I don't have an Apple developer account for now, so the app is not signed. You sign it yourself with your own Apple account, which is free. Apple
+lets an app signed that way run for **seven days**. Then you install it again the same way, and its settings stay. If there is enough
+interest, I will sign it: [say so on GitHub](https://github.com/bruhautomation/igor/issues).
+</Aside>
+
+<Steps>
+
+1. **Download the app.** Sign in to GitHub, open the newest
+   [successful build](https://github.com/bruhautomation/igor/actions/workflows/ios.yml?query=branch%3Aandroid-app+is%3Asuccess), and download **app**
+   at the bottom. Unzip it. The file inside ends in `.ipa`.
+
+2. **Connect the iPad** to the computer, unlock it, and tap **Trust**.
+
+3. **Install it** with a sideloading program, such as [Sideloadly](https://sideloadly.io): choose the `.ipa`, sign in with your Apple account, and start.
+
+4. **Allow it on the iPad.** In Settings, turn on **Privacy & Security › Developer Mode**, which restarts the iPad. iPadOS 15 does not have
+   this. Then trust your account under **General › VPN & Device Management**.
+
+5. **Open Igor**, allow the microphone, and tap **Open the panel**. Allow it to find devices on your local network.
+
+6. **[Add it](/igor/quickstart/#add-your-device)** in Home Assistant, like any other device.
+
+</Steps>
+
+With a Mac and Xcode, you can [build it yourself](https://github.com/bruhautomation/igor/tree/android-app/ios#build-it) instead.
+
+## Install on Android
+
+For Android 7 or later. There is no file to download yet, so you build it, or let Claude Code do that. Turn on **USB debugging** on the
+tablet, plug it into your computer, and paste:
+
+```text wrap title="Claude Code"
+Clone https://github.com/bruhautomation/igor, switch to the branch android-app, build the Android app, and install it on the tablet I plugged in.
+```
+
+To do it by hand, follow [the app's guide](https://github.com/bruhautomation/igor/tree/android-app/android#build-it).
+
+Then open Igor. Its first page asks for the microphone, to run without a break, and to start after a restart. Tap **Open the panel**, and
+[add it](/igor/quickstart/#add-your-device) in Home Assistant.
+
+## Make everything smaller or larger
+
+Under **Settings › Display › Display size**, on the device or on the Igor page, choose from 70% to 110%. A large tablet begins smaller than a phone.
+
+## Keep it on the wall
+
+Both apps keep the screen on while the panel is in front. What you add is a way to keep the panel in front.
+
+### iPad
+
+**Guided Access** is Apple's kiosk mode, and every iPad has it. Nobody can leave the app or open another one.
+
+<Steps>
+
+1. In Settings, open **Accessibility › Guided Access**. Turn it on and set a passcode.
+
+2. On the same page, set **Display Auto-Lock** to **Never**. Otherwise the iPad may turn its screen off in spite of the app.
+
+3. Open Igor's panel. Press the top button three times, or the Home button if the iPad has one, and tap **Start**.
+
+</Steps>
+
+Three presses and the passcode end it. After a restart, open Igor and start it again.
+
+**Single App Mode** also brings Igor back after a restart. It takes a supervised iPad: a Mac with Apple Configurator sets that up, and erases the iPad once.
+
+### Android
+
+| To get this | Do this |
+|---|---|
+| The panel opens after a restart | Allow **Start after a restart** on the app's first page, and choose no screen lock |
+| The Home button opens the panel | Choose **Be the home screen** on the first page |
+| Other apps are out of reach | Turn on **Stay in front** under **Settings › This app**. Somebody who knows how can still leave |
+| Nobody can leave at all | Make Igor the owner of the device, right after a factory reset and before you add an account |
+
+The last one takes a computer with `adb`, and only another factory reset undoes it:
+
+```sh title="Terminal"
+adb shell dpm set-device-owner io.github.bruhautomation.igor/.Owner
+```
+
+## What each one can do
+
+*Igor itself* is a device where Igor [replaced the system](/igor/devices/), such as an Echo Show 8.
+
+| | Igor itself | iPad & iPhone app | Android app |
+|---|---|---|---|
+| **What happens to the device** | Erased | Stays as it is | Stays as it is |
+| **Panels, screensavers, photos, calendars** | Yes | Yes | Yes |
+| **Wake words, intercom, music** | Always | While the app is in front | Also behind other apps |
+| **Live video from your cameras** | Yes | Yes | Yes |
+| **The device's own camera** | Yes, if it has one | Yes, front or back | Yes, front or back |
+| **Keeps the screen on** | Yes | While in front | While in front |
+| **Turns the screen off** | Yes | Black and at its darkest, but still lit | Yes |
+| **Starts after a restart** | Yes | Only in Single App Mode | Yes, once you allow it |
+| **Keeps other apps away** | There are none | With Guided Access | Pinned, or as the device's owner |
+| **Brightness and night by the room's light** | With a light sensor | No. Night mode goes by time or sunset | With a light sensor |
+| **Volume** | All of it | A share of the iPad's own volume | All of it |
+| **Buttons you can assign** | All of them | None | The volume buttons |
+| **Bluetooth for Home Assistant** | On most devices | No | No |
+| **Limits charging** | Yes, on tablets | No. Some iPads have their own 80% limit | No. Some tablets have their own limit |
+| **Restart and power off** | Yes | No | No |
+| **Updates** | From Home Assistant | You install the new file | You install the new file |
+| **Its own web page** | `http://<address>` | `http://<address>:8080` | `http://<address>:8080` |
+| **Mark while it listens** | None from the system | An orange dot | A green dot, from Android 12 |
+
+The rest of the differences come from Apple and Google, and no app gets around them.
+
+**For a tablet that is always plugged in**, use a smart plug if it has no charge limit of its own. On the Igor page, choose the device, open
+**Battery** and choose its plug: Igor makes an automation that turns it on below 40% and off above 80%.
+
+*What was tested:* on a real iPad, that the app opens and runs. In emulators, both of an Android tablet's cameras, live video, and everything in
+the kiosk table. The iPad's own camera is new and not tried on a real one yet, and neither app has been through weeks on a wall.
