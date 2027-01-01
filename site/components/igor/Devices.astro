@@ -8,7 +8,7 @@
  */
 const repo = 'https://github.com/bruhautomation/igor/tree/main/devices';
 
-type Row = { name: string; which?: string; model?: string; start: string; label: string; status: 'run' | 'prep'; build: 'ready' | 'self' | 'none' };
+type Row = { name: string; which?: string; model?: string; start: string; label: string; status: 'run' | 'prep'; build: 'ready' | 'self' | 'none'; needs?: string };
 type Group = { kind: string; rows: Row[] };
 
 const gh = (id: string) => `${repo}/${id}`;
@@ -17,8 +17,8 @@ const groups: Group[] = [
 	{
 		kind: 'Echo speakers',
 		rows: [
-			{ name: 'Echo Dot', which: '2nd generation, 2016', model: 'RS03QR', start: '#install-it', label: 'Install', status: 'run', build: 'ready' },
-			{ name: 'Echo', which: '2nd generation, 2017', model: 'XC56PY', start: '#install-it', label: 'Install', status: 'run', build: 'ready' },
+			{ name: 'Echo Dot', which: '2nd generation, 2016', model: 'RS03QR', start: '#install-it', label: 'Install', status: 'run', build: 'ready', needs: 'Fire OS 6, to build 8888' },
+			{ name: 'Echo', which: '2nd generation, 2017', model: 'XC56PY', start: '#install-it', label: 'Install', status: 'run', build: 'ready', needs: 'Fire OS 6, to build 8888' },
 			{ name: 'Echo Dot', which: '3rd generation, 2018', model: 'D9N29T', start: gh('amazon-donut'), label: 'Head start', status: 'prep', build: 'none' },
 			{ name: 'Echo Dot', which: '3rd generation, 2019', model: 'C78MP8', start: gh('amazon-crumpet'), label: 'Head start', status: 'prep', build: 'none' },
 			{ name: 'Echo Dot', which: '4th generation, 2020', model: 'B7W64E', start: gh('amazon-brownie'), label: 'Head start', status: 'prep', build: 'none' },
@@ -29,19 +29,19 @@ const groups: Group[] = [
 		kind: 'Echo Show & Spot',
 		rows: [
 			{ name: 'Echo Show 8', which: '2nd generation, 2021', model: 'A8H3N2', start: '#install-it', label: 'Install', status: 'run', build: 'ready' },
-			{ name: 'Echo Show 8', which: '1st generation, 2019', model: 'C7H6N3', start: gh('amazon-crown'), label: 'Head start', status: 'prep', build: 'none' },
-			{ name: 'Echo Show 5', which: '1st generation, 2019', model: 'H23K37', start: gh('amazon-checkers'), label: 'Head start', status: 'prep', build: 'none' },
-			{ name: 'Echo Show 5', which: '2nd generation, 2021', model: 'C76N8S', start: gh('amazon-cronos'), label: 'Head start', status: 'prep', build: 'none' },
-			{ name: 'Echo Spot', which: '1st generation, 2017', model: 'VN94DQ', start: gh('amazon-rook'), label: 'Head start', status: 'prep', build: 'none' },
+			{ name: 'Echo Show 8', which: '1st generation, 2019', model: 'C7H6N3', start: gh('amazon-crown'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS 6, builds 6074–8151' },
+			{ name: 'Echo Show 5', which: '1st generation, 2019', model: 'H23K37', start: gh('amazon-checkers'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS 6, 2024 bootloader' },
+			{ name: 'Echo Show 5', which: '2nd generation, 2021', model: 'C76N8S', start: gh('amazon-cronos'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS 6, builds 6208–8892' },
+			{ name: 'Echo Spot', which: '1st generation, 2017', model: 'VN94DQ', start: gh('amazon-rook'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS 5.5.6.9' },
 		],
 	},
 	{
 		kind: 'Fire tablets',
 		rows: [
-			{ name: 'Fire HD 8', which: '2017', model: 'KFDOWI', start: gh('amazon-douglas'), label: 'Head start', status: 'prep', build: 'none' },
-			{ name: 'Fire HD 8', which: '2018', model: 'KFKAWI', start: gh('amazon-karnak'), label: 'Head start', status: 'prep', build: 'none' },
-			{ name: 'Fire 7', which: '2019', model: 'KFMUWI', start: gh('amazon-mustang'), label: 'Head start', status: 'prep', build: 'none' },
-			{ name: 'Fire HD 10', which: '2021', model: 'KFTRWI', start: gh('amazon-trona'), label: 'Head start', status: 'prep', build: 'none' },
+			{ name: 'Fire HD 8', which: '2017', model: 'KFDOWI', start: gh('amazon-douglas'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS, any version' },
+			{ name: 'Fire HD 8', which: '2018', model: 'KFKAWI', start: gh('amazon-karnak'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS 6.3.1.2 or later' },
+			{ name: 'Fire 7', which: '2019', model: 'KFMUWI', start: gh('amazon-mustang'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS, any version' },
+			{ name: 'Fire HD 10', which: '2021', model: 'KFTRWI', start: gh('amazon-trona'), label: 'Head start', status: 'prep', build: 'none', needs: 'Fire OS up to 7.3.2.1' },
 		],
 	},
 	{
@@ -101,7 +101,10 @@ const build: Record<Row['build'], string> = { ready: 'Ready image', self: 'Build
 									: <a href={d.start} target="_blank" rel="noopener">{d.label}<span class="ext" aria-hidden="true">↗</span></a>}
 							</td>
 							<td><span class:list={['pill', d.status]}>{status[d.status]}</span></td>
-							<td class:list={['build', d.build]}>{build[d.build]}</td>
+							<td class:list={['build', d.build]}>
+								{build[d.build]}
+								{d.needs && <span class="needs">needs {d.needs}</span>}
+							</td>
 						</tr>
 					))}
 				</tbody>
@@ -139,6 +142,7 @@ const build: Record<Row['build'], string> = { ready: 'Ready image', self: 'Build
 	.pill.prep { color: var(--sl-color-text-accent); } .pill.prep::before { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
 	.build { white-space: nowrap; }
 	.build.ready { color: var(--good); } .build.self { color: var(--sl-color-gray-1); } .build.none { color: var(--sl-color-gray-3); }
+	.build .needs { display: block; margin-top: 0.15rem; font-size: 0.7rem; color: var(--sl-color-gray-3); white-space: normal; }
 	tbody tr:not(.group):hover > * { background: var(--sl-color-bg-nav); }
 	.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0.75rem 0 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
 	.legend > span { display: inline-flex; align-items: center; gap: 0.4rem; }
