@@ -539,6 +539,7 @@ export default defineConfig({
 							items: [
 								{ label: 'Overview', slug: 'igor' },
 								{ label: 'Quick Start', slug: 'igor/quickstart' },
+								{ label: "What's What", slug: 'igor/whats-what' },
 								{ label: 'Devices & Installing', slug: 'igor/devices' },
 								{ label: 'Google Home Hub', slug: 'igor/nest-hub', badge: { text: 'In development', variant: 'caution' } },
 								{ label: 'iPad & Android Apps', slug: 'igor/tablet-apps' },

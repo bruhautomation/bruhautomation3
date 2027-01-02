@@ -13,6 +13,8 @@
  *   </Changes>
  */
 interface Props {
+	/** For a product in several pieces: the piece that changed, as the badge instead of the kind of change. */
+	piece?: string;
 	type?: 'added' | 'changed' | 'fixed' | 'removed' | 'deprecated' | 'security';
 }
 
@@ -38,14 +40,14 @@ const LABELS = {
 	security: 'Security',
 };
 
-const { type = 'changed' } = Astro.props;
+const { type = 'changed', piece } = Astro.props;
 const icon = ICONS[type] ?? ICONS.changed;
-const label = LABELS[type] ?? type;
+const label = piece ?? LABELS[type] ?? type;
 ---
 
 <div class="changelog-changes">
-	<span class={`changelog-badge changelog-badge--${type}`}>
-		<svg
+	<span class={`changelog-badge changelog-badge--${piece ? 'piece' : type}`}>
+		{!piece && <svg
 			class="changelog-badge-icon"
 			viewBox="0 0 24 24"
 			fill="none"
@@ -55,7 +57,7 @@ const label = LABELS[type] ?? type;
 			stroke-linejoin="round"
 			aria-hidden="true"
 			set:html={icon}
-		/>
+		/>}
 		{label}
 	</span>
 	<div class="changelog-change-list">
