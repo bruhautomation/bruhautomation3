@@ -1,0 +1,59 @@
+---
+/**
+ * Which piece of Igor runs where. The same picture as the Mermaid one in docs/WHATS-WHAT.md of bruhautomation/igor:
+ * change both together.
+ */
+const places = [
+	{ where: 'Echo, tablet or display', line: 'updates Igor and Igor OS', parts: [['Igor', 'Voice, screen, intercom'], ['Igor OS', 'Starts the device, joins the Wi-Fi']] },
+	{ where: 'Voice Preview Edition', line: 'updates Igor', parts: [['Igor', 'With its system in one piece']] },
+	{ where: 'iPad, iPhone or Android tablet', line: 'settings and panels, no updates', parts: [['Igor for iPad and iPhone', 'or Igor for Android'], ['Apple’s or Google’s system', 'Stays as it is', 'other']] },
+];
+---
+
+<figure class="pieces not-content">
+	<div class="place hub">
+		<p class="where">Home Assistant</p>
+		<p class="part"><strong>Igor Hub</strong><span>Adds, sets up and updates your devices</span></p>
+	</div>
+	<ul>
+		{places.map((p) => (
+			<li>
+				<p class="line"><span>{p.line}</span></p>
+				<div class="place">
+					<p class="where">{p.where}</p>
+					{p.parts.map(([name, does, other]) => <p class:list={['part', other]}><strong>{name}</strong><span>{does}</span></p>)}
+				</div>
+			</li>
+		))}
+	</ul>
+	<figcaption>Igor Hub in Home Assistant looks after the devices. Igor runs on each of them, on top of Igor OS or the device's own system.</figcaption>
+</figure>
+
+<style>
+	.pieces { margin-block: 1.5rem; --line: var(--sl-color-gray-4); }
+	.pieces p, .pieces ul { margin: 0; padding: 0; }
+	ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; }
+	li { display: flex; flex-direction: column; }
+	.place { padding: 0.75rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.875rem; }
+	li .place { flex: 1; }
+	.where { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+	.part { margin-top: 0.5rem !important; padding: 0.5rem 0.7rem !important; border-radius: 0.5rem; background: var(--sl-color-accent-low); }
+	.part strong { display: block; color: var(--sl-color-white); font-size: var(--sl-text-sm); }
+	.part span { display: block; color: var(--sl-color-gray-2); font-size: var(--sl-text-xs); line-height: 1.4; }
+	.part.other { background: none; border: 1px dashed var(--line); }
+	.line { position: relative; display: flex; align-items: center; justify-content: center; min-height: 4rem; text-align: center; font-size: var(--sl-text-xs); color: var(--sl-color-gray-2); line-height: 1.3; }
+	.line::before { content: ''; position: absolute; inset-block: 0; left: 50%; border-left: 2px solid var(--line); }
+	.line span { position: relative; padding: 0.15rem 0.3rem; background: var(--sl-color-bg); }
+	figcaption { margin-top: 0.75rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+	/* On a phone one line runs down the side, so that each place hangs on Igor Hub and not on the place above it. */
+	@media (max-width: 40rem) {
+		ul { grid-template-columns: 1fr; margin-inline-start: 1rem !important; }
+		li { position: relative; padding-inline-start: 1.25rem; }
+		li::before { content: ''; position: absolute; inset-block: 0; left: 0; border-left: 2px solid var(--line); }
+		li:last-child::before { bottom: auto; height: 1.9rem; }
+		li::after { content: ''; position: absolute; top: 1.8rem; left: 0; width: 1rem; border-top: 2px solid var(--line); }
+		.line { min-height: 0; justify-content: flex-start; padding-block: 1.25rem 0.5rem !important; }
+		.line::before { content: none; }
+		.line span { padding-inline: 0; }
+	}
+</style>
