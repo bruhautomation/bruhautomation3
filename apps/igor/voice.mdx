@@ -5,7 +5,7 @@ description: Wake words and voice agents, calling another room, playing music in
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-{/* Checked against igor 0.9.13: internal/voice, internal/kin/{words,call}.go, internal/panel/{lists.go,words.js}, base/models, docs/WAKE-WORDS.md, tools/trainer.py, homeassistant/DOCS.md. */}
+{/* Checked against igor 0.9.19: internal/voice, internal/kin/{words,call}.go, internal/panel/{lists.go,words.js}, base/models, docs/WAKE-WORDS.md, tools/trainer.py, homeassistant/DOCS.md. */}
 
 A device recognizes its wake word by itself. Only then does it send what you say to Home Assistant, whose
 voice assistant understands it and answers. Whether anything leaves your house then depends on the assistant you
@@ -14,7 +14,7 @@ chose there: some work at home, and some use a cloud.
 ## Wake words
 
 Choose one under **Settings › Voice and intercom › Wake word**: **Hey Igor**, **Hey Jarvis**, **Hey Mycroft**, **Okay Nabu**,
-**Alexa**, or [one of your own](#a-wake-word-of-your-own). *Stop* ends an answer or an alarm without a wake
+**Alexa**, or [one of your own](#a-wake-word-of-your-own). *Stop* ends an answer, an alarm or [an intercom call](#end-a-call) without a wake
 word.
 
 ### Two wake words, two assistants
@@ -28,12 +28,16 @@ own. Make more assistants in Home Assistant under **Settings › Voice assistant
 | What happens | What to change |
 |---|---|
 | It does not hear you from across the room | **How easily it wakes** to **More easily** |
+| It does not hear you over a television or a fan | On an Echo, Echo Dot or Echo Show 8, check that **Turn towards who speaks** is on |
 | The television wakes it | **How easily it wakes** to **Less easily** |
 | It answers before you have finished | **When you stop talking** to **Waits longer** |
 | Two devices answer at once | Check that **Only the closest device answers** is on for both, and that they are on the same network |
 
 When several devices hear you, they agree on the one that heard you best, and only that one answers. When the
 assistant asks you something back, answer without the wake word.
+
+**Turn towards who speaks** lets the several microphones of an Echo, Echo Dot or Echo Show 8 work together, so that they hear more of you and less of
+the room. It is on from the start. So far this was measured in simulated rooms, not on a device.
 
 ## Change Igor by voice
 
@@ -81,6 +85,12 @@ speak while the other end is speaking, speak up a little. Two devices in one roo
 A call rings for 35 seconds. **When another device calls** can instead be **Answer by itself**, which opens the call at
 once, so whoever calls can hear the room. **Do not take calls** turns them off. Night mode can hold them back until
 morning.
+
+### End a call
+
+Say *"stop"*, without a wake word, and nothing for a moment after it: in *"stop running"* it does not count. It also cancels a call nobody has
+answered, ends what you say to everyone, and turns away a call that rings. A press of a button on the device or **Hang up** on the screen does the same, and is the
+better way in a loud room. To keep *"stop"* from ending calls, turn off **End a call by voice** under **Voice and intercom**.
 
 ## Play music
 

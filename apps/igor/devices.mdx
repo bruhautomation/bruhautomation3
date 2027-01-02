@@ -6,7 +6,7 @@ description: Find your Echo or tablet in the supported devices table, install Ig
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 import Devices from '../../site/components/igor/Devices.astro';
 
-{/* Checked against igor 0.9.15: install.py, base/{takeover,settle,pick}, each device's device.yaml, README.md and install.md, docs/DEVICES.md, tools/build, release.yml, cmd/igorpack. */}
+{/* Checked against igor 0.9.15: install.py, base/{takeover,settle,pick}, each device's device.yaml, README.md and install.md, docs/DEVICES.md, tools/build, release.yml, cmd/igorpack. Updates: igor 0.9.19, internal/panel/renew.go, homeassistant/systems.txt, install.py. */}
 
 Igor replaces the software on an old Echo or tablet. Nothing else has to be on the device first, and none of the old software stays. Find your device in the table below and select **Start here** for how to install it.
 
@@ -268,14 +268,51 @@ For the Vizio, writing back the maker's software in the emergency mode should wo
 
 ## Updates
 
-Each device has one version. When something is new for it, the Igor page says so: select **Update** or **Update all**, or use Home
-Assistant's own update page. That brings everything the device needs, and its settings stay. Most updates take seconds. When the system
-under Igor has changed too, which is rare, the device restarts.
+When something is new for a device, the Igor page says so: select **Update** or **Update all**, or use Home Assistant's own update page. It takes
+seconds, and the settings stay. A device tries what is new, and goes back by itself when that does not start properly. An app version that changes
+nothing on the devices offers them no update. The version beside the name at the top of the Igor page opens **What's new**.
 
-A device tries what is new, and goes back by itself when that does not start properly. An app version that changes nothing on the
-devices offers them no update. The version beside the name at the top of the Igor page opens **What's new**.
+### The system under Igor
 
-The Vizio is the exception: a new system for it has the maker's own files in it, so you [build that yourself](#install-on-the-vizio-xr6m10).
+A device has two things on it, and they are updated separately:
+
+- **Igor** is the voice, the screen and the intercom. The app in Home Assistant brings it, so the two have the same version number. It is the version
+  that **About** shows.
+- **The system** starts the device and runs its Wi-Fi, and is made for each model. It changes rarely, and keeps the number of the version it was made
+  with. Igor can be new while the system under it is old.
+
+Some things need a newer system. The [Wi-Fi settings](/igor/settings/#wi-fi) need 0.9.11, and **Restart** and **Power off** need 0.9.7. On an older one
+they are missing, and the Igor page can still say **Up to date**: that is about Igor alone.
+
+| Device | How it gets a newer system |
+|---|---|
+| Echo Dot, Echo | **Update** brings system 0.9.3. For the newest, [use the cable](#get-the-newest-system-over-the-cable) |
+| Echo Show 8 | [Over the cable](#get-the-newest-system-over-the-cable) |
+| Voice Preview Edition | Nothing to do: Igor and its system are one file, and **Update** brings both |
+| Vizio, Lenovo | There is no file to download. Whoever built the one on it builds a new one and [sends it over Wi-Fi](#send-your-own-build-over-wi-fi) |
+
+#### Get the newest system over the cable
+
+This is for an Echo, Echo Dot or Echo Show 8 that runs Igor already. Nothing is erased, and its settings stay.
+
+<Steps>
+
+1. **Connect it** to your computer with the cable you installed it with, and leave it on.
+
+2. **Get the newest installer.** In the `igor` folder from [the installation](#install-it), run `git pull`. If you no longer have the folder,
+   clone it again as described there.
+
+3. **Run the installer** in that folder:
+
+   ```sh title="Terminal"
+   python install.py
+   ```
+
+   It says which version the device has and which one it gets, and asks before it goes on. Then the device restarts, which takes two or three minutes.
+
+</Steps>
+
+Check it worked: **Choose another network** is under **Wi-Fi and Bluetooth** on the Igor page.
 
 ### Send your own build over Wi-Fi
 
